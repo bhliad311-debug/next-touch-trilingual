@@ -1,0 +1,13 @@
+import { z } from 'zod';
+export const blockSchema=z.object({id:z.string().uuid(),kind:z.enum(['exercise','transition','water','closing']),name:z.string().trim().min(1).max(120),minutes:z.number().int().min(1).max(240),setup:z.string().max(4000),instructions:z.string().max(4000),cue:z.string().max(4000),easier:z.string().max(4000),harder:z.string().max(4000)}).superRefine((b,c)=>{if(b.kind==='exercise')for(const key of ['setup','instructions','cue','easier','harder'] as const)if(!b[key].trim())c.addIssue({code:'custom',path:[key],message:'Required'});});
+export const planSchema=z.object({title:z.string().trim().min(1).max(120),startsAt:z.string().datetime(),minutes:z.number().int().min(1).max(240),participants:z.number().int().min(1).max(100),equipment:z.string().max(2000),blocks:z.array(blockSchema).min(1).max(40)}).superRefine((p,c)=>{if(new Set(p.blocks.map(b=>b.id)).size!==p.blocks.length || !p.blocks.some(b=>b.kind==='water') || !p.blocks.some(b=>b.kind==='transition'))c.addIssue({code:'custom',message:'Water and transition required'});});
+export type CourtBlock=z.infer<typeof blockSchema>;
+export type CourtPlan=z.infer<typeof planSchema>;
+export type BlockResult={seconds:number;status:'pending'|'completed'|'skipped';note:string};
+export type CourtRun={id:string;plan_id:string;snapshot:{title:string;minutes:number;blocks:CourtBlock[]};state:'running'|'paused'|'completed';current_index:number;results:Record<string,BlockResult>;running_since:string|null;revision:number;notes:string;next_focus:string;started_at:string;finished_at:string|null};
+export type SavedCourtPlan={id:string;team_id:string;title:string;starts_at:string;minutes:number;participants:number;equipment:string;blocks:CourtBlock[];revision:number};
+export function totalMinutes(blocks:CourtBlock[]){return blocks.reduce((n,b)=>n+b.minutes,0);}
+export function blockSeconds(run:CourtRun,id:string,now:number){const seconds=Number(run.results[id]?.seconds??0);return seconds+(run.state==='running' && run.snapshot.blocks[run.current_index]?.id===id && run.running_since?Math.max(0,(now-Date.parse(run.running_since))/1000):0);}
+export function runSeconds(run:CourtRun,now:number){return run.snapshot.blocks.reduce((n,b)=>n+blockSeconds(run,b.id,now),0);}
+export function clock(seconds:number){const s=Math.max(0,Math.floor(seconds));return `${Math.floor(s/60).toString().padStart(2,'0')}:${(s%60).toString().padStart(2,'0')}`;}
+export function newBlock(kind:CourtBlock['kind']='exercise'):CourtBlock{return {id:crypto.randomUUID(),kind,name:'',minutes:kind==='exercise'?10:2,setup:'',instructions:'',cue:'',easier:'',harder:''};}

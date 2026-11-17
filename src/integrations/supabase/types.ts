@@ -354,6 +354,160 @@ export type Database = {
           },
         ]
       }
+      court_operations: {
+        Row: {
+          actor_id: string
+          created_at: string
+          operation_id: string
+          payload: Json
+          plan_id: string
+        }
+        Insert: {
+          actor_id: string
+          created_at?: string
+          operation_id: string
+          payload: Json
+          plan_id: string
+        }
+        Update: {
+          actor_id?: string
+          created_at?: string
+          operation_id?: string
+          payload?: Json
+          plan_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "court_operations_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "court_plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      court_plans: {
+        Row: {
+          blocks: Json
+          created_by: string
+          equipment: string
+          id: string
+          minutes: number
+          organization_id: string
+          participants: number
+          review_state: string
+          revision: number
+          starts_at: string
+          team_id: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          blocks: Json
+          created_by: string
+          equipment?: string
+          id: string
+          minutes: number
+          organization_id: string
+          participants: number
+          review_state?: string
+          revision?: number
+          starts_at: string
+          team_id: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          blocks?: Json
+          created_by?: string
+          equipment?: string
+          id?: string
+          minutes?: number
+          organization_id?: string
+          participants?: number
+          review_state?: string
+          revision?: number
+          starts_at?: string
+          team_id?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "court_plans_team_id_organization_id_fkey"
+            columns: ["team_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id", "organization_id"]
+          },
+        ]
+      }
+      court_runs: {
+        Row: {
+          current_index: number
+          finished_at: string | null
+          id: string
+          next_focus: string
+          notes: string
+          organization_id: string
+          plan_id: string
+          results: Json
+          revision: number
+          running_since: string | null
+          snapshot: Json
+          started_at: string
+          state: string
+          team_id: string
+        }
+        Insert: {
+          current_index?: number
+          finished_at?: string | null
+          id?: string
+          next_focus?: string
+          notes?: string
+          organization_id: string
+          plan_id: string
+          results?: Json
+          revision?: number
+          running_since?: string | null
+          snapshot: Json
+          started_at?: string
+          state: string
+          team_id: string
+        }
+        Update: {
+          current_index?: number
+          finished_at?: string | null
+          id?: string
+          next_focus?: string
+          notes?: string
+          organization_id?: string
+          plan_id?: string
+          results?: Json
+          revision?: number
+          running_since?: string | null
+          snapshot?: Json
+          started_at?: string
+          state?: string
+          team_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "court_runs_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: true
+            referencedRelation: "court_plans"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "court_runs_team_id_organization_id_fkey"
+            columns: ["team_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id", "organization_id"]
+          },
+        ]
+      }
       guardian_invitations: {
         Row: {
           athlete_id: string
@@ -742,6 +896,17 @@ export type Database = {
       }
       can_access_team: { Args: { _team_id: string }; Returns: boolean }
       can_read_athlete: { Args: { _athlete_id: string }; Returns: boolean }
+      command_court_run: {
+        Args: {
+          _action: string
+          _focus?: string
+          _note?: string
+          _operation_id: string
+          _plan_id: string
+          _revision: number
+        }
+        Returns: string
+      }
       create_consent_text: {
         Args: {
           _approved?: boolean
@@ -800,6 +965,16 @@ export type Database = {
       revoke_guardian_access: {
         Args: { _id: string; _invitation?: boolean }
         Returns: undefined
+      }
+      save_court_plan: {
+        Args: {
+          _id: string
+          _operation_id: string
+          _plan: Json
+          _revision: number
+          _team_id: string
+        }
+        Returns: string
       }
       sign_athlete_consent: {
         Args: { _athlete_id: string; _granted: boolean; _text_id: string }

@@ -1,4 +1,5 @@
 # NEXT TOUCH roadmap
+- [ ] Current court workflow: persisted coach-only manual planner, ordered blocks/transitions/water, timestamp runner and summary, Today links; idempotency/access/language/mobile synthetic end-to-end verification. Preserve all existing modules and real-use restrictions.
 - [x] Focused audit correction: Stages 2–10 classified from saved evidence; guardian base-table/internal notes restricted, minimal active parent RPC and wording reads updated; 36 tests passed plus synthetic-parent invitation/read-back/revocation UI; history/founder preserved, fixtures cleaned. Development/release gates separated; no training modules/publication.
 - [ ] Next engineering slice: one persisted draft volleyball session → manual timestamp execution/pause/refresh → performed/skipped records → reopen planned-versus-actual summary and next step, isolated synthetic records only until real-use reviews pass.
 - [x] Release audit: fresh 30-test pass, direct API forged-ID/organization/deletion checks, internal routine execution hardening, founder he/ru/en navigation/320px simulations, basic scan/linter and release checklist saved; fixtures cleaned. Overall not ready.
