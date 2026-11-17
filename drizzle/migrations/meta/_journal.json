@@ -71,6 +71,20 @@
       "when": 1794945358209,
       "tag": "0009_strength_programs_workouts",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1794945853974,
+      "tag": "0010_court_adaptations_corrections_drafts",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1794945946053,
+      "tag": "0011_court_plan_logistics",
+      "breakpoints": true
     }
   ]
 }

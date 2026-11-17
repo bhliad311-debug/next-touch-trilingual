@@ -430,12 +430,37 @@ export type Database = {
           },
         ]
       }
+      court_plan_drafts: {
+        Row: {
+          base_revision: number
+          payload: Json
+          plan_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          base_revision?: number
+          payload: Json
+          plan_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          base_revision?: number
+          payload?: Json
+          plan_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       court_plans: {
         Row: {
           blocks: Json
           created_by: string
           equipment: string
           id: string
+          logistics: Json
           minutes: number
           organization_id: string
           participants: number
@@ -451,6 +476,7 @@ export type Database = {
           created_by: string
           equipment?: string
           id: string
+          logistics?: Json
           minutes: number
           organization_id: string
           participants: number
@@ -466,6 +492,7 @@ export type Database = {
           created_by?: string
           equipment?: string
           id?: string
+          logistics?: Json
           minutes?: number
           organization_id?: string
           participants?: number
@@ -483,6 +510,57 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "teams"
             referencedColumns: ["id", "organization_id"]
+          },
+        ]
+      }
+      court_run_corrections: {
+        Row: {
+          actor_id: string
+          after: Json
+          before: Json
+          created_at: string
+          from_revision: number
+          id: string
+          reason: string
+          run_id: string
+          team_id: string
+        }
+        Insert: {
+          actor_id: string
+          after: Json
+          before: Json
+          created_at?: string
+          from_revision: number
+          id?: string
+          reason: string
+          run_id: string
+          team_id: string
+        }
+        Update: {
+          actor_id?: string
+          after?: Json
+          before?: Json
+          created_at?: string
+          from_revision?: number
+          id?: string
+          reason?: string
+          run_id?: string
+          team_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "court_run_corrections_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "court_runs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "court_run_corrections_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -1406,6 +1484,17 @@ export type Database = {
           _revision: number
         }
         Returns: number
+      }
+      correct_court_run: {
+        Args: {
+          _focus: string
+          _notes: string
+          _operation_id: string
+          _plan_id: string
+          _reason: string
+          _revision: number
+        }
+        Returns: undefined
       }
       create_consent_text: {
         Args: {
