@@ -354,6 +354,50 @@ export type Database = {
           },
         ]
       }
+      content_reviewer_scopes: {
+        Row: {
+          basis: string
+          domain: string
+          granted_at: string
+          granted_by: string
+          id: string
+          locale: string
+          revoked_at: string | null
+          revoked_by: string | null
+          user_id: string
+        }
+        Insert: {
+          basis: string
+          domain: string
+          granted_at?: string
+          granted_by: string
+          id?: string
+          locale: string
+          revoked_at?: string | null
+          revoked_by?: string | null
+          user_id: string
+        }
+        Update: {
+          basis?: string
+          domain?: string
+          granted_at?: string
+          granted_by?: string
+          id?: string
+          locale?: string
+          revoked_at?: string | null
+          revoked_by?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "content_reviewer_scopes_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       court_operations: {
         Row: {
           actor_id: string
@@ -505,6 +549,159 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "teams"
             referencedColumns: ["id", "organization_id"]
+          },
+        ]
+      }
+      exercise_favorites: {
+        Row: {
+          created_at: string
+          exercise_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          exercise_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          exercise_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "exercise_favorites_exercise_id_fkey"
+            columns: ["exercise_id"]
+            isOneToOne: false
+            referencedRelation: "exercises"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      exercise_reviews: {
+        Row: {
+          created_at: string
+          decision: string
+          id: string
+          locale: string
+          note: string
+          reviewer_id: string
+          scope_id: string
+          version_id: string
+        }
+        Insert: {
+          created_at?: string
+          decision: string
+          id?: string
+          locale: string
+          note?: string
+          reviewer_id: string
+          scope_id: string
+          version_id: string
+        }
+        Update: {
+          created_at?: string
+          decision?: string
+          id?: string
+          locale?: string
+          note?: string
+          reviewer_id?: string
+          scope_id?: string
+          version_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "exercise_reviews_scope_id_fkey"
+            columns: ["scope_id"]
+            isOneToOne: false
+            referencedRelation: "content_reviewer_scopes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "exercise_reviews_version_id_fkey"
+            columns: ["version_id"]
+            isOneToOne: false
+            referencedRelation: "exercise_versions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      exercise_versions: {
+        Row: {
+          attributes: Json
+          created_at: string
+          created_by: string | null
+          diagram: Json | null
+          exercise_id: string
+          id: string
+          rights: string
+          sources: string
+          texts: Json
+          version: number
+        }
+        Insert: {
+          attributes: Json
+          created_at?: string
+          created_by?: string | null
+          diagram?: Json | null
+          exercise_id: string
+          id?: string
+          rights?: string
+          sources?: string
+          texts: Json
+          version: number
+        }
+        Update: {
+          attributes?: Json
+          created_at?: string
+          created_by?: string | null
+          diagram?: Json | null
+          exercise_id?: string
+          id?: string
+          rights?: string
+          sources?: string
+          texts?: Json
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "exercise_versions_exercise_id_fkey"
+            columns: ["exercise_id"]
+            isOneToOne: false
+            referencedRelation: "exercises"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      exercises: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          domain: string
+          id: string
+          organization_id: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          domain: string
+          id?: string
+          organization_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          domain?: string
+          id?: string
+          organization_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "exercises_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -896,6 +1093,7 @@ export type Database = {
       }
       can_access_team: { Args: { _team_id: string }; Returns: boolean }
       can_read_athlete: { Args: { _athlete_id: string }; Returns: boolean }
+      can_use_catalog: { Args: never; Returns: boolean }
       command_court_run: {
         Args: {
           _action: string
@@ -917,6 +1115,19 @@ export type Database = {
         }
         Returns: string
       }
+      create_exercise_version: {
+        Args: {
+          _attributes: Json
+          _diagram: Json
+          _domain: string
+          _exercise_id: string
+          _expected_version: number
+          _rights: string
+          _sources: string
+          _texts: Json
+        }
+        Returns: string
+      }
       get_guardian_relationships: {
         Args: { _team_id?: string }
         Returns: {
@@ -928,8 +1139,18 @@ export type Database = {
           verified_at: string
         }[]
       }
+      grant_reviewer_scope: {
+        Args: {
+          _basis: string
+          _domain: string
+          _locale: string
+          _user_id: string
+        }
+        Returns: string
+      }
       has_approved_access: { Args: never; Returns: boolean }
       is_approved_owner: { Args: never; Returns: boolean }
+      is_catalog_author: { Args: never; Returns: boolean }
       is_linked_guardian: { Args: { _athlete_id: string }; Returns: boolean }
       is_staff_user: {
         Args: { _team_id: string; _user_id: string }
@@ -966,10 +1187,20 @@ export type Database = {
         }
         Returns: undefined
       }
+      review_exercise_version: {
+        Args: {
+          _decision: string
+          _locale: string
+          _note: string
+          _version_id: string
+        }
+        Returns: string
+      }
       revoke_guardian_access: {
         Args: { _id: string; _invitation?: boolean }
         Returns: undefined
       }
+      revoke_reviewer_scope: { Args: { _scope_id: string }; Returns: undefined }
       save_court_plan: {
         Args: {
           _id: string
@@ -984,6 +1215,7 @@ export type Database = {
         Args: { _athlete_id: string; _granted: boolean; _text_id: string }
         Returns: string
       }
+      valid_exercise_diagram: { Args: { _d: Json }; Returns: boolean }
     }
     Enums: {
       account_state: "pending" | "approved" | "rejected" | "suspended"

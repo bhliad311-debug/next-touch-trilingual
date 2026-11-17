@@ -286,3 +286,25 @@ button, a, select { touch-action: manipulation; }
 @media(max-width:900px) { .desktop-nav{display:none;} .topbar{height:72px;} .main-content{padding-top:28px;} .mobile-nav{display:flex;position:fixed;bottom:0;inset-inline:0;z-index:30;background:var(--card);border-top:1px solid var(--border);padding:8px 8px max(8px,env(safe-area-inset-bottom));justify-content:space-around;} .mobile-nav .nav-item{flex-direction:column;gap:5px;font-size:11px;padding:7px 6px;flex:1;border-radius:6px;min-width:0;} .main-content{padding-bottom:110px;} }
 @media(max-width:550px) { .topbar{padding-inline:18px;gap:8px;} .wordmark{font-size:16px;gap:7px;} .brand-symbol{width:28px;height:30px;} .top-controls{gap:5px;} .locale-select{font-size:12px;padding-inline:6px;max-width:100px;} .main-content{padding-inline:20px;} .page-heading h1{font-size:28px;} .page-heading{margin-bottom:20px;align-items:center;} .build-label{font-size:10px;} .court-hero{min-height:310px;} .court-hero img{object-position:35% center;} .hero-copy{padding:26px 23px;} .hero-copy h2{font-size:36px;} .hero-copy p{font-size:16px;max-width:250px;} .hero-copy .hero-kicker{margin-bottom:16px;} .training-grid{gap:12px;} .training-tile{padding:18px 15px;min-height:211px;} .training-tile h3{font-size:18px;} .training-tile p{font-size:12px;} .tile-top{margin-bottom:21px;} .tile-tag{font-size:10px;} .tile-icon{height:38px;width:38px;} .bottom-grid{grid-template-columns:1fr;gap:0;} .section-heading{margin-top:26px;} .shell-footer{flex-direction:column;gap:6px;} .setting-row{flex-wrap:wrap;} }
 @media(prefers-reduced-motion:reduce) { *, *:before, *:after { transition:none !important; animation:none !important; } }
+
+/* Exercise court diagram — data-rendered SVG, theme tokens only */
+.exercise-diagram .court-surface { fill:var(--surface);stroke:var(--border);stroke-width:.8; }
+.exercise-diagram .court-net { stroke:var(--foreground);stroke-width:1.4;stroke-dasharray:2 1; }
+.exercise-diagram .arrow-line { fill:none;stroke-width:1.1; }
+.exercise-diagram .arrow-line.arrow-toss { stroke:var(--muted-foreground); }
+.exercise-diagram .arrow-line.arrow-pass { stroke:var(--primary);stroke-width:1.4; }
+.exercise-diagram .arrow-line.arrow-move { stroke:var(--foreground); }
+.exercise-diagram marker .arrow-toss { fill:var(--muted-foreground); }
+.exercise-diagram marker .arrow-pass { fill:var(--primary); }
+.exercise-diagram marker .arrow-move { fill:var(--foreground); }
+.exercise-diagram .step-badge { fill:var(--background);stroke:var(--foreground);stroke-width:.5; }
+.exercise-diagram .step-text { font-size:4px;font-weight:700;fill:var(--foreground); }
+.exercise-diagram .dg-player { fill:var(--primary);stroke:var(--foreground);stroke-width:.5; }
+.exercise-diagram .dg-label { font-size:4.4px;font-weight:700;fill:var(--primary-foreground); }
+.exercise-diagram .dg-coach { fill:var(--foreground); }
+.exercise-diagram .dg-label-inv { font-size:4.4px;font-weight:700;fill:var(--background); }
+.exercise-diagram .dg-ball { fill:var(--background);stroke:var(--foreground);stroke-width:.8; }
+.exercise-diagram .dg-target { fill:none;stroke:var(--primary);stroke-width:.8; }
+.exercise-diagram .dg-cone { fill:var(--muted-foreground); }
+.chip { display:inline-flex;align-items:center;gap:4px;border:1px solid var(--border);border-radius:999px;padding:2px 10px;font-size:12px; }
+.chip-approved { border-color:var(--primary);color:var(--primary); }

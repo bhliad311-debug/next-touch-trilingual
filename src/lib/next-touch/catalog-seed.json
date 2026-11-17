@@ -1,0 +1,2946 @@
+[
+{
+"key": "move-and-catch",
+"domain": "court",
+"attributes": {
+"level": "intro",
+"space": "half_court",
+"grouping": "pairs",
+"minStaff": 1,
+"groupMin": 2,
+"groupMax": 30,
+"minutes": 8,
+"equipmentTags": [
+"ball",
+"cones"
+],
+"pattern": null
+},
+"diagram": {
+"court": "half",
+"items": [
+{
+"role": "player",
+"label": "A",
+"x": 30,
+"y": 70
+},
+{
+"role": "player",
+"label": "B",
+"x": 30,
+"y": 30
+},
+{
+"role": "cone",
+"label": "",
+"x": 50,
+"y": 70
+},
+{
+"role": "ball",
+"label": "",
+"x": 30,
+"y": 32
+}
+],
+"arrows": [
+{
+"kind": "toss",
+"step": 1,
+"from": [
+30,
+32
+],
+"to": [
+48,
+66
+]
+},
+{
+"kind": "move",
+"step": 2,
+"from": [
+30,
+70
+],
+"to": [
+48,
+70
+]
+},
+{
+"kind": "move",
+"step": 3,
+"from": [
+48,
+70
+],
+"to": [
+30,
+70
+]
+}
+]
+},
+"texts": {
+"en": {
+"title": "Move and catch",
+"objective": "Learn to move the feet under a ball before touching it.",
+"readiness": "For complete beginners; needs only walking and catching.",
+"equipment": "1 ball per pair, 2 cones",
+"setup": "Partners stand 4 m apart facing each other; a cone sits 2 m to the side of the catcher.",
+"steps": [
+"Player B tosses the ball high toward the cone.",
+"Player A steps to the cone and catches the ball at forehead height.",
+"Player A walks back to the start and tosses back."
+],
+"rotation": "After 6 catches, A and B swap jobs.",
+"cue": "Feet first, hands second.",
+"success": "Catcher is standing still under the ball before it arrives in 4 of 6 tosses.",
+"errors": [
+"Reaching with the arms while the feet stay still.",
+"Tossing too low or too fast."
+],
+"easier": "Move the cone closer (1 m).",
+"harder": "Toss to either side without saying which."
+},
+"he": {
+"title": "לזוז ולתפוס",
+"objective": "ללמוד להגיע עם הרגליים אל מתחת לכדור לפני שנוגעים בו.",
+"readiness": "למתחילים לגמרי; צריך רק ללכת ולתפוס.",
+"equipment": "כדור אחד לכל זוג, 2 קונוסים",
+"setup": "שני שותפים עומדים במרחק 4 מטר זה מול זה; קונוס מונח 2 מטר לצד התופס.",
+"steps": [
+"שחקן ב׳ זורק את הכדור גבוה לכיוון הקונוס.",
+"שחקן א׳ צועד אל הקונוס ותופס את הכדור בגובה המצח.",
+"שחקן א׳ חוזר לנקודת ההתחלה וזורק בחזרה."
+],
+"rotation": "אחרי 6 תפיסות, א׳ וב׳ מתחלפים בתפקידים.",
+"cue": "קודם רגליים, אחר כך ידיים.",
+"success": "התופס עומד יציב מתחת לכדור לפני שהוא מגיע ב־4 מתוך 6 זריקות.",
+"errors": [
+"מושיטים ידיים בזמן שהרגליים לא זזות.",
+"זריקה נמוכה או מהירה מדי."
+],
+"easier": "לקרב את הקונוס (מטר אחד).",
+"harder": "לזרוק לאחד הצדדים בלי להודיע לאיזה."
+},
+"ru": {
+"title": "Сместись и поймай",
+"objective": "Научиться сначала подвести ноги под мяч, а потом касаться его.",
+"readiness": "Для полных новичков; нужно только ходить и ловить.",
+"equipment": "1 мяч на пару, 2 фишки",
+"setup": "Партнёры стоят в 4 м лицом друг к другу; фишка стоит в 2 м сбоку от ловящего.",
+"steps": [
+"Игрок B подбрасывает мяч высоко в сторону фишки.",
+"Игрок A шагает к фишке и ловит мяч на уровне лба.",
+"Игрок A возвращается на место и бросает мяч обратно."
+],
+"rotation": "После 6 ловлей A и B меняются ролями.",
+"cue": "Сначала ноги, потом руки.",
+"success": "Ловящий стоит неподвижно под мячом до его прилёта в 4 из 6 бросков.",
+"errors": [
+"Тянутся руками, а ноги стоят на месте.",
+"Слишком низкий или быстрый бросок."
+],
+"easier": "Поставить фишку ближе (1 м).",
+"harder": "Бросать в любую сторону, не предупреждая."
+}
+},
+"sources": "Original NEXT TOUCH draft written for this app; not copied from a third-party source.",
+"rights": "NEXT TOUCH original draft — internal use"
+},
+{
+"key": "pair-toss-pass-catch",
+"domain": "court",
+"attributes": {
+"level": "intro",
+"space": "half_court",
+"grouping": "pairs",
+"minStaff": 1,
+"groupMin": 2,
+"groupMax": 30,
+"minutes": 10,
+"equipmentTags": [
+"ball"
+],
+"pattern": null
+},
+"diagram": {
+"court": "half",
+"items": [
+{
+"role": "player",
+"label": "A",
+"x": 40,
+"y": 75
+},
+{
+"role": "player",
+"label": "B",
+"x": 40,
+"y": 35
+},
+{
+"role": "ball",
+"label": "",
+"x": 40,
+"y": 37
+}
+],
+"arrows": [
+{
+"kind": "toss",
+"step": 1,
+"from": [
+40,
+37
+],
+"to": [
+40,
+72
+]
+},
+{
+"kind": "pass",
+"step": 2,
+"from": [
+40,
+75
+],
+"to": [
+40,
+38
+]
+}
+]
+},
+"texts": {
+"en": {
+"title": "Toss, pass, catch",
+"objective": "Make a first forearm pass that a partner can catch.",
+"readiness": "After Move and catch; player can hold a ready position.",
+"equipment": "1 ball per pair",
+"setup": "Partners stand 4–5 m apart. Forearm pass: join hands, straight arms, ball hits the flat inside of the forearms.",
+"steps": [
+"B tosses an easy, high ball to A.",
+"A makes a forearm pass back to B.",
+"B catches the ball above the head and tosses again."
+],
+"rotation": "Swap after 8 passes.",
+"cue": "Platform still, legs push.",
+"success": "8 of 10 passes reach B high enough to catch without stepping more than one step.",
+"errors": [
+"Swinging the arms up hard.",
+"Ball hits the hands or wrists."
+],
+"easier": "A catches first, then drops the ball onto the forearms.",
+"harder": "B tosses one step to the side."
+},
+"he": {
+"title": "זריקה, אמה, תפיסה",
+"objective": "לבצע מסירת אמות ראשונה שהשותף יכול לתפוס.",
+"readiness": "אחרי ״לזוז ולתפוס״; השחקן יכול לעמוד בעמידת מוכנות.",
+"equipment": "כדור אחד לכל זוג",
+"setup": "השותפים עומדים במרחק 4–5 מטר. מסירת אמות: מחברים ידיים, זרועות ישרות, הכדור פוגע בצד הפנימי השטוח של האמות.",
+"steps": [
+"ב׳ זורק כדור קל וגבוה לא׳.",
+"א׳ מוסר באמות בחזרה לב׳.",
+"ב׳ תופס את הכדור מעל הראש וזורק שוב."
+],
+"rotation": "מתחלפים אחרי 8 מסירות.",
+"cue": "משטח יציב, הרגליים דוחפות.",
+"success": "8 מתוך 10 מסירות מגיעות לב׳ גבוה מספיק כדי לתפוס בלי לזוז יותר מצעד אחד.",
+"errors": [
+"מניפים את הזרועות חזק כלפי מעלה.",
+"הכדור פוגע בידיים או בפרקי הידיים."
+],
+"easier": "א׳ קודם תופס ואז מפיל את הכדור על האמות.",
+"harder": "ב׳ זורק צעד אחד הצידה."
+},
+"ru": {
+"title": "Бросок, приём, ловля",
+"objective": "Сделать первый приём снизу, который партнёр может поймать.",
+"readiness": "После «Сместись и поймай»; игрок умеет держать стойку готовности.",
+"equipment": "1 мяч на пару",
+"setup": "Партнёры стоят в 4–5 м. Приём снизу: руки соединены, прямые, мяч попадает на плоскую внутреннюю сторону предплечий.",
+"steps": [
+"B подбрасывает лёгкий высокий мяч игроку A.",
+"A принимает мяч снизу обратно B.",
+"B ловит мяч над головой и снова бросает."
+],
+"rotation": "Смена после 8 приёмов.",
+"cue": "Руки неподвижны, работают ноги.",
+"success": "8 из 10 приёмов долетают до B достаточно высоко, чтобы поймать, сделав не больше одного шага.",
+"errors": [
+"Сильный мах руками вверх.",
+"Мяч попадает в кисти или запястья."
+],
+"easier": "A сначала ловит, затем роняет мяч на предплечья.",
+"harder": "B бросает на шаг в сторону."
+}
+},
+"sources": "Original NEXT TOUCH draft written for this app; not copied from a third-party source.",
+"rights": "NEXT TOUCH original draft — internal use"
+},
+{
+"key": "directed-three-person-reception",
+"domain": "court",
+"attributes": {
+"level": "basic",
+"space": "half_court",
+"grouping": "triads",
+"minStaff": 1,
+"groupMin": 3,
+"groupMax": 30,
+"minutes": 12,
+"equipmentTags": [
+"ball",
+"targets"
+],
+"pattern": null
+},
+"diagram": {
+"court": "half",
+"items": [
+{
+"role": "player",
+"label": "A",
+"x": 50,
+"y": 80
+},
+{
+"role": "player",
+"label": "B",
+"x": 50,
+"y": 20
+},
+{
+"role": "player",
+"label": "C",
+"x": 75,
+"y": 45
+},
+{
+"role": "target",
+"label": "",
+"x": 75,
+"y": 40
+},
+{
+"role": "ball",
+"label": "",
+"x": 50,
+"y": 22
+}
+],
+"arrows": [
+{
+"kind": "toss",
+"step": 1,
+"from": [
+50,
+22
+],
+"to": [
+50,
+77
+]
+},
+{
+"kind": "pass",
+"step": 2,
+"from": [
+50,
+80
+],
+"to": [
+73,
+45
+]
+},
+{
+"kind": "pass",
+"step": 3,
+"from": [
+75,
+45
+],
+"to": [
+52,
+22
+]
+}
+]
+},
+"texts": {
+"en": {
+"title": "Directed three-person reception",
+"objective": "Pass a tossed ball to a chosen spot instead of straight back.",
+"readiness": "Player passes 7 of 10 straight back in Toss, pass, catch.",
+"equipment": "1 ball and 1 target marker per three players",
+"setup": "A receives in the back, B tosses from the net side, C stands next to the target to the right front.",
+"steps": [
+"B tosses to A.",
+"A turns the platform toward C and passes.",
+"C catches or passes the ball back to B."
+],
+"rotation": "A → C → B → A after every 6 balls.",
+"cue": "Point your forearms to the target.",
+"success": "5 of 6 passes land within 1 m of the target.",
+"errors": [
+"Turning the arms but not the shoulders.",
+"Passing before the feet are set."
+],
+"easier": "Move the target in front of A.",
+"harder": "B tosses short or long at random."
+},
+"he": {
+"title": "קבלה מכוונת בשלישייה",
+"objective": "למסור כדור שנזרק אל נקודה נבחרת ולא ישר אחורה.",
+"readiness": "השחקן מוסר 7 מתוך 10 ישר אחורה בתרגיל ״זריקה, אמה, תפיסה״.",
+"equipment": "כדור אחד וסימון מטרה אחד לכל שלישייה",
+"setup": "א׳ מקבל מאחור, ב׳ זורק מצד הרשת, ג׳ עומד ליד המטרה מקדימה מימין.",
+"steps": [
+"ב׳ זורק לא׳.",
+"א׳ מסובב את משטח האמות לכיוון ג׳ ומוסר.",
+"ג׳ תופס או מוסר את הכדור בחזרה לב׳."
+],
+"rotation": "א׳ → ג׳ → ב׳ → א׳ אחרי כל 6 כדורים.",
+"cue": "כוונו את האמות למטרה.",
+"success": "5 מתוך 6 מסירות נוחתות במרחק של עד מטר מהמטרה.",
+"errors": [
+"מסובבים את הזרועות אבל לא את הכתפיים.",
+"מוסרים לפני שהרגליים יציבות."
+],
+"easier": "להזיז את המטרה אל מול א׳.",
+"harder": "ב׳ זורק קצר או ארוך באופן אקראי."
+},
+"ru": {
+"title": "Направленный приём втроём",
+"objective": "Направить брошенный мяч в выбранную точку, а не прямо назад.",
+"readiness": "Игрок принимает 7 из 10 прямо назад в упражнении «Бросок, приём, ловля».",
+"equipment": "1 мяч и 1 метка-цель на тройку",
+"setup": "A принимает сзади, B бросает от сетки, C стоит у цели спереди справа.",
+"steps": [
+"B бросает A.",
+"A разворачивает руки к C и принимает.",
+"C ловит или передаёт мяч обратно B."
+],
+"rotation": "A → C → B → A после каждых 6 мячей.",
+"cue": "Направь предплечья на цель.",
+"success": "5 из 6 приёмов приземляются не дальше 1 м от цели.",
+"errors": [
+"Поворачивают руки, но не плечи.",
+"Принимают до того, как встали ноги."
+],
+"easier": "Переставить цель прямо перед A.",
+"harder": "B бросает то коротко, то длинно."
+}
+},
+"sources": "Original NEXT TOUCH draft written for this app; not copied from a third-party source.",
+"rights": "NEXT TOUCH original draft — internal use"
+},
+{
+"key": "overhead-partner-pass",
+"domain": "court",
+"attributes": {
+"level": "basic",
+"space": "half_court",
+"grouping": "pairs",
+"minStaff": 1,
+"groupMin": 2,
+"groupMax": 30,
+"minutes": 10,
+"equipmentTags": [
+"ball"
+],
+"pattern": null
+},
+"diagram": {
+"court": "half",
+"items": [
+{
+"role": "player",
+"label": "A",
+"x": 40,
+"y": 70
+},
+{
+"role": "player",
+"label": "B",
+"x": 40,
+"y": 35
+},
+{
+"role": "ball",
+"label": "",
+"x": 40,
+"y": 37
+}
+],
+"arrows": [
+{
+"kind": "toss",
+"step": 1,
+"from": [
+40,
+37
+],
+"to": [
+40,
+67
+]
+},
+{
+"kind": "pass",
+"step": 2,
+"from": [
+40,
+70
+],
+"to": [
+40,
+38
+]
+}
+]
+},
+"texts": {
+"en": {
+"title": "Overhead partner pass",
+"objective": "Push a high ball back with the fingers above the forehead.",
+"readiness": "Player can catch a high ball above the forehead with both hands.",
+"equipment": "1 ball per pair",
+"setup": "Partners stand 3–4 m apart. Hands form a window above the forehead with thumbs and index fingers.",
+"steps": [
+"B tosses high to A.",
+"A catches the ball in the window for one second, then pushes it back with the legs and arms.",
+"When this is easy, A pushes without catching."
+],
+"rotation": "Swap after 10 balls.",
+"cue": "Window above the eyes, push up.",
+"success": "8 of 10 passes go higher than the passer’s reach and reach the partner.",
+"errors": [
+"Ball drops to the chest before pushing.",
+"Flat, fast push with no height."
+],
+"easier": "Keep the short catch before each push.",
+"harder": "Two passes in a row: one to yourself, one to the partner."
+},
+"he": {
+"title": "מסירה עילית בזוגות",
+"objective": "להחזיר כדור גבוה באצבעות מעל המצח.",
+"readiness": "השחקן יכול לתפוס בשתי ידיים כדור גבוה מעל המצח.",
+"equipment": "כדור אחד לכל זוג",
+"setup": "השותפים עומדים במרחק 3–4 מטר. הידיים יוצרות ״חלון״ מעל המצח עם האגודלים והאצבעות המורות.",
+"steps": [
+"ב׳ זורק גבוה לא׳.",
+"א׳ תופס את הכדור בחלון לשנייה אחת ואז דוחף אותו בחזרה בעזרת הרגליים והזרועות.",
+"כשזה קל, א׳ דוחף בלי לתפוס."
+],
+"rotation": "מתחלפים אחרי 10 כדורים.",
+"cue": "חלון מעל העיניים, דוחפים למעלה.",
+"success": "8 מתוך 10 מסירות עולות גבוה מטווח הידיים של המוסר ומגיעות לשותף.",
+"errors": [
+"הכדור יורד לחזה לפני הדחיפה.",
+"דחיפה שטוחה ומהירה בלי גובה."
+],
+"easier": "להשאיר תפיסה קצרה לפני כל דחיפה.",
+"harder": "שתי מסירות ברצף: אחת לעצמך ואחת לשותף."
+},
+"ru": {
+"title": "Верхняя передача в парах",
+"objective": "Отправить высокий мяч обратно пальцами над лбом.",
+"readiness": "Игрок может поймать высокий мяч над лбом двумя руками.",
+"equipment": "1 мяч на пару",
+"setup": "Партнёры стоят в 3–4 м. Руки образуют «окошко» над лбом из больших и указательных пальцев.",
+"steps": [
+"B бросает высоко игроку A.",
+"A ловит мяч в окошко на секунду, затем выталкивает его ногами и руками обратно.",
+"Когда это легко, A передаёт без ловли."
+],
+"rotation": "Смена после 10 мячей.",
+"cue": "Окошко над глазами, толкай вверх.",
+"success": "8 из 10 передач поднимаются выше вытянутых рук и долетают до партнёра.",
+"errors": [
+"Мяч опускается к груди перед толчком.",
+"Плоский быстрый толчок без высоты."
+],
+"easier": "Оставить короткую ловлю перед каждой передачей.",
+"harder": "Две передачи подряд: себе и партнёру."
+}
+},
+"sources": "Original NEXT TOUCH draft written for this app; not copied from a third-party source.",
+"rights": "NEXT TOUCH original draft — internal use"
+},
+{
+"key": "controlled-short-serve",
+"domain": "court",
+"attributes": {
+"level": "basic",
+"space": "full_court",
+"grouping": "pairs",
+"minStaff": 1,
+"groupMin": 2,
+"groupMax": 30,
+"minutes": 10,
+"equipmentTags": [
+"ball",
+"net",
+"targets"
+],
+"pattern": null
+},
+"diagram": {
+"court": "full",
+"items": [
+{
+"role": "player",
+"label": "A",
+"x": 50,
+"y": 62
+},
+{
+"role": "player",
+"label": "B",
+"x": 50,
+"y": 30
+},
+{
+"role": "target",
+"label": "",
+"x": 50,
+"y": 35
+},
+{
+"role": "ball",
+"label": "",
+"x": 50,
+"y": 60
+}
+],
+"arrows": [
+{
+"kind": "pass",
+"step": 1,
+"from": [
+50,
+62
+],
+"to": [
+50,
+36
+]
+},
+{
+"kind": "move",
+"step": 2,
+"from": [
+50,
+30
+],
+"to": [
+50,
+35
+]
+},
+{
+"kind": "toss",
+"step": 3,
+"from": [
+50,
+35
+],
+"to": [
+50,
+58
+]
+}
+]
+},
+"texts": {
+"en": {
+"title": "Controlled short serve",
+"objective": "Get an underhand serve over the net from a short distance.",
+"readiness": "Player can swing one arm forward while standing balanced.",
+"equipment": "1 ball per pair, net, 1 target marker",
+"setup": "A stands 3 m from the net; B stands on the other side beside a target in the middle.",
+"steps": [
+"A holds the ball low in front of the hitting hip.",
+"A swings the open hand forward and hits the ball under its centre.",
+"B catches the serve near the target and rolls or tosses it back."
+],
+"rotation": "Swap after 6 serves; step back 1 m after 4 good serves.",
+"cue": "Hold low, swing through.",
+"success": "5 of 6 serves cross the net and land in the court.",
+"errors": [
+"Tossing the ball up before hitting.",
+"Hitting with a fist and leaning back."
+],
+"easier": "Start 2 m from the net or use a lower net.",
+"harder": "Serve to the left or right target on call."
+},
+"he": {
+"title": "הגשה קצרה מבוקרת",
+"objective": "להעביר הגשה מלמטה מעל הרשת ממרחק קצר.",
+"readiness": "השחקן מסוגל להניף זרוע אחת קדימה תוך שמירה על שיווי משקל.",
+"equipment": "כדור אחד לכל זוג, רשת, סימון מטרה אחד",
+"setup": "א׳ עומד 3 מטר מהרשת; ב׳ עומד בצד השני ליד מטרה באמצע.",
+"steps": [
+"א׳ מחזיק את הכדור נמוך מול הירך של היד המכה.",
+"א׳ מניף קדימה כף יד פתוחה ופוגע בחלק התחתון של הכדור.",
+"ב׳ תופס את ההגשה ליד המטרה ומגלגל או זורק אותה בחזרה."
+],
+"rotation": "מתחלפים אחרי 6 הגשות; מתרחקים מטר אחרי 4 הגשות טובות.",
+"cue": "מחזיקים נמוך, מניפים עד הסוף.",
+"success": "5 מתוך 6 הגשות עוברות את הרשת ונוחתות במגרש.",
+"errors": [
+"זורקים את הכדור למעלה לפני המכה.",
+"מכים באגרוף ונשענים אחורה."
+],
+"easier": "להתחיל 2 מטר מהרשת או להנמיך את הרשת.",
+"harder": "להגיש למטרה שמאלית או ימנית לפי קריאה."
+},
+"ru": {
+"title": "Контролируемая короткая подача",
+"objective": "Перевести нижнюю подачу через сетку с короткой дистанции.",
+"readiness": "Игрок может сделать мах рукой вперёд, сохраняя равновесие.",
+"equipment": "1 мяч на пару, сетка, 1 метка-цель",
+"setup": "A стоит в 3 м от сетки; B на другой стороне у цели в центре.",
+"steps": [
+"A держит мяч низко перед бедром бьющей руки.",
+"A делает мах открытой ладонью вперёд и бьёт мяч снизу по центру.",
+"B ловит подачу у цели и катит или бросает мяч обратно."
+],
+"rotation": "Смена после 6 подач; после 4 удачных отойти на 1 м.",
+"cue": "Держи низко, маши до конца.",
+"success": "5 из 6 подач перелетают сетку и попадают в площадку.",
+"errors": [
+"Подбрасывают мяч перед ударом.",
+"Бьют кулаком и отклоняются назад."
+],
+"easier": "Начать в 2 м от сетки или опустить сетку.",
+"harder": "Подавать в левую или правую цель по команде."
+}
+},
+"sources": "Original NEXT TOUCH draft written for this app; not copied from a third-party source.",
+"rights": "NEXT TOUCH original draft — internal use"
+},
+{
+"key": "calling-mine",
+"domain": "court",
+"attributes": {
+"level": "basic",
+"space": "half_court",
+"grouping": "triads",
+"minStaff": 1,
+"groupMin": 3,
+"groupMax": 30,
+"minutes": 8,
+"equipmentTags": [
+"ball"
+],
+"pattern": null
+},
+"diagram": {
+"court": "half",
+"items": [
+{
+"role": "player",
+"label": "A",
+"x": 35,
+"y": 75
+},
+{
+"role": "player",
+"label": "B",
+"x": 65,
+"y": 75
+},
+{
+"role": "coach",
+"label": "",
+"x": 50,
+"y": 15
+},
+{
+"role": "ball",
+"label": "",
+"x": 50,
+"y": 17
+}
+],
+"arrows": [
+{
+"kind": "toss",
+"step": 1,
+"from": [
+50,
+17
+],
+"to": [
+50,
+72
+]
+},
+{
+"kind": "move",
+"step": 2,
+"from": [
+35,
+75
+],
+"to": [
+48,
+73
+]
+},
+{
+"kind": "pass",
+"step": 3,
+"from": [
+48,
+73
+],
+"to": [
+50,
+20
+]
+}
+]
+},
+"texts": {
+"en": {
+"title": "Calling “mine”",
+"objective": "Decide out loud who takes a ball between two players.",
+"readiness": "Player can make a forearm or overhead pass to a tosser.",
+"equipment": "1 ball per group",
+"setup": "Two receivers stand side by side 3 m apart; the coach or a third player tosses from the net side.",
+"steps": [
+"The tosser sends a ball between the receivers.",
+"One receiver calls “mine” early and loudly, then passes.",
+"The other receiver says “yours” and steps back to open space."
+],
+"rotation": "Receivers swap sides after 6 balls; a player becomes tosser after 12.",
+"cue": "Call early, then move.",
+"success": "Every ball has exactly one clear call before it crosses the midpoint.",
+"errors": [
+"Both players stop and watch.",
+"Calling after touching the ball."
+],
+"easier": "Tosser points to a player before tossing; that player still calls.",
+"harder": "Toss faster and lower so calls must be quicker."
+},
+"he": {
+"title": "לקרוא ״שלי״",
+"objective": "להחליט בקול מי לוקח כדור שנופל בין שני שחקנים.",
+"readiness": "השחקן יכול למסור באמות או מסירה עילית לזורק.",
+"equipment": "כדור אחד לכל קבוצה",
+"setup": "שני מקבלים עומדים זה לצד זה במרחק 3 מטר; המאמן או שחקן שלישי זורק מצד הרשת.",
+"steps": [
+"הזורק שולח כדור בין המקבלים.",
+"אחד המקבלים קורא ״שלי״ מוקדם ובקול, ואז מוסר.",
+"המקבל השני אומר ״שלך״ ופונה לאחור למקום פנוי."
+],
+"rotation": "המקבלים מחליפים צדדים אחרי 6 כדורים; שחקן הופך לזורק אחרי 12.",
+"cue": "קוראים מוקדם, ואז זזים.",
+"success": "לכל כדור יש קריאה אחת ברורה לפני שהוא חוצה את האמצע.",
+"errors": [
+"שני השחקנים נעצרים ומסתכלים.",
+"קוראים אחרי שכבר נגעו בכדור."
+],
+"easier": "הזורק מצביע על שחקן לפני הזריקה; השחקן עדיין קורא.",
+"harder": "לזרוק מהר ונמוך יותר כך שהקריאה חייבת להיות מהירה."
+},
+"ru": {
+"title": "Крик «мой»",
+"objective": "Вслух решить, кто берёт мяч между двумя игроками.",
+"readiness": "Игрок может принять снизу или передать сверху бросающему.",
+"equipment": "1 мяч на группу",
+"setup": "Двое принимающих стоят рядом в 3 м друг от друга; тренер или третий игрок бросает со стороны сетки.",
+"steps": [
+"Бросающий отправляет мяч между принимающими.",
+"Один из принимающих рано и громко кричит «мой» и принимает.",
+"Второй говорит «твой» и отходит в свободное место."
+],
+"rotation": "Принимающие меняются сторонами после 6 мячей; после 12 один становится бросающим.",
+"cue": "Кричи рано, потом двигайся.",
+"success": "У каждого мяча есть ровно один чёткий крик до середины полёта.",
+"errors": [
+"Оба игрока останавливаются и смотрят.",
+"Кричат уже после касания мяча."
+],
+"easier": "Бросающий заранее показывает на игрока; тот всё равно кричит.",
+"harder": "Бросать быстрее и ниже, чтобы кричать раньше."
+}
+},
+"sources": "Original NEXT TOUCH draft written for this app; not copied from a third-party source.",
+"rights": "NEXT TOUCH original draft — internal use"
+},
+{
+"key": "cooperative-over-net",
+"domain": "court",
+"attributes": {
+"level": "basic",
+"space": "full_court",
+"grouping": "small_teams",
+"minStaff": 1,
+"groupMin": 4,
+"groupMax": 30,
+"minutes": 12,
+"equipmentTags": [
+"ball",
+"net"
+],
+"pattern": null
+},
+"diagram": {
+"court": "full",
+"items": [
+{
+"role": "player",
+"label": "A",
+"x": 35,
+"y": 80
+},
+{
+"role": "player",
+"label": "B",
+"x": 65,
+"y": 70
+},
+{
+"role": "player",
+"label": "C",
+"x": 40,
+"y": 25
+},
+{
+"role": "player",
+"label": "D",
+"x": 60,
+"y": 15
+},
+{
+"role": "ball",
+"label": "",
+"x": 35,
+"y": 78
+}
+],
+"arrows": [
+{
+"kind": "pass",
+"step": 1,
+"from": [
+35,
+80
+],
+"to": [
+63,
+70
+]
+},
+{
+"kind": "pass",
+"step": 2,
+"from": [
+65,
+70
+],
+"to": [
+42,
+27
+]
+},
+{
+"kind": "pass",
+"step": 3,
+"from": [
+40,
+25
+],
+"to": [
+58,
+16
+]
+},
+{
+"kind": "pass",
+"step": 4,
+"from": [
+60,
+15
+],
+"to": [
+36,
+78
+]
+}
+]
+},
+"texts": {
+"en": {
+"title": "Cooperative over-net sequence",
+"objective": "Keep the ball going across the net together, using up to three touches.",
+"readiness": "Player can pass to a partner 3–4 m away.",
+"equipment": "1 ball, net",
+"setup": "Two or three players on each side. A catch counts as one touch for beginners.",
+"steps": [
+"A side starts with an easy toss over the net.",
+"The other side uses one to three touches and sends the ball back over.",
+"Count how many times the ball crosses the net without touching the floor."
+],
+"rotation": "After each rally, the player who sent it over moves one place to the right.",
+"cue": "Help the next touch.",
+"success": "Group beats its own best rally count three times.",
+"errors": [
+"Sending the first touch straight over the net.",
+"Hitting hard to “win” the point."
+],
+"easier": "Allow one catch per side.",
+"harder": "Require exactly three touches per side."
+},
+"he": {
+"title": "רצף שיתופי מעל הרשת",
+"objective": "להמשיך יחד להעביר את הכדור מעל הרשת, עם עד שלוש נגיעות.",
+"readiness": "השחקן יכול למסור לשותף במרחק 3–4 מטר.",
+"equipment": "כדור אחד, רשת",
+"setup": "שניים או שלושה שחקנים בכל צד. למתחילים, תפיסה נחשבת לנגיעה אחת.",
+"steps": [
+"צד אחד מתחיל בזריקה קלה מעל הרשת.",
+"הצד השני משתמש בנגיעה אחת עד שלוש ומחזיר את הכדור מעל הרשת.",
+"סופרים כמה פעמים הכדור חוצה את הרשת בלי לגעת ברצפה."
+],
+"rotation": "אחרי כל רצף, מי שהעביר את הכדור עובר מקום אחד ימינה.",
+"cue": "עוזרים לנגיעה הבאה.",
+"success": "הקבוצה עוקפת את שיא הרצף שלה שלוש פעמים.",
+"errors": [
+"מעבירים את הנגיעה הראשונה ישר מעל הרשת.",
+"מכים חזק כדי ״לנצח״ בנקודה."
+],
+"easier": "לאפשר תפיסה אחת בכל צד.",
+"harder": "לחייב בדיוק שלוש נגיעות בכל צד."
+},
+"ru": {
+"title": "Совместная игра через сетку",
+"objective": "Вместе держать мяч в игре через сетку, используя до трёх касаний.",
+"readiness": "Игрок может передать партнёру на 3–4 м.",
+"equipment": "1 мяч, сетка",
+"setup": "По два-три игрока на каждой стороне. Для новичков ловля считается одним касанием.",
+"steps": [
+"Одна сторона начинает лёгким броском через сетку.",
+"Другая сторона делает от одного до трёх касаний и отправляет мяч обратно.",
+"Считайте, сколько раз мяч перелетит сетку, не коснувшись пола."
+],
+"rotation": "После каждого розыгрыша игрок, отправивший мяч, сдвигается на одно место вправо.",
+"cue": "Помоги следующему касанию.",
+"success": "Группа трижды превышает свой лучший счёт.",
+"errors": [
+"Первым касанием сразу отправляют мяч через сетку.",
+"Сильно бьют, чтобы «выиграть» очко."
+],
+"easier": "Разрешить одну ловлю на сторону.",
+"harder": "Требовать ровно три касания на сторону."
+}
+},
+"sources": "Original NEXT TOUCH draft written for this app; not copied from a third-party source.",
+"rights": "NEXT TOUCH original draft — internal use"
+},
+{
+"key": "adapted-3v3",
+"domain": "court",
+"attributes": {
+"level": "developing",
+"space": "full_court",
+"grouping": "small_teams",
+"minStaff": 1,
+"groupMin": 6,
+"groupMax": 30,
+"minutes": 15,
+"equipmentTags": [
+"ball",
+"net",
+"cones"
+],
+"pattern": null
+},
+"diagram": {
+"court": "full",
+"items": [
+{
+"role": "player",
+"label": "A",
+"x": 30,
+"y": 80
+},
+{
+"role": "player",
+"label": "B",
+"x": 70,
+"y": 80
+},
+{
+"role": "player",
+"label": "C",
+"x": 50,
+"y": 62
+},
+{
+"role": "player",
+"label": "D",
+"x": 30,
+"y": 20
+},
+{
+"role": "player",
+"label": "E",
+"x": 70,
+"y": 20
+},
+{
+"role": "player",
+"label": "F",
+"x": 50,
+"y": 38
+},
+{
+"role": "ball",
+"label": "",
+"x": 30,
+"y": 78
+}
+],
+"arrows": [
+{
+"kind": "toss",
+"step": 1,
+"from": [
+30,
+80
+],
+"to": [
+50,
+40
+]
+},
+{
+"kind": "pass",
+"step": 2,
+"from": [
+50,
+38
+],
+"to": [
+30,
+22
+]
+},
+{
+"kind": "pass",
+"step": 3,
+"from": [
+30,
+20
+],
+"to": [
+50,
+60
+]
+}
+]
+},
+"texts": {
+"en": {
+"title": "Adapted 3 v 3",
+"objective": "Play a small game where long rallies and good choices are rewarded.",
+"readiness": "Group can do Cooperative over-net sequence for 5+ crossings.",
+"equipment": "1 ball, net, cones to shorten the court",
+"setup": "Shorten the court with cones to about 6 × 6 m per side. Three players per side; extra players wait at the side and enter each rally.",
+"steps": [
+"Start each rally with an easy toss from the back.",
+"Teams must use at least two touches before sending the ball over.",
+"A rally with three touches on both sides scores a bonus point."
+],
+"rotation": "The scoring team rotates one place; waiting players enter at the back position.",
+"cue": "Two touches, then send.",
+"success": "At least half of the rallies contain two or more touches on each side.",
+"errors": [
+"One player takes every ball.",
+"Players stand behind each other."
+],
+"easier": "Start with a catch-and-throw first touch.",
+"harder": "Allow overhand serve start from the shortened line."
+},
+"he": {
+"title": "3 נגד 3 מותאם",
+"objective": "לשחק משחק קטן שמתגמל רצפים ארוכים ובחירות טובות.",
+"readiness": "הקבוצה מצליחה ב״רצף שיתופי מעל הרשת״ ל־5 מעברים ומעלה.",
+"equipment": "כדור אחד, רשת, קונוסים לקיצור המגרש",
+"setup": "מקצרים את המגרש עם קונוסים לכ־6 × 6 מטר לכל צד. שלושה שחקנים בכל צד; שחקנים נוספים מחכים בצד ונכנסים בכל רצף.",
+"steps": [
+"כל רצף מתחיל בזריקה קלה מאחור.",
+"כל קבוצה חייבת לפחות שתי נגיעות לפני שהיא מעבירה את הכדור.",
+"רצף עם שלוש נגיעות בשני הצדדים מקבל נקודת בונוס."
+],
+"rotation": "הקבוצה שזוכה בנקודה מסתובבת מקום אחד; השחקנים הממתינים נכנסים לעמדה האחורית.",
+"cue": "שתי נגיעות, ואז מעבירים.",
+"success": "לפחות מחצית מהרצפים כוללים שתי נגיעות ומעלה בכל צד.",
+"errors": [
+"שחקן אחד לוקח כל כדור.",
+"שחקנים עומדים אחד מאחורי השני."
+],
+"easier": "להתחיל עם נגיעה ראשונה של תפיסה וזריקה.",
+"harder": "לאפשר פתיחה בהגשה עילית מהקו המקוצר."
+},
+"ru": {
+"title": "Адаптированная игра 3 на 3",
+"objective": "Играть в небольшую игру, где поощряются длинные розыгрыши и хорошие решения.",
+"readiness": "Группа выполняет «Совместную игру через сетку» на 5+ перелётов.",
+"equipment": "1 мяч, сетка, фишки для уменьшения площадки",
+"setup": "Уменьшите площадку фишками примерно до 6 × 6 м на сторону. По три игрока; лишние ждут сбоку и входят в каждый розыгрыш.",
+"steps": [
+"Каждый розыгрыш начинается лёгким броском сзади.",
+"Команда должна сделать минимум два касания, прежде чем перевести мяч.",
+"Розыгрыш с тремя касаниями на обеих сторонах даёт бонусное очко."
+],
+"rotation": "Выигравшая очко команда переходит на одно место; ожидающие входят на заднюю позицию.",
+"cue": "Два касания, потом перевод.",
+"success": "Не меньше половины розыгрышей содержат два и более касания на каждой стороне.",
+"errors": [
+"Один игрок берёт все мячи.",
+"Игроки стоят друг за другом."
+],
+"easier": "Начинать с первого касания «поймал-бросил».",
+"harder": "Разрешить верхнюю подачу с укороченной линии."
+}
+},
+"sources": "Original NEXT TOUCH draft written for this app; not copied from a third-party source.",
+"rights": "NEXT TOUCH original draft — internal use"
+},
+{
+"key": "open-target-placement",
+"domain": "court",
+"attributes": {
+"level": "developing",
+"space": "full_court",
+"grouping": "pairs",
+"minStaff": 1,
+"groupMin": 2,
+"groupMax": 30,
+"minutes": 10,
+"equipmentTags": [
+"ball",
+"net",
+"targets"
+],
+"pattern": null
+},
+"diagram": {
+"court": "full",
+"items": [
+{
+"role": "player",
+"label": "A",
+"x": 50,
+"y": 70
+},
+{
+"role": "player",
+"label": "B",
+"x": 50,
+"y": 55
+},
+{
+"role": "target",
+"label": "",
+"x": 25,
+"y": 15
+},
+{
+"role": "target",
+"label": "",
+"x": 75,
+"y": 15
+},
+{
+"role": "target",
+"label": "",
+"x": 50,
+"y": 30
+},
+{
+"role": "ball",
+"label": "",
+"x": 50,
+"y": 57
+}
+],
+"arrows": [
+{
+"kind": "toss",
+"step": 1,
+"from": [
+50,
+57
+],
+"to": [
+50,
+68
+]
+},
+{
+"kind": "pass",
+"step": 2,
+"from": [
+50,
+70
+],
+"to": [
+26,
+17
+]
+}
+]
+},
+"texts": {
+"en": {
+"title": "Open-target placement",
+"objective": "Look at the other court and send the ball to an empty spot.",
+"readiness": "Player can send an overhead or forearm pass over the net 5 of 6 times.",
+"equipment": "1 ball per pair, net, 3 target markers",
+"setup": "Place three targets on the far court. A stands 2 m from the net; B tosses from beside A.",
+"steps": [
+"Before each toss, B names nothing; A looks across the net.",
+"B tosses high to A.",
+"A sends the ball to the target that feels most open and says its colour."
+],
+"rotation": "Swap after 6 balls; move one target each round.",
+"cue": "Look, choose, send.",
+"success": "4 of 6 balls land within 1.5 m of the chosen target.",
+"errors": [
+"Choosing after the ball is already touched.",
+"Always sending to the same target."
+],
+"easier": "Use one large target zone.",
+"harder": "A third player stands on the far side and covers one target."
+},
+"he": {
+"title": "שליחה למקום פנוי",
+"objective": "להסתכל על המגרש השני ולשלוח את הכדור למקום ריק.",
+"readiness": "השחקן מעביר מסירה עילית או אמות מעל הרשת 5 מתוך 6 פעמים.",
+"equipment": "כדור אחד לכל זוג, רשת, 3 סימוני מטרה",
+"setup": "מניחים שלוש מטרות במגרש הרחוק. א׳ עומד 2 מטר מהרשת; ב׳ זורק מצידו של א׳.",
+"steps": [
+"לפני כל זריקה ב׳ לא אומר כלום; א׳ מסתכל מעבר לרשת.",
+"ב׳ זורק גבוה לא׳.",
+"א׳ שולח את הכדור למטרה שנראית הכי פנויה ואומר את הצבע שלה."
+],
+"rotation": "מתחלפים אחרי 6 כדורים; מזיזים מטרה אחת בכל סבב.",
+"cue": "מסתכלים, בוחרים, שולחים.",
+"success": "4 מתוך 6 כדורים נוחתים במרחק של עד מטר וחצי מהמטרה שנבחרה.",
+"errors": [
+"בוחרים אחרי שכבר נגעו בכדור.",
+"שולחים תמיד לאותה מטרה."
+],
+"easier": "להשתמש באזור מטרה אחד גדול.",
+"harder": "שחקן שלישי עומד בצד הרחוק ומכסה מטרה אחת."
+},
+"ru": {
+"title": "Перевод в свободную зону",
+"objective": "Посмотреть на чужую площадку и отправить мяч в свободное место.",
+"readiness": "Игрок переводит мяч через сетку сверху или снизу 5 из 6 раз.",
+"equipment": "1 мяч на пару, сетка, 3 метки-цели",
+"setup": "Разложите три цели на дальней площадке. A стоит в 2 м от сетки; B бросает рядом с A.",
+"steps": [
+"Перед броском B ничего не говорит; A смотрит через сетку.",
+"B бросает высоко игроку A.",
+"A отправляет мяч в самую свободную цель и называет её цвет."
+],
+"rotation": "Смена после 6 мячей; каждый раунд переставлять одну цель.",
+"cue": "Посмотри, выбери, отправь.",
+"success": "4 из 6 мячей приземляются не дальше 1,5 м от выбранной цели.",
+"errors": [
+"Выбирают уже после касания мяча.",
+"Всегда отправляют в одну и ту же цель."
+],
+"easier": "Использовать одну большую зону-цель.",
+"harder": "Третий игрок на дальней стороне закрывает одну цель."
+}
+},
+"sources": "Original NEXT TOUCH draft written for this app; not copied from a third-party source.",
+"rights": "NEXT TOUCH original draft — internal use"
+},
+{
+"key": "ready-position-recovery",
+"domain": "court",
+"attributes": {
+"level": "intro",
+"space": "half_court",
+"grouping": "individual",
+"minStaff": 1,
+"groupMin": 1,
+"groupMax": 30,
+"minutes": 6,
+"equipmentTags": [
+"cones"
+],
+"pattern": null
+},
+"diagram": {
+"court": "half",
+"items": [
+{
+"role": "player",
+"label": "A",
+"x": 50,
+"y": 70
+},
+{
+"role": "cone",
+"label": "",
+"x": 30,
+"y": 60
+},
+{
+"role": "cone",
+"label": "",
+"x": 70,
+"y": 60
+},
+{
+"role": "coach",
+"label": "",
+"x": 50,
+"y": 20
+}
+],
+"arrows": [
+{
+"kind": "move",
+"step": 1,
+"from": [
+50,
+70
+],
+"to": [
+31,
+61
+]
+},
+{
+"kind": "move",
+"step": 2,
+"from": [
+31,
+61
+],
+"to": [
+50,
+70
+]
+},
+{
+"kind": "move",
+"step": 3,
+"from": [
+50,
+70
+],
+"to": [
+69,
+61
+]
+}
+]
+},
+"texts": {
+"en": {
+"title": "Ready-position recovery",
+"objective": "Return to a balanced ready position after every movement.",
+"readiness": "Any participant who can walk and shuffle sideways.",
+"equipment": "2 cones per player or line",
+"setup": "Each player has a home spot with a cone 2 m to each side. Ready position: feet wider than hips, knees soft, weight on the front of the feet, hands in front.",
+"steps": [
+"The coach points left or right.",
+"The player shuffles to that cone and touches it.",
+"The player shuffles back home and shows the ready position for one second."
+],
+"rotation": "Players work in waves; next wave starts when the first is back home.",
+"cue": "Back home, ready.",
+"success": "Player is stopped and balanced at home before the next signal in 8 of 10 repetitions.",
+"errors": [
+"Standing up straight at home.",
+"Crossing the feet on the way back."
+],
+"easier": "Walk instead of shuffle; cones at 1 m.",
+"harder": "Coach points twice quickly; player must touch both cones."
+},
+"he": {
+"title": "חזרה לעמידת מוכנות",
+"objective": "לחזור לעמידת מוכנות מאוזנת אחרי כל תנועה.",
+"readiness": "כל משתתף שיכול ללכת ולצעוד הצידה.",
+"equipment": "2 קונוסים לכל שחקן או שורה",
+"setup": "לכל שחקן יש נקודת בית וקונוס 2 מטר מכל צד. עמידת מוכנות: רגליים רחבות מהאגן, ברכיים רכות, משקל על קדמת כף הרגל, ידיים לפנים.",
+"steps": [
+"המאמן מצביע שמאלה או ימינה.",
+"השחקן צועד הצידה אל הקונוס ונוגע בו.",
+"השחקן חוזר הצידה הביתה ומראה עמידת מוכנות למשך שנייה."
+],
+"rotation": "השחקנים עובדים בגלים; הגל הבא מתחיל כשהראשון חזר הביתה.",
+"cue": "חזרה הביתה, מוכנים.",
+"success": "השחקן עומד מאוזן בבית לפני האות הבא ב־8 מתוך 10 חזרות.",
+"errors": [
+"נעמדים זקוף בבית.",
+"מצליבים רגליים בדרך חזרה."
+],
+"easier": "ללכת במקום לצעוד הצידה; קונוסים במרחק מטר.",
+"harder": "המאמן מצביע פעמיים מהר; צריך לגעת בשני הקונוסים."
+},
+"ru": {
+"title": "Возврат в стойку готовности",
+"objective": "После каждого движения возвращаться в устойчивую стойку готовности.",
+"readiness": "Любой участник, который может ходить и двигаться приставным шагом.",
+"equipment": "2 фишки на игрока или линию",
+"setup": "У каждого игрока есть «дом» и по фишке в 2 м с каждой стороны. Стойка: ноги шире таза, колени мягкие, вес на передней части стопы, руки впереди.",
+"steps": [
+"Тренер показывает влево или вправо.",
+"Игрок приставным шагом идёт к фишке и касается её.",
+"Игрок возвращается домой и держит стойку одну секунду."
+],
+"rotation": "Игроки работают волнами; следующая волна стартует, когда первая вернулась.",
+"cue": "Вернулся домой — готов.",
+"success": "Игрок стоит устойчиво дома до следующего сигнала в 8 из 10 повторений.",
+"errors": [
+"Выпрямляются дома во весь рост.",
+"Скрещивают ноги на обратном пути."
+],
+"easier": "Идти шагом; фишки в 1 м.",
+"harder": "Тренер показывает дважды подряд; нужно коснуться обеих фишек."
+}
+},
+"sources": "Original NEXT TOUCH draft written for this app; not copied from a third-party source.",
+"rights": "NEXT TOUCH original draft — internal use"
+},
+{
+"key": "target-reception-protocol",
+"domain": "court",
+"attributes": {
+"level": "developing",
+"space": "half_court",
+"grouping": "triads",
+"minStaff": 1,
+"groupMin": 3,
+"groupMax": 30,
+"minutes": 10,
+"equipmentTags": [
+"ball",
+"targets"
+],
+"pattern": null
+},
+"diagram": {
+"court": "half",
+"items": [
+{
+"role": "player",
+"label": "A",
+"x": 50,
+"y": 80
+},
+{
+"role": "player",
+"label": "B",
+"x": 50,
+"y": 10
+},
+{
+"role": "player",
+"label": "C",
+"x": 65,
+"y": 30
+},
+{
+"role": "target",
+"label": "",
+"x": 65,
+"y": 30
+},
+{
+"role": "ball",
+"label": "",
+"x": 50,
+"y": 12
+}
+],
+"arrows": [
+{
+"kind": "toss",
+"step": 1,
+"from": [
+50,
+12
+],
+"to": [
+50,
+77
+]
+},
+{
+"kind": "pass",
+"step": 2,
+"from": [
+50,
+80
+],
+"to": [
+64,
+32
+]
+}
+]
+},
+"texts": {
+"en": {
+"title": "Target-reception check",
+"objective": "Count repeatable reception results under the same conditions each time.",
+"readiness": "Player completes Directed three-person reception 5 of 6.",
+"equipment": "1 ball, 1 target hoop or marker 1 m wide, tape for the toss spot",
+"setup": "Fixed set-up: toss from the net at 6 m distance, target 2 m from net and 2 m right of centre. Write the conditions down before starting.",
+"steps": [
+"B tosses 10 balls in the same height and speed.",
+"A passes each ball toward the target.",
+"C records each ball: in target, playable (within 2 m), or not playable."
+],
+"rotation": "Each player receives one set of 10; then roles rotate.",
+"cue": "Same toss, honest count.",
+"success": "Results are recorded for all 10 balls as successes out of attempts with the date and conditions.",
+"errors": [
+"Changing toss distance during the set.",
+"Counting “almost” as a success."
+],
+"easier": "Use a 2 m target and record it as a different protocol.",
+"harder": "Toss from a serve line; record as a separate protocol."
+},
+"he": {
+"title": "בדיקת קבלה למטרה",
+"objective": "לספור תוצאות קבלה באותם תנאים בכל פעם.",
+"readiness": "השחקן מצליח 5 מתוך 6 ב״קבלה מכוונת בשלישייה״.",
+"equipment": "כדור אחד, חישוק או סימון מטרה ברוחב מטר, סרט לסימון נקודת הזריקה",
+"setup": "מערך קבוע: זריקה מהרשת ממרחק 6 מטר, מטרה 2 מטר מהרשת ו־2 מטר מימין למרכז. רושמים את התנאים לפני ההתחלה.",
+"steps": [
+"ב׳ זורק 10 כדורים באותו גובה ובאותה מהירות.",
+"א׳ מוסר כל כדור לכיוון המטרה.",
+"ג׳ רושם כל כדור: במטרה, ניתן להמשך (עד 2 מטר) או לא ניתן להמשך."
+],
+"rotation": "כל שחקן מקבל סדרה אחת של 10; אחר כך מתחלפים.",
+"cue": "אותה זריקה, ספירה כנה.",
+"success": "התוצאות של כל 10 הכדורים נרשמות כהצלחות מתוך ניסיונות, עם תאריך ותנאים.",
+"errors": [
+"משנים את מרחק הזריקה באמצע הסדרה.",
+"סופרים ״כמעט״ כהצלחה."
+],
+"easier": "להשתמש במטרה של 2 מטר ולרשום כפרוטוקול אחר.",
+"harder": "לזרוק מקו ההגשה; לרשום כפרוטוקול נפרד."
+},
+"ru": {
+"title": "Проверка приёма в цель",
+"objective": "Считать результаты приёма в одинаковых условиях каждый раз.",
+"readiness": "Игрок выполняет «Направленный приём втроём» 5 из 6.",
+"equipment": "1 мяч, обруч или метка шириной 1 м, лента для точки броска",
+"setup": "Постоянная схема: бросок от сетки с 6 м, цель в 2 м от сетки и в 2 м правее центра. Запишите условия перед началом.",
+"steps": [
+"B бросает 10 мячей с одинаковой высотой и скоростью.",
+"A принимает каждый мяч в сторону цели.",
+"C записывает каждый мяч: в цели, удобный (до 2 м) или неудобный."
+],
+"rotation": "Каждый игрок принимает одну серию из 10; затем роли меняются.",
+"cue": "Тот же бросок, честный счёт.",
+"success": "Результаты всех 10 мячей записаны как успехи из попыток с датой и условиями.",
+"errors": [
+"Меняют дистанцию броска во время серии.",
+"Считают «почти» успехом."
+],
+"easier": "Использовать цель 2 м и записать как другой протокол.",
+"harder": "Бросать с линии подачи; записать как отдельный протокол."
+}
+},
+"sources": "Original NEXT TOUCH draft written for this app; not copied from a third-party source.",
+"rights": "NEXT TOUCH original draft — internal use"
+},
+{
+"key": "cooperative-closing-challenge",
+"domain": "court",
+"attributes": {
+"level": "intro",
+"space": "half_court",
+"grouping": "small_teams",
+"minStaff": 1,
+"groupMin": 4,
+"groupMax": 30,
+"minutes": 5,
+"equipmentTags": [
+"ball"
+],
+"pattern": null
+},
+"diagram": {
+"court": "half",
+"items": [
+{
+"role": "player",
+"label": "A",
+"x": 30,
+"y": 60
+},
+{
+"role": "player",
+"label": "B",
+"x": 50,
+"y": 40
+},
+{
+"role": "player",
+"label": "C",
+"x": 70,
+"y": 60
+},
+{
+"role": "player",
+"label": "D",
+"x": 50,
+"y": 80
+},
+{
+"role": "ball",
+"label": "",
+"x": 30,
+"y": 58
+}
+],
+"arrows": [
+{
+"kind": "pass",
+"step": 1,
+"from": [
+30,
+60
+],
+"to": [
+49,
+42
+]
+},
+{
+"kind": "pass",
+"step": 2,
+"from": [
+50,
+40
+],
+"to": [
+69,
+58
+]
+},
+{
+"kind": "pass",
+"step": 3,
+"from": [
+70,
+60
+],
+"to": [
+51,
+78
+]
+},
+{
+"kind": "pass",
+"step": 4,
+"from": [
+50,
+80
+],
+"to": [
+31,
+62
+]
+}
+]
+},
+"texts": {
+"en": {
+"title": "Cooperative closing circle",
+"objective": "Finish the session together with a calm shared goal.",
+"readiness": "Everyone; catches are allowed.",
+"equipment": "1 ball per circle of 4–6",
+"setup": "Players stand in a circle 3 m wide.",
+"steps": [
+"The group sets a target number of touches before starting.",
+"Players pass to anyone except the person who passed to them.",
+"After each try, the group says one thing that helped."
+],
+"rotation": "Every player starts the ball once.",
+"cue": "Name before you send.",
+"success": "Group reaches its chosen number or beats its first try.",
+"errors": [
+"Sending to the same two players.",
+"Blaming a player when the ball drops."
+],
+"easier": "Allow catch and throw for every touch.",
+"harder": "Only overhead passes or one touch per player in order."
+},
+"he": {
+"title": "מעגל סיום שיתופי",
+"objective": "לסיים את האימון יחד עם מטרה משותפת ורגועה.",
+"readiness": "כולם; מותר לתפוס.",
+"equipment": "כדור אחד לכל מעגל של 4–6",
+"setup": "השחקנים עומדים במעגל בקוטר 3 מטר.",
+"steps": [
+"לפני ההתחלה הקבוצה בוחרת מספר נגיעות כמטרה.",
+"מוסרים לכל אחד חוץ ממי שמסר לך.",
+"אחרי כל ניסיון הקבוצה אומרת דבר אחד שעזר."
+],
+"rotation": "כל שחקן פותח את הכדור פעם אחת.",
+"cue": "אומרים שם לפני שמוסרים.",
+"success": "הקבוצה מגיעה למספר שבחרה או עוקפת את הניסיון הראשון.",
+"errors": [
+"מוסרים תמיד לאותם שני שחקנים.",
+"מאשימים שחקן כשהכדור נופל."
+],
+"easier": "לאפשר תפיסה וזריקה בכל נגיעה.",
+"harder": "רק מסירות עיליות, או נגיעה אחת לכל שחקן לפי הסדר."
+},
+"ru": {
+"title": "Совместный круг в конце",
+"objective": "Закончить занятие вместе спокойной общей целью.",
+"readiness": "Все; ловить разрешено.",
+"equipment": "1 мяч на круг из 4–6 игроков",
+"setup": "Игроки стоят в круге диаметром 3 м.",
+"steps": [
+"Перед началом группа выбирает целевое число касаний.",
+"Передавайте любому, кроме того, кто передал вам.",
+"После каждой попытки группа называет одну вещь, которая помогла."
+],
+"rotation": "Каждый игрок один раз начинает с мячом.",
+"cue": "Назови имя перед передачей.",
+"success": "Группа достигает выбранного числа или превышает первую попытку.",
+"errors": [
+"Передают всё время двум одним и тем же игрокам.",
+"Обвиняют игрока, когда мяч падает."
+],
+"easier": "Разрешить ловлю и бросок на каждом касании.",
+"harder": "Только верхние передачи или одно касание на игрока по порядку."
+}
+},
+"sources": "Original NEXT TOUCH draft written for this app; not copied from a third-party source.",
+"rights": "NEXT TOUCH original draft — internal use"
+},
+{
+"key": "box-squat",
+"domain": "strength",
+"attributes": {
+"level": "intro",
+"space": "open_area",
+"grouping": "individual",
+"minStaff": 1,
+"groupMin": 1,
+"groupMax": 30,
+"minutes": 6,
+"equipmentTags": [
+"bench"
+],
+"pattern": "squat"
+},
+"diagram": null,
+"texts": {
+"en": {
+"title": "Sit-to-stand squat",
+"objective": "Learn to bend hips and knees together and stand up with control.",
+"readiness": "Can sit down and stand up from a bench without using hands. Body weight only; no external load is prescribed in this draft.",
+"equipment": "A stable bench or box at knee height",
+"setup": "Stand in front of the bench, feet hip-width, toes slightly out.",
+"steps": [
+"Reach the arms forward.",
+"Push the hips back and bend the knees until you lightly touch the bench.",
+"Press the whole foot into the floor and stand tall."
+],
+"rotation": "Work in pairs: one moves, one counts and watches the knees; swap after each set.",
+"cue": "Sit back, stand tall.",
+"success": "6 slow repetitions with knees pointing over the toes and no drop onto the bench.",
+"errors": [
+"Knees falling inward.",
+"Heels lifting off the floor."
+],
+"easier": "Use a higher bench.",
+"harder": "Pause 2 seconds just above the bench."
+},
+"he": {
+"title": "סקוואט ישיבה-קימה",
+"objective": "ללמוד לכופף ירכיים וברכיים יחד ולקום בשליטה.",
+"readiness": "מסוגל לשבת ולקום מספסל בלי עזרת הידיים. משקל גוף בלבד; בטיוטה זו לא נקבע משקל חיצוני.",
+"equipment": "ספסל או ארגז יציב בגובה הברך",
+"setup": "עומדים מול הספסל, רגליים ברוחב האגן, אצבעות מעט החוצה.",
+"steps": [
+"מושיטים את הידיים קדימה.",
+"דוחפים את האגן אחורה ומכופפים ברכיים עד נגיעה קלה בספסל.",
+"לוחצים את כל כף הרגל ברצפה ונעמדים זקוף."
+],
+"rotation": "עבודה בזוגות: אחד זז, השני סופר ומסתכל על הברכיים; מתחלפים אחרי כל סט.",
+"cue": "יושבים אחורה, קמים זקוף.",
+"success": "6 חזרות איטיות עם ברכיים מעל האצבעות ובלי נפילה על הספסל.",
+"errors": [
+"ברכיים נופלות פנימה.",
+"עקבים מתרוממים מהרצפה."
+],
+"easier": "להשתמש בספסל גבוה יותר.",
+"harder": "לעצור 2 שניות ממש מעל הספסל."
+},
+"ru": {
+"title": "Присед до скамьи",
+"objective": "Научиться сгибать бёдра и колени вместе и вставать с контролем.",
+"readiness": "Может сесть и встать со скамьи без помощи рук. Только вес тела; внешняя нагрузка в этом черновике не назначается.",
+"equipment": "Устойчивая скамья или ящик на высоте колена",
+"setup": "Встаньте перед скамьёй, стопы на ширине таза, носки слегка наружу.",
+"steps": [
+"Вытяните руки вперёд.",
+"Отведите таз назад и согните колени до лёгкого касания скамьи.",
+"Надавите всей стопой в пол и встаньте прямо."
+],
+"rotation": "Работа в парах: один выполняет, другой считает и следит за коленями; смена после подхода.",
+"cue": "Сядь назад, встань прямо.",
+"success": "6 медленных повторений, колени над носками, без падения на скамью.",
+"errors": [
+"Колени заваливаются внутрь.",
+"Пятки отрываются от пола."
+],
+"easier": "Использовать более высокую скамью.",
+"harder": "Пауза 2 секунды чуть выше скамьи."
+}
+},
+"sources": "Original NEXT TOUCH draft written for this app; not copied from a third-party source.",
+"rights": "NEXT TOUCH original draft — internal use"
+},
+{
+"key": "hip-hinge-wall",
+"domain": "strength",
+"attributes": {
+"level": "intro",
+"space": "open_area",
+"grouping": "individual",
+"minStaff": 1,
+"groupMin": 1,
+"groupMax": 30,
+"minutes": 5,
+"equipmentTags": [
+"wall"
+],
+"pattern": "hinge"
+},
+"diagram": null,
+"texts": {
+"en": {
+"title": "Wall hip hinge",
+"objective": "Learn to bend from the hips with a long, neutral back.",
+"readiness": "Can stand on two feet with straight back. Body weight only; no external load is prescribed in this draft.",
+"equipment": "A wall",
+"setup": "Stand one foot-length away from the wall, back to the wall, knees soft.",
+"steps": [
+"Hands on hips.",
+"Push the hips back until they touch the wall, keeping the chest long.",
+"Squeeze the buttocks to stand up."
+],
+"rotation": "Pairs: partner checks that the back stays flat; swap each set.",
+"cue": "Hips back, chest long.",
+"success": "8 repetitions touching the wall with no rounding of the lower back.",
+"errors": [
+"Bending the knees into a squat.",
+"Rounding the back to reach down."
+],
+"easier": "Stand closer to the wall.",
+"harder": "Step half a foot further from the wall."
+},
+"he": {
+"title": "הטיית אגן לקיר",
+"objective": "ללמוד להתכופף מהירכיים עם גב ארוך וניטרלי.",
+"readiness": "מסוגל לעמוד על שתי רגליים עם גב ישר. משקל גוף בלבד; בטיוטה זו לא נקבע משקל חיצוני.",
+"equipment": "קיר",
+"setup": "עומדים במרחק כף רגל אחת מהקיר, הגב לקיר, ברכיים רכות.",
+"steps": [
+"ידיים על המותניים.",
+"דוחפים את האגן אחורה עד שהוא נוגע בקיר, החזה נשאר ארוך.",
+"מכווצים את הישבן כדי לעמוד."
+],
+"rotation": "זוגות: השותף בודק שהגב נשאר שטוח; מתחלפים כל סט.",
+"cue": "אגן אחורה, חזה ארוך.",
+"success": "8 חזרות עם נגיעה בקיר ובלי עיגול של הגב התחתון.",
+"errors": [
+"מכופפים ברכיים לסקוואט.",
+"מעגלים את הגב כדי להגיע למטה."
+],
+"easier": "לעמוד קרוב יותר לקיר.",
+"harder": "להתרחק חצי כף רגל מהקיר."
+},
+"ru": {
+"title": "Наклон с тазом к стене",
+"objective": "Научиться наклоняться за счёт таза с длинной нейтральной спиной.",
+"readiness": "Может стоять на двух ногах с прямой спиной. Только вес тела; внешняя нагрузка в этом черновике не назначается.",
+"equipment": "Стена",
+"setup": "Встаньте спиной к стене на расстоянии одной стопы, колени мягкие.",
+"steps": [
+"Руки на поясе.",
+"Отведите таз назад до касания стены, грудь остаётся длинной.",
+"Сожмите ягодицы, чтобы выпрямиться."
+],
+"rotation": "Пары: партнёр следит, чтобы спина была плоской; смена каждый подход.",
+"cue": "Таз назад, грудь длинная.",
+"success": "8 повторений с касанием стены без округления поясницы.",
+"errors": [
+"Сгибают колени в присед.",
+"Округляют спину, чтобы дотянуться вниз."
+],
+"easier": "Встать ближе к стене.",
+"harder": "Отойти на полстопы дальше от стены."
+}
+},
+"sources": "Original NEXT TOUCH draft written for this app; not copied from a third-party source.",
+"rights": "NEXT TOUCH original draft — internal use"
+},
+{
+"key": "split-squat-hold",
+"domain": "strength",
+"attributes": {
+"level": "basic",
+"space": "open_area",
+"grouping": "individual",
+"minStaff": 1,
+"groupMin": 1,
+"groupMax": 30,
+"minutes": 6,
+"equipmentTags": [
+"wall"
+],
+"pattern": "lunge"
+},
+"diagram": null,
+"texts": {
+"en": {
+"title": "Supported split squat",
+"objective": "Build single-leg control in a split stance.",
+"readiness": "Can stand on one leg for 10 seconds. Body weight only; no external load is prescribed in this draft.",
+"equipment": "A wall or partner shoulder for balance",
+"setup": "Stand in a long step, back heel up, one hand on the wall.",
+"steps": [
+"Lower the back knee straight down toward the floor.",
+"Stop a hand-width above the floor.",
+"Push through the front foot to rise."
+],
+"rotation": "Pairs: partner counts and checks balance; change legs after each set.",
+"cue": "Straight down, straight up.",
+"success": "5 controlled repetitions per leg, front knee stays over the foot.",
+"errors": [
+"Leaning forward over the front knee.",
+"Front heel lifting."
+],
+"easier": "Smaller range; only half-way down.",
+"harder": "No hand support."
+},
+"he": {
+"title": "לאנג׳ סטטי בתמיכה",
+"objective": "לבנות שליטה ברגל אחת בעמידת צעד.",
+"readiness": "מסוגל לעמוד על רגל אחת 10 שניות. משקל גוף בלבד; בטיוטה זו לא נקבע משקל חיצוני.",
+"equipment": "קיר או כתף של שותף לשיווי משקל",
+"setup": "עומדים בצעד ארוך, עקב אחורי מורם, יד אחת על הקיר.",
+"steps": [
+"מורידים את הברך האחורית ישר למטה לכיוון הרצפה.",
+"עוצרים ברוחב כף יד מעל הרצפה.",
+"דוחפים דרך כף הרגל הקדמית כדי לעלות."
+],
+"rotation": "זוגות: השותף סופר ובודק שיווי משקל; מחליפים רגל אחרי כל סט.",
+"cue": "ישר למטה, ישר למעלה.",
+"success": "5 חזרות מבוקרות לכל רגל, הברך הקדמית נשארת מעל כף הרגל.",
+"errors": [
+"נשענים קדימה מעל הברך הקדמית.",
+"העקב הקדמי מתרומם."
+],
+"easier": "טווח קטן יותר; רק חצי דרך למטה.",
+"harder": "בלי תמיכת יד."
+},
+"ru": {
+"title": "Выпад на месте с опорой",
+"objective": "Развить контроль одной ноги в разножке.",
+"readiness": "Может простоять на одной ноге 10 секунд. Только вес тела; внешняя нагрузка в этом черновике не назначается.",
+"equipment": "Стена или плечо партнёра для равновесия",
+"setup": "Встаньте в длинный шаг, задняя пятка поднята, одна рука на стене.",
+"steps": [
+"Опускайте заднее колено прямо вниз к полу.",
+"Остановитесь на ширину ладони над полом.",
+"Оттолкнитесь передней стопой, чтобы подняться."
+],
+"rotation": "Пары: партнёр считает и следит за равновесием; смена ноги после подхода.",
+"cue": "Прямо вниз, прямо вверх.",
+"success": "5 контролируемых повторений на ногу, переднее колено над стопой.",
+"errors": [
+"Наклоняются вперёд над передним коленом.",
+"Передняя пятка отрывается."
+],
+"easier": "Меньшая амплитуда, только до середины.",
+"harder": "Без опоры рукой."
+}
+},
+"sources": "Original NEXT TOUCH draft written for this app; not copied from a third-party source.",
+"rights": "NEXT TOUCH original draft — internal use"
+},
+{
+"key": "incline-push-up",
+"domain": "strength",
+"attributes": {
+"level": "intro",
+"space": "open_area",
+"grouping": "individual",
+"minStaff": 1,
+"groupMin": 1,
+"groupMax": 30,
+"minutes": 5,
+"equipmentTags": [
+"wall",
+"bench"
+],
+"pattern": "push"
+},
+"diagram": null,
+"texts": {
+"en": {
+"title": "Incline push-up",
+"objective": "Push the body away while keeping a straight line from head to heels.",
+"readiness": "Can hold a wall plank for 15 seconds. Body weight only; no external load is prescribed in this draft.",
+"equipment": "A wall or stable bench",
+"setup": "Hands on the wall or bench slightly wider than shoulders, body straight.",
+"steps": [
+"Bend the elbows to bring the chest toward the hands.",
+"Keep elbows at an angle, not straight out to the sides.",
+"Push away until the arms are straight."
+],
+"rotation": "Pairs: partner checks the straight body line; swap each set.",
+"cue": "One straight plank.",
+"success": "6 repetitions with no sagging hips.",
+"errors": [
+"Hips dropping or sticking up.",
+"Only the head moving forward."
+],
+"easier": "Use the wall.",
+"harder": "Use a lower bench."
+},
+"he": {
+"title": "שכיבת סמיכה משופעת",
+"objective": "לדחוף את הגוף הרחק תוך שמירה על קו ישר מהראש לעקבים.",
+"readiness": "מסוגל להחזיק פלאנק על קיר 15 שניות. משקל גוף בלבד; בטיוטה זו לא נקבע משקל חיצוני.",
+"equipment": "קיר או ספסל יציב",
+"setup": "ידיים על הקיר או הספסל מעט רחב מהכתפיים, הגוף ישר.",
+"steps": [
+"מכופפים מרפקים ומקרבים את החזה לידיים.",
+"המרפקים בזווית, לא ישר הצידה.",
+"דוחפים עד שהזרועות ישרות."
+],
+"rotation": "זוגות: השותף בודק קו גוף ישר; מתחלפים כל סט.",
+"cue": "פלאנק אחד ישר.",
+"success": "6 חזרות בלי שהאגן צונח.",
+"errors": [
+"האגן צונח או בולט למעלה.",
+"רק הראש זז קדימה."
+],
+"easier": "להשתמש בקיר.",
+"harder": "להשתמש בספסל נמוך יותר."
+},
+"ru": {
+"title": "Отжимание от опоры",
+"objective": "Отталкивать тело, сохраняя прямую линию от головы до пяток.",
+"readiness": "Может удерживать планку у стены 15 секунд. Только вес тела; внешняя нагрузка в этом черновике не назначается.",
+"equipment": "Стена или устойчивая скамья",
+"setup": "Руки на стене или скамье чуть шире плеч, тело прямое.",
+"steps": [
+"Согните локти и приблизьте грудь к рукам.",
+"Локти под углом, не строго в стороны.",
+"Оттолкнитесь до прямых рук."
+],
+"rotation": "Пары: партнёр следит за прямой линией тела; смена каждый подход.",
+"cue": "Одна прямая планка.",
+"success": "6 повторений без провисания таза.",
+"errors": [
+"Таз провисает или торчит вверх.",
+"Вперёд двигается только голова."
+],
+"easier": "Отжиматься от стены.",
+"harder": "Использовать более низкую скамью."
+}
+},
+"sources": "Original NEXT TOUCH draft written for this app; not copied from a third-party source.",
+"rights": "NEXT TOUCH original draft — internal use"
+},
+{
+"key": "band-row",
+"domain": "strength",
+"attributes": {
+"level": "basic",
+"space": "open_area",
+"grouping": "individual",
+"minStaff": 1,
+"groupMin": 1,
+"groupMax": 30,
+"minutes": 6,
+"equipmentTags": [
+"band"
+],
+"pattern": "pull"
+},
+"diagram": null,
+"texts": {
+"en": {
+"title": "Band row",
+"objective": "Pull the shoulder blades back and down toward the back pockets.",
+"readiness": "Can stand tall with arms straight in front. Body weight only; no external load is prescribed in this draft.",
+"equipment": "A light resistance band anchored at chest height",
+"setup": "Hold both band ends, step back until the band is just tight.",
+"steps": [
+"Stand tall, arms straight in front.",
+"Pull the elbows back beside the ribs.",
+"Slowly return the arms forward."
+],
+"rotation": "Pairs: one holds the anchor if needed, one rows; swap each set.",
+"cue": "Elbows to pockets.",
+"success": "8 smooth repetitions without shrugging the shoulders.",
+"errors": [
+"Leaning back to pull.",
+"Shoulders lifting to the ears."
+],
+"easier": "Step closer to loosen the band.",
+"harder": "Pause 2 seconds with the elbows back."
+},
+"he": {
+"title": "חתירה עם גומייה",
+"objective": "למשוך את השכמות אחורה ולמטה לכיוון הכיסים האחוריים.",
+"readiness": "מסוגל לעמוד זקוף עם ידיים ישרות לפנים. משקל גוף בלבד; בטיוטה זו לא נקבע משקל חיצוני.",
+"equipment": "גומיית התנגדות קלה מעוגנת בגובה החזה",
+"setup": "מחזיקים את שני קצות הגומייה, צועדים אחורה עד שהיא מעט מתוחה.",
+"steps": [
+"עומדים זקוף, ידיים ישרות לפנים.",
+"מושכים מרפקים אחורה לצד הצלעות.",
+"מחזירים לאט את הידיים קדימה."
+],
+"rotation": "זוגות: אחד מחזיק את העוגן אם צריך, השני חותר; מתחלפים כל סט.",
+"cue": "מרפקים לכיסים.",
+"success": "8 חזרות חלקות בלי להרים כתפיים.",
+"errors": [
+"נשענים אחורה כדי למשוך.",
+"הכתפיים עולות לאוזניים."
+],
+"easier": "להתקרב כדי לרפות את הגומייה.",
+"harder": "לעצור 2 שניות כשהמרפקים מאחור."
+},
+"ru": {
+"title": "Тяга резинки",
+"objective": "Сводить лопатки назад и вниз к задним карманам.",
+"readiness": "Может стоять прямо с вытянутыми вперёд руками. Только вес тела; внешняя нагрузка в этом черновике не назначается.",
+"equipment": "Лёгкая резиновая лента, закреплённая на уровне груди",
+"setup": "Возьмите оба конца ленты и отойдите, пока она не натянется.",
+"steps": [
+"Встаньте прямо, руки прямые впереди.",
+"Потяните локти назад вдоль рёбер.",
+"Медленно верните руки вперёд."
+],
+"rotation": "Пары: один держит крепление при необходимости, другой тянет; смена каждый подход.",
+"cue": "Локти к карманам.",
+"success": "8 плавных повторений без подъёма плеч.",
+"errors": [
+"Отклоняются назад, чтобы тянуть.",
+"Плечи поднимаются к ушам."
+],
+"easier": "Подойти ближе, чтобы ослабить ленту.",
+"harder": "Пауза 2 секунды с отведёнными локтями."
+}
+},
+"sources": "Original NEXT TOUCH draft written for this app; not copied from a third-party source.",
+"rights": "NEXT TOUCH original draft — internal use"
+},
+{
+"key": "prone-y-t",
+"domain": "strength",
+"attributes": {
+"level": "intro",
+"space": "open_area",
+"grouping": "individual",
+"minStaff": 1,
+"groupMin": 1,
+"groupMax": 30,
+"minutes": 4,
+"equipmentTags": [
+"mat"
+],
+"pattern": "pull"
+},
+"diagram": null,
+"texts": {
+"en": {
+"title": "Lying Y and T raises",
+"objective": "Wake up the upper back muscles that hold the shoulders in place.",
+"readiness": "Can lie face down comfortably. Body weight only; no external load is prescribed in this draft.",
+"equipment": "A mat",
+"setup": "Lie face down, forehead on a folded towel, arms on the floor.",
+"steps": [
+"Make a Y with the arms, thumbs up.",
+"Lift the arms a little off the floor and hold 2 seconds.",
+"Lower, then repeat with arms out to the sides in a T."
+],
+"rotation": "Pairs: partner watches that the neck stays long; swap each set.",
+"cue": "Thumbs up, shoulders down.",
+"success": "5 lifts of each shape with no shrug and no head lift.",
+"errors": [
+"Lifting the head and chest instead of the arms.",
+"Arching the lower back."
+],
+"easier": "Bend the elbows to shorten the arms.",
+"harder": "Hold each lift 4 seconds."
+},
+"he": {
+"title": "הרמות Y ו־T בשכיבה",
+"objective": "להפעיל את שרירי הגב העליון שמחזיקים את הכתפיים במקום.",
+"readiness": "מסוגל לשכב על הבטן בנוחות. משקל גוף בלבד; בטיוטה זו לא נקבע משקל חיצוני.",
+"equipment": "מזרן",
+"setup": "שוכבים על הבטן, המצח על מגבת מקופלת, הידיים על הרצפה.",
+"steps": [
+"עושים Y עם הידיים, אגודלים למעלה.",
+"מרימים מעט את הידיים מהרצפה ומחזיקים 2 שניות.",
+"מורידים, ואז חוזרים עם ידיים לצדדים בצורת T."
+],
+"rotation": "זוגות: השותף בודק שהצוואר נשאר ארוך; מתחלפים כל סט.",
+"cue": "אגודלים למעלה, כתפיים למטה.",
+"success": "5 הרמות בכל צורה בלי להרים כתפיים או ראש.",
+"errors": [
+"מרימים ראש וחזה במקום הידיים.",
+"מקשתים את הגב התחתון."
+],
+"easier": "לכופף מרפקים כדי לקצר את הידיים.",
+"harder": "להחזיק כל הרמה 4 שניות."
+},
+"ru": {
+"title": "Подъёмы Y и T лёжа",
+"objective": "Включить мышцы верхней части спины, удерживающие плечи.",
+"readiness": "Может удобно лежать на животе. Только вес тела; внешняя нагрузка в этом черновике не назначается.",
+"equipment": "Коврик",
+"setup": "Лягте на живот, лоб на сложенном полотенце, руки на полу.",
+"steps": [
+"Сделайте руками букву Y, большие пальцы вверх.",
+"Слегка поднимите руки от пола и держите 2 секунды.",
+"Опустите, затем повторите с руками в стороны буквой T."
+],
+"rotation": "Пары: партнёр следит, чтобы шея была длинной; смена каждый подход.",
+"cue": "Пальцы вверх, плечи вниз.",
+"success": "5 подъёмов каждой формы без подъёма плеч и головы.",
+"errors": [
+"Поднимают голову и грудь вместо рук.",
+"Прогибают поясницу."
+],
+"easier": "Согнуть локти, чтобы укоротить рычаг.",
+"harder": "Держать каждый подъём 4 секунды."
+}
+},
+"sources": "Original NEXT TOUCH draft written for this app; not copied from a third-party source.",
+"rights": "NEXT TOUCH original draft — internal use"
+},
+{
+"key": "dead-bug",
+"domain": "strength",
+"attributes": {
+"level": "intro",
+"space": "open_area",
+"grouping": "individual",
+"minStaff": 1,
+"groupMin": 1,
+"groupMax": 30,
+"minutes": 5,
+"equipmentTags": [
+"mat"
+],
+"pattern": "trunk"
+},
+"diagram": null,
+"texts": {
+"en": {
+"title": "Dead bug",
+"objective": "Keep the trunk still while arms and legs move.",
+"readiness": "Can lie on the back with knees bent. Body weight only; no external load is prescribed in this draft.",
+"equipment": "A mat",
+"setup": "Lie on the back, arms up to the ceiling, knees above hips.",
+"steps": [
+"Press the lower back gently into the mat.",
+"Slowly reach one arm back and the opposite leg forward.",
+"Return and switch sides."
+],
+"rotation": "Pairs: partner slides a hand under the lower back to check contact; swap each set.",
+"cue": "Back stays glued.",
+"success": "6 slow repetitions per side with the lower back touching the mat.",
+"errors": [
+"Lower back lifting from the mat.",
+"Holding the breath."
+],
+"easier": "Move only the legs.",
+"harder": "Hold the extended position 3 seconds."
+},
+"he": {
+"title": "חיפושית מתה",
+"objective": "להשאיר את מרכז הגוף יציב בזמן שהידיים והרגליים זזות.",
+"readiness": "מסוגל לשכב על הגב עם ברכיים כפופות. משקל גוף בלבד; בטיוטה זו לא נקבע משקל חיצוני.",
+"equipment": "מזרן",
+"setup": "שוכבים על הגב, ידיים לתקרה, ברכיים מעל האגן.",
+"steps": [
+"לוחצים בעדינות את הגב התחתון למזרן.",
+"מושיטים לאט יד אחת אחורה ואת הרגל הנגדית קדימה.",
+"חוזרים ומחליפים צד."
+],
+"rotation": "זוגות: השותף מחליק יד מתחת לגב התחתון לבדוק מגע; מתחלפים כל סט.",
+"cue": "הגב נשאר דבוק.",
+"success": "6 חזרות איטיות לכל צד עם גב תחתון נוגע במזרן.",
+"errors": [
+"הגב התחתון מתרומם מהמזרן.",
+"עוצרים את הנשימה."
+],
+"easier": "להזיז רק את הרגליים.",
+"harder": "להחזיק את המצב הפתוח 3 שניות."
+},
+"ru": {
+"title": "Мёртвый жук",
+"objective": "Удерживать корпус неподвижным, пока двигаются руки и ноги.",
+"readiness": "Может лежать на спине с согнутыми коленями. Только вес тела; внешняя нагрузка в этом черновике не назначается.",
+"equipment": "Коврик",
+"setup": "Лягте на спину, руки к потолку, колени над тазом.",
+"steps": [
+"Мягко прижмите поясницу к коврику.",
+"Медленно отведите одну руку назад, а противоположную ногу вперёд.",
+"Вернитесь и смените сторону."
+],
+"rotation": "Пары: партнёр кладёт ладонь под поясницу для проверки; смена каждый подход.",
+"cue": "Спина приклеена.",
+"success": "6 медленных повторений на сторону, поясница касается коврика.",
+"errors": [
+"Поясница отрывается от коврика.",
+"Задерживают дыхание."
+],
+"easier": "Двигать только ногами.",
+"harder": "Держать вытянутое положение 3 секунды."
+}
+},
+"sources": "Original NEXT TOUCH draft written for this app; not copied from a third-party source.",
+"rights": "NEXT TOUCH original draft — internal use"
+},
+{
+"key": "side-plank-knees",
+"domain": "strength",
+"attributes": {
+"level": "basic",
+"space": "open_area",
+"grouping": "individual",
+"minStaff": 1,
+"groupMin": 1,
+"groupMax": 30,
+"minutes": 4,
+"equipmentTags": [
+"mat"
+],
+"pattern": "trunk"
+},
+"diagram": null,
+"texts": {
+"en": {
+"title": "Side plank from knees",
+"objective": "Hold the body in a straight side line.",
+"readiness": "Can hold a front plank on knees for 15 seconds. Body weight only; no external load is prescribed in this draft.",
+"equipment": "A mat",
+"setup": "Lie on one side, elbow under shoulder, knees bent behind.",
+"steps": [
+"Lift the hips so knees, hips and shoulders form a line.",
+"Hold while breathing calmly.",
+"Lower slowly and switch sides."
+],
+"rotation": "Pairs: partner times and checks the line; swap each set.",
+"cue": "Hips high, breathe.",
+"success": "Two 15-second holds per side without hips dropping.",
+"errors": [
+"Hips sagging toward the floor.",
+"Shoulder shrugging to the ear."
+],
+"easier": "Hold 8 seconds.",
+"harder": "Straighten the legs and hold from the feet."
+},
+"he": {
+"title": "פלאנק צד על הברכיים",
+"objective": "להחזיק את הגוף בקו צד ישר.",
+"readiness": "מסוגל להחזיק פלאנק קדמי על הברכיים 15 שניות. משקל גוף בלבד; בטיוטה זו לא נקבע משקל חיצוני.",
+"equipment": "מזרן",
+"setup": "שוכבים על צד אחד, מרפק מתחת לכתף, ברכיים כפופות לאחור.",
+"steps": [
+"מרימים את האגן כך שהברכיים, האגן והכתפיים בקו אחד.",
+"מחזיקים ונושמים ברוגע.",
+"מורידים לאט ומחליפים צד."
+],
+"rotation": "זוגות: השותף מודד זמן ובודק את הקו; מתחלפים כל סט.",
+"cue": "אגן גבוה, נושמים.",
+"success": "שתי החזקות של 15 שניות לכל צד בלי שהאגן צונח.",
+"errors": [
+"האגן צונח לכיוון הרצפה.",
+"הכתף עולה לאוזן."
+],
+"easier": "להחזיק 8 שניות.",
+"harder": "ליישר רגליים ולהחזיק על כפות הרגליים."
+},
+"ru": {
+"title": "Боковая планка с колен",
+"objective": "Удерживать тело в прямой боковой линии.",
+"readiness": "Может держать переднюю планку с колен 15 секунд. Только вес тела; внешняя нагрузка в этом черновике не назначается.",
+"equipment": "Коврик",
+"setup": "Лягте на бок, локоть под плечом, колени согнуты назад.",
+"steps": [
+"Поднимите таз, чтобы колени, таз и плечи были на одной линии.",
+"Держите, спокойно дыша.",
+"Медленно опуститесь и смените сторону."
+],
+"rotation": "Пары: партнёр засекает время и следит за линией; смена каждый подход.",
+"cue": "Таз высоко, дыши.",
+"success": "Два удержания по 15 секунд на сторону без провисания таза.",
+"errors": [
+"Таз проседает к полу.",
+"Плечо поднимается к уху."
+],
+"easier": "Держать 8 секунд.",
+"harder": "Выпрямить ноги и держать на стопах."
+}
+},
+"sources": "Original NEXT TOUCH draft written for this app; not copied from a third-party source.",
+"rights": "NEXT TOUCH original draft — internal use"
+},
+{
+"key": "calf-raise-wall",
+"domain": "strength",
+"attributes": {
+"level": "intro",
+"space": "open_area",
+"grouping": "individual",
+"minStaff": 1,
+"groupMin": 1,
+"groupMax": 30,
+"minutes": 4,
+"equipmentTags": [
+"wall"
+],
+"pattern": "calf"
+},
+"diagram": null,
+"texts": {
+"en": {
+"title": "Wall calf raise",
+"objective": "Strengthen the lower legs that absorb jumps and quick steps.",
+"readiness": "Can stand on two feet with light hand support. Body weight only; no external load is prescribed in this draft.",
+"equipment": "A wall",
+"setup": "Stand facing the wall, fingertips on it, feet hip-width.",
+"steps": [
+"Rise slowly onto the balls of the feet.",
+"Pause one second at the top.",
+"Lower the heels slowly in three counts."
+],
+"rotation": "Pairs: partner counts the slow lowering; swap each set.",
+"cue": "Up tall, down slow.",
+"success": "10 repetitions with ankles straight, not rolling outward.",
+"errors": [
+"Bouncing quickly.",
+"Ankles rolling out."
+],
+"easier": "Smaller rise.",
+"harder": "One leg at a time."
+},
+"he": {
+"title": "עליות על קצות האצבעות ליד קיר",
+"objective": "לחזק את השוקיים שסופגים קפיצות וצעדים מהירים.",
+"readiness": "מסוגל לעמוד על שתי רגליים עם תמיכה קלה של יד. משקל גוף בלבד; בטיוטה זו לא נקבע משקל חיצוני.",
+"equipment": "קיר",
+"setup": "עומדים מול הקיר, קצות האצבעות עליו, רגליים ברוחב האגן.",
+"steps": [
+"עולים לאט על כריות כפות הרגליים.",
+"עוצרים שנייה אחת למעלה.",
+"מורידים עקבים לאט בשלוש ספירות."
+],
+"rotation": "זוגות: השותף סופר את הירידה האיטית; מתחלפים כל סט.",
+"cue": "עולים גבוה, יורדים לאט.",
+"success": "10 חזרות עם קרסוליים ישרים שלא מתגלגלים החוצה.",
+"errors": [
+"קפיצות מהירות.",
+"הקרסוליים מתגלגלים החוצה."
+],
+"easier": "עלייה קטנה יותר.",
+"harder": "רגל אחת בכל פעם."
+},
+"ru": {
+"title": "Подъёмы на носки у стены",
+"objective": "Укрепить голени, которые гасят прыжки и быстрые шаги.",
+"readiness": "Может стоять на двух ногах с лёгкой опорой рукой. Только вес тела; внешняя нагрузка в этом черновике не назначается.",
+"equipment": "Стена",
+"setup": "Встаньте лицом к стене, кончики пальцев на ней, стопы на ширине таза.",
+"steps": [
+"Медленно поднимитесь на подушечки стоп.",
+"Задержитесь на секунду наверху.",
+"Медленно опустите пятки на счёт три."
+],
+"rotation": "Пары: партнёр считает медленное опускание; смена каждый подход.",
+"cue": "Вверх высоко, вниз медленно.",
+"success": "10 повторений с прямыми голеностопами без заваливания наружу.",
+"errors": [
+"Быстро пружинят.",
+"Голеностопы заваливаются наружу."
+],
+"easier": "Подниматься ниже.",
+"harder": "По одной ноге."
+}
+},
+"sources": "Original NEXT TOUCH draft written for this app; not copied from a third-party source.",
+"rights": "NEXT TOUCH original draft — internal use"
+},
+{
+"key": "band-shoulder-rotation",
+"domain": "strength",
+"attributes": {
+"level": "intro",
+"space": "open_area",
+"grouping": "individual",
+"minStaff": 1,
+"groupMin": 1,
+"groupMax": 30,
+"minutes": 4,
+"equipmentTags": [
+"band"
+],
+"pattern": "shoulder"
+},
+"diagram": null,
+"texts": {
+"en": {
+"title": "Band shoulder turn-out",
+"objective": "Prepare the shoulders before passing and serving.",
+"readiness": "Can hold a light band with elbows at the sides. Body weight only; no external load is prescribed in this draft.",
+"equipment": "A light resistance band",
+"setup": "Hold the band with both hands, elbows bent at 90° beside the ribs, a towel roll between elbow and body.",
+"steps": [
+"Keep elbows by the ribs.",
+"Turn the hands outward, stretching the band a little.",
+"Return slowly."
+],
+"rotation": "Pairs: partner checks the elbows stay in; swap each set.",
+"cue": "Elbows stay home.",
+"success": "10 slow repetitions with the towel roll staying in place.",
+"errors": [
+"Elbows flying away from the body.",
+"Using the wrists instead of the shoulders."
+],
+"easier": "Do it without the band.",
+"harder": "Pause 2 seconds at the end of each turn."
+},
+"he": {
+"title": "סיבוב כתף החוצה עם גומייה",
+"objective": "להכין את הכתפיים לפני מסירות והגשות.",
+"readiness": "מסוגל להחזיק גומייה קלה כשהמרפקים לצד הגוף. משקל גוף בלבד; בטיוטה זו לא נקבע משקל חיצוני.",
+"equipment": "גומיית התנגדות קלה",
+"setup": "מחזיקים את הגומייה בשתי ידיים, מרפקים כפופים ב־90° לצד הצלעות, מגבת מגולגלת בין המרפק לגוף.",
+"steps": [
+"המרפקים נשארים ליד הצלעות.",
+"מסובבים את הידיים החוצה ומותחים מעט את הגומייה.",
+"חוזרים לאט."
+],
+"rotation": "זוגות: השותף בודק שהמרפקים נשארים צמודים; מתחלפים כל סט.",
+"cue": "המרפקים נשארים בבית.",
+"success": "10 חזרות איטיות והמגבת נשארת במקום.",
+"errors": [
+"המרפקים מתרחקים מהגוף.",
+"משתמשים בפרקי הידיים במקום בכתפיים."
+],
+"easier": "לבצע בלי גומייה.",
+"harder": "לעצור 2 שניות בסוף כל סיבוב."
+},
+"ru": {
+"title": "Разворот плеча наружу с резинкой",
+"objective": "Подготовить плечи перед передачами и подачами.",
+"readiness": "Может держать лёгкую ленту, локти у корпуса. Только вес тела; внешняя нагрузка в этом черновике не назначается.",
+"equipment": "Лёгкая резиновая лента",
+"setup": "Держите ленту двумя руками, локти согнуты под 90° у рёбер, между локтем и телом свёрнутое полотенце.",
+"steps": [
+"Локти остаются у рёбер.",
+"Разверните кисти наружу, слегка растягивая ленту.",
+"Медленно вернитесь."
+],
+"rotation": "Пары: партнёр следит, чтобы локти были прижаты; смена каждый подход.",
+"cue": "Локти дома.",
+"success": "10 медленных повторений, полотенце не выпадает.",
+"errors": [
+"Локти отходят от тела.",
+"Работают запястья вместо плеч."
+],
+"easier": "Выполнять без ленты.",
+"harder": "Пауза 2 секунды в конце разворота."
+}
+},
+"sources": "Original NEXT TOUCH draft written for this app; not copied from a third-party source.",
+"rights": "NEXT TOUCH original draft — internal use"
+},
+{
+"key": "snap-down-stick",
+"domain": "strength",
+"attributes": {
+"level": "intro",
+"space": "open_area",
+"grouping": "individual",
+"minStaff": 1,
+"groupMin": 1,
+"groupMax": 30,
+"minutes": 5,
+"equipmentTags": [],
+"pattern": "landing"
+},
+"diagram": null,
+"texts": {
+"en": {
+"title": "Snap-down and stick",
+"objective": "Learn to stop quietly in a strong landing position without jumping first.",
+"readiness": "Can do the Sit-to-stand squat with good knees. Body weight only; no external load is prescribed in this draft.",
+"equipment": "Flat, non-slip floor",
+"setup": "Stand tall on the toes with arms up.",
+"steps": [
+"Quickly drop the arms and bend hips and knees into a quarter squat.",
+"Land on the whole foot, knees over toes.",
+"Hold still for 2 seconds."
+],
+"rotation": "Pairs: partner listens for a quiet landing and checks knees; swap each set.",
+"cue": "Quiet feet, strong knees.",
+"success": "6 landings held for 2 seconds with knees not caving in.",
+"errors": [
+"Landing stiff-legged.",
+"Knees falling inward."
+],
+"easier": "Do it slowly with a pause before dropping.",
+"harder": "Add a small step forward before the snap-down."
+},
+"he": {
+"title": "ירידה מהירה ועצירה",
+"objective": "ללמוד לעצור בשקט בתנוחת נחיתה חזקה בלי לקפוץ קודם.",
+"readiness": "מבצע ״סקוואט ישיבה-קימה״ עם ברכיים טובות. משקל גוף בלבד; בטיוטה זו לא נקבע משקל חיצוני.",
+"equipment": "רצפה ישרה ולא חלקה",
+"setup": "עומדים זקוף על קצות האצבעות עם ידיים למעלה.",
+"steps": [
+"מורידים מהר את הידיים ומכופפים אגן וברכיים לרבע סקוואט.",
+"נוחתים על כל כף הרגל, ברכיים מעל האצבעות.",
+"מחזיקים ללא תנועה 2 שניות."
+],
+"rotation": "זוגות: השותף מקשיב לנחיתה שקטה ובודק ברכיים; מתחלפים כל סט.",
+"cue": "רגליים שקטות, ברכיים חזקות.",
+"success": "6 נחיתות מוחזקות 2 שניות בלי שהברכיים נופלות פנימה.",
+"errors": [
+"נוחתים עם רגליים נוקשות.",
+"ברכיים נופלות פנימה."
+],
+"easier": "לבצע לאט עם עצירה לפני הירידה.",
+"harder": "להוסיף צעד קטן קדימה לפני הירידה."
+},
+"ru": {
+"title": "Быстрое опускание и фиксация",
+"objective": "Научиться тихо останавливаться в сильной позиции приземления без прыжка.",
+"readiness": "Выполняет «Присед до скамьи» с правильными коленями. Только вес тела; внешняя нагрузка в этом черновике не назначается.",
+"equipment": "Ровный нескользкий пол",
+"setup": "Встаньте прямо на носки, руки вверх.",
+"steps": [
+"Быстро опустите руки и согните таз и колени в четверть приседа.",
+"Встаньте на всю стопу, колени над носками.",
+"Замрите на 2 секунды."
+],
+"rotation": "Пары: партнёр слушает тихое приземление и смотрит на колени; смена каждый подход.",
+"cue": "Тихие стопы, сильные колени.",
+"success": "6 приземлений с фиксацией 2 секунды без заваливания коленей.",
+"errors": [
+"Приземляются на прямые ноги.",
+"Колени заваливаются внутрь."
+],
+"easier": "Выполнять медленно с паузой перед опусканием.",
+"harder": "Добавить небольшой шаг вперёд перед опусканием."
+}
+},
+"sources": "Original NEXT TOUCH draft written for this app; not copied from a third-party source.",
+"rights": "NEXT TOUCH original draft — internal use"
+},
+{
+"key": "small-hop-stick",
+"domain": "strength",
+"attributes": {
+"level": "basic",
+"space": "open_area",
+"grouping": "individual",
+"minStaff": 1,
+"groupMin": 1,
+"groupMax": 30,
+"minutes": 5,
+"equipmentTags": [
+"cones"
+],
+"pattern": "landing"
+},
+"diagram": null,
+"texts": {
+"en": {
+"title": "Small hop and stick",
+"objective": "Practise a small two-foot hop and a controlled landing.",
+"readiness": "Completes Snap-down and stick 6 of 6. Body weight only; no external load is prescribed in this draft.",
+"equipment": "Flat floor, a line or 2 cones",
+"setup": "Stand behind a line with feet hip-width.",
+"steps": [
+"Hop a short distance forward over the line with both feet.",
+"Land softly on both feet and hold 2 seconds.",
+"Walk back; no repeated bouncing."
+],
+"rotation": "Pairs: one hops, one checks the landing; swap after 5 hops.",
+"cue": "Hop small, land quiet.",
+"success": "5 hops each held for 2 seconds with knees over toes.",
+"errors": [
+"Hopping as far as possible.",
+"Bouncing straight into the next hop."
+],
+"easier": "Step over the line and land as in snap-down.",
+"harder": "Hop sideways over the line."
+},
+"he": {
+"title": "קפיצה קטנה ועצירה",
+"objective": "לתרגל קפיצה קטנה על שתי רגליים ונחיתה מבוקרת.",
+"readiness": "מצליח 6 מתוך 6 ב״ירידה מהירה ועצירה״. משקל גוף בלבד; בטיוטה זו לא נקבע משקל חיצוני.",
+"equipment": "רצפה ישרה, קו או 2 קונוסים",
+"setup": "עומדים מאחורי קו, רגליים ברוחב האגן.",
+"steps": [
+"קופצים מרחק קצר קדימה מעל הקו בשתי רגליים.",
+"נוחתים ברכות על שתי הרגליים ומחזיקים 2 שניות.",
+"הולכים חזרה; בלי קפיצות חוזרות ברצף."
+],
+"rotation": "זוגות: אחד קופץ, השני בודק את הנחיתה; מתחלפים אחרי 5 קפיצות.",
+"cue": "קופצים קטן, נוחתים בשקט.",
+"success": "5 קפיצות שכל אחת מוחזקת 2 שניות עם ברכיים מעל האצבעות.",
+"errors": [
+"קופצים הכי רחוק שאפשר.",
+"קופצים מיד לקפיצה הבאה."
+],
+"easier": "לצעוד מעל הקו ולנחות כמו בירידה מהירה.",
+"harder": "לקפוץ הצידה מעל הקו."
+},
+"ru": {
+"title": "Маленький прыжок с фиксацией",
+"objective": "Отработать небольшой прыжок на двух ногах и контролируемое приземление.",
+"readiness": "Выполняет «Быстрое опускание и фиксацию» 6 из 6. Только вес тела; внешняя нагрузка в этом черновике не назначается.",
+"equipment": "Ровный пол, линия или 2 фишки",
+"setup": "Встаньте за линией, стопы на ширине таза.",
+"steps": [
+"Прыгните на двух ногах недалеко вперёд через линию.",
+"Мягко приземлитесь на обе ноги и замрите на 2 секунды.",
+"Вернитесь шагом; без повторных подпрыгиваний."
+],
+"rotation": "Пары: один прыгает, другой проверяет приземление; смена после 5 прыжков.",
+"cue": "Прыгай мало, приземляйся тихо.",
+"success": "5 прыжков с фиксацией 2 секунды, колени над носками.",
+"errors": [
+"Прыгают как можно дальше.",
+"Сразу отталкиваются в следующий прыжок."
+],
+"easier": "Перешагнуть линию и приземлиться как в опускании.",
+"harder": "Прыгать боком через линию."
+}
+},
+"sources": "Original NEXT TOUCH draft written for this app; not copied from a third-party source.",
+"rights": "NEXT TOUCH original draft — internal use"
+},
+{
+"key": "glute-bridge",
+"domain": "strength",
+"attributes": {
+"level": "intro",
+"space": "open_area",
+"grouping": "individual",
+"minStaff": 1,
+"groupMin": 1,
+"groupMax": 30,
+"minutes": 5,
+"equipmentTags": [
+"mat"
+],
+"pattern": "hinge"
+},
+"diagram": null,
+"texts": {
+"en": {
+"title": "Glute bridge",
+"objective": "Strengthen the hips that drive jumping and moving.",
+"readiness": "Can lie on the back with feet flat. Body weight only; no external load is prescribed in this draft.",
+"equipment": "A mat",
+"setup": "Lie on the back, knees bent, feet flat hip-width, arms by the sides.",
+"steps": [
+"Press the heels into the floor.",
+"Lift the hips until knees, hips and shoulders form a line.",
+"Lower slowly."
+],
+"rotation": "Pairs: partner checks the hips rise evenly; swap each set.",
+"cue": "Heels down, hips up.",
+"success": "10 repetitions with no arching of the lower back at the top.",
+"errors": [
+"Pushing up through the lower back.",
+"Knees falling outward."
+],
+"easier": "Smaller lift.",
+"harder": "Hold 3 seconds at the top."
+},
+"he": {
+"title": "גשר ישבן",
+"objective": "לחזק את הירכיים שמניעות קפיצה ותנועה.",
+"readiness": "מסוגל לשכב על הגב עם כפות רגליים על הרצפה. משקל גוף בלבד; בטיוטה זו לא נקבע משקל חיצוני.",
+"equipment": "מזרן",
+"setup": "שוכבים על הגב, ברכיים כפופות, כפות רגליים ברוחב האגן, ידיים לצד הגוף.",
+"steps": [
+"לוחצים עקבים לרצפה.",
+"מרימים את האגן עד שהברכיים, האגן והכתפיים בקו אחד.",
+"מורידים לאט."
+],
+"rotation": "זוגות: השותף בודק שהאגן עולה באופן שווה; מתחלפים כל סט.",
+"cue": "עקבים למטה, אגן למעלה.",
+"success": "10 חזרות בלי קשת בגב התחתון למעלה.",
+"errors": [
+"דוחפים דרך הגב התחתון.",
+"הברכיים נופלות החוצה."
+],
+"easier": "הרמה קטנה יותר.",
+"harder": "להחזיק 3 שניות למעלה."
+},
+"ru": {
+"title": "Ягодичный мост",
+"objective": "Укрепить мышцы таза, которые дают прыжок и движение.",
+"readiness": "Может лежать на спине со стопами на полу. Только вес тела; внешняя нагрузка в этом черновике не назначается.",
+"equipment": "Коврик",
+"setup": "Лягте на спину, колени согнуты, стопы на ширине таза, руки вдоль тела.",
+"steps": [
+"Надавите пятками в пол.",
+"Поднимите таз, чтобы колени, таз и плечи были на одной линии.",
+"Медленно опуститесь."
+],
+"rotation": "Пары: партнёр следит, чтобы таз поднимался ровно; смена каждый подход.",
+"cue": "Пятки вниз, таз вверх.",
+"success": "10 повторений без прогиба поясницы наверху.",
+"errors": [
+"Поднимаются за счёт поясницы.",
+"Колени разваливаются наружу."
+],
+"easier": "Меньший подъём.",
+"harder": "Держать 3 секунды наверху."
+}
+},
+"sources": "Original NEXT TOUCH draft written for this app; not copied from a third-party source.",
+"rights": "NEXT TOUCH original draft — internal use"
+}
+]
