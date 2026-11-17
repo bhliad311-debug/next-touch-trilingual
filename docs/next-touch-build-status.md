@@ -1,5 +1,8 @@
 # NEXT TOUCH build status
 
+## v1.3 Task 01 baseline — 2026-11-17
+Execution rules and 16-task requirement ledger saved in `docs/next-touch-execution-v1.3.md`. Regression re-run: **49/49 tests in 7 files passed, none skipped** (auth, owner security, team/guardian privacy, court workflow, locales, routing). Owner onboarding path (no team → create team → explicit self-coach → saved session) present in code and covered by earlier same-day synthetic browser run; not re-run in browser this task. No schema changes, no founder data changes, no publication. Tasks 02–16 not started.
+
 ## Owner first-team onboarding correction — 2026-11-17
 Actual founder inspection: approved account, owner role present, zero teams, zero coach memberships. The generic court access message incorrectly treated an empty team list as permission denial. Existing database `is_team_staff` already permits approved owner authority without coach membership; missing membership was not the cause. Existing `owner_review_account` intentionally rejects changes to owner accounts, so it was not relaxed for self-assignment.
 
