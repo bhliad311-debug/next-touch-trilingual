@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+<!-- AGENT-MEMORY:BEGIN -->
+- Use shared locale resources and a single app shell for all content routes; stable content identifiers remain language-independent.
+- Stage 1 is an explicitly signed-out shell, not fictional authenticated data; do not implement later stages until prerequisite checks pass.
+- Persist only anonymous language/theme preferences in browser storage; authenticated preferences and application records require Cloud persistence and authorization.
+<!-- AGENT-MEMORY:END -->
