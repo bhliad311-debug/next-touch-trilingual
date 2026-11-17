@@ -4,6 +4,7 @@ import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import type { Json } from '@/integrations/supabase/types';
 import { versionInputSchema, type ExerciseRow, type ReviewRow, type VersionRow } from './exercise-model';
 export type ReviewerScope={id:string;user_id:string;domain:'court'|'strength';locale:'he'|'ru'|'en';basis:string;granted_at:string;revoked_at:string|null};
+export type CatalogData={access:true;accountState:string;owner:boolean;canAuthor:boolean;userId:string;exercises:ExerciseRow[];versions:VersionRow[];reviews:ReviewRow[];favorites:string[];scopes:ReviewerScope[]};
 export const getCatalog=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).handler(async({context})=>{
  const db=context.supabase;
  const [use,author,owner,account]=await Promise.all([db.rpc('can_use_catalog'),db.rpc('is_catalog_author'),db.rpc('is_approved_owner'),db.from('account_access').select('state').eq('user_id',context.userId).single()]);

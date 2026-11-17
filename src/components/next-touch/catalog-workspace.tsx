@@ -9,13 +9,13 @@ import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from './auth-provider';
 import { useLocale } from './locale-provider';
 import { ExerciseDiagram } from './exercise-diagram';
-import { getCatalog, grantReviewerScope, reviewExerciseVersion, revokeReviewerScope, saveExerciseVersion, toggleFavorite } from '@/lib/next-touch/catalog.functions';
+import { type CatalogData, getCatalog, grantReviewerScope, reviewExerciseVersion, revokeReviewerScope, saveExerciseVersion, toggleFavorite } from '@/lib/next-touch/catalog.functions';
 import { LOCALES, buildEntries, diagramSchema, emptyFilter, equipmentTags, filterEntries, groupings, levels, localeTextSchema, patterns, reviewState, reviewedVersion, spaces, splitGroups, textFor, versionInputSchema, type Attributes, type CatalogEntry, type CatalogFilter, type CatalogLocale, type LocaleText, type VersionRow } from '@/lib/next-touch/exercise-model';
 import { localeNames } from '@/lib/next-touch/locales';
 import type { TranslationKey } from '@/lib/next-touch/locales';
 
 export function useCatalog(){const {user}=useAuth();const load=useServerFn(getCatalog);return useQuery({queryKey:['catalog',user?.id],queryFn:()=>load(),enabled:!!user});}
-type Loaded=Extract<NonNullable<ReturnType<typeof useCatalog>['data']>,{access:true}>;
+type Loaded=CatalogData;
 function Sel<T extends string>({label,value,options,onChange,render}:{label:TranslationKey;value:T;options:readonly T[];onChange:(v:T)=>void;render:(v:T)=>string}){const {t}=useLocale();return <label className="grid min-w-0 gap-1 text-sm">{t(label)}<select aria-label={t(label)} className="admin-select" value={value} onChange={e=>onChange(e.target.value as T)}>{options.map(o=><option key={o} value={o}>{render(o)}</option>)}</select></label>;}
 function StateChip({state}:{state:ReturnType<typeof reviewState>}){const {t}=useLocale();return <span className={`chip ${state==='approved'?'chip-approved':''}`}>{t(`rs_${state}` as TranslationKey)}</span>;}
 
