@@ -73,6 +73,408 @@ export type Database = {
         }
         Relationships: []
       }
+      announcements: {
+        Row: {
+          author_id: string
+          body: string
+          created_at: string
+          id: string
+          locale: string
+          organization_id: string
+          team_id: string
+          title: string
+        }
+        Insert: {
+          author_id?: string
+          body: string
+          created_at?: string
+          id?: string
+          locale: string
+          organization_id: string
+          team_id: string
+          title: string
+        }
+        Update: {
+          author_id?: string
+          body?: string
+          created_at?: string
+          id?: string
+          locale?: string
+          organization_id?: string
+          team_id?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "announcements_team_id_organization_id_fkey"
+            columns: ["team_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id", "organization_id"]
+          },
+        ]
+      }
+      athletes: {
+        Row: {
+          active: boolean
+          age_group: string
+          created_at: string
+          grade: number | null
+          id: string
+          name: string
+          organization_id: string
+          team_id: string
+          user_id: string | null
+        }
+        Insert: {
+          active?: boolean
+          age_group?: string
+          created_at?: string
+          grade?: number | null
+          id?: string
+          name: string
+          organization_id: string
+          team_id: string
+          user_id?: string | null
+        }
+        Update: {
+          active?: boolean
+          age_group?: string
+          created_at?: string
+          grade?: number | null
+          id?: string
+          name?: string
+          organization_id?: string
+          team_id?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "athletes_team_id_organization_id_fkey"
+            columns: ["team_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id", "organization_id"]
+          },
+          {
+            foreignKeyName: "athletes_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      attendance: {
+        Row: {
+          athlete_id: string
+          marked_at: string
+          marked_by: string
+          organization_id: string
+          session_id: string
+          state: string
+          team_id: string
+        }
+        Insert: {
+          athlete_id: string
+          marked_at?: string
+          marked_by?: string
+          organization_id: string
+          session_id: string
+          state?: string
+          team_id: string
+        }
+        Update: {
+          athlete_id?: string
+          marked_at?: string
+          marked_by?: string
+          organization_id?: string
+          session_id?: string
+          state?: string
+          team_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "attendance_athlete_id_team_id_organization_id_fkey"
+            columns: ["athlete_id", "team_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "athletes"
+            referencedColumns: ["id", "team_id", "organization_id"]
+          },
+          {
+            foreignKeyName: "attendance_session_id_team_id_organization_id_fkey"
+            columns: ["session_id", "team_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "team_sessions"
+            referencedColumns: ["id", "team_id", "organization_id"]
+          },
+        ]
+      }
+      attendance_history: {
+        Row: {
+          actor_id: string
+          athlete_id: string
+          id: string
+          recorded_at: string
+          session_id: string
+          state: string
+          team_id: string
+        }
+        Insert: {
+          actor_id: string
+          athlete_id: string
+          id?: string
+          recorded_at?: string
+          session_id: string
+          state: string
+          team_id: string
+        }
+        Update: {
+          actor_id?: string
+          athlete_id?: string
+          id?: string
+          recorded_at?: string
+          session_id?: string
+          state?: string
+          team_id?: string
+        }
+        Relationships: []
+      }
+      consent_history: {
+        Row: {
+          athlete_id: string
+          granted: boolean
+          guardian_link_id: string
+          id: string
+          locale: string
+          organization_id: string
+          purpose: string
+          signed_at: string
+          signer_id: string
+          team_id: string
+          text_id: string
+          text_snapshot: string
+          version: number
+        }
+        Insert: {
+          athlete_id: string
+          granted: boolean
+          guardian_link_id: string
+          id?: string
+          locale: string
+          organization_id: string
+          purpose: string
+          signed_at?: string
+          signer_id: string
+          team_id: string
+          text_id: string
+          text_snapshot: string
+          version: number
+        }
+        Update: {
+          athlete_id?: string
+          granted?: boolean
+          guardian_link_id?: string
+          id?: string
+          locale?: string
+          organization_id?: string
+          purpose?: string
+          signed_at?: string
+          signer_id?: string
+          team_id?: string
+          text_id?: string
+          text_snapshot?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "consent_history_athlete_id_team_id_organization_id_fkey"
+            columns: ["athlete_id", "team_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "athletes"
+            referencedColumns: ["id", "team_id", "organization_id"]
+          },
+          {
+            foreignKeyName: "consent_history_guardian_link_id_fkey"
+            columns: ["guardian_link_id"]
+            isOneToOne: false
+            referencedRelation: "guardian_links"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "consent_history_text_id_fkey"
+            columns: ["text_id"]
+            isOneToOne: false
+            referencedRelation: "consent_texts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      consent_texts: {
+        Row: {
+          approved: boolean
+          body: string
+          created_at: string
+          created_by: string
+          id: string
+          locale: string
+          organization_id: string
+          purpose: string
+          version: number
+        }
+        Insert: {
+          approved?: boolean
+          body: string
+          created_at?: string
+          created_by: string
+          id?: string
+          locale: string
+          organization_id: string
+          purpose: string
+          version: number
+        }
+        Update: {
+          approved?: boolean
+          body?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          locale?: string
+          organization_id?: string
+          purpose?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "consent_texts_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      guardian_invitations: {
+        Row: {
+          athlete_id: string
+          consumed_at: string | null
+          created_at: string
+          created_by: string
+          expires_at: string
+          guardian_id: string
+          id: string
+          organization_id: string
+          revoked_at: string | null
+          team_id: string
+          token_hash: string
+          verification_note: string
+        }
+        Insert: {
+          athlete_id: string
+          consumed_at?: string | null
+          created_at?: string
+          created_by: string
+          expires_at: string
+          guardian_id: string
+          id?: string
+          organization_id: string
+          revoked_at?: string | null
+          team_id: string
+          token_hash: string
+          verification_note: string
+        }
+        Update: {
+          athlete_id?: string
+          consumed_at?: string | null
+          created_at?: string
+          created_by?: string
+          expires_at?: string
+          guardian_id?: string
+          id?: string
+          organization_id?: string
+          revoked_at?: string | null
+          team_id?: string
+          token_hash?: string
+          verification_note?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "guardian_invitations_athlete_id_team_id_organization_id_fkey"
+            columns: ["athlete_id", "team_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "athletes"
+            referencedColumns: ["id", "team_id", "organization_id"]
+          },
+          {
+            foreignKeyName: "guardian_invitations_guardian_id_fkey"
+            columns: ["guardian_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      guardian_links: {
+        Row: {
+          athlete_id: string
+          guardian_id: string
+          id: string
+          invitation_id: string
+          organization_id: string
+          revoked_at: string | null
+          team_id: string
+          verification_note: string
+          verified_at: string
+          verified_by: string
+        }
+        Insert: {
+          athlete_id: string
+          guardian_id: string
+          id?: string
+          invitation_id: string
+          organization_id: string
+          revoked_at?: string | null
+          team_id: string
+          verification_note: string
+          verified_at?: string
+          verified_by: string
+        }
+        Update: {
+          athlete_id?: string
+          guardian_id?: string
+          id?: string
+          invitation_id?: string
+          organization_id?: string
+          revoked_at?: string | null
+          team_id?: string
+          verification_note?: string
+          verified_at?: string
+          verified_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "guardian_links_athlete_id_team_id_organization_id_fkey"
+            columns: ["athlete_id", "team_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "athletes"
+            referencedColumns: ["id", "team_id", "organization_id"]
+          },
+          {
+            foreignKeyName: "guardian_links_guardian_id_fkey"
+            columns: ["guardian_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "guardian_links_invitation_id_fkey"
+            columns: ["invitation_id"]
+            isOneToOne: false
+            referencedRelation: "guardian_invitations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       organizations: {
         Row: {
           id: string
@@ -111,6 +513,79 @@ export type Database = {
           theme?: string
         }
         Relationships: []
+      }
+      session_staff: {
+        Row: {
+          id: string
+          organization_id: string
+          session_id: string
+          team_id: string
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          organization_id: string
+          session_id: string
+          team_id: string
+          user_id: string
+        }
+        Update: {
+          id?: string
+          organization_id?: string
+          session_id?: string
+          team_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "session_staff_session_id_team_id_organization_id_fkey"
+            columns: ["session_id", "team_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "team_sessions"
+            referencedColumns: ["id", "team_id", "organization_id"]
+          },
+        ]
+      }
+      staff_handoffs: {
+        Row: {
+          author_id: string
+          body: string
+          created_at: string
+          id: string
+          locale: string
+          organization_id: string
+          session_id: string
+          team_id: string
+        }
+        Insert: {
+          author_id?: string
+          body: string
+          created_at?: string
+          id?: string
+          locale: string
+          organization_id: string
+          session_id: string
+          team_id: string
+        }
+        Update: {
+          author_id?: string
+          body?: string
+          created_at?: string
+          id?: string
+          locale?: string
+          organization_id?: string
+          session_id?: string
+          team_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "staff_handoffs_session_id_team_id_organization_id_fkey"
+            columns: ["session_id", "team_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "team_sessions"
+            referencedColumns: ["id", "team_id", "organization_id"]
+          },
+        ]
       }
       team_memberships: {
         Row: {
@@ -161,6 +636,50 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
+          },
+        ]
+      }
+      team_sessions: {
+        Row: {
+          created_at: string
+          created_by: string
+          id: string
+          location: string
+          minutes: number
+          organization_id: string
+          starts_at: string
+          team_id: string
+          title: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string
+          id?: string
+          location?: string
+          minutes: number
+          organization_id: string
+          starts_at: string
+          team_id: string
+          title: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          id?: string
+          location?: string
+          minutes?: number
+          organization_id?: string
+          starts_at?: string
+          team_id?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_sessions_team_id_organization_id_fkey"
+            columns: ["team_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id", "organization_id"]
           },
         ]
       }
@@ -216,9 +735,39 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      accept_guardian_invitation: { Args: { _token: string }; Returns: string }
+      athlete_has_permission: {
+        Args: { _athlete_id: string; _purpose: string }
+        Returns: boolean
+      }
       can_access_team: { Args: { _team_id: string }; Returns: boolean }
+      can_read_athlete: { Args: { _athlete_id: string }; Returns: boolean }
+      create_consent_text: {
+        Args: {
+          _approved?: boolean
+          _body: string
+          _locale: string
+          _purpose: string
+          _version: number
+        }
+        Returns: string
+      }
       has_approved_access: { Args: never; Returns: boolean }
       is_approved_owner: { Args: never; Returns: boolean }
+      is_linked_guardian: { Args: { _athlete_id: string }; Returns: boolean }
+      is_staff_user: {
+        Args: { _team_id: string; _user_id: string }
+        Returns: boolean
+      }
+      is_team_staff: { Args: { _team_id: string }; Returns: boolean }
+      issue_guardian_invitation: {
+        Args: {
+          _athlete_id: string
+          _guardian_id: string
+          _verification_note: string
+        }
+        Returns: Json
+      }
       owner_create_team: { Args: { _name: string }; Returns: string }
       owner_review_account: {
         Args: {
@@ -236,6 +785,14 @@ export type Database = {
           _user_id: string
         }
         Returns: undefined
+      }
+      revoke_guardian_access: {
+        Args: { _id: string; _invitation?: boolean }
+        Returns: undefined
+      }
+      sign_athlete_consent: {
+        Args: { _athlete_id: string; _granted: boolean; _text_id: string }
+        Returns: string
       }
     }
     Enums: {

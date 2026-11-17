@@ -37,4 +37,6 @@ use the editor.
 - Use one root auth listener and own-row RLS for account status/preferences; signup triggers create pending accounts with no roles, so client metadata never grants access.
 - Show a copyable UUID only for an authenticated account; email-confirmation success without a session is not sign-in. Owner provisioning always waits for explicit trusted UUID confirmation.
 - Use authenticated server-function wrappers over owner-checked transactional database RPCs; current approval and explicit team memberships, not global coach/parent flags, authorize team access. Parent assignments alone never authorize child reads. Keep owner provisioning trusted-only and preserve immutable review events.
+- Keep athlete/session/attendance scopes immutable with composite organization/team foreign keys; staff handoffs are team-staff-only and append-only, so Sunday/Tuesday continuity never becomes adult-minor messaging.
+- Bind guardian invitations to one approved parent and manually verified child, hash tokens and consume under a row lock; child permissions require active guardian scope and purpose-specific immutable consent text/signature history. Real wording approval is trusted-only while collection remains draft-blocked.
 <!-- AGENT-MEMORY:END -->

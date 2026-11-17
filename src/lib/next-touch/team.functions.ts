@@ -1,0 +1,27 @@
+import { createServerFn } from '@tanstack/react-start';
+import { z } from 'zod';
+import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
+import { teamActionSchema } from './team-validation';
+
+export const getTeamWorkspace=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(z.object({teamId:z.string().uuid().optional()})).handler(async({data,context})=>{
+ const [teams,owner]=await Promise.all([context.supabase.from('teams').select('id,name,organization_id').order('name'),context.supabase.rpc('is_approved_owner')]);
+ if(teams.error || owner.error)throw new Error('Access unavailable');
+ const selected=teams.data?.find(team=>team.id===data.teamId) ?? teams.data?.[0];
+ if(!selected)return {teams:teams.data ?? [],owner:owner.data ?? false,selected:null,staff:false,athletes:[],sessions:[],attendance:[],announcements:[],handoffs:[],memberships:[],sessionStaff:[],links:[],invitations:[],texts:[],consents:[]};
+ const [staff,athletes,sessions,attendance,announcements,handoffs,memberships,sessionStaff,links,invitations,texts,consents]=await Promise.all([
+ context.supabase.rpc('is_team_staff',{_team_id:selected.id}),context.supabase.from('athletes').select('*').eq('team_id',selected.id).order('name'),context.supabase.from('team_sessions').select('*').eq('team_id',selected.id).order('starts_at'),context.supabase.from('attendance').select('*').eq('team_id',selected.id),context.supabase.from('announcements').select('*').eq('team_id',selected.id).order('created_at',{ascending:false}),context.supabase.from('staff_handoffs').select('*').eq('team_id',selected.id).order('created_at',{ascending:false}),context.supabase.from('team_memberships').select('id,user_id,role').eq('team_id',selected.id),context.supabase.from('session_staff').select('*').eq('team_id',selected.id),context.supabase.from('guardian_links').select('*').eq('team_id',selected.id),context.supabase.from('guardian_invitations').select('id,athlete_id,guardian_id,expires_at,consumed_at,revoked_at').eq('team_id',selected.id),context.supabase.from('consent_texts').select('*').eq('organization_id',selected.organization_id).order('version',{ascending:false}),context.supabase.from('consent_history').select('*').eq('team_id',selected.id).order('signed_at',{ascending:false}),
+ ]);
+ if([staff,athletes,sessions,attendance,announcements,handoffs,memberships,sessionStaff,links,invitations,texts,consents].some(result=>result.error))throw new Error('Workspace unavailable');
+ return {teams:teams.data ?? [],owner:owner.data ?? false,selected,staff:staff.data ?? false,athletes:athletes.data ?? [],sessions:sessions.data ?? [],attendance:attendance.data ?? [],announcements:announcements.data ?? [],handoffs:handoffs.data ?? [],memberships:memberships.data ?? [],sessionStaff:sessionStaff.data ?? [],links:links.data ?? [],invitations:invitations.data ?? [],texts:texts.data ?? [],consents:consents.data ?? []};
+});
+export const saveTeamAction=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(teamActionSchema).handler(async({data,context})=>{
+ const db=context.supabase;
+ if(data.kind==='invite'){const r=await db.rpc('issue_guardian_invitation',{_athlete_id:data.athleteId,_guardian_id:data.guardianId,_verification_note:data.evidence});if(r.error)throw new Error('Invitation denied');return {invitation:r.data};}
+ if(data.kind==='accept'){const r=await db.rpc('accept_guardian_invitation',{_token:data.token});if(r.error)throw new Error('Invalid invitation');return {ok:true};}
+ if(data.kind==='revoke'){const r=await db.rpc('revoke_guardian_access',{_id:data.id,_invitation:data.invitation});if(r.error)throw new Error('Revocation denied');return {ok:true};}
+ if(data.kind==='wording'){const r=await db.rpc('create_consent_text',{_purpose:data.purpose,_locale:data.locale,_version:data.version,_body:data.body,_approved:false});if(r.error)throw new Error('Wording denied');return {ok:true};}
+ if(data.kind==='consent'){const r=await db.rpc('sign_athlete_consent',{_athlete_id:data.athleteId,_text_id:data.textId,_granted:data.granted});if(r.error)throw new Error('Consent denied');return {ok:true};}
+ const team=await db.from('teams').select('organization_id').eq('id',data.teamId).single();if(team.error)throw new Error('Forbidden');const scope={team_id:data.teamId,organization_id:team.data.organization_id};
+ const result=data.kind==='athlete'?await db.from('athletes').insert({...scope,name:data.name,grade:data.grade,age_group:data.ageGroup,...(data.userId?{user_id:data.userId}:{})}):data.kind==='archive'?await db.from('athletes').update({active:false}).eq('id',data.id).eq('team_id',data.teamId).select('id').single():data.kind==='session'?await db.from('team_sessions').insert({...scope,title:data.title,starts_at:data.startsAt,minutes:data.minutes,location:data.location,created_by:context.userId}):data.kind==='attendance'?await db.from('attendance').upsert({...scope,session_id:data.sessionId,athlete_id:data.athleteId,state:data.state,marked_by:context.userId},{onConflict:'session_id,athlete_id'}):data.kind==='announcement'?await db.from('announcements').insert({...scope,title:data.title,body:data.body,locale:data.locale,author_id:context.userId}):data.kind==='handoff'?await db.from('staff_handoffs').insert({...scope,session_id:data.sessionId,body:data.body,locale:data.locale,author_id:context.userId}):await db.from('session_staff').insert({...scope,session_id:data.sessionId,user_id:data.userId});
+ if(result.error)throw new Error('Save denied');return {ok:true};
+});

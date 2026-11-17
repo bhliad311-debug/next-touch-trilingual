@@ -15,6 +15,20 @@
       "when": 1794937242601,
       "tag": "0001_owner_review_and_scoped_team_access",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794937935403,
+      "tag": "0002_team_rosters_calendar_guardians_and_consent",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1794938089221,
+      "tag": "0003_tighten_team_consent_and_record_boundaries",
+      "breakpoints": true
     }
   ]
 }
