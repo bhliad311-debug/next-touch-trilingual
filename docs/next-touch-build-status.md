@@ -1,5 +1,10 @@
 # NEXT TOUCH build status
 
+## Current Stage 4 slice — persisted manual court workflow implemented
+See `docs/next-touch-court-workflow.md`. Training → Court now supports manual plan create/edit/reorder/save, explicit water/transition/closing, totals/warning, timestamp runner/pause/resume/manual next/back/skip, actual block time, private notes/focus and reopening summary. Today links saved upcoming and active sessions. Staff-only database authorization, revision conflict handling, frozen execution snapshot and exact-payload operation receipts prevent unauthorized access/duplicate submissions. All content remains unreviewed draft; no real youth assignments or release approval.
+
+Fresh **47 tests across 7 files passed, none skipped**, including ordinary-coach API and all previous security/language tests. Synthetic-coach browser: create/save/reload/edit/Today/start/pause/reload/resume/next/back/skip/finish/logout/login/summary, forced save failure/retry and double click, language preservation he/ru/en, 402px and 320px simulations, no overflow/runtime errors. Fixtures cleaned, founder preserved. Physical lock/background not tested; no offline/sync, library/grouping engine, summary corrections or real-use professional approval. Full Stage 4 remains partial. AI/gym/video/offline unchanged; no publication or real invitations.
+
 ## Authoritative focused correction — 2026-11-17
 See `docs/next-touch-stage-audit-and-guardian-privacy.md` for the evidence-based Stages 2–10 execution audit, exact privacy fix and development/release distinction. Stages 4–9 were not implemented: earlier request messages recorded blockers rather than executing modules. Treating missing real consent wording as a blanket engineering gate was incorrect; the historical blocked entries below record what happened, not the current development policy. No training modules were added in this focused task.
 
@@ -43,7 +48,7 @@ Browser verification used a temporary confirmed test account (deleted afterwards
 - Latest preview check reported build OK. All content routes retain unique NEXT TOUCH title/description/OG metadata.
 
 ## Exact next stage
-Next engineering task: one persisted volleyball session from version-pinned draft planning through manual timestamp execution and planned-versus-actual summary, using isolated synthetic records. Missing approved consent wording does not block this engineering slice. Real consent collection and real youth assignment remain blocked until approved wording and suitable content/translation reviews respectively pass. User chose draft-only wording; never fabricate approval. External email/recovery/social round trips remain unverified.
+Next engineering task: extend the now-working manual court planner with reviewed immutable drill versions and deterministic equipment/grouping feasibility, using isolated synthetic records. Missing approved consent wording does not block engineering. Real consent collection and youth assignment remain blocked until approved wording and suitable content/translation reviews respectively pass. Never fabricate approval. External email/recovery/social round trips remain unverified.
 
 ## Stage 3 — persisted workflows completed; live consent blocked on approved wording
 - Reused the existing Team route, account administration, staff/team assignments and shared locale/auth providers. Added persisted minimal athlete roster (name, optional grade, minor/adult group, optional approved same-team trainee account, active/inactive status). No photo, full birth date or body weight is requested or required.

@@ -1,0 +1,26 @@
+# First persisted court workflow — 2026-11-17
+
+## Implemented
+- Reused Training → Court and existing authenticated owner/coach/team scope. Manually entered plans store title/start timestamp/session minutes/participant count/equipment, ordered blocks with stable IDs, setup/instructions/cue/easier/harder, explicit transition/water/closing. Add/remove/reorder/edit before start; total includes every block and warns on excess. No athlete, consent signature or real invitation prerequisite for staff draft planning.
+- Staff-only `court_plans`, `court_runs`, `court_operations`; existing calendar remains separate and unchanged. Parents/trainees cannot read draft plans, runs or coach notes. Owner retains existing staff authority, not professional review authority. All plans remain manual draft, never approved youth assignments.
+- Transactional authenticated SQL RPCs authorize current team staff, use per-plan transaction locks, revision conflict checks and actor/exact-payload operation receipts. One run per plan, no direct app writes. Snapshot frozen on start; edits then denied. Retry retains operation ID for the same attempted payload; controls block concurrent clicks. Server errors keep visible draft. Successful mutations also require successful reload before closing draft.
+- Timestamp runner accrues elapsed running intervals on pause/resume/next/back/skip/finish, excludes pauses. Running time continues in background; display interval is not the persisted clock. Previous moves back and pauses; next explicitly completes current block, skip explicitly marks skipped with note. Last-block next/skip pauses, never auto-finishes. Finish records time/notes/focus but leaves unperformed blocks pending. No automatic advance.
+- Summary reopens with frozen planned-versus-actual block totals/outcomes/notes/next focus after refresh or new sign-in. Today links upcoming drafts and active/paused sessions. UI/errors/validation translated he/ru/en; entered coaching content remains its original text and is not auto-translated or reviewed.
+
+## Verification actually performed
+Fresh `bunx vitest run`: **47 passing tests across 7 files, none skipped** (18:30 UTC), 11 court tests including deterministic totals 45/60/75, participant counts 8/10/11/12/13, required details/water/transition, restored timestamp/paused timer; actual ordinary-coach API create/concurrent duplicate save/reopen, start retry, frozen plan, exact-time pause retry, resume/next/skip/finish, pending unperformed blocks, existing cross-team plan/run denial, parent/trainee/pending/suspended denial. All prior guardian/owner/auth/locales tests rerun.
+
+Playwright synthetic approved coach, 402×725 phone simulation and Russian 320×725: actual password login → manual create → he/ru/en draft switch (title/count retained) → over-total warning → forced failed save (draft retained) → retry/double click (one row) → reload/list/reopen → edit/save → Today upcoming link → start/pause/reload/paused time unchanged/resume → he/ru/en active state switch → Today active link → next/back/skip with note → explicit finish/private notes/next focus → summary in all languages → sign out, wait for completion, sign in → reopen persisted summary. One run confirmed by ordinary API read. Screenshots inspected: no overflow/runtime errors.
+
+Synthetic accounts, teams, plans, runs and receipts cleaned, founder preserved; no real participant data needed or changed. Fresh build signal OK, not used as substitute for workflow evidence. All content routes retain their unique metadata.
+
+## Limitations / next small task
+- No physical phone lock/background/browser-kill check or complete separate mutation journey in each language; language preservation was exercised within one shared journey. Pure timestamp tests cover restored running intervals; browser refresh was tested while paused.
+- Unsaved edits stay visible during errors/language switch, but are not saved across reload/logout. No offline queue or sync. Requires connectivity for commands; no silent local success.
+- One execution per saved plan; no finished-summary correction/re-run workflow in this slice. Plan editing locked once execution starts; conflict requires reopening latest version, no automatic merge.
+- Equipment and participant count are recorded manually; no automatic grouping/capacity validation or reviewed drill catalog/diagrams. No automatic translation/professional review.
+- Real youth assignment still requires qualified content review and appropriate real consent separately. No new release gates, no publication/invitations. AI, gym, video and offline excluded.
+- Next: reviewed immutable drill versions and deterministic equipment/grouping feasibility feeding this existing planner, with synthetic tests before real youth release.
+
+## Changed code / migration
+`src/lib/next-touch/court-model.ts`, `court-locales.ts`, `court.functions.ts`, `locales.ts`; `src/components/next-touch/court-workspace.tsx`; `src/routes/training.tsx`, `index.tsx`; `src/test/next-touch-court.test.ts`; `AGENTS.md`, `roadmap.md`, build status and this report. Applied `drizzle/migrations/0006_court_planner_runner.sql`; migration tool also updated journal/snapshot and generated Cloud types.
