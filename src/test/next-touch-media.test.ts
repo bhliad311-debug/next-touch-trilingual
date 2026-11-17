@@ -14,7 +14,7 @@ describe.skipIf(!base||!admin||!key)('Private clips: storage, permissions and fe
  async function fixture(){const email=`next-touch-media-${randomUUID()}@example.com`;const password=randomUUID();const u=await(await request('/auth/v1/admin/users',priv,'POST',{email,password,email_confirm:true})).json();const s=await(await request('/auth/v1/token?grant_type=password',{apikey:key??'','Content-Type':'application/json'},'POST',{email,password})).json();const a={id:u.id,headers:{apikey:key??'',Authorization:`Bearer ${s.access_token}`,'Content-Type':'application/json'}};actors.push(a);return a;}
  const create=(a:Actor,b:Partial<{context:string;team:string|null;subjects:string[];unknown:boolean;req:string}>)=>rpc('create_media_clip',a,{_request_id:b.req??randomUUID(),_context:b.context??'team',_team_id:b.team===undefined?teams[0]:b.team,_subjects:b.subjects??[childA],_unknown_subjects:b.unknown??false,_title:'Synthetic test pattern'});
  /** Same steps as the server functions: signed upload URL, raw PUT, trusted validation. */
- async function upload(id:string,objectKey:string,bytes:Uint8Array){keys.push(objectKey);const s=await(await fetch(`${base}/storage/v1/object/upload/sign/private-clips/${objectKey}`,{method:'POST',headers:{apikey:admin??'',Authorization:`Bearer ${admin??''}`,'x-upsert':'true'}})).json();const put=await fetch(`${base}/storage/v1${s.url}`,{method:'PUT',headers:{'content-type':'video/mp4','x-upsert':'true'},body:bytes});expect(put.ok).toBe(true);
+ async function upload(id:string,objectKey:string,bytes:Uint8Array<ArrayBuffer>){keys.push(objectKey);const s=await(await fetch(`${base}/storage/v1/object/upload/sign/private-clips/${objectKey}`,{method:'POST',headers:{apikey:admin??'',Authorization:`Bearer ${admin??''}`,'x-upsert':'true'}})).json();const put=await fetch(`${base}/storage/v1${s.url}`,{method:'PUT',headers:{'content-type':'video/mp4','x-upsert':'true'},body:bytes});expect(put.ok).toBe(true);
   const dl=await fetch(`${base}/storage/v1/object/private-clips/${objectKey}`,{headers:priv});const got=new Uint8Array(await dl.arrayBuffer());const v=judgeClip(got);const h=Buffer.from(await crypto.subtle.digest('SHA-256',got)).toString('hex');
   return (await rpc('finish_media_validation',priv,{_clip:id,_ok:v.ok,_mime:v.ok?v.info.mime:'',_size:got.length,_duration_ms:v.ok?v.info.durationMs:0,_sha256:h,_reason:v.ok?'':v.reason})).json();}
  const canPlay=(a:Actor,id:string)=>val('can_play_media_clip',a,{_clip:id});
@@ -44,7 +44,7 @@ describe.skipIf(!base||!admin||!key)('Private clips: storage, permissions and fe
   expect(await canPlay(coachA,teamClip)).toBe(false);// quarantined until validated
   expect((await rpc('finish_media_validation',coachA,{_clip:teamClip,_ok:true,_mime:'video/mp4',_size:1,_duration_ms:1000,_sha256:'x',_reason:''})).ok).toBe(false);});
  it('real storage upload, validation and no direct object access for users',async()=>{
-  expect((await upload(teamClip,teamKey,CLIP)).status).toBe('available');
+  expect((await upload(teamClip,teamKey,new Uint8Array(CLIP))).status).toBe('available');
   for(const a of [coachA,coachB,parentA]){const r=await fetch(`${base}/storage/v1/object/private-clips/${teamKey}`,{headers:a.headers});expect(r.ok).toBe(false);const l=await fetch(`${base}/storage/v1/object/list/private-clips`,{method:'POST',headers:a.headers,body:JSON.stringify({prefix:'team'})});expect(JSON.stringify(await l.json().catch(()=>[]))).not.toContain(teamClip);}
   const s=await(await fetch(`${base}/storage/v1/object/sign/private-clips/${teamKey}`,{method:'POST',headers:priv,body:JSON.stringify({expiresIn:2})})).json();
   const ok=await fetch(`${base}/storage/v1${s.signedURL}`);expect(ok.status).toBe(200);expect((await ok.arrayBuffer()).byteLength).toBe(CLIP.length);
@@ -69,8 +69,8 @@ describe.skipIf(!base||!admin||!key)('Private clips: storage, permissions and fe
   const h=await(await request('/rest/v1/media_annotation_history?annotation_id=eq.'+n.id,coachA.headers)).json();expect(h[0].before.body).toBe('Nice platform');
   expect(await(await request('/rest/v1/media_annotation_history?clip_id=eq.'+teamClip,parentA.headers)).json()).toEqual([]);});
  it('duplicate bytes are deduplicated; invalid bytes are rejected',async()=>{
-  const d=await(await create(coachA,{})).json();expect((await upload(d.id,d.object_key,CLIP)).status).toBe('duplicate');
-  const f=await(await create(coachA,{})).json();const r=await upload(f.id,f.object_key,new Uint8Array(4000).fill(7));expect(r.status).toBe('rejected');expect(await canPlay(coachA,f.id)).toBe(false);});
+  const d=await(await create(coachA,{})).json();expect((await upload(d.id,d.object_key,new Uint8Array(CLIP))).status).toBe('duplicate');
+  const f=await(await create(coachA,{})).json();const r=await upload(f.id,f.object_key,new Uint8Array(4000).fill(7) as Uint8Array<ArrayBuffer>);expect(r.status).toBe('rejected');expect(await canPlay(coachA,f.id)).toBe(false);});
  it('withdrawing filming permission blocks new playback and new notes',async()=>{
   expect((await rpc('withdraw_athlete_consent',parentA,{_athlete_id:childA,_purpose:'internal_filming'})).ok).toBe(true);
   for(const a of [coachA,parentA])expect(await canPlay(a,teamClip)).toBe(false);
@@ -80,7 +80,7 @@ describe.skipIf(!base||!admin||!key)('Private clips: storage, permissions and fe
   expect((await create(parentA,{context:'adult_private',team:null,subjects:[]})).ok).toBe(false);
   expect((await create(coachA,{context:'adult_private',team:null,subjects:[childA]})).ok).toBe(false);
   const p=await(await create(coachA,{context:'adult_private',team:null,subjects:[]})).json();expect(p.object_key.startsWith('adult/')).toBe(true);
-  expect((await upload(p.id,p.object_key,CLIP)).status).toBe('available');// different context, not a duplicate of team media
+  expect((await upload(p.id,p.object_key,new Uint8Array(CLIP))).status).toBe('available');// different context, not a duplicate of team media
   expect(await canPlay(coachB,p.id)).toBe(false);expect(await(await request('/rest/v1/media_clips?id=eq.'+p.id,owner.headers)).json()).toEqual([]);
   expect((await rpc('grant_media_viewer',coachB,{_clip:p.id,_grantee:coachB.id})).ok).toBe(false);
   expect((await rpc('grant_media_viewer',coachA,{_clip:p.id,_grantee:coachB.id})).ok).toBe(true);expect(await canPlay(coachB,p.id)).toBe(true);
