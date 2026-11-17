@@ -1127,6 +1127,213 @@ export type Database = {
           },
         ]
       }
+      learn_bookmarks: {
+        Row: {
+          created_at: string
+          item_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          item_id: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          item_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "learn_bookmarks_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "learn_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      learn_items: {
+        Row: {
+          created_at: string
+          id: string
+          kind: string
+          slug: string
+          sort: number
+          topic: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          kind: string
+          slug: string
+          sort?: number
+          topic: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kind?: string
+          slug?: string
+          sort?: number
+          topic?: string
+        }
+        Relationships: []
+      }
+      learn_playlists: {
+        Row: {
+          created_at: string
+          created_by: string
+          id: string
+          item_ids: string[]
+          title: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string
+          id?: string
+          item_ids: string[]
+          title: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          id?: string
+          item_ids?: string[]
+          title?: string
+        }
+        Relationships: []
+      }
+      learn_progress: {
+        Row: {
+          completed_at: string
+          locale: string
+          quiz_correct: number
+          quiz_total: number
+          user_id: string
+          version_id: string
+        }
+        Insert: {
+          completed_at?: string
+          locale: string
+          quiz_correct: number
+          quiz_total: number
+          user_id?: string
+          version_id: string
+        }
+        Update: {
+          completed_at?: string
+          locale?: string
+          quiz_correct?: number
+          quiz_total?: number
+          user_id?: string
+          version_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "learn_progress_version_id_fkey"
+            columns: ["version_id"]
+            isOneToOne: false
+            referencedRelation: "learn_versions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      learn_reviews: {
+        Row: {
+          created_at: string
+          decision: string
+          id: string
+          locale: string
+          note: string
+          reviewer_id: string
+          scope_id: string
+          version_id: string
+        }
+        Insert: {
+          created_at?: string
+          decision: string
+          id?: string
+          locale: string
+          note?: string
+          reviewer_id: string
+          scope_id: string
+          version_id: string
+        }
+        Update: {
+          created_at?: string
+          decision?: string
+          id?: string
+          locale?: string
+          note?: string
+          reviewer_id?: string
+          scope_id?: string
+          version_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "learn_reviews_scope_id_fkey"
+            columns: ["scope_id"]
+            isOneToOne: false
+            referencedRelation: "content_reviewer_scopes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "learn_reviews_version_id_fkey"
+            columns: ["version_id"]
+            isOneToOne: false
+            referencedRelation: "learn_versions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      learn_versions: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          diagram: Json | null
+          id: string
+          item_id: string
+          links: Json
+          related_exercise_ids: string[]
+          sources: string
+          texts: Json
+          version: number
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          diagram?: Json | null
+          id?: string
+          item_id: string
+          links?: Json
+          related_exercise_ids?: string[]
+          sources?: string
+          texts: Json
+          version: number
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          diagram?: Json | null
+          id?: string
+          item_id?: string
+          links?: Json
+          related_exercise_ids?: string[]
+          sources?: string
+          texts?: Json
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "learn_versions_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "learn_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       organizations: {
         Row: {
           id: string
@@ -1849,6 +2056,7 @@ export type Database = {
         Returns: boolean
       }
       can_access_team: { Args: { _team_id: string }; Returns: boolean }
+      can_author_learn: { Args: never; Returns: boolean }
       can_keep_private_strength: { Args: never; Returns: boolean }
       can_read_athlete: { Args: { _athlete_id: string }; Returns: boolean }
       can_read_strength_program: {
@@ -1880,6 +2088,10 @@ export type Database = {
           _revision: number
         }
         Returns: number
+      }
+      complete_learn_lesson: {
+        Args: { _answers: number[]; _locale: string; _version_id: string }
+        Returns: Json
       }
       correct_assessment: {
         Args: {
@@ -1931,6 +2143,21 @@ export type Database = {
         }
         Returns: string
       }
+      create_learn_version: {
+        Args: {
+          _diagram: Json
+          _expected_version: number
+          _item_id: string
+          _kind: string
+          _links: Json
+          _related: string[]
+          _slug: string
+          _sources: string
+          _texts: Json
+          _topic: string
+        }
+        Returns: string
+      }
       get_guardian_relationships: {
         Args: { _team_id?: string }
         Returns: {
@@ -1971,6 +2198,11 @@ export type Database = {
         Returns: Json
       }
       journal_shared_with_me: { Args: { _entry_id: string }; Returns: boolean }
+      learn_version_approved: {
+        Args: { _locale: string; _version_id: string }
+        Returns: boolean
+      }
+      learn_version_visible: { Args: { _version_id: string }; Returns: boolean }
       owner_assign_self_coach: {
         Args: { _team_id: string }
         Returns: undefined
@@ -2012,6 +2244,15 @@ export type Database = {
         Returns: string
       }
       review_exercise_version: {
+        Args: {
+          _decision: string
+          _locale: string
+          _note: string
+          _version_id: string
+        }
+        Returns: string
+      }
+      review_learn_version: {
         Args: {
           _decision: string
           _locale: string

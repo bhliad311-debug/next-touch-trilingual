@@ -9,6 +9,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from './auth-provider';
 import { useLocale } from './locale-provider';
 import { ExerciseDiagram } from './exercise-diagram';
+import { LessonLinksForExercise } from './learn-workspace';
 import { type CatalogData, getCatalog, grantReviewerScope, reviewExerciseVersion, revokeReviewerScope, saveExerciseVersion, toggleFavorite } from '@/lib/next-touch/catalog.functions';
 import { LOCALES, buildEntries, diagramSchema, emptyFilter, equipmentTags, filterEntries, groupings, levels, localeTextSchema, patterns, reviewState, reviewedVersion, spaces, splitGroups, textFor, versionInputSchema, type Attributes, type CatalogEntry, type CatalogFilter, type CatalogLocale, type LocaleText, type VersionRow } from '@/lib/next-touch/exercise-model';
 import { localeNames } from '@/lib/next-touch/locales';
@@ -59,7 +60,7 @@ function ExerciseDetail({data,entry,back,edit}:{data:Loaded;entry:CatalogEntry;b
   <div dir={view==='he'?'rtl':'ltr'} lang={view} className="grid gap-4">{!tx?<p className="notice">{t('rs_missing')}</p>:<>
    <h2 className="text-2xl font-semibold break-words">{tx.title}</h2>
    <p className="text-sm text-muted-foreground">{t(entry.exercise.domain)} · {t(a.level)} · {t(a.space)} · {t(a.grouping)} · {a.minutes} {t('exMinutes')} · {t('exStaff')}: {a.minStaff} · {t('exGroup')}: {a.groupMin}–{a.groupMax}</p>
-   {v.diagram?<ExerciseDiagram diagram={v.diagram}/>:entry.exercise.domain==='court'?<p className="text-sm text-muted-foreground">{t('noDiagram')}</p>:null}
+   {v.diagram?<ExerciseDiagram diagram={v.diagram}/>:entry.exercise.domain==='court'?<p className="text-sm text-muted-foreground">{t('noDiagram')}</p>:null}<LessonLinksForExercise exerciseId={entry.exercise.id}/>
    <Def k="exObjective" v={tx.objective}/><Def k="exReadiness" v={tx.readiness}/><Def k="exEquipment" v={tx.equipment}/><Def k="exSetup" v={tx.setup}/>
    <div><h3 className="text-xs font-semibold text-muted-foreground">{t('exSteps')}</h3><ol className="mt-1 list-decimal ps-6">{tx.steps.map((s,i)=><li key={i} className="break-words">{s}</li>)}</ol></div>
    <Def k="exRotation" v={tx.rotation}/><Def k="exCue" v={tx.cue}/><Def k="exSuccess" v={tx.success}/>
