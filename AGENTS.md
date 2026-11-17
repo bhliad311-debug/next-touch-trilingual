@@ -30,6 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 <!-- AGENT-MEMORY:BEGIN -->
+- Mount the session/locale-dependent app shell behind TanStack ClientOnly with a deterministic fallback; stored preferences must not change SSR content while lazy routes are still hydrating.
 - Use shared locale resources and a single app shell for all content routes; stable content identifiers remain language-independent.
 - Stage 1 is an explicitly signed-out shell, not fictional authenticated data; do not implement later stages until prerequisite checks pass.
 - Persist only anonymous language/theme preferences in browser storage; authenticated preferences and application records require Cloud persistence and authorization.

@@ -27,14 +27,6 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
     return () => { active = false; };
   }, [user?.id]);
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem('next-touch-public-locale');
-      if (isLocale(saved)) updateLocale(saved);
-      const appearance = localStorage.getItem('next-touch-public-theme');
-      if (appearance === 'light' || appearance === 'dark') updateTheme(appearance);
-    } catch { /* Browser storage may be disabled; in-memory preferences remain usable. */ }
-  }, []);
-  useEffect(() => {
     document.documentElement.lang = locale;
     document.documentElement.dir = localeDirection(locale);
     document.documentElement.classList.toggle('dark', theme === 'dark');

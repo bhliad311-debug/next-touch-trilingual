@@ -6,6 +6,7 @@ import {
   useRouter,
   HeadContent,
   Scripts,
+  ClientOnly,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
@@ -126,7 +127,9 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <AuthProvider><LocaleProvider><AppShell><Outlet /></AppShell></LocaleProvider></AuthProvider>
+      <ClientOnly fallback={<div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background text-foreground"><span className="wordmark" dir="ltr">NEXT TOUCH<span className="text-primary">.</span></span><p role="status" className="text-sm text-muted-foreground">טוען…</p></div>}>
+        <AuthProvider><LocaleProvider><AppShell><Outlet /></AppShell></LocaleProvider></AuthProvider>
+      </ClientOnly>
     </QueryClientProvider>
   );
 }
