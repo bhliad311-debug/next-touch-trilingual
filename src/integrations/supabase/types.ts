@@ -944,6 +944,10 @@ export type Database = {
         }
         Returns: Json
       }
+      owner_assign_self_coach: {
+        Args: { _team_id: string }
+        Returns: undefined
+      }
       owner_create_team: { Args: { _name: string }; Returns: string }
       owner_review_account: {
         Args: {

@@ -26,9 +26,9 @@ export const reviewAccount = createServerFn({method:'POST'}).middleware([require
  return {ok:true};
 });
 export const createTeam = createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(z.object({name:z.string().trim().min(1).max(100)})).handler(async ({data,context}) => {
- const {error} = await context.supabase.rpc('owner_create_team',{_name:data.name});
+ const {data:teamId,error} = await context.supabase.rpc('owner_create_team',{_name:data.name});
  if (error) throw new Error('Team creation denied');
- return {ok:true};
+ return {ok:true,teamId};
 });
 export const revokeScope = createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(z.object({userId:z.string().uuid(),role:z.enum(['coach','adult_player','trainee','parent']),teamId:z.string().uuid().optional()})).handler(async ({data,context}) => {
  const {error} = await context.supabase.rpc('owner_revoke_scope',{_user_id:data.userId,_role:data.role,...(data.teamId ? {_team_id:data.teamId} : {})});

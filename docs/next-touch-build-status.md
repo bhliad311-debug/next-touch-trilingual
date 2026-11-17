@@ -1,5 +1,12 @@
 # NEXT TOUCH build status
 
+## Owner first-team onboarding correction — 2026-11-17
+Actual founder inspection: approved account, owner role present, zero teams, zero coach memberships. The generic court access message incorrectly treated an empty team list as permission denial. Existing database `is_team_staff` already permits approved owner authority without coach membership; missing membership was not the cause. Existing `owner_review_account` intentionally rejects changes to owner accounts, so it was not relaxed for self-assignment.
+
+Court now distinguishes signed-out, nonapproved account state, no accessible staff scope, owner/no teams and load errors. Approved owners can enter a real team name and create it directly in Court, explicitly choose “Assign me as coach” for an existing team, and open the session planner without leaving the page. Dedicated caller-bound `owner_assign_self_coach` RPC adds only own coach membership plus one audit event, idempotently; denies nonowners/suspended callers and unknown teams, changes neither ownership nor approval. No auto assignment or founder data mutation.
+
+Verification: all **49 tests across 7 files passed, none skipped**. Synthetic owner browser at 402×725: no teams → UI team creation → verified no automatic membership → explicit self-coach click/read-back → planner → saved court session/read-back → reload/reopen; he/ru/en display switch and no overflow/runtime errors. Screenshots inspected. Isolated fixtures cleaned; fresh founder inspection still approved owner, zero teams/memberships, zero synthetic accounts. Build OK. No publication. Physical device testing and broader release blockers unchanged.
+
 ## Current Stage 4 slice — persisted manual court workflow implemented
 See `docs/next-touch-court-workflow.md`. Training → Court now supports manual plan create/edit/reorder/save, explicit water/transition/closing, totals/warning, timestamp runner/pause/resume/manual next/back/skip, actual block time, private notes/focus and reopening summary. Today links saved upcoming and active sessions. Staff-only database authorization, revision conflict handling, frozen execution snapshot and exact-payload operation receipts prevent unauthorized access/duplicate submissions. All content remains unreviewed draft; no real youth assignments or release approval.
 

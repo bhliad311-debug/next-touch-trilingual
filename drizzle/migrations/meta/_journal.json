@@ -50,6 +50,13 @@
       "when": 1794939727951,
       "tag": "0006_court_planner_runner",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1794940853519,
+      "tag": "0007_explicit_owner_coach_assignment",
+      "breakpoints": true
     }
   ]
 }
