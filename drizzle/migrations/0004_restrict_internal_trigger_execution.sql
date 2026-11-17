@@ -1,0 +1,3 @@
+REVOKE EXECUTE ON FUNCTION public.initialize_next_touch_account(), public.record_attendance_history(), public.validate_athlete_account(), public.validate_session_staff(), public.validate_team_record(), public.validate_attendance_identity() FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.has_approved_access() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.has_approved_access() TO authenticated, service_role;

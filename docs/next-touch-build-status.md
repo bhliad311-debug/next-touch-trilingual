@@ -1,6 +1,8 @@
 # NEXT TOUCH build status
 
 ## Inspection
+Latest release audit (2026-11-17): see `docs/next-touch-release-checklist.md` for PASSED/FAILED/NOT TESTED evidence. Overall NOT READY. All 27 existing tests freshly passed; after internal routine execution hardening and three new API tests, all 30 tests passed with none skipped. Anonymous/internal-trigger execution removed without changing records or normal auth/team behavior; catalog privileges and fresh API tests verified the fix. Basic scan had no findings; linter reduced from 25 to 16 intentional signed-in RPC/helper warnings. Deep scan started on pre-fix saved revision and remains pending, not passed. Fresh founder browser navigation in he/ru/en and 320px account checks had no overflow/runtime errors; these are simulations, not complete mutations or physical-device checks. Fictional fixtures cleaned; founder preserved. Court/strength/progress/AI/media/offline/export-deletion workflows remain absent; approved consent wording, external auth delivery, full language/accessibility/device matrices and legal/operator evidence remain unresolved. No publication or invitations.
+
 The project contained only the TanStack template and no connected backend, accounts or user records. Existing router and query infrastructure preserved.
 
 ## Stage 1 — completed (signed-out shell scope)

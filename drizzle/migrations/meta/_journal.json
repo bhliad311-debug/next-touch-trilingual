@@ -29,6 +29,13 @@
       "when": 1794938089221,
       "tag": "0003_tighten_team_consent_and_record_boundaries",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1794938726655,
+      "tag": "0004_restrict_internal_trigger_execution",
+      "breakpoints": true
     }
   ]
 }

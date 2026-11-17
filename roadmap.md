@@ -1,4 +1,6 @@
 # NEXT TOUCH roadmap
+- [x] Release audit: fresh 30-test pass, direct API forged-ID/organization/deletion checks, internal routine execution hardening, founder he/ru/en navigation/320px simulations, basic scan/linter and release checklist saved; fixtures cleaned. Overall not ready.
+- [ ] Review pending deep security scan results (pre-fix revision); resolve material findings when returned. Full launch checklist remains blocked on approved consent and unbuilt domain workflows.
 - [x] Verify hydration and module loading on direct navigation with saved locale/session state; prevent personalised-shell hydration races. All seven routes in he/ru/en and authenticated account reload passed without runtime/module errors.
 - [x] Stage 1: multilingual mobile shell, metadata and locale checks.
 - [x] Stage 2 foundation: mobile signup/sign-in, authenticated UUID copy, pending-account database gates and private preferences.
