@@ -1,0 +1,70 @@
+CREATE TABLE public.organizations (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), name text NOT NULL CHECK (char_length(name) BETWEEN 1 AND 100), singleton boolean NOT NULL DEFAULT true UNIQUE CHECK(singleton));
+GRANT SELECT ON public.organizations TO authenticated;
+GRANT ALL ON public.organizations TO service_role;
+ALTER TABLE public.organizations ENABLE ROW LEVEL SECURITY;
+CREATE TABLE public.teams (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), organization_id uuid NOT NULL REFERENCES public.organizations(id), name text NOT NULL CHECK(char_length(name) BETWEEN 1 AND 100), created_at timestamptz NOT NULL DEFAULT now(), UNIQUE(id,organization_id));
+GRANT SELECT ON public.teams TO authenticated;
+GRANT ALL ON public.teams TO service_role;
+ALTER TABLE public.teams ENABLE ROW LEVEL SECURITY;
+CREATE TABLE public.team_memberships (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), organization_id uuid NOT NULL REFERENCES public.organizations(id), team_id uuid NOT NULL, user_id uuid NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE, role public.app_role NOT NULL CHECK(role IN ('coach','trainee','parent')), assigned_by uuid NOT NULL, created_at timestamptz NOT NULL DEFAULT now(), UNIQUE(team_id,user_id,role), FOREIGN KEY(team_id,organization_id) REFERENCES public.teams(id,organization_id));
+GRANT SELECT ON public.team_memberships TO authenticated;
+GRANT ALL ON public.team_memberships TO service_role;
+ALTER TABLE public.team_memberships ENABLE ROW LEVEL SECURITY;
+CREATE TABLE public.account_review_events (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), actor_id uuid NOT NULL, user_id uuid NOT NULL, action text NOT NULL, details jsonb NOT NULL DEFAULT '{}'::jsonb, created_at timestamptz NOT NULL DEFAULT now());
+GRANT SELECT ON public.account_review_events TO authenticated;
+GRANT ALL ON public.account_review_events TO service_role;
+ALTER TABLE public.account_review_events ENABLE ROW LEVEL SECURITY;
+CREATE FUNCTION public.is_approved_owner() RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path=public AS $$ SELECT public.has_approved_access() AND EXISTS(SELECT 1 FROM public.user_roles WHERE user_id=auth.uid() AND role='owner') $$;
+REVOKE ALL ON FUNCTION public.is_approved_owner() FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION public.is_approved_owner() TO authenticated,service_role;
+CREATE FUNCTION public.can_access_team(_team_id uuid) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path=public AS $$ SELECT public.has_approved_access() AND (public.is_approved_owner() OR EXISTS(SELECT 1 FROM public.team_memberships WHERE team_id=_team_id AND user_id=auth.uid() AND role IN ('coach','trainee'))) $$;
+REVOKE ALL ON FUNCTION public.can_access_team(uuid) FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION public.can_access_team(uuid) TO authenticated,service_role;
+CREATE POLICY owner_read_organizations ON public.organizations FOR SELECT TO authenticated USING(public.is_approved_owner());
+CREATE POLICY scoped_read_teams ON public.teams FOR SELECT TO authenticated USING(public.can_access_team(id));
+CREATE POLICY read_scoped_memberships ON public.team_memberships FOR SELECT TO authenticated USING(public.is_approved_owner() OR (user_id=auth.uid() AND public.has_approved_access()));
+CREATE POLICY owner_read_reviews ON public.account_review_events FOR SELECT TO authenticated USING(public.is_approved_owner());
+CREATE POLICY owner_read_accounts ON public.account_access FOR SELECT TO authenticated USING(public.is_approved_owner());
+CREATE POLICY owner_read_roles ON public.user_roles FOR SELECT TO authenticated USING(public.is_approved_owner());
+CREATE FUNCTION public.owner_create_team(_name text) RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ DECLARE org uuid; result uuid; BEGIN
+PERFORM 1 FROM public.account_access WHERE user_id=auth.uid() AND state='approved' FOR SHARE;
+IF NOT public.is_approved_owner() THEN RAISE EXCEPTION 'Forbidden' USING ERRCODE='42501'; END IF;
+IF _name IS NULL OR char_length(trim(_name)) NOT BETWEEN 1 AND 100 THEN RAISE EXCEPTION 'Invalid team name'; END IF;
+SELECT id INTO org FROM public.organizations;
+IF org IS NULL THEN RAISE EXCEPTION 'Organization not configured'; END IF;
+INSERT INTO public.teams(organization_id,name) VALUES(org,trim(_name)) RETURNING id INTO result;
+INSERT INTO public.account_review_events(actor_id,user_id,action,details) VALUES(auth.uid(),auth.uid(),'create_team',jsonb_build_object('team_id',result)); RETURN result; END $$;
+CREATE FUNCTION public.owner_review_account(_user_id uuid,_state public.account_state,_role public.app_role DEFAULT NULL,_team_id uuid DEFAULT NULL) RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ DECLARE org uuid; BEGIN
+PERFORM 1 FROM public.account_access WHERE user_id=auth.uid() AND state='approved' FOR SHARE;
+IF NOT public.is_approved_owner() THEN RAISE EXCEPTION 'Forbidden' USING ERRCODE='42501'; END IF;
+PERFORM 1 FROM public.account_access WHERE user_id=_user_id FOR UPDATE;
+IF NOT FOUND THEN RAISE EXCEPTION 'Account not found'; END IF;
+IF EXISTS(SELECT 1 FROM public.user_roles WHERE user_id=_user_id AND role='owner') OR _role='owner' THEN RAISE EXCEPTION 'Owner configuration is trusted-only' USING ERRCODE='42501'; END IF;
+IF _state IS NULL THEN RAISE EXCEPTION 'State required'; END IF;
+IF _role IS NOT NULL THEN
+ IF _role='adult_player' THEN
+  IF _team_id IS NOT NULL THEN RAISE EXCEPTION 'Adult player scope is private'; END IF;
+  INSERT INTO public.user_roles(user_id,role) VALUES(_user_id,_role) ON CONFLICT(user_id,role) DO NOTHING;
+ ELSE
+  IF _team_id IS NULL THEN RAISE EXCEPTION 'Team scope required'; END IF;
+  SELECT organization_id INTO org FROM public.teams WHERE id=_team_id;
+  IF org IS NULL THEN RAISE EXCEPTION 'Team not found'; END IF;
+  INSERT INTO public.team_memberships(organization_id,team_id,user_id,role,assigned_by) VALUES(org,_team_id,_user_id,_role,auth.uid()) ON CONFLICT(team_id,user_id,role) DO NOTHING;
+ END IF;
+ELSIF _team_id IS NOT NULL THEN RAISE EXCEPTION 'Role required'; END IF;
+IF _state='approved' AND NOT EXISTS(SELECT 1 FROM public.user_roles WHERE user_id=_user_id AND role='adult_player') AND NOT EXISTS(SELECT 1 FROM public.team_memberships WHERE user_id=_user_id) THEN RAISE EXCEPTION 'Approval requires explicit scope'; END IF;
+UPDATE public.account_access SET state=_state, reviewed_at=now(), reviewed_by=auth.uid() WHERE user_id=_user_id;
+INSERT INTO public.account_review_events(actor_id,user_id,action,details) VALUES(auth.uid(),_user_id,'review_account',jsonb_build_object('state',_state,'role',_role,'team_id',_team_id)); END $$;
+CREATE FUNCTION public.owner_revoke_scope(_user_id uuid,_role public.app_role,_team_id uuid DEFAULT NULL) RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ BEGIN
+PERFORM 1 FROM public.account_access WHERE user_id=auth.uid() AND state='approved' FOR SHARE;
+IF NOT public.is_approved_owner() THEN RAISE EXCEPTION 'Forbidden' USING ERRCODE='42501'; END IF;
+PERFORM 1 FROM public.account_access WHERE user_id=_user_id FOR UPDATE;
+IF NOT FOUND THEN RAISE EXCEPTION 'Account not found'; END IF;
+IF _role IS NULL OR _role='owner' OR EXISTS(SELECT 1 FROM public.user_roles WHERE user_id=_user_id AND role='owner') THEN RAISE EXCEPTION 'Invalid scope' USING ERRCODE='42501'; END IF;
+IF _role='adult_player' AND _team_id IS NULL THEN DELETE FROM public.user_roles WHERE user_id=_user_id AND role=_role;
+ELSIF _role IN ('coach','trainee','parent') AND _team_id IS NOT NULL THEN DELETE FROM public.team_memberships WHERE user_id=_user_id AND role=_role AND team_id=_team_id;
+ELSE RAISE EXCEPTION 'Invalid scope'; END IF;
+IF NOT EXISTS(SELECT 1 FROM public.user_roles WHERE user_id=_user_id AND role='adult_player') AND NOT EXISTS(SELECT 1 FROM public.team_memberships WHERE user_id=_user_id) THEN UPDATE public.account_access SET state='pending',reviewed_at=now(),reviewed_by=auth.uid() WHERE user_id=_user_id AND state='approved'; END IF;
+INSERT INTO public.account_review_events(actor_id,user_id,action,details) VALUES(auth.uid(),_user_id,'revoke_scope',jsonb_build_object('role',_role,'team_id',_team_id)); END $$;
+REVOKE ALL ON FUNCTION public.owner_create_team(text), public.owner_review_account(uuid,public.account_state,public.app_role,uuid), public.owner_revoke_scope(uuid,public.app_role,uuid) FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION public.owner_create_team(text), public.owner_review_account(uuid,public.account_state,public.app_role,uuid), public.owner_revoke_scope(uuid,public.app_role,uuid) TO authenticated,service_role;

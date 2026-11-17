@@ -8,6 +8,13 @@
       "when": 1794936062086,
       "tag": "0000_account_foundation_pending_and_preferences",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1794937242601,
+      "tag": "0001_owner_review_and_scoped_team_access",
+      "breakpoints": true
     }
   ]
 }

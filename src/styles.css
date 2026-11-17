@@ -277,6 +277,9 @@ button, a, select { touch-action: manipulation; }
 .auth-error { color:var(--destructive);font-size:13px;line-height:1.8; }
 .auth-feedback { background:var(--accent);padding:14px;border-radius:6px;font-size:14px;line-height:1.9; }
 .account-summary { display:grid;gap:14px; }
+.owner-administration { display:grid;gap:22px;border-top:1px solid var(--border);padding-top:24px;min-width:0; }
+.account-review { display:grid;gap:14px;padding:18px;border:1px solid var(--border);border-radius:8px;background:var(--card);min-width:0; }
+.admin-select { display:block;width:100%;min-width:0;min-height:48px;margin-top:6px;padding:8px;background:var(--card);color:var(--foreground);border:1px solid var(--border);border-radius:6px;font:inherit;font-size:13px; }
 .account-state { display:flex;align-items:center;gap:10px;color:var(--primary); }
 .account-summary .notice { margin-top:0; }
 .user-id { width:100%;min-width:0;min-height:64px;resize:none;overflow-wrap:anywhere;background:var(--card);border:1px solid var(--border);border-radius:6px;padding:12px;color:var(--foreground);font:13px/20px monospace; }

@@ -37,3 +37,4 @@ use the editor.
 - Use one root auth listener and own-row RLS for account status/preferences; signup triggers create pending accounts with no roles, so client metadata never grants access.
 - Show a copyable UUID only for an authenticated account; email-confirmation success without a session is not sign-in. Owner provisioning always waits for explicit trusted UUID confirmation.
 <!-- AGENT-MEMORY:END -->
+- Use authenticated server-function wrappers over owner-checked transactional database RPCs; current approval and explicit team memberships, not global coach/parent flags, authorize team access. Parent assignments alone never authorize child reads. Keep owner provisioning trusted-only and preserve immutable review events.

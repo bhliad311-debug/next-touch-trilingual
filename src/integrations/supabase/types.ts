@@ -46,6 +46,51 @@ export type Database = {
           },
         ]
       }
+      account_review_events: {
+        Row: {
+          action: string
+          actor_id: string
+          created_at: string
+          details: Json
+          id: string
+          user_id: string
+        }
+        Insert: {
+          action: string
+          actor_id: string
+          created_at?: string
+          details?: Json
+          id?: string
+          user_id: string
+        }
+        Update: {
+          action?: string
+          actor_id?: string
+          created_at?: string
+          details?: Json
+          id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      organizations: {
+        Row: {
+          id: string
+          name: string
+          singleton: boolean
+        }
+        Insert: {
+          id?: string
+          name: string
+          singleton?: boolean
+        }
+        Update: {
+          id?: string
+          name?: string
+          singleton?: boolean
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string
@@ -66,6 +111,87 @@ export type Database = {
           theme?: string
         }
         Relationships: []
+      }
+      team_memberships: {
+        Row: {
+          assigned_by: string
+          created_at: string
+          id: string
+          organization_id: string
+          role: Database["public"]["Enums"]["app_role"]
+          team_id: string
+          user_id: string
+        }
+        Insert: {
+          assigned_by: string
+          created_at?: string
+          id?: string
+          organization_id: string
+          role: Database["public"]["Enums"]["app_role"]
+          team_id: string
+          user_id: string
+        }
+        Update: {
+          assigned_by?: string
+          created_at?: string
+          id?: string
+          organization_id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          team_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_memberships_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "team_memberships_team_id_organization_id_fkey"
+            columns: ["team_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id", "organization_id"]
+          },
+          {
+            foreignKeyName: "team_memberships_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      teams: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          organization_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          organization_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          organization_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "teams_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_roles: {
         Row: {
@@ -90,7 +216,27 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      can_access_team: { Args: { _team_id: string }; Returns: boolean }
       has_approved_access: { Args: never; Returns: boolean }
+      is_approved_owner: { Args: never; Returns: boolean }
+      owner_create_team: { Args: { _name: string }; Returns: string }
+      owner_review_account: {
+        Args: {
+          _role?: Database["public"]["Enums"]["app_role"]
+          _state: Database["public"]["Enums"]["account_state"]
+          _team_id?: string
+          _user_id: string
+        }
+        Returns: undefined
+      }
+      owner_revoke_scope: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _team_id?: string
+          _user_id: string
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       account_state: "pending" | "approved" | "rejected" | "suspended"
