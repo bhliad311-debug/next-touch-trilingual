@@ -120,6 +120,20 @@
       "when": 1794948083360,
       "tag": "0016_fix_learn_quiz_answer_key",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1794948409987,
+      "tag": "0017_personal_development_loop",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1794948596511,
+      "tag": "0018_dev_loop_conflict_errcode",
+      "breakpoints": true
     }
   ]
 }

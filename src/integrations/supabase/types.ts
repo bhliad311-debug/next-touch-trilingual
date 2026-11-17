@@ -782,6 +782,417 @@ export type Database = {
           },
         ]
       }
+      dev_events: {
+        Row: {
+          action: string
+          actor_id: string
+          athlete_id: string
+          created_at: string
+          details: Json
+          id: string
+          target_id: string
+          team_id: string
+        }
+        Insert: {
+          action: string
+          actor_id: string
+          athlete_id: string
+          created_at?: string
+          details?: Json
+          id?: string
+          target_id: string
+          team_id: string
+        }
+        Update: {
+          action?: string
+          actor_id?: string
+          athlete_id?: string
+          created_at?: string
+          details?: Json
+          id?: string
+          target_id?: string
+          team_id?: string
+        }
+        Relationships: []
+      }
+      dev_evidence: {
+        Row: {
+          assessment_id: string | null
+          athlete_id: string
+          confidence: string
+          created_at: string
+          created_by: string
+          id: string
+          kind: string
+          limitations: string
+          observed_on: string
+          report_id: string | null
+          shared: boolean
+          statement: string
+          team_id: string
+          withdrawn_at: string | null
+        }
+        Insert: {
+          assessment_id?: string | null
+          athlete_id: string
+          confidence: string
+          created_at?: string
+          created_by: string
+          id?: string
+          kind: string
+          limitations?: string
+          observed_on: string
+          report_id?: string | null
+          shared?: boolean
+          statement: string
+          team_id: string
+          withdrawn_at?: string | null
+        }
+        Update: {
+          assessment_id?: string | null
+          athlete_id?: string
+          confidence?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          kind?: string
+          limitations?: string
+          observed_on?: string
+          report_id?: string | null
+          shared?: boolean
+          statement?: string
+          team_id?: string
+          withdrawn_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dev_evidence_assessment_id_fkey"
+            columns: ["assessment_id"]
+            isOneToOne: false
+            referencedRelation: "assessments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "dev_evidence_athlete_id_fkey"
+            columns: ["athlete_id"]
+            isOneToOne: false
+            referencedRelation: "athletes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "dev_evidence_report_id_fkey"
+            columns: ["report_id"]
+            isOneToOne: false
+            referencedRelation: "dev_reports"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "dev_evidence_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      dev_evidence_responses: {
+        Row: {
+          author_id: string
+          author_role: string
+          body: string
+          created_at: string
+          evidence_id: string
+          id: string
+          stance: string
+          team_id: string
+        }
+        Insert: {
+          author_id: string
+          author_role: string
+          body?: string
+          created_at?: string
+          evidence_id: string
+          id?: string
+          stance: string
+          team_id: string
+        }
+        Update: {
+          author_id?: string
+          author_role?: string
+          body?: string
+          created_at?: string
+          evidence_id?: string
+          id?: string
+          stance?: string
+          team_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dev_evidence_responses_evidence_id_fkey"
+            columns: ["evidence_id"]
+            isOneToOne: false
+            referencedRelation: "dev_evidence"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      dev_plan_responses: {
+        Row: {
+          author_id: string
+          body: string
+          created_at: string
+          id: string
+          stance: string
+          team_id: string
+          version_id: string
+        }
+        Insert: {
+          author_id: string
+          body?: string
+          created_at?: string
+          id?: string
+          stance: string
+          team_id: string
+          version_id: string
+        }
+        Update: {
+          author_id?: string
+          body?: string
+          created_at?: string
+          id?: string
+          stance?: string
+          team_id?: string
+          version_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dev_plan_responses_version_id_fkey"
+            columns: ["version_id"]
+            isOneToOne: false
+            referencedRelation: "dev_plan_versions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      dev_plan_versions: {
+        Row: {
+          author_id: string
+          created_at: string
+          equipment: string
+          evidence_ids: string[]
+          exercise_version_ids: string[]
+          focus: string
+          id: string
+          lesson_version_ids: string[]
+          minutes: number
+          plan_id: string
+          review_note: string
+          review_on: string
+          reviewed_at: string | null
+          reviewer_id: string | null
+          scope_id: string | null
+          sessions_per_week: number
+          status: string
+          success_criterion: string
+          team_id: string
+          version: number
+        }
+        Insert: {
+          author_id: string
+          created_at?: string
+          equipment?: string
+          evidence_ids?: string[]
+          exercise_version_ids?: string[]
+          focus: string
+          id?: string
+          lesson_version_ids?: string[]
+          minutes: number
+          plan_id: string
+          review_note?: string
+          review_on: string
+          reviewed_at?: string | null
+          reviewer_id?: string | null
+          scope_id?: string | null
+          sessions_per_week: number
+          status?: string
+          success_criterion: string
+          team_id: string
+          version: number
+        }
+        Update: {
+          author_id?: string
+          created_at?: string
+          equipment?: string
+          evidence_ids?: string[]
+          exercise_version_ids?: string[]
+          focus?: string
+          id?: string
+          lesson_version_ids?: string[]
+          minutes?: number
+          plan_id?: string
+          review_note?: string
+          review_on?: string
+          reviewed_at?: string | null
+          reviewer_id?: string | null
+          scope_id?: string | null
+          sessions_per_week?: number
+          status?: string
+          success_criterion?: string
+          team_id?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dev_plan_versions_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "dev_plans"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "dev_plan_versions_scope_id_fkey"
+            columns: ["scope_id"]
+            isOneToOne: false
+            referencedRelation: "content_reviewer_scopes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      dev_plans: {
+        Row: {
+          active_version_id: string | null
+          athlete_id: string
+          created_at: string
+          created_by: string
+          current_version: number
+          id: string
+          team_id: string
+        }
+        Insert: {
+          active_version_id?: string | null
+          athlete_id: string
+          created_at?: string
+          created_by: string
+          current_version?: number
+          id?: string
+          team_id: string
+        }
+        Update: {
+          active_version_id?: string | null
+          athlete_id?: string
+          created_at?: string
+          created_by?: string
+          current_version?: number
+          id?: string
+          team_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dev_plans_athlete_id_fkey"
+            columns: ["athlete_id"]
+            isOneToOne: false
+            referencedRelation: "athletes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "dev_plans_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      dev_reports: {
+        Row: {
+          athlete_id: string
+          attempted: boolean | null
+          author_id: string
+          created_at: string
+          difficulty: string | null
+          difficulty_text: string
+          enjoyed: string | null
+          enjoyed_text: string
+          experience: string | null
+          goal: string | null
+          id: string
+          kind: string
+          plan_version_id: string | null
+          question: string
+          review_note: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          revision: number
+          state: string
+          submitted_at: string | null
+          team_id: string
+          updated_at: string
+        }
+        Insert: {
+          athlete_id: string
+          attempted?: boolean | null
+          author_id: string
+          created_at?: string
+          difficulty?: string | null
+          difficulty_text?: string
+          enjoyed?: string | null
+          enjoyed_text?: string
+          experience?: string | null
+          goal?: string | null
+          id?: string
+          kind?: string
+          plan_version_id?: string | null
+          question?: string
+          review_note?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          revision?: number
+          state?: string
+          submitted_at?: string | null
+          team_id: string
+          updated_at?: string
+        }
+        Update: {
+          athlete_id?: string
+          attempted?: boolean | null
+          author_id?: string
+          created_at?: string
+          difficulty?: string | null
+          difficulty_text?: string
+          enjoyed?: string | null
+          enjoyed_text?: string
+          experience?: string | null
+          goal?: string | null
+          id?: string
+          kind?: string
+          plan_version_id?: string | null
+          question?: string
+          review_note?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          revision?: number
+          state?: string
+          submitted_at?: string | null
+          team_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dev_reports_athlete_id_fkey"
+            columns: ["athlete_id"]
+            isOneToOne: false
+            referencedRelation: "athletes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "dev_reports_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       exercise_favorites: {
         Row: {
           created_at: string
@@ -2051,6 +2462,20 @@ export type Database = {
     }
     Functions: {
       accept_guardian_invitation: { Args: { _token: string }; Returns: string }
+      add_dev_evidence: {
+        Args: {
+          _assessment_id: string
+          _athlete_id: string
+          _confidence: string
+          _kind: string
+          _limitations: string
+          _observed_on: string
+          _report_id: string
+          _shared: boolean
+          _statement: string
+        }
+        Returns: string
+      }
       athlete_has_permission: {
         Args: { _athlete_id: string; _purpose: string }
         Returns: boolean
@@ -2158,6 +2583,17 @@ export type Database = {
         }
         Returns: string
       }
+      delete_dev_report_draft: { Args: { _id: string }; Returns: undefined }
+      dev_log: {
+        Args: {
+          _action: string
+          _athlete: string
+          _details: Json
+          _target: string
+          _team: string
+        }
+        Returns: undefined
+      }
       get_guardian_relationships: {
         Args: { _team_id?: string }
         Returns: {
@@ -2243,6 +2679,18 @@ export type Database = {
         Args: { _reason: string; _version_id: string }
         Returns: string
       }
+      respond_dev_evidence: {
+        Args: { _body: string; _id: string; _stance: string }
+        Returns: string
+      }
+      respond_dev_plan: {
+        Args: { _body: string; _stance: string; _version_id: string }
+        Returns: string
+      }
+      review_dev_report: {
+        Args: { _id: string; _note: string }
+        Returns: undefined
+      }
       review_exercise_version: {
         Args: {
           _decision: string
@@ -2279,6 +2727,42 @@ export type Database = {
           _team_id: string
         }
         Returns: string
+      }
+      save_dev_plan_version: {
+        Args: {
+          _athlete_id: string
+          _criterion: string
+          _equipment: string
+          _evidence: string[]
+          _exercises: string[]
+          _expected_version: number
+          _focus: string
+          _lessons: string[]
+          _minutes: number
+          _plan_id: string
+          _review_on: string
+          _sessions: number
+        }
+        Returns: Json
+      }
+      save_dev_report: {
+        Args: {
+          _athlete_id: string
+          _attempted: boolean
+          _difficulty: string
+          _difficulty_text: string
+          _enjoyed: string
+          _enjoyed_text: string
+          _experience: string
+          _goal: string
+          _id: string
+          _kind: string
+          _plan_version_id: string
+          _question: string
+          _revision: number
+          _submit: boolean
+        }
+        Returns: Json
       }
       save_progress_assignment: {
         Args: {
@@ -2327,8 +2811,16 @@ export type Database = {
         Args: { _athlete_id: string; _granted: boolean; _text_id: string }
         Returns: string
       }
+      transition_dev_plan: {
+        Args: { _action: string; _note: string; _version_id: string }
+        Returns: string
+      }
       valid_exercise_diagram: { Args: { _d: Json }; Returns: boolean }
       valid_strength_sets: { Args: { _s: Json }; Returns: boolean }
+      withdraw_dev_evidence: {
+        Args: { _id: string; _reason: string }
+        Returns: undefined
+      }
     }
     Enums: {
       account_state: "pending" | "approved" | "rejected" | "suspended"
