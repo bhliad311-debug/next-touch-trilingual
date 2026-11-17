@@ -162,6 +162,13 @@
       "when": 1794949583410,
       "tag": "0022_fix_record_history_trigger",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1794950363096,
+      "tag": "0023_private_media_clips",
+      "breakpoints": true
     }
   ]
 }

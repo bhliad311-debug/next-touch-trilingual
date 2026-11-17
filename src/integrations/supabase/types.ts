@@ -1754,6 +1754,249 @@ export type Database = {
           },
         ]
       }
+      media_annotation_history: {
+        Row: {
+          actor_id: string
+          after: Json
+          annotation_id: string
+          before: Json
+          clip_id: string
+          created_at: string
+          id: string
+          reason: string
+        }
+        Insert: {
+          actor_id: string
+          after: Json
+          annotation_id: string
+          before: Json
+          clip_id: string
+          created_at?: string
+          id?: string
+          reason: string
+        }
+        Update: {
+          actor_id?: string
+          after?: Json
+          annotation_id?: string
+          before?: Json
+          clip_id?: string
+          created_at?: string
+          id?: string
+          reason?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "media_annotation_history_annotation_id_fkey"
+            columns: ["annotation_id"]
+            isOneToOne: false
+            referencedRelation: "media_annotations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      media_annotations: {
+        Row: {
+          at_ms: number
+          author_id: string
+          body: string
+          clip_id: string
+          created_at: string
+          id: string
+          link_id: string | null
+          link_kind: string | null
+          revision: number
+          updated_at: string
+          visibility: string
+        }
+        Insert: {
+          at_ms: number
+          author_id: string
+          body: string
+          clip_id: string
+          created_at?: string
+          id?: string
+          link_id?: string | null
+          link_kind?: string | null
+          revision?: number
+          updated_at?: string
+          visibility: string
+        }
+        Update: {
+          at_ms?: number
+          author_id?: string
+          body?: string
+          clip_id?: string
+          created_at?: string
+          id?: string
+          link_id?: string | null
+          link_kind?: string | null
+          revision?: number
+          updated_at?: string
+          visibility?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "media_annotations_clip_id_fkey"
+            columns: ["clip_id"]
+            isOneToOne: false
+            referencedRelation: "media_clips"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      media_clip_subjects: {
+        Row: {
+          athlete_id: string
+          clip_id: string
+        }
+        Insert: {
+          athlete_id: string
+          clip_id: string
+        }
+        Update: {
+          athlete_id?: string
+          clip_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "media_clip_subjects_athlete_id_fkey"
+            columns: ["athlete_id"]
+            isOneToOne: false
+            referencedRelation: "athletes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "media_clip_subjects_clip_id_fkey"
+            columns: ["clip_id"]
+            isOneToOne: false
+            referencedRelation: "media_clips"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      media_clips: {
+        Row: {
+          context: string
+          created_at: string
+          deleted_at: string | null
+          deleted_by: string | null
+          duplicate_of: string | null
+          duration_ms: number | null
+          id: string
+          mime: string | null
+          object_key: string
+          object_removed: boolean
+          owner_id: string
+          rejection_reason: string
+          request_id: string
+          retention_until: string | null
+          sha256: string | null
+          shared_with_subjects: boolean
+          size_bytes: number | null
+          status: string
+          team_id: string | null
+          title: string
+          validated_at: string | null
+        }
+        Insert: {
+          context: string
+          created_at?: string
+          deleted_at?: string | null
+          deleted_by?: string | null
+          duplicate_of?: string | null
+          duration_ms?: number | null
+          id?: string
+          mime?: string | null
+          object_key: string
+          object_removed?: boolean
+          owner_id: string
+          rejection_reason?: string
+          request_id: string
+          retention_until?: string | null
+          sha256?: string | null
+          shared_with_subjects?: boolean
+          size_bytes?: number | null
+          status?: string
+          team_id?: string | null
+          title?: string
+          validated_at?: string | null
+        }
+        Update: {
+          context?: string
+          created_at?: string
+          deleted_at?: string | null
+          deleted_by?: string | null
+          duplicate_of?: string | null
+          duration_ms?: number | null
+          id?: string
+          mime?: string | null
+          object_key?: string
+          object_removed?: boolean
+          owner_id?: string
+          rejection_reason?: string
+          request_id?: string
+          retention_until?: string | null
+          sha256?: string | null
+          shared_with_subjects?: boolean
+          size_bytes?: number | null
+          status?: string
+          team_id?: string | null
+          title?: string
+          validated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "media_clips_duplicate_of_fkey"
+            columns: ["duplicate_of"]
+            isOneToOne: false
+            referencedRelation: "media_clips"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "media_clips_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      media_viewers: {
+        Row: {
+          clip_id: string
+          created_at: string
+          granted_by: string
+          grantee_id: string
+          id: string
+          revoked_at: string | null
+        }
+        Insert: {
+          clip_id: string
+          created_at?: string
+          granted_by: string
+          grantee_id: string
+          id?: string
+          revoked_at?: string | null
+        }
+        Update: {
+          clip_id?: string
+          created_at?: string
+          granted_by?: string
+          grantee_id?: string
+          id?: string
+          revoked_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "media_viewers_clip_id_fkey"
+            columns: ["clip_id"]
+            isOneToOne: false
+            referencedRelation: "media_clips"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       notifications: {
         Row: {
           created_at: string
@@ -2619,6 +2862,17 @@ export type Database = {
         }
         Returns: string
       }
+      add_media_annotation: {
+        Args: {
+          _at_ms: number
+          _body: string
+          _clip: string
+          _link_id: string
+          _link_kind: string
+          _visibility: string
+        }
+        Returns: string
+      }
       athlete_has_permission: {
         Args: { _athlete_id: string; _purpose: string }
         Returns: boolean
@@ -2626,6 +2880,8 @@ export type Database = {
       can_access_team: { Args: { _team_id: string }; Returns: boolean }
       can_author_learn: { Args: never; Returns: boolean }
       can_keep_private_strength: { Args: never; Returns: boolean }
+      can_manage_media_clip: { Args: { _clip: string }; Returns: boolean }
+      can_play_media_clip: { Args: { _clip: string }; Returns: boolean }
       can_read_athlete: { Args: { _athlete_id: string }; Returns: boolean }
       can_read_strength_program: {
         Args: { _program_id: string }
@@ -2635,6 +2891,13 @@ export type Database = {
       can_view_published_progress: {
         Args: { _athlete_id: string }
         Returns: boolean
+      }
+      claim_stale_media_uploads: {
+        Args: { _owner: string }
+        Returns: {
+          id: string
+          object_key: string
+        }[]
       }
       command_court_run: {
         Args: {
@@ -2684,6 +2947,16 @@ export type Database = {
         }
         Returns: undefined
       }
+      correct_media_annotation: {
+        Args: {
+          _body: string
+          _id: string
+          _reason: string
+          _revision: number
+          _visibility: string
+        }
+        Returns: undefined
+      }
       create_assessment_protocol: {
         Args: { _difficulty: string; _skill: string; _texts: Json }
         Returns: string
@@ -2726,6 +2999,17 @@ export type Database = {
         }
         Returns: string
       }
+      create_media_clip: {
+        Args: {
+          _context: string
+          _request_id: string
+          _subjects: string[]
+          _team_id: string
+          _title: string
+          _unknown_subjects: boolean
+        }
+        Returns: Json
+      }
       delete_dev_report_draft: { Args: { _id: string }; Returns: undefined }
       dev_log: {
         Args: {
@@ -2737,6 +3021,18 @@ export type Database = {
         }
         Returns: undefined
       }
+      finish_media_validation: {
+        Args: {
+          _clip: string
+          _duration_ms: number
+          _mime: string
+          _ok: boolean
+          _reason: string
+          _sha256: string
+          _size: number
+        }
+        Returns: Json
+      }
       get_guardian_relationships: {
         Args: { _team_id?: string }
         Returns: {
@@ -2747,6 +3043,10 @@ export type Database = {
           team_id: string
           verified_at: string
         }[]
+      }
+      grant_media_viewer: {
+        Args: { _clip: string; _grantee: string }
+        Returns: string
       }
       grant_reviewer_scope: {
         Args: {
@@ -2791,7 +3091,19 @@ export type Database = {
         }
         Returns: undefined
       }
+      mark_media_object_removed: { Args: { _clip: string }; Returns: undefined }
       mark_notifications_read: { Args: { _ids: string[] }; Returns: number }
+      media_clip_pending_key: { Args: { _clip: string }; Returns: string }
+      media_retention_candidates: {
+        Args: never
+        Returns: {
+          id: string
+          object_key: string
+          retention_until: string
+          status: string
+        }[]
+      }
+      media_subjects_permitted: { Args: { _clip: string }; Returns: boolean }
       notify_team: {
         Args: {
           _kind: string
@@ -2837,6 +3149,7 @@ export type Database = {
         }
         Returns: string
       }
+      remove_media_clip: { Args: { _clip: string }; Returns: string }
       request_strength_assignment: {
         Args: { _reason: string; _version_id: string }
         Returns: string
@@ -2879,6 +3192,7 @@ export type Database = {
         Args: { _id: string; _invitation?: boolean }
         Returns: undefined
       }
+      revoke_media_viewer: { Args: { _id: string }; Returns: undefined }
       revoke_reviewer_scope: { Args: { _scope_id: string }; Returns: undefined }
       save_court_plan: {
         Args: {
@@ -2967,6 +3281,10 @@ export type Database = {
       }
       set_assignment_state: {
         Args: { _id: string; _state: string }
+        Returns: undefined
+      }
+      set_media_sharing: {
+        Args: { _clip: string; _shared: boolean }
         Returns: undefined
       }
       set_organization_settings: {
