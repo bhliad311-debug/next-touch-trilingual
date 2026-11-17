@@ -75,6 +75,8 @@ export type Database = {
       }
       announcements: {
         Row: {
+          archived_at: string | null
+          archived_by: string | null
           author_id: string
           body: string
           created_at: string
@@ -85,6 +87,8 @@ export type Database = {
           title: string
         }
         Insert: {
+          archived_at?: string | null
+          archived_by?: string | null
           author_id?: string
           body: string
           created_at?: string
@@ -95,6 +99,8 @@ export type Database = {
           title: string
         }
         Update: {
+          archived_at?: string | null
+          archived_by?: string | null
           author_id?: string
           body?: string
           created_at?: string
@@ -367,6 +373,7 @@ export type Database = {
           actor_id: string
           athlete_id: string
           id: string
+          reason: string
           recorded_at: string
           session_id: string
           state: string
@@ -376,6 +383,7 @@ export type Database = {
           actor_id: string
           athlete_id: string
           id?: string
+          reason?: string
           recorded_at?: string
           session_id: string
           state: string
@@ -385,6 +393,7 @@ export type Database = {
           actor_id?: string
           athlete_id?: string
           id?: string
+          reason?: string
           recorded_at?: string
           session_id?: string
           state?: string
@@ -1745,6 +1754,95 @@ export type Database = {
           },
         ]
       }
+      notifications: {
+        Row: {
+          created_at: string
+          id: string
+          kind: string
+          read_at: string | null
+          target_id: string | null
+          team_id: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          kind: string
+          read_at?: string | null
+          target_id?: string | null
+          team_id?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kind?: string
+          read_at?: string | null
+          target_id?: string | null
+          team_id?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      organization_settings: {
+        Row: {
+          operator_contact: string | null
+          organization_id: string
+          retention_policy: string | null
+          updated_at: string
+          updated_by: string
+        }
+        Insert: {
+          operator_contact?: string | null
+          organization_id: string
+          retention_policy?: string | null
+          updated_at?: string
+          updated_by: string
+        }
+        Update: {
+          operator_contact?: string | null
+          organization_id?: string
+          retention_policy?: string | null
+          updated_at?: string
+          updated_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "organization_settings_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: true
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      organization_settings_history: {
+        Row: {
+          actor_id: string
+          created_at: string
+          id: string
+          operator_contact: string | null
+          organization_id: string
+          retention_policy: string | null
+        }
+        Insert: {
+          actor_id: string
+          created_at?: string
+          id?: string
+          operator_contact?: string | null
+          organization_id: string
+          retention_policy?: string | null
+        }
+        Update: {
+          actor_id?: string
+          created_at?: string
+          id?: string
+          operator_contact?: string | null
+          organization_id?: string
+          retention_policy?: string | null
+        }
+        Relationships: []
+      }
       organizations: {
         Row: {
           id: string
@@ -1952,6 +2050,42 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      record_history: {
+        Row: {
+          actor_id: string | null
+          after: Json
+          before: Json
+          created_at: string
+          entity: string
+          entity_id: string
+          id: string
+          reason: string
+          team_id: string
+        }
+        Insert: {
+          actor_id?: string | null
+          after: Json
+          before: Json
+          created_at?: string
+          entity: string
+          entity_id: string
+          id?: string
+          reason?: string
+          team_id: string
+        }
+        Update: {
+          actor_id?: string | null
+          after?: Json
+          before?: Json
+          created_at?: string
+          entity?: string
+          entity_id?: string
+          id?: string
+          reason?: string
+          team_id?: string
+        }
+        Relationships: []
       }
       session_staff: {
         Row: {
@@ -2367,6 +2501,9 @@ export type Database = {
       }
       team_sessions: {
         Row: {
+          cancel_reason: string
+          cancelled_at: string | null
+          cancelled_by: string | null
           created_at: string
           created_by: string
           id: string
@@ -2378,6 +2515,9 @@ export type Database = {
           title: string
         }
         Insert: {
+          cancel_reason?: string
+          cancelled_at?: string | null
+          cancelled_by?: string | null
           created_at?: string
           created_by?: string
           id?: string
@@ -2389,6 +2529,9 @@ export type Database = {
           title: string
         }
         Update: {
+          cancel_reason?: string
+          cancelled_at?: string | null
+          cancelled_by?: string | null
           created_at?: string
           created_by?: string
           id?: string
@@ -2639,6 +2782,25 @@ export type Database = {
         Returns: boolean
       }
       learn_version_visible: { Args: { _version_id: string }; Returns: boolean }
+      mark_attendance: {
+        Args: {
+          _athlete_id: string
+          _reason: string
+          _session_id: string
+          _state: string
+        }
+        Returns: undefined
+      }
+      mark_notifications_read: { Args: { _ids: string[] }; Returns: number }
+      notify_team: {
+        Args: {
+          _kind: string
+          _staff_only: boolean
+          _target: string
+          _team: string
+        }
+        Returns: undefined
+      }
       owner_assign_self_coach: {
         Args: { _team_id: string }
         Returns: undefined
@@ -2807,6 +2969,10 @@ export type Database = {
         Args: { _id: string; _state: string }
         Returns: undefined
       }
+      set_organization_settings: {
+        Args: { _contact: string; _retention: string }
+        Returns: undefined
+      }
       sign_athlete_consent: {
         Args: { _athlete_id: string; _granted: boolean; _text_id: string }
         Returns: string
@@ -2815,8 +2981,16 @@ export type Database = {
         Args: { _action: string; _note: string; _version_id: string }
         Returns: string
       }
+      update_team_record: {
+        Args: { _entity: string; _id: string; _patch: Json; _reason: string }
+        Returns: undefined
+      }
       valid_exercise_diagram: { Args: { _d: Json }; Returns: boolean }
       valid_strength_sets: { Args: { _s: Json }; Returns: boolean }
+      withdraw_athlete_consent: {
+        Args: { _athlete_id: string; _purpose: string }
+        Returns: string
+      }
       withdraw_dev_evidence: {
         Args: { _id: string; _reason: string }
         Returns: undefined

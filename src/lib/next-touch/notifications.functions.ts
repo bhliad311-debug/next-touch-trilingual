@@ -1,0 +1,7 @@
+import { createServerFn } from '@tanstack/react-start';
+import { z } from 'zod';
+import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
+/** Generic, privacy-preserving notices; only the caller's own rows. Outbound email/push is not configured. */
+export const getNotifications=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).handler(async({context})=>{const r=await context.supabase.from('notifications').select('id,kind,team_id,created_at,read_at').eq('user_id',context.userId).order('created_at',{ascending:false}).limit(50);if(r.error)throw new Error('Notifications unavailable');return {items:r.data??[],outbound:'configuration_required' as const};});
+export const markNotificationsRead=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(z.object({ids:z.array(z.string().uuid()).max(50).nullable()})).handler(async({data,context})=>{const r=await context.supabase.rpc('mark_notifications_read',{_ids:data.ids as string[]});if(r.error)throw new Error('Update denied');return {count:r.data};});
+export const saveOrganizationSettings=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(z.object({contact:z.string().max(300),retention:z.string().max(3000)})).handler(async({data,context})=>{const r=await context.supabase.rpc('set_organization_settings',{_contact:data.contact,_retention:data.retention});if(r.error)throw new Error('Settings denied');return {ok:true};});

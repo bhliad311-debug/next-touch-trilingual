@@ -134,6 +134,34 @@
       "when": 1794948596511,
       "tag": "0018_dev_loop_conflict_errcode",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1794949246692,
+      "tag": "0019_team_family_completion",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1794949277425,
+      "tag": "0020_attendance_rpc_participation_gate",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1794949544954,
+      "tag": "0021_attendance_single_history_row",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1794949583410,
+      "tag": "0022_fix_record_history_trigger",
+      "breakpoints": true
     }
   ]
 }
