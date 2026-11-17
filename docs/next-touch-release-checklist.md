@@ -2,6 +2,8 @@
 
 Audit date: 2026-11-17. **Overall: NOT READY FOR RELEASE.** Launch is a separate founder decision; nothing published and no real participants invited.
 
+Focused follow-up: the earlier guardian linked-child tests did not cover internal verification columns or reading revoked relationship rows. Both defects are now corrected in the database and workspace; fresh 36-test pass and synthetic-parent acceptance/read-back/revocation UI verified. See `docs/next-touch-stage-audit-and-guardian-privacy.md`. This remains not ready for release. Legal/content review checks below are release/real-use gates, not blanket barriers to unrelated engineering or isolated tests.
+
 `PASSED` means the stated check ran successfully, not that its entire module is complete. `FAILED` includes required functionality confirmed absent. `NOT TESTED` is not a pass. Historical evidence is explicitly distinguished from this audit.
 
 ## Fresh evidence
@@ -41,7 +43,7 @@ Audit date: 2026-11-17. **Overall: NOT READY FOR RELEASE.** Launch is a separate
 1. Obtain approved participation/data/internal-filming/publication wording in he/ru/en, with version, reviewer/approval evidence and operator responsibility. Establish explicit internal-feedback permission requirements before media. Do not invent professional/legal approval.
 2. Apply approved wording through trusted setup and verify real consent collection/withdrawal with each permitted role and language. Keep launch/invitations closed.
 3. Resolve any material deep-scan findings and verify public signup/confirmation/recovery/OAuth delivery with controlled founder testing.
-4. Implement and verify Stage 4 court content/planner/runner, then Stage 5 strength and Stage 6 progress, following saved gates; qualified review must remain distinct from owner identity.
+4. Independently continue engineering with one persisted draft volleyball session from planning through execution/summary using synthetic records; this does not wait for real legal wording. Then expand court/strength/progress against concrete dependencies. Qualified content review before real youth use remains distinct from owner identity.
 5. Implement Stage 7 real AI, Stage 8 reviewed habits/private media, then Stage 9 minimized offline support, each with direct authorization/failure tests.
 6. Establish scoped export/deletion and retention arrangements; complete three-language mutations, accessibility and physical-device matrices. Confirm professional reviews and legal/operator arrangements independently before founder launch decision.
 

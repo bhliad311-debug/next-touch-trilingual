@@ -32,11 +32,12 @@ use the editor.
 <!-- AGENT-MEMORY:BEGIN -->
 - Mount the session/locale-dependent app shell behind TanStack ClientOnly with a deterministic fallback; stored preferences must not change SSR content while lazy routes are still hydrating.
 - Use shared locale resources and a single app shell for all content routes; stable content identifiers remain language-independent.
-- Stage 1 is an explicitly signed-out shell, not fictional authenticated data; do not implement later stages until prerequisite checks pass.
+- Stage 1 is an explicitly signed-out shell, not fictional authenticated data; engineering dependencies must pass, but legal/content release gates do not block unrelated engineering or isolated synthetic tests.
 - Persist only anonymous language/theme preferences in browser storage; authenticated preferences and application records require Cloud persistence and authorization.
 - Use one root auth listener and own-row RLS for account status/preferences; signup triggers create pending accounts with no roles, so client metadata never grants access.
 - Show a copyable UUID only for an authenticated account; email-confirmation success without a session is not sign-in. Owner provisioning always waits for explicit trusted UUID confirmation.
 - Use authenticated server-function wrappers over owner-checked transactional database RPCs; current approval and explicit team memberships, not global coach/parent flags, authorize team access. Parent assignments alone never authorize child reads. Keep owner provisioning trusted-only and preserve immutable review events.
 - Keep athlete/session/attendance scopes immutable with composite organization/team foreign keys; staff handoffs are team-staff-only and append-only, so Sunday/Tuesday continuity never becomes adult-minor messaging.
 - Bind guardian invitations to one approved parent and manually verified child, hash tokens and consume under a row lock; child permissions require active guardian scope and purpose-specific immutable consent text/signature history. Real wording approval is trusted-only while collection remains draft-blocked.
+- Restrict guardian_links base-table reads to approved team staff and expose minimal authorized relationship summaries through the database RPC; row filtering alone cannot protect internal verification columns, and revocation must preserve staff audit history without granting parent access.
 <!-- AGENT-MEMORY:END -->

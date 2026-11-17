@@ -752,6 +752,17 @@ export type Database = {
         }
         Returns: string
       }
+      get_guardian_relationships: {
+        Args: { _team_id?: string }
+        Returns: {
+          athlete_id: string
+          guardian_id: string
+          id: string
+          revoked_at: string
+          team_id: string
+          verified_at: string
+        }[]
+      }
       has_approved_access: { Args: never; Returns: boolean }
       is_approved_owner: { Args: never; Returns: boolean }
       is_linked_guardian: { Args: { _athlete_id: string }; Returns: boolean }
