@@ -54,6 +54,7 @@ Stage 3 remaining gate: obtain approved purpose-specific consent wording in he/r
 - Latest preview build reported build OK. No publication and no real participant invitations.
 
 ## Later stages
+- Stage 4 continuation requested on 2026-11-17: saved specification and status re-read. Implementation paused at the explicit sequential gate: Stage 3 still requires approved purpose-specific consent wording and live collection verification. Requested versioned drill library, planner (45/60/75 minutes; 8/10/11/12/13 attendees), constraints/grouping alternatives, coach approval and timestamp courtside runner are recorded in the roadmap, not implemented or claimed tested. Existing screens, data, authentication and localization remain unchanged. No reviewer approvals were invented; no publication or invitations.
 - Stage 3: persisted implementation and privacy tests complete; approved real consent wording/collection remains blocked, notification delivery and full guardian-language mutation matrix partial.
 - Stages 4–6: not started; depend on verified team/participant authorization and reviewed volleyball/strength content. No training or progress records are claimed functional.
 - Stage 7: not started; requires prerequisite workflows, protected live AI, validation, quotas and review gates.

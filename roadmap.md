@@ -8,3 +8,4 @@
 - [ ] Approved consent wording: user confirmed draft-only controls; real signing awaits approved purpose-specific wording in each language.
 - [ ] Remaining verification: full guardian/consent browser mutation matrix in he/ru/en awaits approved wording; email/push notification dispatch is not implemented.
 - [ ] Stages 4–10: wait for prerequisite team/guardian workflows and qualified content review as specified in docs/next-touch-spec.md; do not skip gates or publish.
+- [ ] Requested Stage 4: immutable drill/translation versions, constraints and role diagrams; persisted planner for 45/60/75 minutes and 8/10/11/12/13 attendees; coach-approved alternatives; timestamp runner with pause/refresh/manual advance, planned-versus-actual and observations. Blocked by the saved Stage 3 consent gate; no implementation started.
