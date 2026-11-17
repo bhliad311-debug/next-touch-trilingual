@@ -11,7 +11,7 @@ describe.skipIf(!base || !admin || !publishable)('Cloud account access rules', (
   const ids: string[] = [];
   const adminHeaders = { apikey: admin, Authorization: `Bearer ${admin}`, 'Content-Type': 'application/json' };
   async function request(path: string, headers: Record<string,string>, method = 'GET', body?: object) {
-   return fetch(`${base}${path}`, { method, headers, body: body ? JSON.stringify(body) : undefined });
+   return fetch(`${base}${path}`, { method, headers, ...(body ? { body: JSON.stringify(body) } : {}) });
   }
   try {
    const password = randomUUID();
