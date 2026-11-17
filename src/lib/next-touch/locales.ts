@@ -6,6 +6,7 @@ import { courtOnboardingMessages } from './court-onboarding-locales';
 import { catalogMessages } from './catalog-locales';
 import { strengthMessages } from './strength-locales';
 import { courtAdvancedMessages } from './court-advanced-locales';
+import { progressMessages } from './progress-locales';
 export const localeNames = { he: 'עברית', ru: 'Русский', en: 'English' } as const;
 export type Locale = keyof typeof localeNames;
 export const defaultLocale: Locale = 'he';
@@ -21,6 +22,7 @@ const he = {
   ...catalogMessages.he,
   ...strengthMessages.he,
   ...courtAdvancedMessages.he,
+  ...progressMessages.he,
   today: 'היום', training: 'אימון', progress: 'התקדמות', team: 'קבוצה', more: 'עוד',
   language: 'שפה', account: 'חשבון', close: 'סגירה', settings: 'הגדרות',
   greeting: 'כל נגיעה היא התחלה.', dateLabel: 'המרחב שלך להתפתח', preview: 'לפני ההתחברות',
@@ -52,6 +54,7 @@ const en: Messages = {
   ...catalogMessages.en,
   ...strengthMessages.en,
   ...courtAdvancedMessages.en,
+  ...progressMessages.en,
   today: 'Today', training: 'Training', progress: 'Progress', team: 'Team', more: 'More',
   language: 'Language', account: 'Account', close: 'Close', settings: 'Settings',
   greeting: 'Every touch is a new start.', dateLabel: 'Your space to grow', preview: 'Before sign-in',
@@ -82,6 +85,7 @@ const ru: Messages = {
   ...catalogMessages.ru,
   ...strengthMessages.ru,
   ...courtAdvancedMessages.ru,
+  ...progressMessages.ru,
   today: 'Сегодня', training: 'Тренировки', progress: 'Прогресс', team: 'Команда', more: 'Ещё',
   language: 'Язык', account: 'Аккаунт', close: 'Закрыть', settings: 'Настройки',
   greeting: 'Каждое касание — начало.', dateLabel: 'Твоё пространство для роста', preview: 'До входа',

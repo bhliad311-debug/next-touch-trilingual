@@ -114,6 +114,158 @@ export type Database = {
           },
         ]
       }
+      assessment_corrections: {
+        Row: {
+          actor_id: string
+          after: Json
+          assessment_id: string
+          before: Json
+          created_at: string
+          id: string
+          reason: string
+          team_id: string
+        }
+        Insert: {
+          actor_id: string
+          after: Json
+          assessment_id: string
+          before: Json
+          created_at?: string
+          id?: string
+          reason: string
+          team_id: string
+        }
+        Update: {
+          actor_id?: string
+          after?: Json
+          assessment_id?: string
+          before?: Json
+          created_at?: string
+          id?: string
+          reason?: string
+          team_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "assessment_corrections_assessment_id_fkey"
+            columns: ["assessment_id"]
+            isOneToOne: false
+            referencedRelation: "assessments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      assessment_protocols: {
+        Row: {
+          created_at: string
+          created_by: string
+          difficulty: string
+          id: string
+          organization_id: string
+          skill: string
+          texts: Json
+          version: number
+        }
+        Insert: {
+          created_at?: string
+          created_by: string
+          difficulty: string
+          id?: string
+          organization_id: string
+          skill: string
+          texts: Json
+          version: number
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          difficulty?: string
+          id?: string
+          organization_id?: string
+          skill?: string
+          texts?: Json
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "assessment_protocols_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      assessments: {
+        Row: {
+          athlete_id: string
+          attempts: number | null
+          conditions: string
+          created_at: string
+          id: string
+          observed_on: string
+          protocol_id: string
+          published: boolean
+          recorder_id: string
+          revision: number
+          source: string
+          successes: number | null
+          team_id: string
+        }
+        Insert: {
+          athlete_id: string
+          attempts?: number | null
+          conditions?: string
+          created_at?: string
+          id?: string
+          observed_on: string
+          protocol_id: string
+          published?: boolean
+          recorder_id: string
+          revision?: number
+          source: string
+          successes?: number | null
+          team_id: string
+        }
+        Update: {
+          athlete_id?: string
+          attempts?: number | null
+          conditions?: string
+          created_at?: string
+          id?: string
+          observed_on?: string
+          protocol_id?: string
+          published?: boolean
+          recorder_id?: string
+          revision?: number
+          source?: string
+          successes?: number | null
+          team_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "assessments_athlete_id_fkey"
+            columns: ["athlete_id"]
+            isOneToOne: false
+            referencedRelation: "athletes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "assessments_protocol_id_fkey"
+            columns: ["protocol_id"]
+            isOneToOne: false
+            referencedRelation: "assessment_protocols"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "assessments_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       athletes: {
         Row: {
           active: boolean
@@ -904,6 +1056,77 @@ export type Database = {
           },
         ]
       }
+      journal_entries: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          kind: string
+          occurred_on: string
+          played_minutes: number | null
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          body?: string
+          created_at?: string
+          id?: string
+          kind: string
+          occurred_on: string
+          played_minutes?: number | null
+          title: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          occurred_on?: string
+          played_minutes?: number | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      journal_grants: {
+        Row: {
+          created_at: string
+          entry_id: string
+          grantee_id: string
+          id: string
+          owner_id: string
+          revoked_at: string | null
+        }
+        Insert: {
+          created_at?: string
+          entry_id: string
+          grantee_id: string
+          id?: string
+          owner_id?: string
+          revoked_at?: string | null
+        }
+        Update: {
+          created_at?: string
+          entry_id?: string
+          grantee_id?: string
+          id?: string
+          owner_id?: string
+          revoked_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "journal_grants_entry_id_fkey"
+            columns: ["entry_id"]
+            isOneToOne: false
+            referencedRelation: "journal_entries"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       organizations: {
         Row: {
           id: string
@@ -942,6 +1165,175 @@ export type Database = {
           theme?: string
         }
         Relationships: []
+      }
+      progress_assignments: {
+        Row: {
+          athlete_id: string
+          created_by: string
+          due_on: string | null
+          goal_id: string | null
+          id: string
+          published: boolean
+          review_on: string | null
+          state: string
+          team_id: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          athlete_id: string
+          created_by: string
+          due_on?: string | null
+          goal_id?: string | null
+          id?: string
+          published?: boolean
+          review_on?: string | null
+          state?: string
+          team_id: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          athlete_id?: string
+          created_by?: string
+          due_on?: string | null
+          goal_id?: string | null
+          id?: string
+          published?: boolean
+          review_on?: string | null
+          state?: string
+          team_id?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "progress_assignments_athlete_id_fkey"
+            columns: ["athlete_id"]
+            isOneToOne: false
+            referencedRelation: "athletes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "progress_assignments_goal_id_fkey"
+            columns: ["goal_id"]
+            isOneToOne: false
+            referencedRelation: "progress_goals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "progress_assignments_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      progress_goals: {
+        Row: {
+          active: boolean
+          athlete_id: string
+          created_at: string
+          created_by: string
+          due_on: string | null
+          id: string
+          is_primary: boolean
+          milestones: Json
+          published: boolean
+          review_on: string | null
+          skill: string | null
+          team_id: string
+          title: string
+        }
+        Insert: {
+          active?: boolean
+          athlete_id: string
+          created_at?: string
+          created_by: string
+          due_on?: string | null
+          id?: string
+          is_primary?: boolean
+          milestones?: Json
+          published?: boolean
+          review_on?: string | null
+          skill?: string | null
+          team_id: string
+          title: string
+        }
+        Update: {
+          active?: boolean
+          athlete_id?: string
+          created_at?: string
+          created_by?: string
+          due_on?: string | null
+          id?: string
+          is_primary?: boolean
+          milestones?: Json
+          published?: boolean
+          review_on?: string | null
+          skill?: string | null
+          team_id?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "progress_goals_athlete_id_fkey"
+            columns: ["athlete_id"]
+            isOneToOne: false
+            referencedRelation: "athletes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "progress_goals_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      progress_staff_notes: {
+        Row: {
+          athlete_id: string
+          author_id: string
+          body: string
+          created_at: string
+          id: string
+          team_id: string
+        }
+        Insert: {
+          athlete_id: string
+          author_id?: string
+          body: string
+          created_at?: string
+          id?: string
+          team_id: string
+        }
+        Update: {
+          athlete_id?: string
+          author_id?: string
+          body?: string
+          created_at?: string
+          id?: string
+          team_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "progress_staff_notes_athlete_id_fkey"
+            columns: ["athlete_id"]
+            isOneToOne: false
+            referencedRelation: "athletes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "progress_staff_notes_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       session_staff: {
         Row: {
@@ -1464,6 +1856,10 @@ export type Database = {
         Returns: boolean
       }
       can_use_catalog: { Args: never; Returns: boolean }
+      can_view_published_progress: {
+        Args: { _athlete_id: string }
+        Returns: boolean
+      }
       command_court_run: {
         Args: {
           _action: string
@@ -1485,6 +1881,18 @@ export type Database = {
         }
         Returns: number
       }
+      correct_assessment: {
+        Args: {
+          _attempts: number
+          _conditions: string
+          _id: string
+          _published: boolean
+          _reason: string
+          _revision: number
+          _successes: number
+        }
+        Returns: undefined
+      }
       correct_court_run: {
         Args: {
           _focus: string
@@ -1495,6 +1903,10 @@ export type Database = {
           _revision: number
         }
         Returns: undefined
+      }
+      create_assessment_protocol: {
+        Args: { _difficulty: string; _skill: string; _texts: Json }
+        Returns: string
       }
       create_consent_text: {
         Args: {
@@ -1541,6 +1953,7 @@ export type Database = {
       }
       has_approved_access: { Args: never; Returns: boolean }
       is_approved_owner: { Args: never; Returns: boolean }
+      is_athlete_self: { Args: { _athlete_id: string }; Returns: boolean }
       is_catalog_author: { Args: never; Returns: boolean }
       is_linked_guardian: { Args: { _athlete_id: string }; Returns: boolean }
       is_staff_user: {
@@ -1557,6 +1970,7 @@ export type Database = {
         }
         Returns: Json
       }
+      journal_shared_with_me: { Args: { _entry_id: string }; Returns: boolean }
       owner_assign_self_coach: {
         Args: { _team_id: string }
         Returns: undefined
@@ -1578,6 +1992,20 @@ export type Database = {
           _user_id: string
         }
         Returns: undefined
+      }
+      owns_journal_entry: { Args: { _entry_id: string }; Returns: boolean }
+      record_assessment: {
+        Args: {
+          _athlete_id: string
+          _attempts: number
+          _conditions: string
+          _observed_on: string
+          _protocol_id: string
+          _published: boolean
+          _source: string
+          _successes: number
+        }
+        Returns: string
       }
       request_strength_assignment: {
         Args: { _reason: string; _version_id: string }
@@ -1611,6 +2039,33 @@ export type Database = {
         }
         Returns: string
       }
+      save_progress_assignment: {
+        Args: {
+          _athlete_id: string
+          _due_on: string
+          _goal_id: string
+          _id: string
+          _published: boolean
+          _review_on: string
+          _title: string
+        }
+        Returns: string
+      }
+      save_progress_goal: {
+        Args: {
+          _active: boolean
+          _athlete_id: string
+          _due_on: string
+          _id: string
+          _is_primary: boolean
+          _milestones: Json
+          _published: boolean
+          _review_on: string
+          _skill: string
+          _title: string
+        }
+        Returns: string
+      }
       save_strength_program: {
         Args: {
           _context: string
@@ -1622,6 +2077,10 @@ export type Database = {
           _title: string
         }
         Returns: string
+      }
+      set_assignment_state: {
+        Args: { _id: string; _state: string }
+        Returns: undefined
       }
       sign_athlete_consent: {
         Args: { _athlete_id: string; _granted: boolean; _text_id: string }

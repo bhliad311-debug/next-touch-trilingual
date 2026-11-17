@@ -7,6 +7,7 @@ import { useLocale } from '@/components/next-touch/locale-provider';
 import { pageHead } from '@/lib/next-touch/metadata';
 import courtImage from '@/assets/volleyball-court.jpg';
 import { TodayCourtSessions } from '@/components/next-touch/court-workspace';
+import { TodayFocus } from '@/components/next-touch/progress-workspace';
 import { TodayStrength } from '@/components/next-touch/strength-workspace';
 
 // The home route ships no og:image, so serve-time hosting can inject the
@@ -28,6 +29,6 @@ function Index() {
       <article className="training-tile"><div className="tile-top"><span className="tile-icon"><Volleyball size={24} /></span><span className="tile-tag">{t('volleyball')}</span></div><h3>{t('court')}</h3><p>{t('courtDesc')}</p><Link to="/training" search={{ mode: 'court' }} className="tile-link" aria-label={t('court')} /></article>
       <article className="training-tile"><div className="tile-top"><span className="tile-icon"><Dumbbell size={24} /></span><span className="tile-tag">{t('gym')}</span></div><h3>{t('strength')}</h3><p>{t('strengthDesc')}</p><Link to="/training" search={{ mode: 'strength' }} className="tile-link" aria-label={t('strength')} /></article>
     </div>
-    <div className="bottom-grid"><section><div className="section-heading"><h2>{t('nextActivity')}</h2><CalendarDays size={18} className="text-muted-foreground" /></div><div className="grid gap-6"><TodayCourtSessions/><TodayStrength/></div></section><section><div className="section-heading"><h2>{t('focus')}</h2><Target size={18} className="text-muted-foreground" /></div><div className="empty-row"><span className="outline-icon"><Target /></span><div><h3>{t('noFocus')}</h3><p>{t('focusHint')}</p></div></div></section></div>
+    <div className="bottom-grid"><section><div className="section-heading"><h2>{t('nextActivity')}</h2><CalendarDays size={18} className="text-muted-foreground" /></div><div className="grid gap-6"><TodayCourtSessions/><TodayStrength/></div></section><section><div className="section-heading"><h2>{t('focus')}</h2><Target size={18} className="text-muted-foreground" /></div><TodayFocus /></section></div>
   </>;
 }
