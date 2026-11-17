@@ -1,0 +1,32 @@
+export const authMessages = {
+ he: {
+  signIn:'התחברות', signUp:'יצירת חשבון', email:'כתובת אימייל', password:'סיסמה', confirmPassword:'אימות סיסמה', forgotPassword:'שכחת סיסמה?', resetPassword:'איפוס סיסמה', newPassword:'סיסמה חדשה', savePassword:'שמירת סיסמה', signOut:'התנתקות',
+  authIntro:'הדרך שלך מתחילה בנגיעה הבאה.', google:'המשך עם Google', lovable:'המשך עם Lovable', orEmail:'או באמצעות אימייל',
+  pending:'ממתין לאישור', approved:'מאושר', rejected:'הבקשה נדחתה', suspended:'החשבון מושעה', loading:'טוען…', working:'רגע…',
+  userId:'מזהה המשתמש שלך', copyId:'העתקת מזהה', copied:'המזהה הועתק', copyFailed:'לא ניתן להעתיק. אפשר לסמן את המזהה ולהעתיק ידנית.',
+  ownerNote:'העתק את המזהה ומסור אותו בצ׳אט עם אישור שזה החשבון שצריך לקבל בעלות. אין הקצאת בעלות אוטומטית.',
+  confirmEmail:'בדוק את האימייל שלך ואשר את כתובתך לפני ההתחברות. לאחר מכן יופיע כאן המזהה שלך.', resetSent:'אם הכתובת רשומה, יישלח אליה קישור לאיפוס סיסמה.',
+  invalidEmail:'יש להזין כתובת אימייל תקינה.', weakPassword:'יש לבחור סיסמה באורך 8 תווים לפחות.', mismatch:'הסיסמאות אינן זהות.', invalidCredentials:'פרטי ההתחברות אינם נכונים.', unconfirmed:'יש לאשר את כתובת האימייל לפני ההתחברות.', rateLimited:'יותר מדי ניסיונות. נסה שוב בעוד כמה דקות.', authFailed:'הפעולה לא הצליחה. בדוק את החיבור ונסה שוב.',
+  saved:'נשמר', saving:'שומר…', saveFailed:'ההעדפות לא נשמרו. נסה שוב.', retry:'ניסיון חוזר', statusFailed:'לא ניתן לטעון את מצב החשבון. הגישה נשארת חסומה.', privatePreferences:'השפה והתצוגה נשמרות בחשבון שלך.', passwordSaved:'הסיסמה עודכנה.', recoveryRequired:'פתח את הקישור שנשלח לאימייל כדי לאפס את הסיסמה.',
+ },
+ en: {
+  signIn:'Sign in', signUp:'Create account', email:'Email address', password:'Password', confirmPassword:'Confirm password', forgotPassword:'Forgot password?', resetPassword:'Reset password', newPassword:'New password', savePassword:'Save password', signOut:'Sign out',
+  authIntro:'Your journey starts with the next touch.', google:'Continue with Google', lovable:'Continue with Lovable', orEmail:'Or with email',
+  pending:'Awaiting approval', approved:'Approved', rejected:'Request rejected', suspended:'Account suspended', loading:'Loading…', working:'One moment…',
+  userId:'Your user ID', copyId:'Copy user ID', copied:'User ID copied', copyFailed:'Unable to copy. Select the ID and copy it manually.',
+  ownerNote:'Copy this ID and share it in the chat, confirming that this account should receive ownership. Ownership is never assigned automatically.',
+  confirmEmail:'Check your email and confirm your address before signing in. Your user ID will then appear here.', resetSent:'If this address is registered, a password reset link will be sent.',
+  invalidEmail:'Enter a valid email address.', weakPassword:'Choose a password with at least 8 characters.', mismatch:'Passwords do not match.', invalidCredentials:'The sign-in details are incorrect.', unconfirmed:'Confirm your email address before signing in.', rateLimited:'Too many attempts. Try again in a few minutes.', authFailed:'The action failed. Check your connection and try again.',
+  saved:'Saved', saving:'Saving…', saveFailed:'Preferences were not saved. Try again.', retry:'Try again', statusFailed:'Unable to load account status. Access remains blocked.', privatePreferences:'Language and appearance are saved in your account.', passwordSaved:'Password updated.', recoveryRequired:'Open the emailed reset link to change your password.',
+ },
+ ru: {
+  signIn:'Войти', signUp:'Создать аккаунт', email:'Электронная почта', password:'Пароль', confirmPassword:'Подтвердить пароль', forgotPassword:'Забыли пароль?', resetPassword:'Сбросить пароль', newPassword:'Новый пароль', savePassword:'Сохранить пароль', signOut:'Выйти',
+  authIntro:'Твой путь начинается со следующего касания.', google:'Продолжить с Google', lovable:'Продолжить с Lovable', orEmail:'Или по электронной почте',
+  pending:'Ожидает одобрения', approved:'Одобрен', rejected:'Заявка отклонена', suspended:'Аккаунт приостановлен', loading:'Загрузка…', working:'Подождите…',
+  userId:'Ваш ID пользователя', copyId:'Скопировать ID', copied:'ID скопирован', copyFailed:'Не удалось скопировать. Выделите ID и скопируйте вручную.',
+  ownerNote:'Скопируйте ID и отправьте в чат, подтвердив, что именно этот аккаунт должен получить права владельца. Автоматического назначения нет.',
+  confirmEmail:'Проверьте почту и подтвердите адрес перед входом. После входа здесь появится ваш ID.', resetSent:'Если адрес зарегистрирован, на него придёт ссылка для сброса пароля.',
+  invalidEmail:'Введите корректный адрес электронной почты.', weakPassword:'Выберите пароль не короче 8 символов.', mismatch:'Пароли не совпадают.', invalidCredentials:'Неверные данные для входа.', unconfirmed:'Подтвердите адрес электронной почты перед входом.', rateLimited:'Слишком много попыток. Повторите через несколько минут.', authFailed:'Действие не выполнено. Проверьте соединение и повторите.',
+  saved:'Сохранено', saving:'Сохранение…', saveFailed:'Настройки не сохранены. Повторите попытку.', retry:'Повторить', statusFailed:'Не удалось загрузить статус аккаунта. Доступ остаётся закрытым.', privatePreferences:'Язык и оформление сохраняются в вашем аккаунте.', passwordSaved:'Пароль обновлён.', recoveryRequired:'Откройте ссылку из письма, чтобы изменить пароль.',
+ },
+};

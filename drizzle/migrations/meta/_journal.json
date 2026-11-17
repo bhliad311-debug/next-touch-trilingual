@@ -1,5 +1,13 @@
 {
   "version": "7",
   "dialect": "postgresql",
-  "entries": []
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1794936062086,
+      "tag": "0000_account_foundation_pending_and_preferences",
+      "breakpoints": true
+    }
+  ]
 }

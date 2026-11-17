@@ -14,16 +14,87 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      account_access: {
+        Row: {
+          created_at: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          state: Database["public"]["Enums"]["account_state"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          state?: Database["public"]["Enums"]["account_state"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          state?: Database["public"]["Enums"]["account_state"]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "account_access_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          id: string
+          locale: string
+          theme: string
+        }
+        Insert: {
+          created_at?: string
+          id: string
+          locale?: string
+          theme?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          locale?: string
+          theme?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_approved_access: { Args: never; Returns: boolean }
     }
     Enums: {
-      [_ in never]: never
+      account_state: "pending" | "approved" | "rejected" | "suspended"
+      app_role: "owner" | "coach" | "adult_player" | "trainee" | "parent"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +221,9 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      account_state: ["pending", "approved", "rejected", "suspended"],
+      app_role: ["owner", "coach", "adult_player", "trainee", "parent"],
+    },
   },
 } as const

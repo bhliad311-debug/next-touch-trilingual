@@ -33,4 +33,6 @@ use the editor.
 - Use shared locale resources and a single app shell for all content routes; stable content identifiers remain language-independent.
 - Stage 1 is an explicitly signed-out shell, not fictional authenticated data; do not implement later stages until prerequisite checks pass.
 - Persist only anonymous language/theme preferences in browser storage; authenticated preferences and application records require Cloud persistence and authorization.
+- Use one root auth listener and own-row RLS for account status/preferences; signup triggers create pending accounts with no roles, so client metadata never grants access.
+- Show a copyable UUID only for an authenticated account; email-confirmation success without a session is not sign-in. Owner provisioning always waits for explicit trusted UUID confirmation.
 <!-- AGENT-MEMORY:END -->

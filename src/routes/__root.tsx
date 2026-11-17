@@ -14,6 +14,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { LocaleProvider } from '@/components/next-touch/locale-provider';
 import { AppShell } from '@/components/next-touch/app-shell';
+import { AuthProvider } from '@/components/next-touch/auth-provider';
 
 function NotFoundComponent() {
   return (
@@ -125,7 +126,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <LocaleProvider><AppShell><Outlet /></AppShell></LocaleProvider>
+      <AuthProvider><LocaleProvider><AppShell><Outlet /></AppShell></LocaleProvider></AuthProvider>
     </QueryClientProvider>
   );
 }

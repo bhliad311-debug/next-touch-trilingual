@@ -1,3 +1,4 @@
+import { authMessages } from './auth-locales';
 export const localeNames = { he: 'עברית', ru: 'Русский', en: 'English' } as const;
 export type Locale = keyof typeof localeNames;
 export const defaultLocale: Locale = 'he';
@@ -5,6 +6,7 @@ export function isLocale(value: unknown): value is Locale { return value === 'he
 export function localeDirection(locale: Locale) { return locale === 'he' ? 'rtl' : 'ltr'; }
 
 const he = {
+  ...authMessages.he,
   today: 'היום', training: 'אימון', progress: 'התקדמות', team: 'קבוצה', more: 'עוד',
   language: 'שפה', account: 'חשבון', close: 'סגירה', settings: 'הגדרות',
   greeting: 'כל נגיעה היא התחלה.', dateLabel: 'המרחב שלך להתפתח', preview: 'לפני ההתחברות',
@@ -28,6 +30,7 @@ const he = {
 };
 type Messages = { [K in keyof typeof he]: string };
 const en: Messages = {
+  ...authMessages.en,
   today: 'Today', training: 'Training', progress: 'Progress', team: 'Team', more: 'More',
   language: 'Language', account: 'Account', close: 'Close', settings: 'Settings',
   greeting: 'Every touch is a new start.', dateLabel: 'Your space to grow', preview: 'Before sign-in',
@@ -50,6 +53,7 @@ const en: Messages = {
   about: 'NEXT TOUCH', aboutHint: 'Volleyball · Strength · Development', unavailable: 'Not available yet',
 };
 const ru: Messages = {
+  ...authMessages.ru,
   today: 'Сегодня', training: 'Тренировки', progress: 'Прогресс', team: 'Команда', more: 'Ещё',
   language: 'Язык', account: 'Аккаунт', close: 'Закрыть', settings: 'Настройки',
   greeting: 'Каждое касание — начало.', dateLabel: 'Твоё пространство для роста', preview: 'До входа',
