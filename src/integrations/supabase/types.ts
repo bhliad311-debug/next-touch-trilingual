@@ -938,6 +938,293 @@ export type Database = {
           },
         ]
       }
+      strength_assignments: {
+        Row: {
+          id: string
+          program_id: string
+          reason: string
+          requested_at: string
+          requested_by: string
+          review_note: string
+          reviewed_at: string | null
+          reviewer_id: string | null
+          scope_id: string | null
+          status: string
+          team_id: string
+          version_id: string
+        }
+        Insert: {
+          id?: string
+          program_id: string
+          reason: string
+          requested_at?: string
+          requested_by: string
+          review_note?: string
+          reviewed_at?: string | null
+          reviewer_id?: string | null
+          scope_id?: string | null
+          status?: string
+          team_id: string
+          version_id: string
+        }
+        Update: {
+          id?: string
+          program_id?: string
+          reason?: string
+          requested_at?: string
+          requested_by?: string
+          review_note?: string
+          reviewed_at?: string | null
+          reviewer_id?: string | null
+          scope_id?: string | null
+          status?: string
+          team_id?: string
+          version_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "strength_assignments_program_id_fkey"
+            columns: ["program_id"]
+            isOneToOne: false
+            referencedRelation: "strength_programs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "strength_assignments_scope_id_fkey"
+            columns: ["scope_id"]
+            isOneToOne: false
+            referencedRelation: "content_reviewer_scopes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "strength_assignments_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "strength_assignments_version_id_fkey"
+            columns: ["version_id"]
+            isOneToOne: false
+            referencedRelation: "strength_program_versions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      strength_operations: {
+        Row: {
+          actor_id: string
+          created_at: string
+          operation_id: string
+          payload: Json
+          target_id: string
+        }
+        Insert: {
+          actor_id: string
+          created_at?: string
+          operation_id: string
+          payload: Json
+          target_id: string
+        }
+        Update: {
+          actor_id?: string
+          created_at?: string
+          operation_id?: string
+          payload?: Json
+          target_id?: string
+        }
+        Relationships: []
+      }
+      strength_program_versions: {
+        Row: {
+          created_at: string
+          created_by: string
+          id: string
+          program_id: string
+          sessions: Json
+          title: string
+          version: number
+        }
+        Insert: {
+          created_at?: string
+          created_by: string
+          id?: string
+          program_id: string
+          sessions: Json
+          title: string
+          version: number
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          id?: string
+          program_id?: string
+          sessions?: Json
+          title?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "strength_program_versions_program_id_fkey"
+            columns: ["program_id"]
+            isOneToOne: false
+            referencedRelation: "strength_programs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      strength_programs: {
+        Row: {
+          context: string
+          created_by: string
+          current_version: number
+          id: string
+          organization_id: string
+          owner_user_id: string | null
+          team_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          context: string
+          created_by: string
+          current_version?: number
+          id: string
+          organization_id: string
+          owner_user_id?: string | null
+          team_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          context?: string
+          created_by?: string
+          current_version?: number
+          id?: string
+          organization_id?: string
+          owner_user_id?: string | null
+          team_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "strength_programs_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "strength_programs_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      strength_workout_corrections: {
+        Row: {
+          created_at: string
+          from_revision: number
+          id: string
+          reason: string
+          sets_after: Json
+          sets_before: Json
+          user_id: string
+          workout_id: string
+        }
+        Insert: {
+          created_at?: string
+          from_revision: number
+          id?: string
+          reason: string
+          sets_after: Json
+          sets_before: Json
+          user_id: string
+          workout_id: string
+        }
+        Update: {
+          created_at?: string
+          from_revision?: number
+          id?: string
+          reason?: string
+          sets_after?: Json
+          sets_before?: Json
+          user_id?: string
+          workout_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "strength_workout_corrections_workout_id_fkey"
+            columns: ["workout_id"]
+            isOneToOne: false
+            referencedRelation: "strength_workouts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      strength_workouts: {
+        Row: {
+          active_seconds: number
+          finished_at: string | null
+          id: string
+          notes: string
+          program_version_id: string | null
+          rest_until: string | null
+          revision: number
+          running_since: string | null
+          session_id: string | null
+          sets: Json
+          started_at: string
+          state: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          active_seconds?: number
+          finished_at?: string | null
+          id: string
+          notes?: string
+          program_version_id?: string | null
+          rest_until?: string | null
+          revision?: number
+          running_since?: string | null
+          session_id?: string | null
+          sets: Json
+          started_at?: string
+          state: string
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          active_seconds?: number
+          finished_at?: string | null
+          id?: string
+          notes?: string
+          program_version_id?: string | null
+          rest_until?: string | null
+          revision?: number
+          running_since?: string | null
+          session_id?: string | null
+          sets?: Json
+          started_at?: string
+          state?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "strength_workouts_program_version_id_fkey"
+            columns: ["program_version_id"]
+            isOneToOne: false
+            referencedRelation: "strength_program_versions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       team_memberships: {
         Row: {
           assigned_by: string
@@ -1092,7 +1379,12 @@ export type Database = {
         Returns: boolean
       }
       can_access_team: { Args: { _team_id: string }; Returns: boolean }
+      can_keep_private_strength: { Args: never; Returns: boolean }
       can_read_athlete: { Args: { _athlete_id: string }; Returns: boolean }
+      can_read_strength_program: {
+        Args: { _program_id: string }
+        Returns: boolean
+      }
       can_use_catalog: { Args: never; Returns: boolean }
       command_court_run: {
         Args: {
@@ -1104,6 +1396,16 @@ export type Database = {
           _revision: number
         }
         Returns: string
+      }
+      command_strength_workout: {
+        Args: {
+          _action: string
+          _id: string
+          _operation_id: string
+          _payload: Json
+          _revision: number
+        }
+        Returns: number
       }
       create_consent_text: {
         Args: {
@@ -1156,6 +1458,7 @@ export type Database = {
         Args: { _team_id: string; _user_id: string }
         Returns: boolean
       }
+      is_strength_reviewer: { Args: never; Returns: boolean }
       is_team_staff: { Args: { _team_id: string }; Returns: boolean }
       issue_guardian_invitation: {
         Args: {
@@ -1187,6 +1490,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      request_strength_assignment: {
+        Args: { _reason: string; _version_id: string }
+        Returns: string
+      }
       review_exercise_version: {
         Args: {
           _decision: string
@@ -1195,6 +1502,10 @@ export type Database = {
           _version_id: string
         }
         Returns: string
+      }
+      review_strength_assignment: {
+        Args: { _assignment_id: string; _decision: string; _note: string }
+        Returns: undefined
       }
       revoke_guardian_access: {
         Args: { _id: string; _invitation?: boolean }
@@ -1211,11 +1522,24 @@ export type Database = {
         }
         Returns: string
       }
+      save_strength_program: {
+        Args: {
+          _context: string
+          _expected_version: number
+          _id: string
+          _operation_id: string
+          _sessions: Json
+          _team_id: string
+          _title: string
+        }
+        Returns: string
+      }
       sign_athlete_consent: {
         Args: { _athlete_id: string; _granted: boolean; _text_id: string }
         Returns: string
       }
       valid_exercise_diagram: { Args: { _d: Json }; Returns: boolean }
+      valid_strength_sets: { Args: { _s: Json }; Returns: boolean }
     }
     Enums: {
       account_state: "pending" | "approved" | "rejected" | "suspended"

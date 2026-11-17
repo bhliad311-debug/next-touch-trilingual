@@ -64,6 +64,13 @@
       "when": 1794942555759,
       "tag": "0008_exercise_catalog_versions_reviews",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1794945358209,
+      "tag": "0009_strength_programs_workouts",
+      "breakpoints": true
     }
   ]
 }

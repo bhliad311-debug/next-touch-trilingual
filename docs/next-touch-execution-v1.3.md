@@ -22,7 +22,7 @@ States: implemented+tested · partial · missing · externally blocked. Earlier 
 |---|------|-------|----------------|
 | 01 | Shell, he/ru/en, theme, auth, pending signup, owner, approvals/scopes, teams/rosters/calendar/attendance/announcements, handoffs, guardian invitations/privacy, consent history (draft wording), owner onboarding, manual court planner/runner/summary | implemented+tested | 49/49 Vitest (7 files) re-run in task 01; owner no-team→create→self-coach→saved session browser-verified earlier same day. Real consent wording, email/OAuth delivery, physical devices: externally blocked |
 | 02 | Versioned drill/technique catalogs, review state, diagrams | implemented+tested | Library tab, 25 draft cards, reviewer scopes, planner link; real review externally pending |
-| 03 | Strength | missing | Tab shows unavailable state |
+| 03 | Strength | implemented+tested (partial: no coach-run athlete execution) | Private log/programs, team drafts, review queue |
 | 04 | Advanced court (grouping/capacity/equipment alternatives, library-based plans, summary correction) | partial | Manual planner/runner done; no engine |
 | 05 | Progress / private player (assessments, goals, journal) | missing | Progress screen empty |
 | 06 | Learning academy | missing | — |
