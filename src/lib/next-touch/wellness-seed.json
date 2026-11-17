@@ -1,0 +1,306 @@
+[
+ {
+  "slug": "sleep_basics",
+  "topic": "sleep_routine",
+  "audience": "all",
+  "sort": 0,
+  "texts": {
+   "he": {
+    "title": "שינה כחלק מהאימון",
+    "summary": "שינה סדירה עוזרת לגוף ולמוח להתאושש וללמוד תנועות חדשות.",
+    "points": [
+     "לנסות ללכת לישון ולקום בשעות דומות גם בסוף השבוע.",
+     "חדר חשוך, שקט ולא חם מדי עוזר להירדם.",
+     "אם קשה להירדם לעיתים קרובות — לדבר עם הורה, מאמן או גורם רפואי."
+    ],
+    "caution": "זה מידע כללי ולא תחליף לייעוץ רפואי. אין צורך לרשום שינה כדי להשתתף."
+   },
+   "ru": {
+    "title": "Сон как часть тренировки",
+    "summary": "Регулярный сон помогает телу и мозгу восстанавливаться и усваивать новые движения.",
+    "points": [
+     "Старайтесь ложиться и вставать примерно в одно время, в том числе в выходные.",
+     "Тёмная, тихая и не слишком тёплая комната помогает уснуть.",
+     "Если часто трудно уснуть — поговорите с родителем, тренером или медиком."
+    ],
+    "caution": "Это общая информация, а не медицинская консультация. Записывать сон для участия не обязательно."
+   },
+   "en": {
+    "title": "Sleep as part of training",
+    "summary": "Regular sleep helps the body and brain recover and learn new movements.",
+    "points": [
+     "Try to go to bed and wake up at similar times, weekends included.",
+     "A dark, quiet, not-too-warm room helps you fall asleep.",
+     "If falling asleep is often hard, talk with a parent, coach or health professional."
+    ],
+    "caution": "General information, not medical advice. Logging sleep is never required to take part."
+   }
+  }
+ },
+ {
+  "slug": "evening_wind_down",
+  "topic": "sleep_routine",
+  "audience": "all",
+  "sort": 1,
+  "texts": {
+   "he": {
+    "title": "להוריד הילוך בערב",
+    "summary": "שגרה קצרה וקבועה לפני השינה מאותתת לגוף שהגיע הזמן לנוח.",
+    "points": [
+     "לבחור 2–3 פעולות רגועות: מקלחת, קריאה, מתיחה עדינה.",
+     "להרחיק מסכים מהמיטה כשאפשר.",
+     "אחרי אימון ערב — לתת לגוף זמן להירגע לפני השינה."
+    ],
+    "caution": "אין 'שגרה נכונה' אחת; מה שעובד לך הוא הבחירה."
+   },
+   "ru": {
+    "title": "Вечернее замедление",
+    "summary": "Короткий постоянный ритуал перед сном подсказывает телу, что пора отдыхать.",
+    "points": [
+     "Выберите 2–3 спокойных действия: душ, чтение, лёгкая растяжка.",
+     "По возможности убирайте экраны из кровати.",
+     "После вечерней тренировки дайте телу время успокоиться перед сном."
+    ],
+    "caution": "Единственно правильного ритуала нет; подходит то, что работает для вас."
+   },
+   "en": {
+    "title": "Winding down in the evening",
+    "summary": "A short, consistent routine before bed signals the body that it is time to rest.",
+    "points": [
+     "Pick 2–3 calm actions: shower, reading, gentle stretching.",
+     "Keep screens out of bed when you can.",
+     "After an evening practice, give your body time to settle before sleep."
+    ],
+    "caution": "There is no single correct routine; choose what works for you."
+   }
+  }
+ },
+ {
+  "slug": "hydration_through_day",
+  "topic": "hydration",
+  "audience": "all",
+  "sort": 2,
+  "texts": {
+   "he": {
+    "title": "שתייה לאורך היום",
+    "summary": "קל יותר להגיע לאימון במצב טוב כששותים מים באופן קבוע במהלך היום, ולא רק בבת אחת.",
+    "points": [
+     "להחזיק בקבוק מים בתיק.",
+     "לשתות גם בהפסקות בבית הספר או בעבודה.",
+     "צבע שתן בהיר הוא סימן כללי שהשתייה סבירה."
+    ],
+    "caution": "הכמות מתאימה לכל אדם אחרת; האפליקציה אינה קובעת יעד שתייה אישי."
+   },
+   "ru": {
+    "title": "Вода в течение дня",
+    "summary": "Проще прийти на тренировку в хорошем состоянии, если пить воду регулярно в течение дня, а не всё сразу.",
+    "points": [
+     "Держите бутылку воды в сумке.",
+     "Пейте и на переменах в школе или на работе.",
+     "Светлый цвет мочи — общий признак достаточного питья."
+    ],
+    "caution": "Количество у каждого своё; приложение не задаёт личную норму."
+   },
+   "en": {
+    "title": "Drinking through the day",
+    "summary": "Arriving at practice ready is easier when you drink water regularly through the day rather than all at once.",
+    "points": [
+     "Keep a water bottle in your bag.",
+     "Drink during breaks at school or work too.",
+     "Pale urine colour is a general sign that drinking is about right."
+    ],
+    "caution": "Needs differ per person; the app does not set a personal drinking target."
+   }
+  }
+ },
+ {
+  "slug": "hydration_during_practice",
+  "topic": "hydration",
+  "audience": "all",
+  "sort": 3,
+  "texts": {
+   "he": {
+    "title": "מים באימון",
+    "summary": "הפסקות מים מתוכננות הן חלק מהאימון, לא פרס.",
+    "points": [
+     "להביא בקבוק מלא לכל אימון.",
+     "לשתות לגימות בהפסקות המים ובכל פעם שצמאים.",
+     "בחום — לספר למאמן אם מרגישים סחרחורת או כאב ראש ולעצור."
+    ],
+    "caution": "תחושה לא טובה היא סיבה לעצור ולדבר עם מבוגר אחראי — לא משהו להתגבר עליו."
+   },
+   "ru": {
+    "title": "Вода на тренировке",
+    "summary": "Запланированные паузы на воду — часть тренировки, а не награда.",
+    "points": [
+     "Берите полную бутылку на каждую тренировку.",
+     "Пейте глотками в паузах и когда хочется пить.",
+     "В жару скажите тренеру о головокружении или головной боли и остановитесь."
+    ],
+    "caution": "Плохое самочувствие — повод остановиться и поговорить со взрослым, а не то, что нужно перетерпеть."
+   },
+   "en": {
+    "title": "Water at practice",
+    "summary": "Planned water breaks are part of practice, not a reward.",
+    "points": [
+     "Bring a full bottle to every practice.",
+     "Sip during water breaks and whenever you are thirsty.",
+     "In heat, tell the coach if you feel dizzy or have a headache, and stop."
+    ],
+    "caution": "Feeling unwell is a reason to stop and tell a responsible adult — not something to push through."
+   }
+  }
+ },
+ {
+  "slug": "pre_practice_preparation",
+  "topic": "preparation",
+  "audience": "all",
+  "sort": 4,
+  "texts": {
+   "he": {
+    "title": "להתכונן לאימון",
+    "summary": "הכנה פשוטה מראש חוסכת לחץ ומאפשרת להתחיל לשחק.",
+    "points": [
+     "לארוז נעליים, בקבוק ובגדים נוחים ערב קודם.",
+     "להגיע כמה דקות מוקדם לחימום.",
+     "לספר למאמן לפני האימון אם משהו כואב או מרגיש לא בסדר."
+    ],
+    "caution": "ההכנה היא הרגל אישי; אין ניקוד או דירוג."
+   },
+   "ru": {
+    "title": "Подготовка к тренировке",
+    "summary": "Простая подготовка заранее снимает стресс и позволяет сразу играть.",
+    "points": [
+     "Соберите обувь, бутылку и удобную одежду с вечера.",
+     "Приходите на несколько минут раньше на разминку.",
+     "До тренировки скажите тренеру, если что-то болит или беспокоит."
+    ],
+    "caution": "Подготовка — личная привычка; очков и рейтингов нет."
+   },
+   "en": {
+    "title": "Getting ready for practice",
+    "summary": "Simple preparation ahead of time reduces stress and lets you start playing.",
+    "points": [
+     "Pack shoes, bottle and comfortable clothes the evening before.",
+     "Arrive a few minutes early to warm up.",
+     "Tell the coach before practice if something hurts or feels wrong."
+    ],
+    "caution": "Preparation is a personal habit; there is no score or ranking."
+   }
+  }
+ },
+ {
+  "slug": "meals_around_training",
+  "topic": "meal_timing",
+  "audience": "all",
+  "sort": 5,
+  "texts": {
+   "he": {
+    "title": "אוכל סביב אימון",
+    "summary": "ארוחה או נשנוש רגילים כמה שעות לפני אימון עוזרים להגיע עם אנרגיה; ארוחה רגילה אחרי עוזרת להתאושש.",
+    "points": [
+     "לא להגיע לאימון אחרי יום שלם בלי אוכל.",
+     "אחרי האימון — לחזור לארוחה רגילה של הבית.",
+     "שאלות על תזונה אישית — לאיש מקצוע מוסמך."
+    ],
+    "caution": "אין כאן תפריט, ספירת קלוריות, ירידה במשקל או תוספים. ילדים ובני נוער צריכים מספיק אוכל לצמיחה."
+   },
+   "ru": {
+    "title": "Еда вокруг тренировки",
+    "summary": "Обычная еда или перекус за несколько часов до тренировки дают энергию; обычная еда после помогает восстановиться.",
+    "points": [
+     "Не приходите на тренировку после целого дня без еды.",
+     "После тренировки вернитесь к обычной домашней еде.",
+     "Вопросы о личном питании — к квалифицированному специалисту."
+    ],
+    "caution": "Здесь нет меню, подсчёта калорий, похудения или добавок. Детям и подросткам нужно достаточно еды для роста."
+   },
+   "en": {
+    "title": "Eating around practice",
+    "summary": "A normal meal or snack a few hours before practice brings energy; a normal meal afterwards supports recovery.",
+    "points": [
+     "Do not come to practice after a whole day without food.",
+     "After practice, go back to a normal home meal.",
+     "Personal nutrition questions belong with a qualified professional."
+    ],
+    "caution": "No menus, calorie counting, weight loss or supplements here. Children and teens need enough food to grow."
+   }
+  }
+ },
+ {
+  "slug": "recovery_after_practice",
+  "topic": "recovery",
+  "audience": "all",
+  "sort": 6,
+  "texts": {
+   "he": {
+    "title": "התאוששות אחרי אימון",
+    "summary": "התאוששות היא שילוב פשוט של מנוחה, אוכל, שתייה ושינה.",
+    "points": [
+     "להתקרר בהדרגה: הליכה ומתיחות קלות.",
+     "לשים לב לכאב שלא עובר ולספר עליו למבוגר אחראי.",
+     "יום קל אחרי יום עמוס הוא חלק מהתוכנית, לא ויתור."
+    ],
+    "caution": "האפליקציה אינה מאבחנת פציעות ואינה מאשרת חזרה לפעילות; זה תפקיד של גורם רפואי."
+   },
+   "ru": {
+    "title": "Восстановление после тренировки",
+    "summary": "Восстановление — это простое сочетание отдыха, еды, воды и сна.",
+    "points": [
+     "Остывайте постепенно: ходьба и лёгкая растяжка.",
+     "Замечайте боль, которая не проходит, и говорите о ней взрослому.",
+     "Лёгкий день после тяжёлого — часть плана, а не слабость."
+    ],
+    "caution": "Приложение не диагностирует травмы и не допускает к нагрузкам; это дело медика."
+   },
+   "en": {
+    "title": "Recovering after practice",
+    "summary": "Recovery is a simple mix of rest, food, water and sleep.",
+    "points": [
+     "Cool down gradually: walking and light stretching.",
+     "Notice pain that does not go away and tell a responsible adult.",
+     "An easy day after a hard one is part of the plan, not giving up."
+    ],
+    "caution": "The app does not diagnose injuries or clear anyone to return to play; that is a health professional's role."
+   }
+  }
+ },
+ {
+  "slug": "adult_recovery_load",
+  "topic": "recovery",
+  "audience": "adult",
+  "sort": 7,
+  "texts": {
+   "he": {
+    "title": "מבוגרים: עומס והתאוששות",
+    "summary": "כשמשלבים מגרש, חדר כושר, עבודה ושגרה — כדאי לתכנן את השבוע ולא רק את האימון הבא.",
+    "points": [
+     "לפזר ימים עמוסים לאורך השבוע.",
+     "לשים לב לשינה ולתחושה הכללית לפני הוספת עומס.",
+     "תוכנית ממאמן כושר או דיאטן — לשמור כ'מקור חיצוני' ולבדוק איתו שינויים."
+    ],
+    "caution": "מידע כללי בלבד. האפליקציה אינה מחליפה טיפול מקצועי."
+   },
+   "ru": {
+    "title": "Взрослым: нагрузка и восстановление",
+    "summary": "Совмещая площадку, зал, работу и быт, планируйте неделю, а не только следующую тренировку.",
+    "points": [
+     "Распределяйте тяжёлые дни по неделе.",
+     "Обращайте внимание на сон и самочувствие перед увеличением нагрузки.",
+     "План от тренера или диетолога храните как внешний источник и согласовывайте изменения с ним."
+    ],
+    "caution": "Только общая информация. Приложение не заменяет профессиональную помощь."
+   },
+   "en": {
+    "title": "Adults: load and recovery",
+    "summary": "When combining court, gym, work and life, plan the week rather than only the next session.",
+    "points": [
+     "Spread hard days across the week.",
+     "Check sleep and how you feel before adding load.",
+     "Keep a plan from a coach or dietitian as an external source and agree changes with them."
+    ],
+    "caution": "General information only. The app does not replace professional care."
+   }
+  }
+ }
+]

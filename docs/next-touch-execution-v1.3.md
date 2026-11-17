@@ -29,7 +29,7 @@ States: implemented+tested · partial · missing · externally blocked. Earlier 
 | 07 | Collaborative personal plans | missing | — |
 | 08 | Team/families extensions | partial | Core team + guardian links done; family UX beyond that missing |
 | 09 | Private video | done (partial) | Private bucket, server-validated MP4/MOV, short-lived playback, timestamped notes; no adult team-subject permission, no internal-feedback purpose distinct from internal filming |
-| 10 | Habits / nutrition-recovery education | missing | — |
+| 10 | Habits / nutrition-recovery education | done (partial) | Private habits, 8 draft education cards with wellness review, adult private plans, talk-to-coach request; no approved content, no push |
 | 11 | Coach AI | missing | No integration in code |
 | 12 | Personalized learning AI | missing | Depends on 06/11 |
 | 13 | PWA/offline | missing | No manifest/service worker |

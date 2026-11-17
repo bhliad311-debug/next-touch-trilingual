@@ -73,6 +73,42 @@ export type Database = {
         }
         Relationships: []
       }
+      adult_wellness_items: {
+        Row: {
+          archived_at: string | null
+          body: string
+          created_at: string
+          id: string
+          kind: string
+          professional_label: string
+          source: string
+          title: string
+          user_id: string
+        }
+        Insert: {
+          archived_at?: string | null
+          body?: string
+          created_at?: string
+          id?: string
+          kind: string
+          professional_label?: string
+          source: string
+          title: string
+          user_id: string
+        }
+        Update: {
+          archived_at?: string | null
+          body?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          professional_label?: string
+          source?: string
+          title?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       announcements: {
         Row: {
           archived_at: string | null
@@ -400,6 +436,50 @@ export type Database = {
           team_id?: string
         }
         Relationships: []
+      }
+      concern_requests: {
+        Row: {
+          acknowledged_at: string | null
+          acknowledged_by: string | null
+          author_id: string
+          body: string
+          category: string
+          created_at: string
+          id: string
+          shared_with_staff: boolean
+          team_id: string
+        }
+        Insert: {
+          acknowledged_at?: string | null
+          acknowledged_by?: string | null
+          author_id: string
+          body?: string
+          category: string
+          created_at?: string
+          id?: string
+          shared_with_staff: boolean
+          team_id: string
+        }
+        Update: {
+          acknowledged_at?: string | null
+          acknowledged_by?: string | null
+          author_id?: string
+          body?: string
+          category?: string
+          created_at?: string
+          id?: string
+          shared_with_staff?: boolean
+          team_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "concern_requests_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       consent_history: {
         Row: {
@@ -1475,6 +1555,63 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      habit_goals: {
+        Row: {
+          active: boolean
+          habit: string
+          reminder_time: string | null
+          reminders: boolean
+          target: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          active?: boolean
+          habit: string
+          reminder_time?: string | null
+          reminders?: boolean
+          target?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          active?: boolean
+          habit?: string
+          reminder_time?: string | null
+          reminders?: boolean
+          target?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      habit_logs: {
+        Row: {
+          day: string
+          habit: string
+          note: string
+          state: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          day: string
+          habit: string
+          note?: string
+          state: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          day?: string
+          habit?: string
+          note?: string
+          state?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       journal_entries: {
         Row: {
@@ -2842,12 +2979,129 @@ export type Database = {
         }
         Relationships: []
       }
+      wellness_cards: {
+        Row: {
+          audience: string
+          created_at: string
+          current_version: number
+          id: string
+          slug: string
+          sort: number
+          topic: string
+        }
+        Insert: {
+          audience?: string
+          created_at?: string
+          current_version?: number
+          id?: string
+          slug: string
+          sort?: number
+          topic: string
+        }
+        Update: {
+          audience?: string
+          created_at?: string
+          current_version?: number
+          id?: string
+          slug?: string
+          sort?: number
+          topic?: string
+        }
+        Relationships: []
+      }
+      wellness_reviews: {
+        Row: {
+          created_at: string
+          decision: string
+          id: string
+          locale: string
+          note: string
+          reviewer_id: string
+          scope_id: string
+          version_id: string
+        }
+        Insert: {
+          created_at?: string
+          decision: string
+          id?: string
+          locale: string
+          note?: string
+          reviewer_id: string
+          scope_id: string
+          version_id: string
+        }
+        Update: {
+          created_at?: string
+          decision?: string
+          id?: string
+          locale?: string
+          note?: string
+          reviewer_id?: string
+          scope_id?: string
+          version_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wellness_reviews_scope_id_fkey"
+            columns: ["scope_id"]
+            isOneToOne: false
+            referencedRelation: "content_reviewer_scopes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wellness_reviews_version_id_fkey"
+            columns: ["version_id"]
+            isOneToOne: false
+            referencedRelation: "wellness_versions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      wellness_versions: {
+        Row: {
+          card_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          sources: string
+          texts: Json
+          version: number
+        }
+        Insert: {
+          card_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          sources: string
+          texts: Json
+          version: number
+        }
+        Update: {
+          card_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          sources?: string
+          texts?: Json
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wellness_versions_card_id_fkey"
+            columns: ["card_id"]
+            isOneToOne: false
+            referencedRelation: "wellness_cards"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
       accept_guardian_invitation: { Args: { _token: string }; Returns: string }
+      acknowledge_concern: { Args: { _id: string }; Returns: undefined }
       add_dev_evidence: {
         Args: {
           _assessment_id: string
@@ -2879,6 +3133,7 @@ export type Database = {
       }
       can_access_team: { Args: { _team_id: string }; Returns: boolean }
       can_author_learn: { Args: never; Returns: boolean }
+      can_author_wellness: { Args: never; Returns: boolean }
       can_keep_private_strength: { Args: never; Returns: boolean }
       can_manage_media_clip: { Args: { _clip: string }; Returns: boolean }
       can_play_media_clip: { Args: { _clip: string }; Returns: boolean }
@@ -3010,6 +3265,15 @@ export type Database = {
         }
         Returns: Json
       }
+      create_wellness_version: {
+        Args: {
+          _card_id: string
+          _expected_version: number
+          _sources: string
+          _texts: Json
+        }
+        Returns: string
+      }
       delete_dev_report_draft: { Args: { _id: string }; Returns: undefined }
       dev_log: {
         Args: {
@@ -3058,6 +3322,7 @@ export type Database = {
         Returns: string
       }
       has_approved_access: { Args: never; Returns: boolean }
+      is_adult_user: { Args: never; Returns: boolean }
       is_approved_owner: { Args: never; Returns: boolean }
       is_athlete_self: { Args: { _athlete_id: string }; Returns: boolean }
       is_catalog_author: { Args: never; Returns: boolean }
@@ -3136,6 +3401,15 @@ export type Database = {
         Returns: undefined
       }
       owns_journal_entry: { Args: { _entry_id: string }; Returns: boolean }
+      raise_concern: {
+        Args: {
+          _body: string
+          _category: string
+          _share: boolean
+          _team_id: string
+        }
+        Returns: string
+      }
       record_assessment: {
         Args: {
           _athlete_id: string
@@ -3188,12 +3462,33 @@ export type Database = {
         Args: { _assignment_id: string; _decision: string; _note: string }
         Returns: undefined
       }
+      review_wellness_version: {
+        Args: {
+          _decision: string
+          _locale: string
+          _note: string
+          _version_id: string
+        }
+        Returns: string
+      }
       revoke_guardian_access: {
         Args: { _id: string; _invitation?: boolean }
         Returns: undefined
       }
       revoke_media_viewer: { Args: { _id: string }; Returns: undefined }
       revoke_reviewer_scope: { Args: { _scope_id: string }; Returns: undefined }
+      save_adult_wellness_item: {
+        Args: {
+          _archive: boolean
+          _body: string
+          _id: string
+          _kind: string
+          _label: string
+          _source: string
+          _title: string
+        }
+        Returns: string
+      }
       save_court_plan: {
         Args: {
           _id: string
@@ -3305,6 +3600,14 @@ export type Database = {
       }
       valid_exercise_diagram: { Args: { _d: Json }; Returns: boolean }
       valid_strength_sets: { Args: { _s: Json }; Returns: boolean }
+      wellness_approved: {
+        Args: { _locale: string; _version_id: string }
+        Returns: boolean
+      }
+      wellness_version_visible: {
+        Args: { _version_id: string }
+        Returns: boolean
+      }
       withdraw_athlete_consent: {
         Args: { _athlete_id: string; _purpose: string }
         Returns: string

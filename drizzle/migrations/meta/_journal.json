@@ -169,6 +169,20 @@
       "when": 1794950363096,
       "tag": "0023_private_media_clips",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1794951408823,
+      "tag": "0024_habits_wellness_education",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1794951739327,
+      "tag": "0025_wellness_immutability_update_only",
+      "breakpoints": true
     }
   ]
 }
