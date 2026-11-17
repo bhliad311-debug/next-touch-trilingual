@@ -21,7 +21,7 @@ export const getAdministration = createServerFn({ method: 'POST' }).middleware([
  return {accounts:accounts.data ?? [],teams:teams.data ?? [],memberships:memberships.data ?? [],roles:roles.data ?? [],events:events.data ?? []};
 });
 export const reviewAccount = createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(z.object({userId:z.string().uuid(),state:z.enum(['pending','approved','rejected','suspended']),role:z.enum(['coach','adult_player','trainee','parent']).optional(),teamId:z.string().uuid().optional()})).handler(async ({data,context}) => {
- const {error} = await context.supabase.rpc('owner_review_account',{_user_id:data.userId,_state:data.state,_role:data.role,_team_id:data.teamId});
+ const {error} = await context.supabase.rpc('owner_review_account',{_user_id:data.userId,_state:data.state,...(data.role ? {_role:data.role} : {}),...(data.teamId ? {_team_id:data.teamId} : {})});
  if (error) throw new Error('Review denied');
  return {ok:true};
 });
@@ -31,7 +31,7 @@ export const createTeam = createServerFn({method:'POST'}).middleware([requireSup
  return {ok:true};
 });
 export const revokeScope = createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(z.object({userId:z.string().uuid(),role:z.enum(['coach','adult_player','trainee','parent']),teamId:z.string().uuid().optional()})).handler(async ({data,context}) => {
- const {error} = await context.supabase.rpc('owner_revoke_scope',{_user_id:data.userId,_role:data.role,_team_id:data.teamId});
+ const {error} = await context.supabase.rpc('owner_revoke_scope',{_user_id:data.userId,_role:data.role,...(data.teamId ? {_team_id:data.teamId} : {})});
  if (error) throw new Error('Scope removal denied');
  return {ok:true};
 });
