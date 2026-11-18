@@ -31,7 +31,7 @@ use the editor.
 
 <!-- AGENT-MEMORY:BEGIN -->
 - Mount the session/locale-dependent app shell behind TanStack ClientOnly with a deterministic fallback; stored preferences must not change SSR content during hydration.
-- Use shared locale resources and a single app shell for all content routes; stable content identifiers remain language-independent.
+- Share locale resources/shell and stable IDs; serialize preference writes and drain before sign-out to prevent lost selections.
 - Stage 1 is an explicitly signed-out shell, not fictional authenticated data; engineering dependencies must pass, but legal/content release gates do not block unrelated engineering or isolated synthetic tests.
 - Browser storage holds only anonymous language/theme; everything else needs Cloud persistence and authorization.
 - Use one root auth listener and own-row RLS for account status/preferences; signup triggers create pending accounts with no roles, so client metadata never grants access.
@@ -40,7 +40,7 @@ use the editor.
 - Keep athlete/session/attendance scopes immutable with composite organization/team foreign keys; staff handoffs are team-staff-only and append-only, so Sunday/Tuesday continuity never becomes adult-minor messaging.
 - Bind guardian invitations to one approved parent and manually verified child, hash tokens and consume under a row lock; child permissions require active guardian scope and purpose-specific immutable consent text/signature history. Real wording approval is trusted-only while collection remains draft-blocked.
 - Restrict guardian_links base-table reads to approved team staff and expose minimal authorized relationship summaries through the database RPC; row filtering alone cannot protect internal verification columns, and revocation must preserve staff audit history without granting parent access.
-- Court plans/runs are staff-only drafts separate from participant calendar records; transactional revision-checked RPCs with exact-payload operation receipts prevent duplicates/conflicts, freeze plan snapshots on start and accrue server-timestamp running intervals only. Explicit next/skip controls mark outcomes; finish must leave unperformed blocks incomplete.
+- Court plans/runs are staff-only drafts separate from calendars; revision-checked RPCs with exact-payload receipts prevent duplicates/conflicts, freeze snapshots on start and accrue server-timestamp running intervals only. Next/skip mark outcomes; finish leaves unperformed blocks incomplete. Recover saved active runs via read-only shortcuts, never start commands.
 - Court onboarding reports current account state/approved ownership separately from accessible teams and load failures; owners create teams and opt into self-coach scope via a dedicated caller-bound audited RPC, never by relaxing owner-review protections or automatic membership assignment.
 - Exercise catalog: content changes always create immutable versions via `create_exercise_version`; review state per version+locale is derived from append-only reviews by explicitly scoped reviewers (never owner status or authorship); plans reference exact version IDs.
 - Strength: private programs/workouts are user-only (never owner/coach/parent); team drafts carry no loads and every assigned version needs a separate strength-scoped reviewer; workouts mutate only via `command_strength_workout` with receipts/revisions, and completed edits are reasoned corrections.

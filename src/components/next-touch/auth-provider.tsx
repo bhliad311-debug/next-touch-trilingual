@@ -27,6 +27,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return () => { active = false; listener.subscription.unsubscribe(); };
  }, [client, router]);
  async function signOut() {
+  const wait: Promise<unknown>[] = [];
+  window.dispatchEvent(new CustomEvent('next-touch-before-sign-out', { detail: { wait } }));
+  await Promise.all(wait);
   await client.cancelQueries(); client.clear();
   const { error } = await supabase.auth.signOut();
   if (error) throw error;

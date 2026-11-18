@@ -3,5 +3,5 @@ import { DevelopmentWorkspace } from '@/components/next-touch/development-worksp
 import { createFileRoute } from '@tanstack/react-router';
 import { PageHeading } from '@/components/next-touch/app-shell';
 import { pageHead } from '@/lib/next-touch/metadata';
-export const Route = createFileRoute('/progress')({ head: () => pageHead('התקדמות', 'מטרות, תצפיות והיסטוריית אימונים אישית ב־NEXT TOUCH.'), component: Progress });
-function Progress() { return <><PageHeading title="progress" /><ProgressWorkspace /><DevelopmentWorkspace /></>; }
+export const Route = createFileRoute('/progress')({ validateSearch: (search: Record<string, unknown>) => ({ goal: search['goal'] === true }), head: () => pageHead('התקדמות', 'מטרות, תצפיות והיסטוריית אימונים אישית ב־NEXT TOUCH.'), component: Progress });
+function Progress() { const {goal}=Route.useSearch(); return <><PageHeading title="progress" /><ProgressWorkspace key={goal?'goal':'browse'} goal={goal} /><DevelopmentWorkspace /></>; }

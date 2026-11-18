@@ -10,6 +10,7 @@ import { TodayCourtSessions } from '@/components/next-touch/court-workspace';
 import { TodayFocus } from '@/components/next-touch/progress-workspace';
 import { TodayStrength } from '@/components/next-touch/strength-workspace';
 import { TodayHabits } from '@/components/next-touch/habits-workspace';
+import { EntryActions } from '@/components/next-touch/entry-actions';
 
 // The home route ships no og:image, so serve-time hosting can inject the
 // project's social preview (explicit og:image or latest screenshot).
@@ -24,6 +25,7 @@ function Index() {
   const Arrow = locale === 'he' ? ArrowUpLeft : ArrowUpRight;
   return <>
     <PageHeading title="greeting" subtitle="dateLabel" />
+    <EntryActions />
     <section className="court-hero"><img src={courtImage} alt="" width={1536} height={1024} /><div className="hero-copy"><p className="hero-kicker">{t('heroKicker')}</p><h2 dir="ltr">NEXT TOUCH.</h2><p>{t('heroText')}</p><Button asChild><Link to="/training">{t('explore')}<Arrow /></Link></Button></div></section>
     <div className="section-heading"><h2>{t('yourTraining')}</h2><Button asChild variant="ghost" size="sm"><Link to="/training">{t('allTraining')}<Arrow /></Link></Button></div>
     <div className="training-grid">

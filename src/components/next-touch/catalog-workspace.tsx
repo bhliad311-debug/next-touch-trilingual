@@ -31,7 +31,7 @@ export function CatalogWorkspace(){const {t,locale}=useLocale();const {user}=use
  if(current)return <ExerciseDetail data={data} entry={current} back={()=>setOpen(null)} edit={()=>setEditing({entry:current})}/>;
  const favs=new Set(data.favorites);const shown=filterEntries(entries,filter,L,data.reviews,favs).sort((a,b)=>(textFor(a.latest,L)?.title??'').localeCompare(textFor(b.latest,L)?.title??'',locale));const anyReviewed=entries.some(e=>reviewedVersion(e,L,data.reviews));
  return <div className="grid gap-5"><div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-xl font-semibold">{t('library')}</h2>{data.canAuthor&&<Button onClick={()=>setEditing({entry:null})}><Plus/>{t('newExercise')}</Button>}</div>
-  <p className="text-sm text-muted-foreground">{anyReviewed?t('recommendedReviewed'):t('noReviewed')}</p>
+  <p className="text-sm text-muted-foreground">{data.canAuthor?t('existingDrafts'):anyReviewed?t('recommendedReviewed'):t('noReviewed')}</p>
   <section aria-label={t('catalogFilters')} className="grid gap-3 border-y border-border py-4">
    <label className="grid gap-1 text-sm">{t('catalogSearch')}<Input aria-label={t('catalogSearch')} value={filter.query} onChange={e=>setFilter({...filter,query:e.target.value})}/></label>
    <div className="grid grid-cols-2 gap-3">
