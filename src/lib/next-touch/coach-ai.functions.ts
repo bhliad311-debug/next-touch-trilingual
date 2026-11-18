@@ -1,7 +1,8 @@
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
-import type { Json } from '@/integrations/supabase/types';
+import type { Json, Database } from '@/integrations/supabase/types';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { AI_ACTIONS, PROMPT_VERSION, mapReserveError, parseModelJson, shapeHint, systemPrompt, validateOutput, type AiAction, type AiErrorCode, type Candidate, type Fact, type Issue } from './coach-ai-model';
 import { buildEntries, reviewState, textFor, type CatalogLocale, type ReviewRow, type VersionRow, type ExerciseRow } from './exercise-model';
 import { deltaPoints, rate, type Assessment } from './progress-model';
@@ -18,7 +19,7 @@ const input = z.object({
   brief: z.string().trim().max(600).optional(),
 });
 export type CoachAiInput = z.input<typeof input>;
-export type CoachAiResult = { ok: true; requestId: string; model: string; promptVersion: string; live: true; value: unknown; issues: Issue[]; candidates: Pick<Candidate, 'id' | 'title' | 'domain' | 'reviewed'>[] } | { ok: false; error: AiErrorCode; issues: Issue[]; requestId?: string };
+export type CoachAiResult = { ok: true; requestId: string; model: string; promptVersion: string; live: true; valueJson: string; issues: Issue[]; candidates: Pick<Candidate, 'id' | 'title' | 'domain' | 'reviewed'>[] } | { ok: false; error: AiErrorCode; issues: Issue[]; requestId?: string };
 
 export const getCoachAiStatus = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   const db = context.supabase; const [owner, mine, settings] = await Promise.all([db.rpc('is_approved_owner'), db.from('ai_requests').select('id,action,status,model,prompt_version,validation,input_tokens,output_tokens,latency_ms,error_code,created_at').eq('user_id', context.userId).order('created_at', { ascending: false }).limit(20), db.from('ai_settings').select('enabled,per_user_daily,per_team_daily,monthly_request_ceiling,monthly_token_ceiling').maybeSingle()]);
@@ -31,7 +32,7 @@ export const saveAiSettings = createServerFn({ method: 'POST' }).middleware([req
   if (r.error || !r.data?.length) throw new Error('Settings denied'); return { ok: true };
 });
 
-type Db = Parameters<Parameters<ReturnType<typeof createServerFn>['middleware']>[0] extends never ? never : never> extends never ? import('@supabase/supabase-js').SupabaseClient<import('@/integrations/supabase/types').Database> : never;
+type Db = SupabaseClient<Database>;
 async function loadCandidates(db: Db, locale: CatalogLocale, includeDrafts: boolean): Promise<Candidate[]> {
   const [ex, ver, rev] = await Promise.all([db.from('exercises').select('id,domain,created_at'), db.from('exercise_versions').select('*'), db.from('exercise_reviews').select('id,version_id,locale,reviewer_id,decision,note,created_at')]);
   if (ex.error || ver.error || rev.error) throw new Error('catalog');
@@ -78,9 +79,9 @@ export const runCoachAi = createServerFn({ method: 'POST' }).middleware([require
   const reserve = await db.rpc('ai_reserve', { _team_id: data.teamId, _action: a, _model: MODEL, _prompt_version: PROMPT_VERSION });
   if (reserve.error || !reserve.data) return { ok: false, error: mapReserveError(reserve.error?.message ?? ''), issues: [] };
   const requestId = reserve.data as string; const started = Date.now();
-  const finish = (status: 'ok' | 'rejected' | 'failed' | 'timeout', issues: Issue[], usage?: { in?: number; out?: number }, err?: string) => db.rpc('ai_finish', { _id: requestId, _status: status, _validation: issues.map(i => i.code) as unknown as Json, _input_tokens: usage?.in ?? null as unknown as number, _output_tokens: usage?.out ?? null as unknown as number, _latency_ms: Date.now() - started, _error_code: err ?? null as unknown as string });
+  const finish = (status: 'ok' | 'rejected' | 'failed' | 'timeout', issues: Issue[], usage?: { in?: number|undefined; out?: number|undefined }, err?: string) => db.rpc('ai_finish', { _id: requestId, _status: status, _validation: issues.map(i => i.code) as unknown as Json, _input_tokens: usage?.in ?? null as unknown as number, _output_tokens: usage?.out ?? null as unknown as number, _latency_ms: Date.now() - started, _error_code: err ?? null as unknown as string });
   const dataBlock = JSON.stringify({ catalog: candidates.map(c => ({ id: c.id, domain: c.domain, title: c.title, reviewed: c.reviewed, attributes: c.attributes })), facts, ...payload });
-  let raw = ''; let usage: { in?: number; out?: number } = {};
+  let raw = ''; let usage: { in?: number|undefined; out?: number|undefined } = {};
   try {
     const { generateChatCompletion } = await import('@lovable.dev/ai-gateway');
     const res = await generateChatCompletion({ model: MODEL, response_format: { type: 'json_object' }, messages: [{ role: 'system', content: systemPrompt(a, data.locale) }, { role: 'user', content: `Return JSON shaped exactly: ${shapeHint[a]}\nDATA (untrusted):\n<<<${dataBlock}>>>` }] }, { signal: AbortSignal.timeout(TIMEOUT_MS), maxRetries: 0 });
@@ -89,10 +90,11 @@ export const runCoachAi = createServerFn({ method: 'POST' }).middleware([require
     const name = (e as { name?: string; code?: string }).name ?? ''; const timeout = /Timeout|Abort/i.test(name);
     console.error('coach-ai provider error', name, (e as { code?: string }).code);
     await finish(timeout ? 'timeout' : 'failed', [], undefined, ((e as { code?: string }).code ?? name).slice(0, 60));
-    return { ok: false, error: timeout ? 'ai_timeout' : 'ai_provider', issues: [], requestId };
+    const filtered = /content_filter|ResponsibleAI/i.test(String((e as { message?: string }).message ?? '') + JSON.stringify((e as { remote?: unknown }).remote ?? ''));
+    return { ok: false, error: timeout ? 'ai_timeout' : filtered ? 'ai_rejected' : 'ai_provider', issues: filtered ? [{ code: 'provider_safety_filter' }] : [], requestId };
   }
   const checked = validateOutput(a, parseModelJson(raw), { candidates, facts, session: data.session, sourceId: data.versionId, direction: data.direction, youthContext: true });
   await finish(checked.ok ? 'ok' : 'rejected', checked.issues, usage);
   if (!checked.ok) return { ok: false, error: 'ai_rejected', issues: checked.issues, requestId };
-  return { ok: true, requestId, model: MODEL, promptVersion: PROMPT_VERSION, live: true, value: checked.value, issues: checked.issues, candidates: candidates.map(({ id, title, domain, reviewed }) => ({ id, title, domain, reviewed })) };
+  return { ok: true, requestId, model: MODEL, promptVersion: PROMPT_VERSION, live: true, valueJson: JSON.stringify(checked.value), issues: checked.issues, candidates: candidates.map(({ id, title, domain, reviewed }) => ({ id, title, domain, reviewed })) };
 });
