@@ -183,6 +183,13 @@
       "when": 1794951739327,
       "tag": "0025_wellness_immutability_update_only",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1794981014945,
+      "tag": "0026_coach_ai_requests_quotas",
+      "breakpoints": true
     }
   ]
 }

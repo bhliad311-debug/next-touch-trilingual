@@ -109,6 +109,98 @@ export type Database = {
         }
         Relationships: []
       }
+      ai_requests: {
+        Row: {
+          action: string
+          created_at: string
+          error_code: string | null
+          finished_at: string | null
+          id: string
+          input_tokens: number | null
+          latency_ms: number | null
+          model: string
+          output_tokens: number | null
+          prompt_version: string
+          status: string
+          team_id: string
+          user_id: string
+          validation: Json
+        }
+        Insert: {
+          action: string
+          created_at?: string
+          error_code?: string | null
+          finished_at?: string | null
+          id?: string
+          input_tokens?: number | null
+          latency_ms?: number | null
+          model: string
+          output_tokens?: number | null
+          prompt_version: string
+          status?: string
+          team_id: string
+          user_id: string
+          validation?: Json
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          error_code?: string | null
+          finished_at?: string | null
+          id?: string
+          input_tokens?: number | null
+          latency_ms?: number | null
+          model?: string
+          output_tokens?: number | null
+          prompt_version?: string
+          status?: string
+          team_id?: string
+          user_id?: string
+          validation?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_requests_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ai_settings: {
+        Row: {
+          enabled: boolean
+          id: boolean
+          monthly_request_ceiling: number
+          monthly_token_ceiling: number
+          per_team_daily: number
+          per_user_daily: number
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          enabled?: boolean
+          id?: boolean
+          monthly_request_ceiling?: number
+          monthly_token_ceiling?: number
+          per_team_daily?: number
+          per_user_daily?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          enabled?: boolean
+          id?: boolean
+          monthly_request_ceiling?: number
+          monthly_token_ceiling?: number
+          per_team_daily?: number
+          per_user_daily?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       announcements: {
         Row: {
           archived_at: string | null
@@ -3124,6 +3216,27 @@ export type Database = {
           _link_id: string
           _link_kind: string
           _visibility: string
+        }
+        Returns: string
+      }
+      ai_finish: {
+        Args: {
+          _error_code: string
+          _id: string
+          _input_tokens: number
+          _latency_ms: number
+          _output_tokens: number
+          _status: string
+          _validation: Json
+        }
+        Returns: undefined
+      }
+      ai_reserve: {
+        Args: {
+          _action: string
+          _model: string
+          _prompt_version: string
+          _team_id: string
         }
         Returns: string
       }
