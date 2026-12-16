@@ -18,7 +18,8 @@ const T1 = '00000000-0000-4000-8000-0000000000a1'; const T2 = '00000000-0000-400
 const staff = (id: string, name: string): TodayContext => ({ key: `staff:${id}`, kind: 'staff', teamId: id, athleteId: null, label: name, teamName: name });
 const child: TodayContext = { key: `guardian:${C1}`, kind: 'guardian', teamId: T1, athleteId: C1, label: 'Synthetic Child', teamName: 'Team One' };
 const result = (requested: string | null, contexts: TodayContext[], selectedKey: string | null, detail: TodayDetail | null, extra: Partial<TodayResult> = {}): TodayResult => ({ requested, state: 'approved', owner: false, contexts, selectedKey, denied: false, detail, ...extra });
-const start = new Date(2026, 11, 16, 18, 0).toISOString();
+// 18:00 at the venue (Asia/Jerusalem, UTC+2 in December): practice times are shown in venue time on every device.
+const start = '2026-12-16T16:00:00.000Z';
 const staffDetail = (title: string, run?: 'running' | 'completed'): TodayDetail => ({ kind: 'staff', plans: [{ id: 'plan-' + title, title, startsAt: new Date(Date.now() + 3600000).toISOString(), minutes: 75 }], runs: run ? [{ planId: 'plan-' + title, title, minutes: 75, state: run, startedAt: new Date(Date.now() - 1800000).toISOString(), finishedAt: run === 'completed' ? new Date(Date.now() - 60000).toISOString() : null, nextFocus: '' }] : [] });
 const deferred = <T,>() => { let resolve!: (v: T) => void; const promise = new Promise<T>(r => { resolve = r; }); return { promise, resolve }; };
 
