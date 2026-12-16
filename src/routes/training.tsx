@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { Sparkles, BookOpen, Dumbbell, GraduationCap, Volleyball } from 'lucide-react';
+import { Sparkles, BookOpen, Dumbbell, GraduationCap, Volleyball, Route as RouteIcon } from 'lucide-react';
 import { LearnWorkspace } from '@/components/next-touch/learn-workspace';
 import { PageHeading } from '@/components/next-touch/app-shell';
 import { useLocale } from '@/components/next-touch/locale-provider';
@@ -11,13 +11,14 @@ import { CoachAiWorkspace } from '@/components/next-touch/coach-ai-workspace';
 import { StrengthWorkspace } from '@/components/next-touch/strength-workspace';
 import { SignInGate } from '@/components/next-touch/sign-in-gate';
 import { EntryActions } from '@/components/next-touch/entry-actions';
+import { TacticsBoard } from '@/components/next-touch/tactics-board';
 export const Route = createFileRoute('/training')({
-  validateSearch: (search: Record<string, unknown>): { mode?: 'court' | 'strength' | 'library' | 'learn' | 'ai'; session?: string | undefined; lesson?: string | undefined; create?: boolean } => ({ mode: search['mode'] === 'strength' ? 'strength' : search['mode'] === 'library' ? 'library' : search['mode'] === 'learn' ? 'learn' : search['mode'] === 'ai' ? 'ai' : 'court', session: typeof search['session']==='string'?search['session']:undefined, lesson: typeof search['lesson']==='string'?search['lesson']:undefined, create: search['create'] === true }),
+  validateSearch: (search: Record<string, unknown>): { mode?: 'court' | 'strength' | 'library' | 'learn' | 'ai' | 'tactics'; session?: string | undefined; lesson?: string | undefined; create?: boolean } => ({ mode: search['mode'] === 'strength' ? 'strength' : search['mode'] === 'library' ? 'library' : search['mode'] === 'learn' ? 'learn' : search['mode'] === 'ai' ? 'ai' : search['mode'] === 'tactics' ? 'tactics' : 'court', session: typeof search['session']==='string'?search['session']:undefined, lesson: typeof search['lesson']==='string'?search['lesson']:undefined, create: search['create'] === true }),
   head: () => pageHead('אימונים', 'אימוני מגרש וכוח במרחב כדורעף אחד.'),
   component: Training,
 });
 function Training() {
   const { t } = useLocale(); const { mode, session, lesson, create } = Route.useSearch();
   const strength = mode === 'strength'; const Icon = strength ? Dumbbell : Volleyball;
-  return <><PageHeading title="training" /><EntryActions compact /><div className="mode-tabs">{(['court', 'library', 'learn', 'strength', 'ai'] as const).map(item => <Button key={item} variant={mode === item ? 'default' : 'outline'} asChild><Link to="/training" search={{ mode: item }} aria-current={mode === item ? 'page' : undefined}>{item === 'court' ? <Volleyball /> : item === 'library' ? <BookOpen /> : item === 'learn' ? <GraduationCap /> : item === 'ai' ? <Sparkles /> : <Dumbbell />}{t(item)}</Link></Button>)}</div>{mode==='ai'?<SignInGate from="ai"><CoachAiWorkspace/></SignInGate>:mode==='learn'?<LearnWorkspace key={lesson??'list'} lessonSlug={lesson}/>:mode==='library'?<CatalogWorkspace/>:strength?<StrengthWorkspace/>:<CourtWorkspace key={create?'create':'browse'} sessionId={session} create={create}/>}</>;
+  return <><PageHeading title="training" /><EntryActions compact /><div className="mode-tabs">{(['court', 'library', 'learn', 'tactics', 'strength', 'ai'] as const).map(item => <Button key={item} variant={mode === item ? 'default' : 'outline'} asChild><Link to="/training" search={{ mode: item }} aria-current={mode === item ? 'page' : undefined}>{item === 'court' ? <Volleyball /> : item === 'library' ? <BookOpen /> : item === 'learn' ? <GraduationCap /> : item === 'ai' ? <Sparkles /> : item === 'tactics' ? <RouteIcon /> : <Dumbbell />}{t(item)}</Link></Button>)}</div>{mode==='tactics'?<TacticsBoard/>:mode==='ai'?<SignInGate from="ai"><CoachAiWorkspace/></SignInGate>:mode==='learn'?<LearnWorkspace key={lesson??'list'} lessonSlug={lesson}/>:mode==='library'?<CatalogWorkspace/>:strength?<StrengthWorkspace/>:<CourtWorkspace key={create?'create':'browse'} sessionId={session} create={create}/>}</>;
 }

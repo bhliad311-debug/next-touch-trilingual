@@ -27,3 +27,4 @@
 - [x] Beta stage 04/08 (partial): week → session → run workflow, regrouping view, runner controls; stored session ↔ plan link, plan level/goal fields and three-step planner still open.
 - [x] Beta stage 05/08 (partial): weekly load cards and personal bests; storage for session effort, jump counts, timed/contact sets and athlete-level assignments still open.
 - [x] Beta stage 06/08 (partial): quiz answers hidden from learner payloads, server feedback, staff review queue for lessons; database-level answer separation, level/skill fields, drill/wellness queue rows and add-to-draft still open.
+- [x] Beta stage 07/08: 5–1 tactics board in Training (examples illustrative pending coach review; saved layouts, drawing tools and undo deferred).

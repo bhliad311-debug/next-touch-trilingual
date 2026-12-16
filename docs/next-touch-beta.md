@@ -247,3 +247,20 @@ Disposable local test database (from stage 01) to exercise `getToday` under the 
 **Not verified**: any of this in a signed-in browser; Hebrew/Russian layout; `getLearn` / `completeLesson` against a database.
 
 **Next dependency**: disposable test database; a real Learn reviewer (manual, by the owner) before learners see anything.
+
+## Stage 07/08 — 5–1 tactics board (Done for the required scope; stretch deferred)
+
+**Shipped (client-side only; no backend, athlete data, storage or AI)**
+- `src/lib/next-touch/tactics-model.ts` (pure): roles S, OPP, OH1, OH2, MB1, MB2; R1 = setter in zone 1 with zones 1–6 = S, OH1, MB2, OPP, OH2, MB1; one `slots(rotation)` function (2→1→6→5→4→3→2); physical court space (net y 0, front 4,3,2 and back 5,6,1 left to right) kept apart from tactical coordinates; 12 frozen examples (six rotations × serve / receive) with phases — receive: starting alignment → reception responsibility → attack transition; serve: service alignment (server behind the end line) → defensive base; captions (starting zone, row, destination, assignment); practice clamp.
+- `src/components/next-touch/tactics-board.tsx`: new Training → Tactics tab (`/training?mode=tactics`). Separate selectors for player (OH1 / OH2), rotation strip R1–R6 with Previous / Next, situation and phase; persistent caption; SVG court that is never mirrored in Hebrew; visible movement arrows; Play / Replay / Reset; playback stops and resets when a selector changes; reduced motion shows static arrows and phase buttons; clearly marked practice copy with drag and arrow keys, clamped to the drawing, never changing rotation or the example data; role explanations; notes that examples are illustrative pending coach review, one coaching convention, no libero substitution, no claim about what the rules allow, and that a team winning the rally on its own serve keeps its rotation.
+- Strings in Hebrew, English, Russian (`tactics-locales.ts`).
+
+**Checks run**
+- Offline: `next-touch-tactics.test.ts` (10) — stated lineup, R1 OH1 in 2 / OH2 in 5, R2 OH1 serving from 1 / OH2 in 4 / S in 6, six unique players, six rotations return to start, R6 → R1, opposite pairs three zones apart with opposite row status, physical zone layout, all 12 mode / rotation pairs in every phase (six distinct tokens inside bounds), starting alignments ordered, server behind the end line, back-row players behind the attack line in transition, captions and strings in three languages, frozen example data. `next-touch-tactics-view.test.tsx` (6) — right-to-left page keeps the court, captions for OH1 / OH2, every pair renders, Play / stop on switch, keyboard-only practice with clamp and Reset, reduced motion. Full offline suite and typecheck pass.
+- Browser (Hebrew, signed out, 360 / 390 / 1280): no horizontal overflow, board fits the phone screen, zones not mirrored, keyboard activation of rotation and situation, pointer drag in the practice copy moves a token without changing the rotation, no console errors.
+
+**Not verified**: a physical phone with real touch; a screen reader; Russian layout in a browser.
+
+**Needs a coach**: the 12 tactical examples are generated from one simple convention and are marked illustrative on screen; they have not been reviewed.
+
+**Deferred (stretch)**: saving board layouts on the device, drawing tools, undo.
