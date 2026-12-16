@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ClipsRouteImport } from './routes/clips'
+import { Route as GuideRouteImport } from './routes/guide'
 import { Route as HabitsRouteImport } from './routes/habits'
 import { Route as MoreRouteImport } from './routes/more'
 import { Route as OwnerRouteImport } from './routes/owner'
@@ -33,6 +34,11 @@ const AuthRoute = AuthRouteImport.update({
 const ClipsRoute = ClipsRouteImport.update({
   id: '/clips',
   path: '/clips',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuideRoute = GuideRouteImport.update({
+  id: '/guide',
+  path: '/guide',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HabitsRoute = HabitsRouteImport.update({
@@ -75,6 +81,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/clips': typeof ClipsRoute
+  '/guide': typeof GuideRoute
   '/habits': typeof HabitsRoute
   '/more': typeof MoreRoute
   '/owner': typeof OwnerRoute
@@ -87,6 +94,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/clips': typeof ClipsRoute
+  '/guide': typeof GuideRoute
   '/habits': typeof HabitsRoute
   '/more': typeof MoreRoute
   '/owner': typeof OwnerRoute
@@ -100,6 +108,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/clips': typeof ClipsRoute
+  '/guide': typeof GuideRoute
   '/habits': typeof HabitsRoute
   '/more': typeof MoreRoute
   '/owner': typeof OwnerRoute
@@ -114,6 +123,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/clips'
+    | '/guide'
     | '/habits'
     | '/more'
     | '/owner'
@@ -126,6 +136,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/clips'
+    | '/guide'
     | '/habits'
     | '/more'
     | '/owner'
@@ -138,6 +149,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/clips'
+    | '/guide'
     | '/habits'
     | '/more'
     | '/owner'
@@ -151,6 +163,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthRoute: typeof AuthRoute
   ClipsRoute: typeof ClipsRoute
+  GuideRoute: typeof GuideRoute
   HabitsRoute: typeof HabitsRoute
   MoreRoute: typeof MoreRoute
   OwnerRoute: typeof OwnerRoute
@@ -181,6 +194,13 @@ declare module '@tanstack/react-router' {
       path: '/clips'
       fullPath: '/clips'
       preLoaderRoute: typeof ClipsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guide': {
+      id: '/guide'
+      path: '/guide'
+      fullPath: '/guide'
+      preLoaderRoute: typeof GuideRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/habits': {
@@ -239,6 +259,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRoute: AuthRoute,
   ClipsRoute: ClipsRoute,
+  GuideRoute: GuideRoute,
   HabitsRoute: HabitsRoute,
   MoreRoute: MoreRoute,
   OwnerRoute: OwnerRoute,

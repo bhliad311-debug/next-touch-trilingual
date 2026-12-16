@@ -7,9 +7,10 @@ import { baseline, preflight, setup, teardown, verify, type ExecResult, type Run
 const REPO = '/repo'; const TMP = '/tmp/next-touch-test-stacks'; const ANON = 'fake-local-anon-key-000000000000000000000000'; const SERVICE = 'fake-local-service-key-11111111111111111111111';
 const journalText = readFileSync('drizzle/migrations/meta/_journal.json', 'utf8'); const sqlFiles = readdirSync('drizzle/migrations').filter(f => f.endsWith('.sql'));
 const suites = Object.entries(DB_BASELINE);
-const results = (mode: 'offline' | 'db', tweak: (suite: string, name: string, status: string) => string | null = (_s, _n, st) => st): VitestJson => ({ testResults: suites.map(([suite, n]) => ({ name: `/somewhere/src/test/${suite}`, assertionResults: [...Array.from({ length: n }, (_, i) => ({ fullName: `${suite} database case ${i + 1}`, status: mode === 'offline' ? 'skipped' : 'passed' })), { fullName: `${suite} pure rule`, status: 'passed' }].flatMap(a => { const st = mode === 'db' ? tweak(suite, a.fullName, a.status) : a.status; return st === null ? [] : [{ ...a, status: st }]; }) })) });
+const results = (mode: 'offline' | 'db', tweak: (suite: string, name: string, status: string) => string | null = (_s, _n, st) => st): VitestJson => ({ success: true, numFailedTestSuites: 0, testResults: suites.map(([suite, n]) => ({ name: `/somewhere/src/test/${suite}`, status: 'passed', assertionResults: [...Array.from({ length: n }, (_, i) => ({ fullName: `${suite} database case ${i + 1}`, status: mode === 'offline' ? 'skipped' : 'passed' })), { fullName: `${suite} pure rule`, status: 'passed' }].flatMap(a => { const st = mode === 'db' ? tweak(suite, a.fullName, a.status) : a.status; return st === null ? [] : [{ ...a, status: st }]; }) })) });
+const RAN = { offline: 0, db: 0 }; const ev = (o: unknown, d: unknown, exits: { offline: number | null; db: number | null } = RAN) => evaluateBaseline(o, d, exits);
 type Step = (cmd: string, args: string[], input?: string) => ExecResult | undefined;
-function world(over: { step?: Step; dockerHost?: string; cli?: string | null; markerFromDb?: (written: string) => string; dbJson?: VitestJson | null; offlineJson?: VitestJson | null; files?: Record<string, string>; listed?: string[] } = {}) {
+function world(over: { step?: Step; dockerHost?: string; cli?: string | null; markerFromDb?: (written: string) => string; dbJson?: unknown; offlineJson?: unknown; dbExit?: number | null; offlineExit?: number | null; files?: Record<string, string>; listed?: string[] } = {}) {
   const files = new Map<string, string>([[`${REPO}/drizzle/migrations/meta/_journal.json`, journalText], [`${REPO}/supabase/config.toml`, 'project_id = "appprojectref"'], ...sqlFiles.map(f => [`${REPO}/drizzle/migrations/${f}`, 'SELECT 1;'] as [string, string]), ...Object.entries(over.files ?? {})]);
   const calls: { cmd: string; args: string[]; env?: Record<string, string> }[] = []; const logs: string[] = []; const modes = new Map<string, number>(); let written = ''; let port = 54420; let seed = 7;
   const d: RunnerDeps = {
@@ -28,8 +29,8 @@ function world(over: { step?: Step; dockerHost?: string; cli?: string | null; ma
       if (cmd === 'git') return ok('abc1234\n');
       if (cmd === 'supabase' && args[0] === 'status') return ok(JSON.stringify({ API_URL: 'http://127.0.0.1:54421', DB_URL: 'postgresql://postgres:localpw@127.0.0.1:54422/postgres', ANON_KEY: ANON, SERVICE_ROLE_KEY: SERVICE }));
       if (cmd === 'psql' && args[0] !== '--version') { written = /VALUES \('([0-9a-f]{64})'\)/.exec(opts?.input ?? '')?.[1] ?? ''; return ok(); }
-      if (cmd === 'bun' && args[1] === 'test') { const out = args.find(a => a.startsWith('--outputFile='))?.slice(13); const j = over.offlineJson === undefined ? results('offline') : over.offlineJson; if (out && j) files.set(out, JSON.stringify(j)); return ok(); }
-      if (cmd === 'bun' && args[1] === 'test:db') { const out = args.find(a => a.startsWith('--outputFile='))?.slice(13); const j = over.dbJson === undefined ? results('db') : over.dbJson; if (out && j) files.set(out, JSON.stringify(j)); return ok(); }
+      if (cmd === 'bun' && args[1] === 'test') { const out = args.find(a => a.startsWith('--outputFile='))?.slice(13); const j = over.offlineJson === undefined ? results('offline') : over.offlineJson; if (out && j) files.set(out, JSON.stringify(j)); return { status: over.offlineExit === undefined ? 0 : over.offlineExit, stdout: '' }; }
+      if (cmd === 'bun' && args[1] === 'test:db') { const out = args.find(a => a.startsWith('--outputFile='))?.slice(13); const j = over.dbJson === undefined ? results('db') : over.dbJson; if (out && j) files.set(out, JSON.stringify(j)); return { status: over.dbExit === undefined ? 0 : over.dbExit, stdout: '' }; }
       return ok();
     },
   };
@@ -108,23 +109,23 @@ describe('database baseline judgement (offline, fake results)', () => {
     const config = readFileSync('vitest.integration.config.ts', 'utf8'); for (const [suite] of suites) expect(config).toContain(`src/test/${suite}`); expect(config.match(/src\/test\/next-touch-[a-z-]+\.test\.ts/g)).toHaveLength(13);
   });
   it('passes only when every expected database case was collected and passed; pure and newly added tests are counted apart', () => {
-    const ok = evaluateBaseline(results('offline'), results('db')); expect(ok.ok).toBe(true); expect(ok.totals).toEqual({ expected: 87, passed: 87, failed: 0, skipped: 0, missing: 0, pure: 13, purePassed: 13, added: 0 });
-    const added = results('db'); added.testResults?.[0]?.assertionResults?.push({ fullName: 'a brand new case', status: 'passed' }); expect(evaluateBaseline(results('offline'), added)).toMatchObject({ ok: true, totals: { added: 1, passed: 87 } });
+    const ok = ev(results('offline'), results('db')); expect(ok.ok).toBe(true); expect(ok.totals).toEqual({ expected: 87, passed: 87, failed: 0, skipped: 0, missing: 0, pure: 13, purePassed: 13, added: 0 });
+    const added = results('db'); added.testResults?.[0]?.assertionResults?.push({ fullName: 'a brand new case', status: 'passed' }); expect(ev(results('offline'), added)).toMatchObject({ ok: true, totals: { added: 1, passed: 87 } });
   });
   it('fails for a failed, skipped, uncollected or missing expected case, for an uncollected suite, for a changed case count, and for a missing result', () => {
-    const bad = (tweak: Parameters<typeof results>[1]) => evaluateBaseline(results('offline'), results('db', tweak));
+    const bad = (tweak: Parameters<typeof results>[1]) => ev(results('offline'), results('db', tweak));
     const failed = bad((s, n, st) => (s.includes('family') && n.endsWith('case 3') ? 'failed' : st)); expect(failed.ok).toBe(false); expect(failed.totals).toMatchObject({ passed: 86, failed: 1 }); expect(failed.suites.find(s => s.suite.includes('family'))?.firstFailure).toBe('next-touch-family.test.ts database case 3');
     expect(bad((s, n, st) => (s.includes('strength') && n.includes('database') ? 'skipped' : st))).toMatchObject({ ok: false, totals: { skipped: 3, passed: 84 } });
     expect(bad((s, n, st) => (s.includes('owner') && n.endsWith('case 1') ? null : st))).toMatchObject({ ok: false, totals: { missing: 1 } });
     expect(bad((s, _n, st) => (s.includes('media') ? null : st)).problems.join()).toMatch(/media.*not collected/);
-    const fewer = results('offline'); fewer.testResults?.[1]?.assertionResults?.shift(); expect(evaluateBaseline(fewer, results('db')).problems.join()).toMatch(/catalog.*5 database cases classified, 6 expected/);
-    const noSuite = results('db'); noSuite.testResults?.pop(); expect(evaluateBaseline(results('offline'), noSuite).problems.join()).toMatch(/team-security.*not collected in the database run/);
-    expect(evaluateBaseline(results('offline'), null)).toMatchObject({ ok: false, totals: { passed: 0, missing: 87 } }); expect(evaluateBaseline(null, results('db')).ok).toBe(false);
+    const fewer = results('offline'); fewer.testResults?.[1]?.assertionResults?.shift(); expect(ev(fewer, results('db')).problems.join()).toMatch(/catalog.*5 database cases classified, 6 expected/);
+    const noSuite = results('db'); noSuite.testResults?.pop(); expect(ev(results('offline'), noSuite).problems.join()).toMatch(/team-security.*not collected in the database run/);
+    expect(ev(results('offline'), null)).toMatchObject({ ok: false, totals: { passed: 0, missing: 87 } }); expect(ev(null, results('db')).ok).toBe(false);
     expect(bad((_s, n, st) => (n.endsWith('pure rule') ? 'failed' : st)).ok).toBe(false);
   });
   it('the summary carries names and counts only, with ids, addresses and long tokens masked', () => {
     expect(sanitize('reads 00000000-0000-4000-8000-000000000003 at http://127.0.0.1:54421/rest with key abcdefghijklmnopqrstuvwxyz0123456789ABCD | `x`')).toBe('reads <id> at <address> with key <redacted>    x ');
-    const r = evaluateBaseline(results('offline'), results('db', (s, n, st) => (s.includes('court.') && n.endsWith('case 2') ? 'failed' : st))); const md = baselineSummary(r, { migrations: 27, revision: 'abc1234' });
+    const r = ev(results('offline'), results('db', (s, n, st) => (s.includes('court.') && n.endsWith('case 2') ? 'failed' : st))); const md = baselineSummary(r, { migrations: 27, revision: 'abc1234' });
     expect(md).toContain('## NEXT TOUCH database baseline — FAIL'); expect(md).toContain('| **Total** | **87** | **86** | **1** | **0** | **0** | **13/13** | **0** |'); expect(md).toContain('27 repository migrations applied to a disposable local stack, plus one test-only sentinel that is not a migration');
     expect(md).toContain('- next-touch-court.test.ts: next-touch-court.test.ts database case 2'); expect(md.split('\n').filter(l => l.startsWith('| ') && !l.startsWith('| ---') && !l.startsWith('| Suite') && !l.startsWith('| **'))).toHaveLength(13);
   });
@@ -159,5 +160,48 @@ describe('manual workflow file (text checks only; it has never run)', () => {
     expect(code).toMatch(/if: always\(\)\n {8}run: bun run test:db:teardown/); expect(code).toContain('NEXT_TOUCH_QUIET: "1"'); expect(code).toContain('{"ip":"127.0.0.1"}');
     const pkg = JSON.parse(readFileSync('package.json', 'utf8')) as { scripts: Record<string, string> }; for (const r of runs) expect(pkg.scripts[(r as string).slice(8)]).toBeTruthy();
     expect(pkg.scripts['test:db']).toBe('vitest run --config vitest.integration.config.ts');
+  });
+});
+
+// SPRINT 11A: the baseline fails closed. Every fixture here is synthetic and contradicts itself on purpose.
+describe('baseline fails closed when a process or report is unsuccessful, whatever the assertion rows say', () => {
+  const allPassed = (r: ReturnType<typeof ev>) => r.totals.passed === 87 && r.totals.failed === 0 && r.totals.skipped === 0 && r.totals.missing === 0;
+  it('87 passed rows with success:false is FAIL in both runs, and the summary says FAIL', () => {
+    const dbBad = ev(results('offline'), { ...results('db'), success: false }); expect(allPassed(dbBad)).toBe(true); expect(dbBad.ok).toBe(false); expect(dbBad.problems).toContain('database run reported failure');
+    const md = baselineSummary(dbBad, { migrations: 27, revision: 'abc1234' }); expect(md).toContain('database baseline — FAIL'); expect(md).not.toContain('— PASS'); expect(md).toContain('| **Total** | **87** | **87** | **0** | **0** | **0** | **13/13** | **0** |'); expect(md).toContain('database exit 0, report failed');
+    const offBad = ev({ ...results('offline'), success: false }, results('db')); expect(allPassed(offBad)).toBe(true); expect(offBad.ok).toBe(false); expect(offBad.problems).toContain('classification run reported failure');
+  });
+  it('a non-zero or missing exit status of either process is FAIL even with a perfect report', () => {
+    for (const exits of [{ offline: 0, db: 1 }, { offline: 1, db: 0 }, { offline: 0, db: null }, { offline: null, db: 0 }]) { const r = ev(results('offline'), results('db'), exits); expect(allPassed(r), JSON.stringify(exits)).toBe(true); expect(r.ok, JSON.stringify(exits)).toBe(false); }
+    expect(evaluateBaseline(results('offline'), results('db')).ok).toBe(false);
+    expect(ev(results('offline'), results('db'), { offline: 0, db: 1 }).problems).toEqual(['database run process exited unsuccessfully']);
+    expect(ev(results('offline'), results('db'), { offline: null, db: 0 }).problems).toEqual(['classification run process did not complete']);
+  });
+  it('a failed suite or a runtime error is FAIL even when all its assertions passed', () => {
+    const suiteFailed = results('db'); suiteFailed.testResults![3]!.status = 'failed'; const a = ev(results('offline'), suiteFailed); expect(allPassed(a)).toBe(true); expect(a.ok).toBe(false); expect(a.problems.join()).toMatch(/database run has 1 failed suite/);
+    expect(ev(results('offline'), { ...results('db'), numFailedTestSuites: 2 }).problems.join()).toMatch(/2 failed suite/);
+    const rt = ev(results('offline'), { ...results('db'), numRuntimeErrorTestSuites: 1 }); expect(allPassed(rt)).toBe(true); expect(rt.ok).toBe(false); expect(rt.problems).toContain('database run had runtime errors');
+  });
+  it('a malformed or missing report is FAIL and is never counted', () => {
+    const noSuccess: Record<string, unknown> = { ...results('db') }; delete noSuccess['success'];
+    for (const broken of [noSuccess, { success: true, testResults: 'none' }, { success: true }, 'text', 7, [], { success: true, testResults: [{ name: 'x', assertionResults: [{ fullName: 'only a title' }] }] }, { success: 'true', testResults: [] }]) { const r = ev(results('offline'), broken); expect(r.ok).toBe(false); expect(r.process.db.report).toBe('malformed'); expect(r.totals.passed).toBe(0); }
+    expect(ev(results('offline'), null).process.db.report).toBe('missing'); expect(ev(undefined, results('db')).process.offline.report).toBe('missing');
+  });
+  it('a duplicated case or suite is FAIL; a duplicate cannot stand in for a missing case', () => {
+    const dup = results('db'); const first = dup.testResults![0]!.assertionResults!; first.push({ ...first[0]! }); const r = ev(results('offline'), dup); expect(r.ok).toBe(false); expect(r.problems.join()).toMatch(/account-security.*duplicate case title in the database run/);
+    const twice = results('db'); twice.testResults!.push({ ...twice.testResults![0]! }); expect(ev(results('offline'), twice).problems).toContain('database run lists a suite more than once');
+    const offDup = results('offline'); const o = offDup.testResults![2]!.assertionResults!; o.push({ ...o[0]! }); expect(ev(offDup, results('db')).ok).toBe(false);
+  });
+  it('ordinary classification skips and a healthy database run still pass, with pure and added tests counted apart', () => {
+    const r = ev(results('offline'), results('db')); expect(r.ok).toBe(true); expect(r.problems).toEqual([]); expect(r.process).toEqual({ offline: { exit: 0, report: 'ok' }, db: { exit: 0, report: 'ok' } });
+    expect(Object.keys(DB_BASELINE)).toHaveLength(13); expect(DB_BASELINE_TOTAL).toBe(87); expect(r.totals).toMatchObject({ expected: 87, passed: 87, pure: 13, purePassed: 13, added: 0 });
+    expect(baselineSummary(r, { migrations: 27, revision: 'abc1234' })).toContain('database baseline — PASS');
+  });
+  it('the baseline command reports FAIL, with a complete summary, when either process fails although all 87 rows passed', async () => {
+    for (const over of [{ dbExit: 1 }, { dbExit: null }, { offlineExit: 1 }, { dbJson: { ...results('db'), success: false } }, { offlineJson: { ...results('offline'), success: false } }]) {
+      const w = world(over); await setup(w.d); const o = await baseline(w.d); expect(o.ok, JSON.stringify(Object.keys(over))).toBe(false); expect(o.note).toMatch(/^Baseline FAIL/);
+      const summary = w.files.get('/gh/summary.md') ?? ''; expect(summary).toContain('database baseline — FAIL'); expect(summary).not.toContain('— PASS'); expect(summary).toContain('| **Total** | **87** | **87** |');
+      for (const secret of [ANON, SERVICE, 'localpw', '127.0.0.1']) expect(summary + w.said(o)).not.toContain(secret);
+    }
   });
 });

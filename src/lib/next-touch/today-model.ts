@@ -37,12 +37,15 @@ export function selectContext(contexts: TodayContext[], requested: string | unde
 
 export type StaffPlan = { id: string; title: string; startsAt: string; minutes: number };
 export type StaffRun = { planId: string; title: string; minutes: number; state: 'running' | 'paused' | 'completed'; startedAt: string; finishedAt: string | null; nextFocus: string };
-export type StaffDetail = { kind: 'staff'; plans: StaffPlan[]; runs: StaffRun[] };
-export type SessionInfo = { title: string; startsAt: string; minutes: number; location: string };
+/** `id` is present when the session can be opened in the team calendar. */
+export type SessionInfo = { id?: string; title: string; startsAt: string; minutes: number; location: string };
+/** The newest team announcement the caller is allowed to read: its title and time only. */
+export type TeamUpdate = { title: string; at: string };
+export type StaffDetail = { kind: 'staff'; plans: StaffPlan[]; runs: StaffRun[]; session?: SessionInfo | null; update?: TeamUpdate | null };
 export type AdultDetail = { kind: 'adult'; workout: { title: string; startedAt: string } | null; programs: number; goal: string | null };
-export type TraineeDetail = { kind: 'trainee'; focus: { title: string; dueOn: string | null } | null; task: { title: string; dueOn: string | null } | null; reviewed: string | null; session: SessionInfo | null };
+export type TraineeDetail = { kind: 'trainee'; focus: { title: string; dueOn: string | null } | null; task: { title: string; dueOn: string | null } | null; reviewed: string | null; session: SessionInfo | null; update?: TeamUpdate | null };
 export type ConsentSummary = { available: boolean; pending: number; granted: number };
-export type GuardianDetail = { kind: 'guardian'; session: SessionInfo | null; consent: ConsentSummary };
+export type GuardianDetail = { kind: 'guardian'; session: SessionInfo | null; consent: ConsentSummary; update?: TeamUpdate | null };
 export type TodayDetail = StaffDetail | AdultDetail | TraineeDetail | GuardianDetail;
 export type TodayResult = { requested: string | null; state: AccountState; owner: boolean; contexts: TodayContext[]; selectedKey: string | null; denied: boolean; detail: TodayDetail | null };
 

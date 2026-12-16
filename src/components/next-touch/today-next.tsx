@@ -2,11 +2,13 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { useServerFn } from '@tanstack/react-start';
-import { Info, X } from 'lucide-react';
+import { CalendarDays, ClipboardCheck, Clock, Info, MapPin, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { getToday } from '@/lib/next-touch/today.functions';
-import { lastFocus, resultFor, staffStage, timeRange, todayActions, todayStatus, type ContextKind, type SessionInfo, type TodayAction, type TodayContext, type TodayDetail, type TodayResult } from '@/lib/next-touch/today-model';
+import { lastFocus, resultFor, staffStage, timeRange, todayActions, todayStatus, type ContextKind, type SessionInfo, type TeamUpdate, type TodayAction, type TodayContext, type TodayDetail, type TodayResult } from '@/lib/next-touch/today-model';
 import type { TranslationKey } from '@/lib/next-touch/locales';
+import { inProgress } from '@/lib/next-touch/calendar-model';
+import { VENUE_TZ, venue, venueRange } from '@/lib/next-touch/session-flow';
 import { useAuth } from './auth-provider';
 import { useLocale } from './locale-provider';
 
@@ -19,9 +21,31 @@ function When({ startsAt, minutes }: { startsAt: string; minutes: number }) {
   const { locale, t } = useLocale();
   return <p className="today-meta"><span>{new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(startsAt))}</span><Ltr>{timeRange(startsAt, minutes)}</Ltr>{minutes > 0 && <span><Ltr>{minutes}</Ltr> {t('todayMinutes')}</span>}</p>;
 }
-function Session({ session }: { session: SessionInfo | null }) {
-  const { t } = useLocale();
-  return <div className="today-fact"><h3>{t('todayNextSession')}</h3>{session ? <><p className="today-strong">{session.title}</p><When startsAt={session.startsAt} minutes={session.minutes} />{session.location && <p className="today-meta"><span>{session.location}</span></p>}</> : <p className="today-meta"><span>{t('todayNoSession')}</span></p>}</div>;
+/**
+ * The one primary card of a team context: the next practice in venue time, with its place and one action.
+ * Staff go straight to that event's attendance; a player or guardian opens the same event in the calendar.
+ * It shows only the selected team's session and newest announcement title, both read under that context's own access.
+ */
+function Practice({ session, update, context }: { session: SessionInfo | null; update: TeamUpdate | null; context: TodayContext }) {
+  const { t, locale } = useLocale(); const staff = context.kind === 'staff'; const team = context.teamId ?? '';
+  const day = (iso: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale, { ...o, timeZone: VENUE_TZ }).format(new Date(iso));
+  return <><section className="practice-card" aria-labelledby="today-practice-title">
+    <p className="practice-kicker"><span>{t('todayNextSession')}</span>{session && inProgress({ starts_at: session.startsAt, minutes: session.minutes }, Date.now()) && <span>· {t('npNow')}</span>}{context.teamName && <span>· {context.teamName}</span>}</p>
+    {session ? <>
+      <h2 id="today-practice-title">{session.title}</h2>
+      <p className="practice-time"><bdi dir="ltr" className="tnum">{venueRange(session.startsAt, session.minutes)}</bdi></p>
+      <ul className="practice-facts">
+        <li><CalendarDays aria-hidden /><span>{day(session.startsAt, { weekday: 'long', day: 'numeric', month: 'long' })}</span></li>
+        <li><Clock aria-hidden /><span><bdi dir="ltr" className="tnum">{session.minutes}</bdi> {t('todayMinutes')}</span></li>
+        <li><MapPin aria-hidden /><span>{session.location || t('npNoLocation')}</span></li>
+      </ul>
+      <Link className="practice-action" to="/team" search={{ tab: 'calendar', team, view: 'day', date: venue(session.startsAt).date, ...(session.id ? { session: session.id } : {}) }}>{staff ? <><ClipboardCheck aria-hidden />{t('npAttendance')}</> : <><CalendarDays aria-hidden />{t('npOpenEvent')}</>}</Link>
+    </> : <>
+      <h2 id="today-practice-title">{t('todayNoSession')}</h2><p className="practice-facts">{t('npNoneHint')}</p>
+      <Link className="practice-action" to="/team" search={{ tab: 'calendar', team }}><CalendarDays aria-hidden />{t(staff ? 'npAddSession' : 'npOpenCalendar')}</Link>
+    </>}
+  </section>
+  {update && <section className="practice-update" aria-labelledby="today-update-title"><h3 id="today-update-title">{t('npUpdate')}</h3><p>{update.title} <span className="today-due">· {day(update.at, { day: 'numeric', month: 'short' })}</span></p></section>}</>;
 }
 function Go({ action, primary = false }: { action: TodayAction; primary?: boolean }) {
   const { t } = useLocale(); const label = t(action.label);
@@ -58,13 +82,15 @@ function Detail({ detail, context }: { detail: TodayDetail; context: TodayContex
     const empty = !detail.focus && !detail.task && !detail.reviewed;
     title = detail.focus ? detail.focus.title : empty ? t('todayTraineeEmpty') : t('todayFocus');
     const due = (d: string | null) => d ? <span className="today-due">{t('todayDue')} <Ltr>{d.split('-').reverse().join('.')}</Ltr></span> : null;
-    body = <>{empty && <p className="today-meta"><span>{t('todayTraineeEmptyHint')}</span></p>}{detail.focus && <p className="today-meta"><span>{t('todayFocus')}</span>{due(detail.focus.dueOn)}</p>}{detail.task && <div className="today-fact"><h3>{t('todayTask')}</h3><p>{detail.task.title} {due(detail.task.dueOn)}</p></div>}{detail.reviewed && <div className="today-fact"><h3>{t('todayReviewed')}</h3><p>{detail.reviewed}</p></div>}<Session session={detail.session} /></>;
+    body = <>{empty && <p className="today-meta"><span>{t('todayTraineeEmptyHint')}</span></p>}{detail.focus && <p className="today-meta"><span>{t('todayFocus')}</span>{due(detail.focus.dueOn)}</p>}{detail.task && <div className="today-fact"><h3>{t('todayTask')}</h3><p>{detail.task.title} {due(detail.task.dueOn)}</p></div>}{detail.reviewed && <div className="today-fact"><h3>{t('todayReviewed')}</h3><p>{detail.reviewed}</p></div>}</>;
   } else {
     title = context.label;
-    body = <><Session session={detail.session} /><div className="today-fact"><h3>{t('todayConsent')}</h3><p>{!detail.consent.available ? t('todayConsentUnavailable') : detail.consent.pending > 0 ? <>{t('todayConsentPending')}: <Ltr>{detail.consent.pending}</Ltr></> : t('todayConsentNone')}</p></div></>;
+    body = <><div className="today-fact"><h3>{t('todayConsent')}</h3><p>{!detail.consent.available ? t('todayConsentUnavailable') : detail.consent.pending > 0 ? <>{t('todayConsentPending')}: <Ltr>{detail.consent.pending}</Ltr></> : t('todayConsentNone')}</p></div></>;
   }
   const kicker = `${t(roleLabel[context.kind])}${context.kind === 'guardian' ? '' : context.teamName ? ` · ${context.teamName}` : ''}`;
-  return <><Card kicker={context.kind === 'guardian' ? `${kicker} · ${context.teamName}` : kicker} title={title}>{body}{primary && <Go action={primary} primary />}</Card>{secondary.length > 0 && <nav className="today-shortcuts" aria-label={t('entryActions')}>{secondary.slice(0, 3).map(a => <Go key={a.label} action={a} />)}</nav>}</>;
+  // A staff detail without a session field (not loaded) shows no practice card rather than an invented empty one.
+  const practice = detail.kind !== 'adult' && context.teamId && detail.session !== undefined ? <Practice session={detail.session} update={detail.update ?? null} context={context} /> : null;
+  return <>{practice}<Card kicker={context.kind === 'guardian' ? `${kicker} · ${context.teamName}` : kicker} title={title}>{body}{primary && <Go action={primary} primary />}</Card>{secondary.length > 0 && <nav className="today-shortcuts" aria-label={t('entryActions')}>{secondary.slice(0, 3).map(a => <Go key={a.label} action={a} />)}</nav>}</>;
 }
 
 function Intro({ guest }: { guest: boolean }) {

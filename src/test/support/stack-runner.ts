@@ -5,7 +5,7 @@
  */
 import { DB_TEST_ENV, DB_TEST_MARKER_FILE, DB_TEST_OPT_IN_VALUE, resolveDbTarget, type DbTargetDeps } from './db-target';
 import { STACK_ENV_FILE, acceptReportedApi, acceptReportedDb, bindingsAreLoopback, manifestFile, markerFile, migrationInventory, newRunId, newRunMarker, planStack, runtimeDecision, scanMigration, sentinelSql, teardownDecision, type Journal } from './disposable-stack';
-import { DB_BASELINE, baselineSummary, evaluateBaseline, type BaselineReport, type VitestJson } from './db-baseline';
+import { DB_BASELINE, baselineSummary, evaluateBaseline, type BaselineReport } from './db-baseline';
 
 export type ExecResult = { status: number | null; stdout: string };
 export type RunnerDeps = {
@@ -79,16 +79,18 @@ export async function setup(d: RunnerDeps): Promise<Outcome> {
 }
 /**
  * Baseline: verify, classify the 13 files with no target, run the unchanged `test:db`, then judge the result
- * against the pinned baseline. Fails for any missing, skipped, uncollected or failed expected case.
+ * against the pinned baseline. Fails for any missing, skipped, uncollected or failed expected case, and for an
+ * unsuccessful process or report in either run.
  */
 export async function baseline(d: RunnerDeps): Promise<Outcome & { report?: BaselineReport }> {
   const v = await verify(d); if (!v.ok) return v;
   const env = testEnv(d) as Record<string, string>; const t = teardownDecision({ tmpRoot: d.tmpRoot, marker: d.fs.read(paths(d).marker), readManifest: d.fs.read }); if (!t.ok) return fail(`Baseline refused: ${t.reason}.`);
   const out = { offline: `${t.value.workdir}/baseline-offline.json`, db: `${t.value.workdir}/baseline-db.json` }; d.fs.remove(out.offline); d.fs.remove(out.db);
-  const json = (p: string): VitestJson | null => { try { return JSON.parse(d.fs.read(p) ?? '') as VitestJson; } catch { return null; } };
-  d.exec('bun', ['run', 'test', ...Object.keys(DB_BASELINE).map(f => `src/test/${f}`), '--reporter=json', `--outputFile=${out.offline}`]);
-  d.exec('bun', ['run', 'test:db', '--reporter=default', '--reporter=json', `--outputFile=${out.db}`], { env });
-  const report = evaluateBaseline(json(out.offline), json(out.db));
+  const json = (p: string): unknown => { try { return JSON.parse(d.fs.read(p) ?? '') as unknown; } catch { return null; } };
+  // Both exit statuses are evidence: an unsuccessful or unfinished process fails the baseline even if every reported row passed.
+  const classify = d.exec('bun', ['run', 'test', ...Object.keys(DB_BASELINE).map(f => `src/test/${f}`), '--reporter=json', `--outputFile=${out.offline}`]);
+  const dbRun = d.exec('bun', ['run', 'test:db', '--reporter=default', '--reporter=json', `--outputFile=${out.db}`], { env });
+  const report = evaluateBaseline(json(out.offline), json(out.db), { offline: classify.status, db: dbRun.status });
   const revision = d.exec('git', ['-C', d.repo, 'rev-parse', '--short', 'HEAD']); const tracked = d.exec('git', ['-C', d.repo, 'ls-files', 'drizzle/migrations']);
   const summary = baselineSummary(report, { migrations: tracked.stdout.split('\n').filter(x => x.endsWith('.sql')).length, revision: good(revision) ? revision.stdout.trim() : 'unknown' });
   d.log(summary); if (d.summaryPath) d.fs.append(d.summaryPath, `${summary}\n`);

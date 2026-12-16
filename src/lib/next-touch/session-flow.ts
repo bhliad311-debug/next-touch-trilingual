@@ -85,3 +85,16 @@ export function runSummary(run: Pick<CourtRun, 'snapshot' | 'results'>): { plann
   const b = run.snapshot.blocks; const st = (id: string) => run.results[id]?.status ?? 'pending';
   return { plannedSeconds: b.reduce((n, x) => n + x.minutes * 60, 0), actualSeconds: Math.floor(b.reduce((n, x) => n + Number(run.results[x.id]?.seconds ?? 0), 0)), skipped: b.filter(x => st(x.id) === 'skipped').map(x => x.name), completed: b.filter(x => st(x.id) === 'completed').length, pending: b.filter(x => st(x.id) === 'pending').length };
 }
+
+export type GroupingMode = 'pairs' | 'sides';
+/**
+ * A preview only: splits the players marked present into pairs or two sides, in the given order, each exactly once.
+ * An odd headcount makes the last pair a group of three; nothing is saved and attendance is never changed.
+ */
+export function groupingPreview<T>(present: T[], mode: GroupingMode): T[][] {
+  const n = present.length; if (n === 0) return [];
+  if (mode === 'sides') { const half = Math.ceil(n / 2); return n === 1 ? [present.slice()] : [present.slice(0, half), present.slice(half)]; }
+  const out: T[][] = []; for (let i = 0; i < n; i += 2) out.push(present.slice(i, i + 2));
+  if (out.length > 1 && (out[out.length - 1] as T[]).length === 1) { const last = out.pop() as T[]; (out[out.length - 1] as T[]).push(...last); }
+  return out;
+}
