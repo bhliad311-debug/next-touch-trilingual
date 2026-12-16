@@ -31,8 +31,9 @@ async def layouts(br, B, OUT):
                 if value != 0: problems.append(f'today {tag}: {name} = {value}')
             if (lang, width) in (('ru', 360), ('en', 1280)): await page.evaluate('window.scrollTo(0, 0)'); await page.screenshot(path=f'{OUT}/today-player-{tag}.png')
             await page.evaluate('window.__harness.signOut()'); await page.evaluate('window.__harness.signIn("coach")')
+            await page.locator('.locale-select').select_option(lang); await expect(page.locator('html')).to_have_attribute('lang', lang)  # a new account starts in its own language
             action = page.locator('.practice-card .stage-action'); await expect(action).to_have_attribute('href', re.compile('session=')); await action.click()
-            await expect(page.locator('.att-sticky')).to_be_visible(); await expect(page.locator('.att-row')).to_have_count(12)
+            await expect(page.locator('.att-sticky')).to_be_visible(); await expect(page.locator('.att-row')).to_have_count(12); await expect(page.locator('html')).to_have_attribute('lang', lang)
             for name, value in (('overflow', await page.evaluate(OVERFLOW)), ('small targets', await page.evaluate(SMALL, TARGETS_CAL)), ('hidden by nav', await page.evaluate(HIDDEN_BY_NAV))):
                 if value != 0: problems.append(f'attendance {tag}: {name} = {value}')
             if (lang, width) == ('ru', 360): await page.locator('.att-sticky').scroll_into_view_if_needed(); await page.screenshot(path=f'{OUT}/attendance-coach-{tag}.png')
@@ -46,10 +47,11 @@ async def layouts(br, B, OUT):
     print('attendance: the next row did not move while a mark was saved')
     # Dark mode and signed-out entrance.
     await page.goto(B + '/more'); await page.locator('.mode-row button').nth(1).click(); await expect(page.locator('html')).to_have_class(re.compile('dark'))
-    await page.goto(B + '/'); await expect(page.locator('.practice-card')).to_be_visible(); await page.screenshot(path=f'{OUT}/today-coach-dark-390.png')
-    await page.locator('.practice-card .stage-action').click(); await expect(page.locator('.att-sticky')).to_be_visible(); await page.evaluate('window.scrollTo(0, 0)'); await page.screenshot(path=f'{OUT}/calendar-coach-dark-390.png')
+    # In-app navigation only: a reload would return the harness to its default account and appearance.
+    await page.locator('.mobile-nav .nav-item').first.click(); await expect(page.locator('.practice-card')).to_be_visible(); await expect(page.locator('html')).to_have_class(re.compile('dark')); await page.screenshot(path=f'{OUT}/today-player-dark-390.png')
+    await page.locator('.practice-card .stage-action').click(); await expect(page.locator('.cal-detail')).to_be_visible(); await expect(page.locator('html')).to_have_class(re.compile('dark')); await page.evaluate('window.scrollTo(0, 0)'); await page.screenshot(path=f'{OUT}/calendar-player-dark-390.png')
     await page.goto(B + '/more'); await page.locator('.mode-row button').nth(0).click(); await expect(page.locator('html')).not_to_have_class(re.compile('dark'))
-    await page.goto(B + '/'); await page.evaluate('window.__harness.signOut()'); await expect(page.locator('.entrance')).to_be_visible(); await expect(page.locator('.main-content').get_by_role('link', name='כניסה')).to_have_count(1)
+    await page.goto(B + '/'); await page.evaluate('window.__harness.signOut()'); await expect(page.locator('.entrance')).to_be_visible(); await expect(page.locator('.main-content a[href^="/auth"]')).to_have_count(1)
     await page.screenshot(path=f'{OUT}/entrance-390.png')
     await page.locator('.entrance .stage-action').click(); await expect(page).to_have_url(re.compile('/auth')); await expect(page.locator('.auth-layout')).to_be_visible(); await page.screenshot(path=f'{OUT}/auth-390.png')
     if await page.evaluate(OVERFLOW) != 0: problems.append('auth 390: overflow')
@@ -59,6 +61,7 @@ async def layouts(br, B, OUT):
     ctx, page = await _page(br, B, 390, denied, reduced_motion='reduce'); await page.goto(B + '/'); action = page.locator('.practice-card .stage-action'); await expect(action).to_be_visible()
     assert await action.evaluate('e => getComputedStyle(e).transitionDuration') in ('0s', '0s, 0s'), 'transition still runs with reduced motion'
     await page.get_by_role('region', name=re.compile('סיור קצר')).get_by_role('button', name='דילוג').click()
+    await page.locator('.wordmark').focus()  # start from the top of the page, as a keyboard user arriving would
     for _ in range(12):
         await page.keyboard.press('Tab')
         if await action.evaluate('e => e === document.activeElement'): break
