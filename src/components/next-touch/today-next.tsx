@@ -1,0 +1,117 @@
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { Link } from '@tanstack/react-router';
+import { useServerFn } from '@tanstack/react-start';
+import { Info, X } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { getToday } from '@/lib/next-touch/today.functions';
+import { lastFocus, resultFor, staffStage, timeRange, todayActions, todayStatus, type ContextKind, type SessionInfo, type TodayAction, type TodayContext, type TodayDetail, type TodayResult } from '@/lib/next-touch/today-model';
+import type { TranslationKey } from '@/lib/next-touch/locales';
+import { useAuth } from './auth-provider';
+import { useLocale } from './locale-provider';
+
+const roleLabel: Record<ContextKind, TranslationKey> = { staff: 'todayRoleStaff', adult: 'todayRoleAdult', trainee: 'todayRoleTrainee', guardian: 'todayRoleGuardian' };
+const INTRO_KEY = 'next-touch-intro-dismissed';
+
+/** Numbers and time ranges keep their own left-to-right order inside right-to-left text. */
+function Ltr({ children }: { children: ReactNode }) { return <bdi dir="ltr" className="whitespace-nowrap">{children}</bdi>; }
+function When({ startsAt, minutes }: { startsAt: string; minutes: number }) {
+  const { locale, t } = useLocale();
+  return <p className="today-meta"><span>{new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(startsAt))}</span><Ltr>{timeRange(startsAt, minutes)}</Ltr>{minutes > 0 && <span><Ltr>{minutes}</Ltr> {t('todayMinutes')}</span>}</p>;
+}
+function Session({ session }: { session: SessionInfo | null }) {
+  const { t } = useLocale();
+  return <div className="today-fact"><h3>{t('todayNextSession')}</h3>{session ? <><p className="today-strong">{session.title}</p><When startsAt={session.startsAt} minutes={session.minutes} />{session.location && <p className="today-meta"><span>{session.location}</span></p>}</> : <p className="today-meta"><span>{t('todayNoSession')}</span></p>}</div>;
+}
+function Go({ action, primary = false }: { action: TodayAction; primary?: boolean }) {
+  const { t } = useLocale(); const label = t(action.label);
+  const props = primary ? { size: 'lg' as const, className: 'today-primary' } : { variant: 'outline' as const, className: 'today-secondary' };
+  switch (action.target) {
+    case 'plan': return <Button asChild {...props}><Link to="/training" search={{ mode: 'court', create: true }}>{label}</Link></Button>;
+    case 'session': return <Button asChild {...props}><Link to="/training" search={{ mode: 'court', ...(action.sessionId ? { session: action.sessionId } : {}) }}>{label}</Link></Button>;
+    case 'court': case 'ownerSetup': return <Button asChild {...props}><Link to="/training" search={{ mode: 'court' }}>{label}</Link></Button>;
+    case 'library': return <Button asChild {...props}><Link to="/training" search={{ mode: 'library' }}>{label}</Link></Button>;
+    case 'learn': return <Button asChild {...props}><Link to="/training" search={{ mode: 'learn' }}>{label}</Link></Button>;
+    case 'strength': return <Button asChild {...props}><Link to="/training" search={{ mode: 'strength' }}>{label}</Link></Button>;
+    case 'goal': return <Button asChild {...props}><Link to="/progress" search={{ goal: true }}>{label}</Link></Button>;
+    case 'progress': return <Button asChild {...props}><Link to="/progress" search={{ goal: false }}>{label}</Link></Button>;
+    case 'team': return <Button asChild {...props}><Link to="/team">{label}</Link></Button>;
+    case 'habits': return <Button asChild {...props}><Link to="/habits">{label}</Link></Button>;
+    case 'account': return <Button asChild {...props}><Link to="/auth">{label}</Link></Button>;
+  }
+}
+function Card({ kicker, title, children, live }: { kicker?: string; title: string; children?: ReactNode; live?: 'status' | 'alert' }) {
+  return <section className="today-card" aria-labelledby="today-card-title" {...(live ? { role: live } : {})}>{kicker && <p className="today-kicker">{kicker}</p>}<h2 id="today-card-title">{title}</h2>{children}</section>;
+}
+
+function Detail({ detail, context }: { detail: TodayDetail; context: TodayContext }) {
+  const { t } = useLocale(); const now = new Date(); const { primary, secondary } = todayActions(detail, now);
+  let body: ReactNode; let title: string;
+  if (detail.kind === 'staff') {
+    const s = staffStage(detail, now); const focus = lastFocus(detail);
+    title = s.stage === 'none' ? t('todayStaffNone') : s.title;
+    body = <>{s.stage === 'none' ? <p className="today-meta"><span>{t('todayStaffNoneHint')}</span></p> : <><p className="today-state" data-stage={s.stage}>{t(s.stage === 'scheduled' ? 'todayStaffScheduled' : s.stage === 'running' ? 'todayStaffRunning' : 'todayStaffFinished')}</p>{s.startsAt ? <When startsAt={s.startsAt} minutes={s.minutes} /> : s.minutes > 0 && <p className="today-meta"><span><Ltr>{s.minutes}</Ltr> {t('todayMinutes')}</span></p>}</>}{focus && <div className="today-fact"><h3>{t('todayObjective')}</h3><p>{focus}</p></div>}</>;
+  } else if (detail.kind === 'adult') {
+    title = detail.workout ? t('todayAdultUnfinished') : t('todayAdultReady');
+    body = <>{detail.workout ? <p className="today-strong">{detail.workout.title}</p> : <p className="today-meta"><span>{detail.programs > 0 ? <>{t('todayAdultPrograms')}: <Ltr>{detail.programs}</Ltr></> : t('todayAdultNoPrograms')}</span></p>}<div className="today-fact"><h3>{t('todayAdultGoal')}</h3><p>{detail.goal ?? t('todayAdultNoGoal')}</p></div></>;
+  } else if (detail.kind === 'trainee') {
+    const empty = !detail.focus && !detail.task && !detail.reviewed;
+    title = detail.focus ? detail.focus.title : empty ? t('todayTraineeEmpty') : t('todayFocus');
+    const due = (d: string | null) => d ? <span className="today-due">{t('todayDue')} <Ltr>{d.split('-').reverse().join('.')}</Ltr></span> : null;
+    body = <>{empty && <p className="today-meta"><span>{t('todayTraineeEmptyHint')}</span></p>}{detail.focus && <p className="today-meta"><span>{t('todayFocus')}</span>{due(detail.focus.dueOn)}</p>}{detail.task && <div className="today-fact"><h3>{t('todayTask')}</h3><p>{detail.task.title} {due(detail.task.dueOn)}</p></div>}{detail.reviewed && <div className="today-fact"><h3>{t('todayReviewed')}</h3><p>{detail.reviewed}</p></div>}<Session session={detail.session} /></>;
+  } else {
+    title = context.label;
+    body = <><Session session={detail.session} /><div className="today-fact"><h3>{t('todayConsent')}</h3><p>{!detail.consent.available ? t('todayConsentUnavailable') : detail.consent.pending > 0 ? <>{t('todayConsentPending')}: <Ltr>{detail.consent.pending}</Ltr></> : t('todayConsentNone')}</p></div></>;
+  }
+  const kicker = `${t(roleLabel[context.kind])}${context.kind === 'guardian' ? '' : context.teamName ? ` · ${context.teamName}` : ''}`;
+  return <><Card kicker={context.kind === 'guardian' ? `${kicker} · ${context.teamName}` : kicker} title={title}>{body}{primary && <Go action={primary} primary />}</Card>{secondary.length > 0 && <nav className="today-shortcuts" aria-label={t('entryActions')}>{secondary.slice(0, 3).map(a => <Go key={a.label} action={a} />)}</nav>}</>;
+}
+
+function Intro({ guest }: { guest: boolean }) {
+  const { t } = useLocale();
+  const [open, setOpen] = useState(false); const [known, setKnown] = useState(false);
+  const heading = useRef<HTMLHeadingElement>(null); const reopen = useRef<HTMLButtonElement>(null); const moved = useRef<'open' | 'close' | null>(null);
+  useEffect(() => { let seen = false; try { seen = localStorage.getItem(INTRO_KEY) === '1'; } catch { /* Shown again next visit. */ } setOpen(!seen); setKnown(true); }, []);
+  useEffect(() => { if (moved.current === 'open') heading.current?.focus(); if (moved.current === 'close') reopen.current?.focus(); moved.current = null; }, [open]);
+  if (!known) return null;
+  if (!open) return <Button ref={reopen} variant="ghost" size="sm" className="today-intro-reopen" aria-expanded={false} onClick={() => { moved.current = 'open'; setOpen(true); }}><Info />{t('introReopen')}</Button>;
+  const close = () => { try { localStorage.setItem(INTRO_KEY, '1'); } catch { /* Dismissed for this visit only. */ } moved.current = 'close'; setOpen(false); };
+  return <section className="today-intro" aria-labelledby="today-intro-title" onKeyDown={event => { if (event.key === 'Escape') close(); }}>
+    <div className="today-intro-head"><h2 id="today-intro-title" ref={heading} tabIndex={-1}>{t('introTitle')}</h2><Button variant="ghost" size="icon" aria-label={t('introDismiss')} onClick={close}><X /></Button></div>
+    <p>{t('introText')}</p>
+    <div className="today-intro-actions">{guest ? <Button asChild size="sm"><Link to="/auth" search={{ from: 'today' }}>{t('signIn')}</Link></Button> : <Button asChild size="sm" variant="outline"><Link to="/more">{t('introAction')}</Link></Button>}<Button size="sm" variant="ghost" onClick={close}>{t('introDismiss')}</Button></div>
+  </section>;
+}
+
+export type TodayView = { kind: ContextKind; teamId: string | null; single: boolean } | null;
+/**
+ * Context header, one next-action card and at most three shortcuts.
+ * `onView` reports the authorized context kind so the page mounts only the widgets that belong to it.
+ */
+export function TodayNext({ context, onContext, onView }: { context: string | undefined; onContext: (key: string | undefined) => void; onView: (view: TodayView) => void }) {
+  const { user, ready } = useAuth(); const { t, locale } = useLocale(); const load = useServerFn(getToday);
+  const query = useQuery({ queryKey: ['today', user?.id, context ?? '', locale], queryFn: () => load({ data: { locale, ...(context ? { context } : {}) } }), enabled: !!user, refetchOnWindowFocus: true, refetchInterval: 60000 });
+  // Only a response requested for this exact account and context may be shown.
+  const result: TodayResult | null = user ? resultFor(context, query.data) : null;
+  const status = result ? todayStatus(result) : null;
+  const selected = result && status === 'ready' ? result.contexts.find(c => c.key === result.selectedKey) ?? null : null;
+  const viewKey = selected ? `${selected.key}|${result?.contexts.length === 1 ? 1 : 0}` : '';
+  useEffect(() => { onView(selected ? { kind: selected.kind, teamId: selected.teamId, single: viewKey.endsWith('|1') } : null); }, [viewKey, onView]); // eslint-disable-line react-hooks/exhaustive-deps
+  // The list of contexts (labels only) stays available while another context loads; it is dropped with the account.
+  const known = useRef<{ user: string; contexts: TodayContext[] } | null>(null);
+  if (!user) known.current = null; else if (result) known.current = { user: user.id, contexts: result.contexts };
+  const contexts = user && known.current?.user === user.id ? known.current.contexts : [];
+  const today = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
+  const option = (c: TodayContext) => `${t(roleLabel[c.kind])}${c.label ? ` · ${c.label}` : ''}${c.kind === 'trainee' || c.kind === 'guardian' ? ` · ${c.teamName}` : ''}`;
+  const header = <div className="today-header"><p className="today-date">{today}</p>{contexts.length > 1 ? <label className="today-switch"><span>{t('todayContext')}</span><select value={context ?? result?.selectedKey ?? contexts[0]?.key ?? ''} onChange={event => onContext(event.target.value)}>{context && !contexts.some(c => c.key === context) && <option value={context} disabled>—</option>}{contexts.map(c => <option key={c.key} value={c.key}>{option(c)}</option>)}</select></label> : contexts[0] ? <p className="today-single">{option(contexts[0])}</p> : null}</div>;
+  let body: ReactNode;
+  if (!ready) body = <Card title={t('todayLoading')} live="status" />;
+  else if (!user) body = <Card title={t('todayGuestTitle')}><p className="today-meta"><span>{t('todayGuestText')}</span></p><Button asChild size="lg" className="today-primary"><Link to="/auth" search={{ from: 'today' }}>{t('signIn')}</Link></Button></Card>;
+  else if (query.isError && !result) body = <Card title={t('todayError')} live="alert"><p className="today-meta"><span>{t('todayErrorHint')}</span></p><Button className="today-primary" onClick={() => void query.refetch()} disabled={query.isFetching}>{t('retry')}</Button></Card>;
+  else if (!result || !status) body = <Card title={t('todayLoading')} live="status" />;
+  else if (status === 'pending' || status === 'suspended' || status === 'rejected') body = <Card title={t(status === 'pending' ? 'todayPendingTitle' : status === 'suspended' ? 'todaySuspendedTitle' : 'todayRejectedTitle')}><p className="today-meta"><span>{t(status === 'pending' ? 'todayPendingText' : status === 'suspended' ? 'todaySuspendedText' : 'todayRejectedText')}</span></p><Button asChild variant="outline" className="today-primary"><Link to="/auth">{t('todayAccount')}</Link></Button></Card>;
+  else if (status === 'noTeam') body = <Card title={t('todayNoTeamTitle')}><p className="today-meta"><span>{t('todayNoTeamText')}</span></p>{result.owner && <><p className="today-meta"><span>{t('todayOwnerHint')}</span></p><Button asChild className="today-primary"><Link to="/training" search={{ mode: 'court' }}>{t('todayOwnerSetup')}</Link></Button></>}</Card>;
+  else if (status === 'denied' || !selected || !result.detail) body = <Card title={t('todayDeniedTitle')} live="alert"><p className="today-meta"><span>{t('todayDeniedText')}</span></p><Button className="today-primary" variant="outline" onClick={() => onContext(undefined)}>{t('todayDeniedBack')}</Button></Card>;
+  else body = <Detail detail={result.detail} context={selected} />;
+  return <div className="today-next">{header}{body}{ready && <Intro guest={!user} />}</div>;
+}

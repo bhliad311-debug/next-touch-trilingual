@@ -77,3 +77,10 @@ export function useLocale() {
   if (!value) throw new Error('LocaleProvider is required');
   return value;
 }
+/** For the not-found and error views, which can render outside the provider: follows the language already applied to the page. */
+export function usePageLocale(): Locale {
+  const inside = useContext(LocaleContext)?.locale;
+  const [fromPage, setFromPage] = useState<Locale>(defaultLocale);
+  useEffect(() => { const lang = document.documentElement.lang; if (isLocale(lang)) setFromPage(lang); }, []);
+  return inside ?? fromPage;
+}

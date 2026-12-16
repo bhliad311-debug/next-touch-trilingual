@@ -33,7 +33,7 @@ use the editor.
 - Mount the session/locale-dependent app shell behind TanStack ClientOnly with a deterministic fallback; stored preferences must not change SSR content during hydration.
 - Share locale resources/shell and stable IDs; serialize preference writes and drain before sign-out to prevent lost selections.
 - Stage 1 is an explicitly signed-out shell, not fictional authenticated data; engineering dependencies must pass, but legal/content release gates do not block unrelated engineering or isolated synthetic tests.
-- Browser storage holds only anonymous language/theme; everything else needs Cloud persistence and authorization.
+- Browser storage holds only anonymous language/theme/intro-dismissed flag; everything else needs Cloud persistence and authorization.
 - Use one root auth listener and own-row RLS for account status/preferences; signup triggers create pending accounts with no roles, so client metadata never grants access.
 - Copyable UUID only for authenticated accounts; email confirmation without session is not sign-in. Owner provisioning always waits for explicit trusted UUID confirmation.
 - Use authenticated server-function wrappers over owner-checked transactional database RPCs; current approval and explicit team memberships, not global coach/parent flags, authorize team access. Parent assignments alone never authorize child reads. Keep owner provisioning trusted-only and preserve immutable review events.

@@ -9,6 +9,7 @@ import { CourtWorkspace } from '@/components/next-touch/court-workspace';
 import { CatalogWorkspace } from '@/components/next-touch/catalog-workspace';
 import { CoachAiWorkspace } from '@/components/next-touch/coach-ai-workspace';
 import { StrengthWorkspace } from '@/components/next-touch/strength-workspace';
+import { SignInGate } from '@/components/next-touch/sign-in-gate';
 import { EntryActions } from '@/components/next-touch/entry-actions';
 export const Route = createFileRoute('/training')({
   validateSearch: (search: Record<string, unknown>): { mode?: 'court' | 'strength' | 'library' | 'learn' | 'ai'; session?: string | undefined; lesson?: string | undefined; create?: boolean } => ({ mode: search['mode'] === 'strength' ? 'strength' : search['mode'] === 'library' ? 'library' : search['mode'] === 'learn' ? 'learn' : search['mode'] === 'ai' ? 'ai' : 'court', session: typeof search['session']==='string'?search['session']:undefined, lesson: typeof search['lesson']==='string'?search['lesson']:undefined, create: search['create'] === true }),
@@ -18,5 +19,5 @@ export const Route = createFileRoute('/training')({
 function Training() {
   const { t } = useLocale(); const { mode, session, lesson, create } = Route.useSearch();
   const strength = mode === 'strength'; const Icon = strength ? Dumbbell : Volleyball;
-  return <><PageHeading title="training" /><EntryActions compact /><div className="mode-tabs">{(['court', 'library', 'learn', 'strength', 'ai'] as const).map(item => <Button key={item} variant={mode === item ? 'default' : 'outline'} asChild><Link to="/training" search={{ mode: item }} aria-current={mode === item ? 'page' : undefined}>{item === 'court' ? <Volleyball /> : item === 'library' ? <BookOpen /> : item === 'learn' ? <GraduationCap /> : item === 'ai' ? <Sparkles /> : <Dumbbell />}{t(item)}</Link></Button>)}</div>{mode==='ai'?<CoachAiWorkspace/>:mode==='learn'?<LearnWorkspace key={lesson??'list'} lessonSlug={lesson}/>:mode==='library'?<CatalogWorkspace/>:strength?<StrengthWorkspace/>:<CourtWorkspace key={create?'create':'browse'} sessionId={session} create={create}/>}</>;
+  return <><PageHeading title="training" /><EntryActions compact /><div className="mode-tabs">{(['court', 'library', 'learn', 'strength', 'ai'] as const).map(item => <Button key={item} variant={mode === item ? 'default' : 'outline'} asChild><Link to="/training" search={{ mode: item }} aria-current={mode === item ? 'page' : undefined}>{item === 'court' ? <Volleyball /> : item === 'library' ? <BookOpen /> : item === 'learn' ? <GraduationCap /> : item === 'ai' ? <Sparkles /> : <Dumbbell />}{t(item)}</Link></Button>)}</div>{mode==='ai'?<SignInGate from="ai"><CoachAiWorkspace/></SignInGate>:mode==='learn'?<LearnWorkspace key={lesson??'list'} lessonSlug={lesson}/>:mode==='library'?<CatalogWorkspace/>:strength?<StrengthWorkspace/>:<CourtWorkspace key={create?'create':'browse'} sessionId={session} create={create}/>}</>;
 }

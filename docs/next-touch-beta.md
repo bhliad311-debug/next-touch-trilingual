@@ -116,3 +116,53 @@ Operator checklist above. Nothing else.
 ### Next dependency
 
 A provisioning step that creates a disposable local database from the migration files, writes the sentinel table and the marker file. No local database runtime was verified in this environment, so it was not built; until it exists `test:db` stays blocked by design.
+
+## Stage 02/08 — Role-specific Today and mobile UX (2026-12-16) — status: Partial
+
+Built and verified offline with synthetic roles. Not verified with real signed-in accounts (no live access in this stage). No schema, data, role or publication change. Stretch (manifest and icons) deferred: the project has no icon assets beyond the favicon.
+
+### What changed
+
+- **Today** now opens with a compact header (date + "viewing as"), one next-action card and at most three shortcuts, then the existing widgets. The court image and training tiles moved below.
+- **Contexts** come only from explicit scope: coach membership (per team), private adult training, own roster entry, active guardian link (per child). Owner status alone creates no team context; such an owner sees a "set up a team" action. A person with several roles switches between them; nothing is merged. The selection lives in the address (`?ctx=`) and is cleared when the account changes.
+- **Server side** (`getToday`): reads run as the caller under the existing access rules. Non-approved accounts get their state and nothing else. Detail is loaded only for the single selected, authorized context; an explicitly requested context that is not authorized returns "denied" and is never replaced by another.
+- **Per role.** Staff: no session → Plan training; scheduled → Open session; in progress → Resume; finished → Review, always opening the existing session by its id. Adult: unfinished workout or private programs, next private goal. Trainee: published focus, open published task, last coach-reviewed task, next session; an explanation when nothing is published. Guardian: the chosen child's next session and consent status; the signing action appears only when approved wording exists and an answer is missing.
+- **States:** guest, loading, pending, suspended, rejected, no team, denied, error with retry, empty.
+- **Existing widgets** are mounted only for the context they belong to (court list filtered to the selected team; private strength and habits for adult/player; the older focus widget only when the account has a single context, because it is not context-scoped).
+- **Sign-in gate with safe return** on `/habits`, `/clips` and the AI tab (previously a bare line or blank). Return is a fixed list of in-app destinations (`from=`), never a free address.
+- **404 and error views** are localized (he/ru/en) and follow the page direction.
+- **Introduction:** short, dismissible (button or Escape), reopenable; focus moves to the heading on open and back to the reopen button on close. The dismissal is a device-level flag in browser storage (no account data); `AGENTS.md` rule updated accordingly.
+
+### Files
+
+Added: `src/lib/next-touch/today-model.ts`, `today.functions.ts`, `today-locales.ts`, `return-path.ts`, `src/components/next-touch/today-next.tsx`, `sign-in-gate.tsx`, `src/test/next-touch-today.test.ts`, `src/test/next-touch-today-view.test.tsx`.
+Changed: `src/routes/index.tsx`, `auth.tsx`, `habits.tsx`, `clips.tsx`, `training.tsx`, `__root.tsx`, `src/components/next-touch/locale-provider.tsx` (page-locale helper), `court-workspace.tsx` (optional team filter on the Today list), `src/lib/next-touch/locales.ts`, `src/styles.css`.
+
+### Checks executed
+
+- `bun run test` (offline, empty environment): 20 files passed, 6 database files skipped; 131 tests passed, 87 database tests skipped. New: 16 rule tests and 13 screen tests with in-process synthetic fixtures (server function, router links, account and language replaced).
+  - Covered: scheduled → running → finished labels with the same session id; empty team; pending account; owner without team; guardian losing access (denied, nothing substituted); context switch during a delayed response including a late answer for the old context; mislabelled response not rendered; account change; error + retry; guest and not-ready make no request; Hebrew time range isolated left-to-right; Russian labels; consent action rules; safe return list; all strings present in three languages; introduction focus.
+- Browser, signed-out only, at 360, 390 and 1280 px, Hebrew and Russian: next-action button inside the first screen, no horizontal overflow, five destinations present, introduction dismiss by keyboard with focus return and persistence after reload, gates on `/habits`, `/clips`, AI tab with keyboard activation to sign-in, invalid return value ignored, localized 404. No runtime errors.
+- Platform typecheck and build: OK.
+
+### Unverified
+
+- Every signed-in state in a real browser (staff, adult, player, guardian, pending, suspended): verified only through the synthetic screen tests.
+- `getToday` against a database (blocked with the stage 01 dependency). Its queries were checked against the generated types and the access rules in source only.
+- Return after sign-in with Google or "Sign in with Lovable", and after e-mail confirmation: the destination is kept for password sign-in on the same page; social and confirmation round trips still land on the account page.
+- Physical phones, screen readers, enlarged text.
+
+### Known limits (not changed here)
+
+- The database rule for "team staff" still treats an approved owner as staff of every team. Today does not use it, but other screens do. Changing it is schema work for a reviewed draft.
+- The Attendance shortcut opens the Team screen, which has its own team picker; it does not yet receive the team selected on Today.
+- The older focus widget is hidden for multi-context accounts instead of being made context-aware.
+- A player with an adult roster entry is shown under the "Player" context; "Personal training" needs the private adult role.
+
+### Manual actions
+
+Sign in with one real account per role and confirm the card, the shortcuts and the context switcher; record yes/no per role.
+
+### Next dependency
+
+Disposable local test database (from stage 01) to exercise `getToday` under the real access rules; icon assets for the deferred manifest.
