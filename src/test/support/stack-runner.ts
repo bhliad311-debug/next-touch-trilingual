@@ -11,7 +11,7 @@ export type ExecResult = { status: number | null; stdout: string };
 export type RunnerDeps = {
   repo: string; tmpRoot: string; cli: string | null; dockerHostEnv: string | undefined; summaryPath: string | undefined;
   /** Runs a local tool with a minimal environment. `env` adds test-only variables; app variables are never passed. */
-  exec: (cmd: string, args: string[], opts?: { input?: string; env?: Record<string, string> }) => ExecResult;
+  exec: (cmd: string, args: string[], opts?: { cwd?: string; input?: string; env?: Record<string, string> }) => ExecResult;
   fs: { exists: (p: string) => boolean; read: (p: string) => string | null; write: (p: string, text: string, mode?: number) => void; append: (p: string, text: string) => void; mkdir: (p: string) => void; copy: (from: string, to: string) => void; remove: (p: string) => void; list: (dir: string) => string[] };
   random: (n: number) => Uint8Array; freePort: () => number; fetch: DbTargetDeps['fetch']; log: (line: string) => void;
 };
@@ -37,6 +37,13 @@ function leftovers(d: RunnerDeps, projectId: string): number | null {
   return n;
 }
 const paths = (d: RunnerDeps) => ({ marker: `${d.repo}/${DB_TEST_MARKER_FILE}`, env: `${d.repo}/${STACK_ENV_FILE}` });
+
+// CLI v2.121 resolves SUPABASE_PROJECT_ID before config.toml. Keep both
+// the process cwd and the explicit project ID scoped to the generated stack.
+// Only a fresh plan or a validated teardown manifest supplies these values.
+function stackProcess(stack: { workdir: string; projectId: string }) {
+  return { cwd: stack.workdir, env: { SUPABASE_PROJECT_ID: stack.projectId } };
+}
 
 export function preflight(d: RunnerDeps): Outcome {
   const ctx = d.exec('docker', ['context', 'inspect', '--format', '{{.Endpoints.docker.Host}}']);
@@ -74,7 +81,7 @@ export function teardown(d: RunnerDeps): Outcome {
   if (!t.ok) return fail(`Teardown refused: ${t.reason}. Nothing was stopped or removed.`);
   if (d.cli === null) return fail('Teardown incomplete: the stack CLI is unavailable. Recovery files were kept.');
   const stage = d.fs.read(`${t.value.workdir}/${STACK_STAGE}`);
-  const stop = d.exec(d.cli, ['stop', '--no-backup', '--workdir', t.value.workdir]);
+  const stop = d.exec(d.cli, ['stop', '--no-backup', '--workdir', t.value.workdir], stackProcess(t.value));
   const seen = containers(d); const left = seen === null ? null : remainingOfRun(seen, t.value.projectId, t.value.workdir); const other = leftovers(d, t.value.projectId);
   // Started but never identified: an empty match proves nothing, so only an entirely empty daemon counts.
   const blind = stage === 'started' && left !== null && left.total > 0;
@@ -99,8 +106,8 @@ export async function setup(d: RunnerDeps): Promise<Outcome> {
   d.fs.write(p.manifestPath, manifestFile(p, runMarker)); d.fs.write(paths(d).marker, markerFile(p, runMarker));
   const abort = (why: string): Outcome => { const t = teardown(d); return fail(`Setup failed: ${why}. ${t.ok ? 'The partial stack was removed.' : t.note}`, t.ok ? 1 : 3); };
   d.fs.write(`${p.workdir}/${STACK_STAGE}`, 'started');
-  if (!good(d.exec(cli, ['start', '--workdir', p.workdir]))) return abort('the local stack did not start');
-  let info: Record<string, unknown>; try { info = JSON.parse(d.exec(cli, ['status', '--workdir', p.workdir, '-o', 'json']).stdout) as Record<string, unknown>; } catch { return abort('the local stack did not report its state'); }
+  if (!good(d.exec(cli, ['start', '--workdir', p.workdir], stackProcess(p)))) return abort('the local stack did not start');
+  let info: Record<string, unknown>; try { info = JSON.parse(d.exec(cli, ['status', '--workdir', p.workdir, '-o', 'json'], stackProcess(p)).stdout) as Record<string, unknown>; } catch { return abort('the local stack did not report its state'); }
   const api = acceptReportedApi(p, info['API_URL']); if (!api.ok) return abort(api.reason);
   const dbUrl = info['DB_URL']; const dbOk = acceptReportedDb(p, dbUrl); if (!dbOk.ok) return abort(dbOk.reason);
   const anon = info['ANON_KEY']; const service = info['SERVICE_ROLE_KEY']; if (typeof anon !== 'string' || typeof service !== 'string' || !anon || !service || anon === service) return abort('the local stack did not report its local keys');
