@@ -14,6 +14,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ClipsRouteImport } from './routes/clips'
 import { Route as GuideRouteImport } from './routes/guide'
 import { Route as HabitsRouteImport } from './routes/habits'
+import { Route as LegalRouteImport } from './routes/legal'
 import { Route as MoreRouteImport } from './routes/more'
 import { Route as OwnerRouteImport } from './routes/owner'
 import { Route as ProgressRouteImport } from './routes/progress'
@@ -44,6 +45,11 @@ const GuideRoute = GuideRouteImport.update({
 const HabitsRoute = HabitsRouteImport.update({
   id: '/habits',
   path: '/habits',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalRoute = LegalRouteImport.update({
+  id: '/legal',
+  path: '/legal',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MoreRoute = MoreRouteImport.update({
@@ -83,6 +89,7 @@ export interface FileRoutesByFullPath {
   '/clips': typeof ClipsRoute
   '/guide': typeof GuideRoute
   '/habits': typeof HabitsRoute
+  '/legal': typeof LegalRoute
   '/more': typeof MoreRoute
   '/owner': typeof OwnerRoute
   '/progress': typeof ProgressRoute
@@ -96,6 +103,7 @@ export interface FileRoutesByTo {
   '/clips': typeof ClipsRoute
   '/guide': typeof GuideRoute
   '/habits': typeof HabitsRoute
+  '/legal': typeof LegalRoute
   '/more': typeof MoreRoute
   '/owner': typeof OwnerRoute
   '/progress': typeof ProgressRoute
@@ -110,6 +118,7 @@ export interface FileRoutesById {
   '/clips': typeof ClipsRoute
   '/guide': typeof GuideRoute
   '/habits': typeof HabitsRoute
+  '/legal': typeof LegalRoute
   '/more': typeof MoreRoute
   '/owner': typeof OwnerRoute
   '/progress': typeof ProgressRoute
@@ -125,6 +134,7 @@ export interface FileRouteTypes {
     | '/clips'
     | '/guide'
     | '/habits'
+    | '/legal'
     | '/more'
     | '/owner'
     | '/progress'
@@ -138,6 +148,7 @@ export interface FileRouteTypes {
     | '/clips'
     | '/guide'
     | '/habits'
+    | '/legal'
     | '/more'
     | '/owner'
     | '/progress'
@@ -151,6 +162,7 @@ export interface FileRouteTypes {
     | '/clips'
     | '/guide'
     | '/habits'
+    | '/legal'
     | '/more'
     | '/owner'
     | '/progress'
@@ -165,6 +177,7 @@ export interface RootRouteChildren {
   ClipsRoute: typeof ClipsRoute
   GuideRoute: typeof GuideRoute
   HabitsRoute: typeof HabitsRoute
+  LegalRoute: typeof LegalRoute
   MoreRoute: typeof MoreRoute
   OwnerRoute: typeof OwnerRoute
   ProgressRoute: typeof ProgressRoute
@@ -208,6 +221,13 @@ declare module '@tanstack/react-router' {
       path: '/habits'
       fullPath: '/habits'
       preLoaderRoute: typeof HabitsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal': {
+      id: '/legal'
+      path: '/legal'
+      fullPath: '/legal'
+      preLoaderRoute: typeof LegalRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/more': {
@@ -261,6 +281,7 @@ const rootRouteChildren: RootRouteChildren = {
   ClipsRoute: ClipsRoute,
   GuideRoute: GuideRoute,
   HabitsRoute: HabitsRoute,
+  LegalRoute: LegalRoute,
   MoreRoute: MoreRoute,
   OwnerRoute: OwnerRoute,
   ProgressRoute: ProgressRoute,

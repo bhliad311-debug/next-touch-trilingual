@@ -112,7 +112,7 @@ export function todayActions(detail: TodayDetail, now: Date): { primary: TodayAc
     return { primary, secondary };
   }
   if (detail.kind === 'adult') return { primary: { label: detail.workout ? 'todayResumeWorkout' : 'todayStartWorkout', target: 'strength' }, secondary: [{ label: 'todayGoals', target: 'goal' }, { label: 'todayHabits', target: 'habits' }, { label: 'todayLessons', target: 'learn' }] };
-  if (detail.kind === 'trainee') return { primary: detail.focus || detail.task || detail.reviewed ? { label: 'todayMyProgress', target: 'progress' } : null, secondary: [{ label: 'todayLessons', target: 'learn' }, { label: 'todayHabits', target: 'habits' }, { label: 'todayCalendar', target: 'team' }] };
+  if (detail.kind === 'trainee') return { primary: { label: 'todayMyProgress', target: 'progress' }, secondary: [{ label: 'todayLessons', target: 'learn' }, { label: 'todayHabits', target: 'habits' }, { label: 'todayCalendar', target: 'team' }] };
   return { primary: detail.consent.available && detail.consent.pending > 0 ? { label: 'todayConsent', target: 'team' } : detail.session ? { label: 'todayCalendar', target: 'team' } : null, secondary: [] };
 }
 

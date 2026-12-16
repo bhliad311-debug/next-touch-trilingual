@@ -10,18 +10,18 @@ import { GUIDE_TEXT } from './guide-locales';
 export type GuideSection = 'gsStart' | 'gsToday' | 'gsCalendar' | 'gsTraining' | 'gsProgress' | 'gsLearn' | 'gsTeam' | 'gsStaff' | 'gsOwner' | 'gsSettings';
 export const GUIDE_SECTIONS: GuideSection[] = ['gsStart', 'gsToday', 'gsCalendar', 'gsTraining', 'gsProgress', 'gsLearn', 'gsTeam', 'gsStaff', 'gsOwner', 'gsSettings'];
 /** Where an entry leads. Each target is one existing route with its exact tab or mode. */
-export type GuideTarget = 'auth' | 'more' | 'today' | 'teamCalendar' | 'teamRoster' | 'teamAnnouncements' | 'teamGuardians' | 'court' | 'courtCreate' | 'library' | 'strength' | 'ai' | 'tactics' | 'learn' | 'progress' | 'goal' | 'habits' | 'clips' | 'owner';
-export const GUIDE_ROUTES: Record<GuideTarget, '/' | '/auth' | '/more' | '/team' | '/training' | '/progress' | '/habits' | '/clips' | '/owner'> = {
+export type GuideTarget = 'auth' | 'more' | 'today' | 'teamCalendar' | 'teamRoster' | 'teamAnnouncements' | 'teamGuardians' | 'court' | 'courtCreate' | 'library' | 'strength' | 'ai' | 'tactics' | 'learn' | 'progress' | 'goal' | 'habits' | 'clips' | 'owner' | 'legal' | 'tour';
+export const GUIDE_ROUTES: Record<GuideTarget, '/' | '/auth' | '/more' | '/team' | '/training' | '/progress' | '/habits' | '/clips' | '/owner' | '/legal'> = {
   auth: '/auth', more: '/more', today: '/', teamCalendar: '/team', teamRoster: '/team', teamAnnouncements: '/team', teamGuardians: '/team', court: '/training', courtCreate: '/training', library: '/training',
-  strength: '/training', ai: '/training', tactics: '/training', learn: '/training', progress: '/progress', goal: '/progress', habits: '/habits', clips: '/clips', owner: '/owner',
+  strength: '/training', ai: '/training', tactics: '/training', learn: '/training', progress: '/progress', goal: '/progress', habits: '/habits', clips: '/clips', owner: '/owner', legal: '/legal', tour: '/',
 };
 /** `guest` only signed out; `signed` any account; `approved` an approved account; a context kind needs that authorized context; `owner` an approved owner. */
 export type Audience = 'everyone' | 'guest' | 'signed' | 'approved' | 'owner' | ContextKind;
-export type GuideId = 'signIn' | 'account' | 'appearance' | 'today' | 'calendar' | 'attendance' | 'addSession' | 'courtPlan' | 'runSession' | 'library' | 'strength' | 'coachAi' | 'progress' | 'goal' | 'tactics' | 'lessons' | 'roster' | 'announcements' | 'guardians' | 'habits' | 'clips' | 'ownerCenter' | 'notifications';
+export type GuideId = 'signIn' | 'account' | 'appearance' | 'today' | 'calendar' | 'attendance' | 'addSession' | 'courtPlan' | 'runSession' | 'library' | 'strength' | 'coachAi' | 'progress' | 'goal' | 'tactics' | 'lessons' | 'roster' | 'announcements' | 'guardians' | 'habits' | 'clips' | 'ownerCenter' | 'notifications' | 'tour' | 'legal' | 'install';
 export type GuideEntry = { id: GuideId; section: GuideSection; target: GuideTarget; for: Audience[] };
 const e = (id: GuideId, section: GuideSection, target: GuideTarget, ...audience: Audience[]): GuideEntry => ({ id, section, target, for: audience });
 export const GUIDE: GuideEntry[] = [
-  e('signIn', 'gsStart', 'auth', 'guest'), e('account', 'gsStart', 'auth', 'signed'), e('appearance', 'gsStart', 'more', 'everyone'),
+  e('signIn', 'gsStart', 'auth', 'guest'), e('account', 'gsStart', 'auth', 'signed'), e('tour', 'gsStart', 'tour', 'staff', 'trainee', 'guardian', 'adult'), e('appearance', 'gsStart', 'more', 'everyone'), e('install', 'gsStart', 'more', 'everyone'),
   e('today', 'gsToday', 'today', 'approved'),
   e('calendar', 'gsCalendar', 'teamCalendar', 'staff', 'trainee', 'guardian'), e('attendance', 'gsCalendar', 'teamCalendar', 'staff'), e('addSession', 'gsCalendar', 'teamCalendar', 'staff'),
   e('courtPlan', 'gsTraining', 'courtCreate', 'staff'), e('runSession', 'gsTraining', 'court', 'staff'), e('library', 'gsTraining', 'library', 'approved'), e('strength', 'gsTraining', 'strength', 'adult'),
@@ -30,7 +30,7 @@ export const GUIDE: GuideEntry[] = [
   e('announcements', 'gsTeam', 'teamAnnouncements', 'staff', 'trainee', 'guardian'), e('guardians', 'gsTeam', 'teamGuardians', 'staff', 'guardian'), e('clips', 'gsTeam', 'clips', 'staff', 'adult', 'trainee'),
   e('roster', 'gsStaff', 'teamRoster', 'staff'), e('coachAi', 'gsStaff', 'ai', 'staff'),
   e('ownerCenter', 'gsOwner', 'owner', 'owner'),
-  e('notifications', 'gsSettings', 'more', 'signed'),
+  e('notifications', 'gsSettings', 'more', 'signed'), e('legal', 'gsSettings', 'legal', 'everyone'),
 ];
 export type GuideAccess = { signedIn: boolean; state: AccountState | null; owner: boolean; kinds: ContextKind[] };
 export const GUEST: GuideAccess = { signedIn: false, state: null, owner: false, kinds: [] };

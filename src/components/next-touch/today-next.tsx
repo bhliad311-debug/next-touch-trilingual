@@ -9,6 +9,7 @@ import { lastFocus, resultFor, staffStage, timeRange, todayActions, todayStatus,
 import type { TranslationKey } from '@/lib/next-touch/locales';
 import { inProgress } from '@/lib/next-touch/calendar-model';
 import { VENUE_TZ, venue, venueRange } from '@/lib/next-touch/session-flow';
+import { tourKey, tourStep, tourSteps } from '@/lib/next-touch/tour-model';
 import { useAuth } from './auth-provider';
 import { useLocale } from './locale-provider';
 
@@ -109,12 +110,32 @@ function Intro({ guest }: { guest: boolean }) {
   </section>;
 }
 
+/**
+ * First-use tour for an approved context: three steps about what is already on this screen. It never navigates,
+ * never changes the selected team or child, and is shown once per account and context on this device (or on replay).
+ */
+function Tour({ userId, context, replay, onDone }: { userId: string; context: TodayContext; replay: boolean; onDone: () => void }) {
+  const { t } = useLocale(); const key = tourKey(userId, context.key);
+  const [open, setOpen] = useState(false); const [index, setIndex] = useState(0); const text = useRef<HTMLParagraphElement>(null); const moved = useRef(false);
+  useEffect(() => { let seen = false; try { seen = localStorage.getItem(key) === '1'; } catch { /* Treated as not seen. */ } setOpen(replay || !seen); setIndex(0); }, [key, replay]);
+  useEffect(() => { if (moved.current) text.current?.focus(); moved.current = false; }, [index]);
+  if (!open) return null;
+  const finish = () => { try { localStorage.setItem(key, '1'); } catch { /* Shown again next visit. */ } setOpen(false); onDone(); };
+  const go = (dir: 1 | -1) => { moved.current = true; setIndex(tourStep(index, dir)); };
+  const step = tourSteps(context.kind)[index] ?? 'tourGuide';
+  return <section className="today-tour" aria-labelledby="today-tour-title" onKeyDown={event => { if (event.key === 'Escape') finish(); }}>
+    <div className="today-intro-head"><h2 id="today-tour-title">{t('tourTitle')} · <bdi dir="ltr">{index + 1}</bdi> {t('tourOf')} <bdi dir="ltr">3</bdi></h2><Button variant="ghost" size="sm" className="min-h-11" onClick={finish}>{t('tourSkip')}</Button></div>
+    <p ref={text} tabIndex={-1} aria-live="polite">{t(step)}</p>
+    <div className="today-intro-actions"><Button variant="outline" className="min-h-11" disabled={index === 0} onClick={() => go(-1)}>{t('tourBack')}</Button>{index < 2 ? <Button className="min-h-11" onClick={() => go(1)}>{t('tourNext')}</Button> : <Button className="min-h-11" onClick={finish}>{t('tourFinish')}</Button>}</div>
+  </section>;
+}
+
 export type TodayView = { kind: ContextKind; teamId: string | null; single: boolean } | null;
 /**
  * Context header, one next-action card and at most three shortcuts.
  * `onView` reports the authorized context kind so the page mounts only the widgets that belong to it.
  */
-export function TodayNext({ context, onContext, onView }: { context: string | undefined; onContext: (key: string | undefined) => void; onView: (view: TodayView) => void }) {
+export function TodayNext({ context, onContext, onView, tour = false, onTourDone }: { context: string | undefined; onContext: (key: string | undefined) => void; onView: (view: TodayView) => void; tour?: boolean; onTourDone?: () => void }) {
   const { user, ready } = useAuth(); const { t, locale } = useLocale(); const load = useServerFn(getToday);
   const query = useQuery({ queryKey: ['today', user?.id, context ?? '', locale], queryFn: () => load({ data: { locale, ...(context ? { context } : {}) } }), enabled: !!user, refetchOnWindowFocus: true, refetchInterval: 60000 });
   // Only a response requested for this exact account and context may be shown.
@@ -135,9 +156,11 @@ export function TodayNext({ context, onContext, onView }: { context: string | un
   else if (!user) body = <Card title={t('todayGuestTitle')}><p className="today-meta"><span>{t('todayGuestText')}</span></p><Button asChild size="lg" className="today-primary"><Link to="/auth" search={{ from: 'today' }}>{t('signIn')}</Link></Button></Card>;
   else if (query.isError && !result) body = <Card title={t('todayError')} live="alert"><p className="today-meta"><span>{t('todayErrorHint')}</span></p><Button className="today-primary" onClick={() => void query.refetch()} disabled={query.isFetching}>{t('retry')}</Button></Card>;
   else if (!result || !status) body = <Card title={t('todayLoading')} live="status" />;
-  else if (status === 'pending' || status === 'suspended' || status === 'rejected') body = <Card title={t(status === 'pending' ? 'todayPendingTitle' : status === 'suspended' ? 'todaySuspendedTitle' : 'todayRejectedTitle')}><p className="today-meta"><span>{t(status === 'pending' ? 'todayPendingText' : status === 'suspended' ? 'todaySuspendedText' : 'todayRejectedText')}</span></p><Button asChild variant="outline" className="today-primary"><Link to="/auth">{t('todayAccount')}</Link></Button></Card>;
+  else if (status === 'pending' || status === 'suspended' || status === 'rejected') body = <Card title={t(status === 'pending' ? 'todayPendingTitle' : status === 'suspended' ? 'todaySuspendedTitle' : 'todayRejectedTitle')}><p className="today-meta"><span>{t(status === 'pending' ? 'todayPendingText' : status === 'suspended' ? 'todaySuspendedText' : 'todayRejectedText')}</span></p>{status === 'pending' && <p className="today-meta"><span>{t('todayPendingNext')}</span></p>}<Button asChild variant="outline" className="today-primary"><Link to="/auth">{t('todayAccount')}</Link></Button></Card>;
   else if (status === 'noTeam') body = <Card title={t('todayNoTeamTitle')}><p className="today-meta"><span>{t('todayNoTeamText')}</span></p>{result.owner && <><p className="today-meta"><span>{t('todayOwnerHint')}</span></p><Button asChild className="today-primary"><Link to="/training" search={{ mode: 'court' }}>{t('todayOwnerSetup')}</Link></Button></>}</Card>;
   else if (status === 'denied' || !selected || !result.detail) body = <Card title={t('todayDeniedTitle')} live="alert"><p className="today-meta"><span>{t('todayDeniedText')}</span></p><Button className="today-primary" variant="outline" onClick={() => onContext(undefined)}>{t('todayDeniedBack')}</Button></Card>;
   else body = <Detail detail={result.detail} context={selected} />;
-  return <div className="today-next">{header}{body}{ready && <Intro guest={!user} />}</div>;
+  // An approved context gets the short tour once; everyone else keeps the plain introduction. Never both.
+  const ready3 = user && selected && status === 'ready' && result?.detail;
+  return <div className="today-next">{header}{ready3 && <Tour userId={user.id} context={selected} replay={tour} onDone={onTourDone ?? (() => {})} />}{body}{ready && !ready3 && <Intro guest={!user} />}</div>;
 }

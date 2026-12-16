@@ -4,6 +4,9 @@ const t = (title: string, purpose: string, ...steps: string[]): Text => ({ title
 /** Short purpose and one to three steps for each real feature. Kept beside the registry so an entry cannot exist without its text in all three languages. */
 export const GUIDE_TEXT: Record<'he' | 'ru' | 'en', Record<GuideId, Text>> = {
   he: {
+    tour: t('סיור קצר במסך היום', 'שלושה צעדים: האימון הבא, הדגש שלך וכפתור המדריך.', 'פתחו את הסיור.', 'אפשר לדלג בכל שלב.'),
+    install: t('הוספה למסך הבית', 'פתיחת NEXT TOUCH מסמל במסך הבית של הטלפון. דרוש חיבור לאינטרנט.', 'פתחו את "עוד".', 'פעלו לפי ההוראות לאייפון או לאנדרואיד.'),
+    legal: t('תנאים ופרטיות (טיוטה)', 'טיוטות לעיון של תנאי השימוש, הודעת הפרטיות והסבר קצר לילדים. הן אינן מחייבות.', 'פתחו את המסמכים.', 'בחרו מסמך לקריאה.'),
     signIn: t('כניסה או הרשמה', 'כדי לראות את הקבוצה, האימונים וההתקדמות שלך צריך חשבון.', 'פתחו את מסך החשבון.', 'היכנסו או הירשמו עם אימייל.', 'אחרי ההרשמה החשבון ממתין לאישור.'),
     account: t('מצב החשבון', 'כאן רואים אם החשבון מאושר, ויוצאים מהחשבון.', 'פתחו את מסך החשבון.', 'בדקו את מצב החשבון.'),
     appearance: t('שפה ותצוגה', 'בחירת שפה, מצב בהיר או כהה וערכת צבעים.', 'פתחו את "עוד".', 'בחרו שפה, מצב תצוגה וערכת צבעים.'),
@@ -29,6 +32,9 @@ export const GUIDE_TEXT: Record<'he' | 'ru' | 'en', Record<GuideId, Text>> = {
     notifications: t('התראות', 'התראות כלליות על שינויים, בלי שמות או תוכן.', 'פתחו את "עוד".', 'קראו את ההתראות וסמנו כנקראו.'),
   },
   en: {
+    tour: t('Short tour of Today', 'Three steps: the next practice, your focus and the Guide button.', 'Open the tour.', 'You can skip at any step.'),
+    install: t('Add to home screen', 'Open NEXT TOUCH from an icon on your phone. An internet connection is still needed.', 'Open More.', 'Follow the steps for iPhone or Android.'),
+    legal: t('Terms and privacy (draft)', 'Review drafts of the terms, the privacy notice and a short explanation for children. They are not binding.', 'Open the documents.', 'Pick a document to read.'),
     signIn: t('Sign in or sign up', 'You need an account to see your team, practices and progress.', 'Open the account screen.', 'Sign in or sign up with email.', 'A new account waits for approval.'),
     account: t('Account status', 'See whether your account is approved, and sign out.', 'Open the account screen.', 'Check your account status.'),
     appearance: t('Language and appearance', 'Choose language, light or dark, and a colour palette.', 'Open More.', 'Pick a language, display mode and palette.'),
@@ -54,6 +60,9 @@ export const GUIDE_TEXT: Record<'he' | 'ru' | 'en', Record<GuideId, Text>> = {
     notifications: t('Notifications', 'General notices about changes, without names or content.', 'Open More.', 'Read your notifications and mark them read.'),
   },
   ru: {
+    tour: t('Короткий тур по экрану «Сегодня»', 'Три шага: следующая тренировка, твой акцент и кнопка справки.', 'Открой тур.', 'Можно пропустить на любом шаге.'),
+    install: t('Добавить на главный экран', 'Открывать NEXT TOUCH со значка на телефоне. Интернет всё равно нужен.', 'Открой «Ещё».', 'Следуй шагам для iPhone или Android.'),
+    legal: t('Условия и конфиденциальность (черновик)', 'Черновики условий, уведомления о конфиденциальности и короткого объяснения для детей. Они не имеют юридической силы.', 'Открой документы.', 'Выбери документ.'),
     signIn: t('Вход или регистрация', 'Чтобы видеть команду, тренировки и прогресс, нужен аккаунт.', 'Открой экран аккаунта.', 'Войди или зарегистрируйся по почте.', 'Новый аккаунт ждёт подтверждения.'),
     account: t('Статус аккаунта', 'Здесь видно, подтверждён ли аккаунт, и можно выйти.', 'Открой экран аккаунта.', 'Проверь статус аккаунта.'),
     appearance: t('Язык и оформление', 'Выбор языка, светлой или тёмной темы и палитры.', 'Открой «Ещё».', 'Выбери язык, режим и палитру.'),

@@ -87,9 +87,9 @@ describe('guide', () => {
   const approved = (kinds: GuideAccess['kinds'], owner = false): GuideAccess => ({ signedIn: true, state: 'approved', owner, kinds });
   const ids = (a: GuideAccess) => guideFor(a, 'en').flatMap(x => x.items.map(i => i.id));
   it('lists only what each kind of account can use', () => {
-    expect(ids(GUEST)).toEqual(['signIn', 'appearance', 'tactics']);
-    expect(ids(guideAccess(true, { state: 'pending', owner: true, contexts: [{ kind: 'staff' }] }))).toEqual(['account', 'appearance', 'tactics', 'notifications']);
-    expect(ids(guideAccess(true, null))).toEqual(['account', 'appearance', 'tactics', 'notifications']);
+    expect(ids(GUEST)).toEqual(['signIn', 'appearance', 'install', 'tactics', 'legal']);
+    expect(ids(guideAccess(true, { state: 'pending', owner: true, contexts: [{ kind: 'staff' }] }))).toEqual(['account', 'appearance', 'install', 'tactics', 'notifications', 'legal']);
+    expect(ids(guideAccess(true, null))).toEqual(['account', 'appearance', 'install', 'tactics', 'notifications', 'legal']);
     const athlete = ids(approved(['trainee'])); expect(athlete).toEqual(expect.arrayContaining(['today', 'calendar', 'progress', 'habits', 'lessons', 'announcements']));
     for (const no of ['attendance', 'addSession', 'courtPlan', 'roster', 'coachAi', 'ownerCenter', 'guardians', 'strength', 'signIn']) expect(athlete).not.toContain(no);
     const guardian = ids(approved(['guardian'])); expect(guardian).toEqual(expect.arrayContaining(['calendar', 'guardians', 'progress'])); for (const no of ['attendance', 'roster', 'habits', 'clips', 'ownerCenter', 'coachAi']) expect(guardian).not.toContain(no);

@@ -92,8 +92,8 @@ describe('Other roles', () => {
     expect(todayActions({ kind: 'adult', workout: { title: 'W', startedAt: at(-1) }, programs: 1, goal: 'G' }, now).primary?.label).toBe('todayResumeWorkout');
     expect(idle.secondary.length).toBe(3);
   });
-  it('trainee with nothing published gets no invented action', () => {
-    expect(todayActions({ kind: 'trainee', focus: null, task: null, reviewed: null, session: null }, now).primary).toBeNull();
+  it('trainee always has the route to their own progress history (batch B); nothing else is invented', () => {
+    const none = todayActions({ kind: 'trainee', focus: null, task: null, reviewed: null, session: null }, now); expect(none.primary).toEqual({ label: 'todayMyProgress', target: 'progress' }); expect(none.secondary.map(a => a.label)).toEqual(['todayLessons', 'todayHabits', 'todayCalendar']);
     expect(todayActions({ kind: 'trainee', focus: { title: 'F', dueOn: null }, task: null, reviewed: null, session: null }, now).primary?.label).toBe('todayMyProgress');
   });
   it('guardian: a signing action exists only with approved wording and an unanswered current version', () => {
