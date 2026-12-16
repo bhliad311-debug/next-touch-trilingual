@@ -17,7 +17,7 @@ const line = (b: Box) => JSON.stringify({ name: b.name, project: b.project ?? ''
 type Step = (cmd: string, args: string[], input?: string) => ExecResult | undefined;
 function world(over: { step?: Step; dockerHost?: string; cli?: string | null; markerFromDb?: (written: string) => string; dbJson?: unknown; offlineJson?: unknown; dbExit?: number | null; offlineExit?: number | null; containers?: (id: string, workdir: string) => Box[]; stopLeaves?: () => boolean; extra?: Box[]; files?: Record<string, string>; listed?: string[] } = {}) {
   const files = new Map<string, string>([[`${REPO}/drizzle/migrations/meta/_journal.json`, journalText], [`${REPO}/supabase/config.toml`, 'project_id = "appprojectref"'], ...sqlFiles.map(f => [`${REPO}/drizzle/migrations/${f}`, 'SELECT 1;'] as [string, string]), ...Object.entries(over.files ?? {})]);
-  const calls: { cmd: string; args: string[]; env?: Record<string, string> }[] = []; const logs: string[] = []; const modes = new Map<string, number>(); let written = ''; let port = 54420; let seed = 7; let up: { id: string; workdir: string } | null = null;
+  const calls: { cmd: string; args: string[]; cwd?: string; env?: Record<string, string> }[] = []; const logs: string[] = []; const modes = new Map<string, number>(); let written = ''; let port = 54420; let seed = 7; let up: { id: string; workdir: string } | null = null;
   const boxes = (): Box[] => [...(over.extra ?? []), ...(up ? (over.containers ?? stackOf)(up.id, up.workdir) : [])];
   const d: RunnerDeps = {
     repo: REPO, tmpRoot: TMP, cli: over.cli === undefined ? 'supabase' : over.cli, dockerHostEnv: over.dockerHost, summaryPath: '/gh/summary.md', log: l => logs.push(l), freePort: () => ++port,
@@ -25,7 +25,7 @@ function world(over: { step?: Step; dockerHost?: string; cli?: string | null; ma
     fetch: async () => ({ ok: true, json: async () => [{ run_marker: (over.markerFromDb ?? (x => x))(written) }] }),
     fs: { exists: p => files.has(p) || [...files.keys()].some(k => k.startsWith(`${p}/`)), read: p => files.get(p) ?? null, write: (p, t, mode) => { files.set(p, t); if (mode) modes.set(p, mode); }, append: (p, t) => files.set(p, (files.get(p) ?? '') + t), mkdir: () => {}, copy: (a, b) => files.set(b, files.get(a) ?? ''), remove: p => { for (const k of [...files.keys()]) if (k === p || k.startsWith(`${p}/`)) files.delete(k); }, list: () => over.listed ?? [...sqlFiles, 'meta'] },
     exec: (cmd, args, opts) => {
-      calls.push({ cmd, args, ...(opts?.env ? { env: opts.env } : {}) });
+      calls.push({ cmd, args, ...(opts?.cwd ? { cwd: opts.cwd } : {}), ...(opts?.env ? { env: opts.env } : {}) });
       const custom = over.step?.(cmd, args, opts?.input); if (custom) return custom;
       const ok = (stdout = ''): ExecResult => ({ status: 0, stdout });
       if (cmd === 'docker' && args[0] === 'context') return ok('unix:///var/run/docker.sock\n');
@@ -68,7 +68,7 @@ describe('disposable stack orchestration (offline, fake processes)', () => {
     expect(w.ran('supabase', 'start')[0]?.args).toEqual(['start', '--workdir', expect.stringMatching(/^\/tmp\/next-touch-test-stacks\/ntd-[0-9a-f]{32}$/)]);
     const text = w.said(o); const run = JSON.parse(w.files.get(marker) as string) as { runMarker: string; runId: string };
     for (const secret of [ANON, SERVICE, 'localpw', run.runMarker, run.runId, '54421', '54422']) expect(text).not.toContain(secret);
-    expect(w.calls.every(c => !c.env)).toBe(true); expect((await verify(w.d)).ok).toBe(true);
+    expect(w.calls.filter(c => c.cmd !== 'supabase').every(c => !c.env && !c.cwd)).toBe(true); expect((await verify(w.d)).ok).toBe(true);
   });
   it.each([
     ['a database on another port', { DB_URL: 'postgresql://postgres:localpw@127.0.0.1:54322/postgres' }], ['a database on another host', { DB_URL: 'postgresql://postgres:localpw@db.example.invalid:54422/postgres' }],
@@ -78,6 +78,21 @@ describe('disposable stack orchestration (offline, fake processes)', () => {
     const o = await setup(w.d);
     expect(o).toMatchObject({ ok: false, code: 1 }); expect(o.note).toMatch(/Setup failed: .*The partial stack was removed\./);
     expect(w.calls.filter(c => c.cmd === 'psql' && c.args[0] !== '--version')).toEqual([]); expect(w.ran('supabase', 'stop')).toHaveLength(1); expect(w.stackFiles()).toEqual([]);
+  });
+  it('pins start, status and stop to the same disposable cwd and generated project ID', async () => {
+    const w = world();
+    expect((await setup(w.d)).ok).toBe(true);
+    expect(teardown(w.d).ok).toBe(true);
+    const workdir = w.ran('supabase', 'start')[0]?.args[2] as string;
+    const project = workdir.split('/').pop();
+    expect(project).toMatch(/^ntd-[a-f0-9]{32}$/);
+    for (const action of ['start', 'status', 'stop']) {
+      const calls = w.ran('supabase', action);
+      expect(calls).toHaveLength(1);
+      expect(calls[0]?.cwd).toBe(workdir);
+      expect(calls[0]?.env).toEqual({ SUPABASE_PROJECT_ID: project });
+    }
+    expect(w.calls.filter(c => c.cmd !== 'supabase').every(c => !c.cwd && !c.env)).toBe(true);
   });
   it('the observed failure: an identity the CLI would cut to 40 characters is refused by the plan, and containers under any other identity are never taken as this run', async () => {
     // Run 49900876989: the label filter returned nothing because the daemon held the services under a shortened identity.
