@@ -35,7 +35,7 @@ function Go({ action, primary = false }: { action: TodayAction; primary?: boolea
     case 'strength': return <Button asChild {...props}><Link to="/training" search={{ mode: 'strength' }}>{label}</Link></Button>;
     case 'goal': return <Button asChild {...props}><Link to="/progress" search={{ goal: true }}>{label}</Link></Button>;
     case 'progress': return <Button asChild {...props}><Link to="/progress" search={{ goal: false }}>{label}</Link></Button>;
-    case 'team': return <Button asChild {...props}><Link to="/team">{label}</Link></Button>;
+    case 'team': return <Button asChild {...props}><Link to="/team" search={action.label === 'todayConsent' ? {} : { tab: 'calendar' }}>{label}</Link></Button>;
     case 'habits': return <Button asChild {...props}><Link to="/habits">{label}</Link></Button>;
     case 'account': return <Button asChild {...props}><Link to="/auth">{label}</Link></Button>;
   }

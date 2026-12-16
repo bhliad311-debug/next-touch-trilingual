@@ -182,3 +182,25 @@ Disposable local test database (from stage 01) to exercise `getToday` under the 
 **Not verified**: the section inside a signed-in browser session at phone width; Hebrew/Russian layout of the new section; the roster → Progress link with a real team.
 
 **Known limits / next**: persistence (tables, write rules, sharing through the existing publishing rules) needs the disposable database first; a session is identified by its date in the draft; an adult's own draft and a coach's draft for the same person are separate; custom protocols and kg / km/h / % are supported by the calculations but not offered in the entry form yet; the existing count form is unchanged and sits below the new section.
+
+## Stage 04/08 — Coach session workflow (Partial)
+
+**Shipped (no schema change, existing commands and checks reused)**
+- `src/lib/next-touch/session-flow.ts` (pure): venue time in Asia/Jerusalem, Sunday-first week, sessions by venue day, calendar session ↔ court plan matching (same team, start inside the session window — derived, not stored), one next action per session, `canStart`, attendance counts (unmarked ≠ absent), plan totals with overrun, `regroup` (keeps a coach grouping that still covers everyone; pairs/triads keep size, sides keep number; unassigned and ball warnings), `runSummary`.
+- `src/components/next-touch/week-schedule.tsx`: Team → Calendar now opens with Week → day list → session detail (date, start–end, team, location, plan, equipment, attendance counts, one next step, three-state attendance with visible failure + retry). Week navigation and Jump to today. Existing session list, Sunday/Tuesday presets and forms unchanged below it.
+- Today's staff Attendance / Calendar shortcut opens `/team?tab=calendar`.
+- `court-workspace.tsx`: Start is disabled with a reason when the matching calendar session is cancelled; runner shows remaining time and the next block, large pause / next controls, and a "not synced" notice (with offline hint) after a failed command; summary lists skipped blocks. `useCourtActions` exported for testing only.
+- `court-advanced.tsx` headcount change: current and proposed grouping side by side, also for manual blocks; kept coach groupings are labelled; confirmation still required.
+- `getCourtWorkspace` reads two more existing columns of team sessions (`minutes`, `cancelled_at`).
+
+**Checks run (offline)**: `next-touch-session-flow.test.ts` (9) — 17:30–18:30 venue time, 8+12+15+20+5 = 60 and overrun reported not trimmed, 12 → 8 gives four pairs and two sides of four with every player once per block, override kept, unassigned / ball warnings, unmarked ≠ absent, cancelled cannot start, completed opens summary only, pause/resume/reload read the same saved time, summary figures, duplicate has no attendance/notes/run and edits leave the original untouched. `next-touch-session-flow-view.test.tsx` (4) — double tap on Start sends one command and a retry reuses the same operation id, week → session → detail, failed attendance save leaves the mark unmarked with retry, cancelled session has no start or attendance. Correction history for finished runs is covered by the existing stage tests (database suites stay blocked). Full offline suite and typecheck pass.
+
+**Not verified**: any of this in a signed-in browser; Hebrew/Russian layout of the week view; physical phone lock / backgrounding (manual); real loss of connectivity on a device.
+
+**Findings / limits**
+- The exact five-block example cannot be saved as a plan as is: the existing plan rule requires a water break and a transition block. The rule was left in place; the 60-minute total was verified on the five blocks in the calculations only.
+- A cancelled calendar session blocks Start on screen only; the start command itself does not know the calendar, because plans and sessions are not linked in storage. A stored link needs a schema change (not done).
+- Not built: planner as a three-step setup → blocks → review sequence (the existing single form already shows running total and overrun); level and goal fields on a plan (no place to store them); attendance counts on the summary screen (they are in the session detail); early-finish confirmation already existed and is unchanged.
+- Stretch deferred: monthly view, recurrence preview.
+
+**Next dependency**: disposable test database (stage 01) before any stored session ↔ plan link or new plan fields.
