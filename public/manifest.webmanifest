@@ -1,15 +1,14 @@
 {
   "name": "NEXT TOUCH",
   "short_name": "NEXT TOUCH",
-  "description": "Volleyball practice, progress and team calendar.",
+  "description": "כדורעף, כוח והתפתחות אישית: האימון הבא, לוח הקבוצה וההתקדמות.",
   "lang": "he",
   "dir": "rtl",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#091018",
-  "theme_color": "#003578",
+  "background_color": "#0b0f18",
+  "theme_color": "#061bad",
   "icons": [
     {
       "src": "/icon-192.png",
@@ -29,5 +28,6 @@
       "type": "image/png",
       "purpose": "maskable"
     }
-  ]
+  ],
+  "id": "/"
 }

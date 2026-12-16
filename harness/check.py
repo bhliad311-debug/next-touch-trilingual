@@ -1,5 +1,7 @@
 """Mocked signed-in browser smoke: real components and router, synthetic adapters, every non-local request denied."""
-import asyncio, re, os
+import asyncio, re, os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from layouts import layouts
 from datetime import datetime, timezone
 from playwright.async_api import async_playwright, expect
 B = 'http://127.0.0.1:8099'; OUT = os.environ.get('HARNESS_OUT', '/tmp/browser/harness'); os.makedirs(OUT, exist_ok=True)
@@ -80,5 +82,6 @@ async def main():
             assert not errors
         except Exception:
             print('URL', page.url); print(await page.locator('body').aria_snapshot()); await page.screenshot(path=f'{OUT}/failure.png'); raise
+        await layouts(br, B, OUT)
         await br.close()
 asyncio.run(main())

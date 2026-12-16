@@ -4,7 +4,7 @@
  * another stack, and its messages carry no key, marker, address or id.
  */
 import { DB_TEST_ENV, DB_TEST_MARKER_FILE, DB_TEST_OPT_IN_VALUE, resolveDbTarget, type DbTargetDeps } from './db-target';
-import { STACK_ENV_FILE, acceptReportedApi, acceptReportedDb, bindingsAreLoopback, manifestFile, markerFile, migrationInventory, newRunId, newRunMarker, planStack, runtimeDecision, scanMigration, sentinelSql, teardownDecision, type Journal } from './disposable-stack';
+import { STACK_ENV_FILE, acceptReportedApi, acceptReportedDb, cleanupReceipt, evidenceLine, inspectStack, receiptDecision, remainingOfRun, INSPECT_FORMAT, STACK_CLEANUP_RECEIPT, STACK_STAGE, manifestFile, markerFile, migrationInventory, newRunId, newRunMarker, planStack, runtimeDecision, scanMigration, sentinelSql, teardownDecision, type Journal } from './disposable-stack';
 import { DB_BASELINE, baselineSummary, evaluateBaseline, type BaselineReport } from './db-baseline';
 
 export type ExecResult = { status: number | null; stdout: string };
@@ -18,7 +18,24 @@ export type RunnerDeps = {
 export type Outcome = { ok: true; note: string } | { ok: false; code: number; note: string };
 const fail = (note: string, code = 1): Outcome => ({ ok: false, code, note });
 const good = (e: ExecResult) => e.status === 0;
-const label = (projectId: string) => `label=com.supabase.cli.project=${projectId}`;
+const receiptPath = (d: RunnerDeps) => `${d.tmpRoot.replace(/\/+$/, '')}/${STACK_CLEANUP_RECEIPT}`;
+/**
+ * Structured local inspection of every container on this daemon, reduced to name, the two stack labels,
+ * running state and port bindings. No filter is used, so an identity the daemon holds under another label
+ * value cannot hide behind an empty result. Null when either command fails.
+ */
+function containers(d: RunnerDeps): string | null {
+  const ids = d.exec('docker', ['ps', '-a', '-q', '--no-trunc']); if (!good(ids)) return null;
+  const list = ids.stdout.split('\n').map(x => x.trim()).filter(Boolean); if (!list.length) return '';
+  if (list.some(id => !/^[0-9a-f]{12,64}$/.test(id))) return null;
+  const seen = d.exec('docker', ['inspect', '--format', INSPECT_FORMAT, ...list]); return good(seen) ? seen.stdout : null;
+}
+/** Networks and volumes still named after this run. Null when a listing fails. */
+function leftovers(d: RunnerDeps, projectId: string): number | null {
+  let n = 0;
+  for (const kind of ['network', 'volume']) { const r = d.exec('docker', [kind, 'ls', '--format', '{{.Name}}']); if (!good(r)) return null; n += r.stdout.split('\n').filter(x => x.includes(projectId)).length; }
+  return n;
+}
 const paths = (d: RunnerDeps) => ({ marker: `${d.repo}/${DB_TEST_MARKER_FILE}`, env: `${d.repo}/${STACK_ENV_FILE}` });
 
 export function preflight(d: RunnerDeps): Outcome {
@@ -37,18 +54,34 @@ export async function verify(d: RunnerDeps): Promise<Outcome> {
   return r.ok ? { ok: true, note: 'Verified: the target is the disposable local stack created by this tooling.' } : fail(`Not verified: ${r.reason}`);
 }
 /**
- * Stops and removes only the stack that the marker and manifest prove this tooling created. If the stop
- * fails or cannot be confirmed, the marker, manifest and work folder are kept so a later teardown can retry.
+ * Stops and removes only the stack that the marker and manifest prove this tooling created, then confirms
+ * the removal from an unfiltered container report plus the network and volume lists. If the stop fails or
+ * removal cannot be confirmed, the marker, manifest and work folder are kept so a later teardown can retry.
+ * A repeated teardown succeeds only on this tooling's own receipt of a finished cleanup and a daemon that
+ * holds nothing of that run; a missing or foreign marker alone never does.
  */
 export function teardown(d: RunnerDeps): Outcome {
-  const p = paths(d); const t = teardownDecision({ tmpRoot: d.tmpRoot, marker: d.fs.read(p.marker), readManifest: d.fs.read });
+  const p = paths(d); const markerText = d.fs.read(p.marker);
+  if (markerText === null && !d.fs.exists(p.env)) {
+    const done = receiptDecision(d.fs.read(receiptPath(d)));
+    if (done.ok) {
+      const workdir = `${d.tmpRoot.replace(/\/+$/, '')}/${done.value.projectId}`; const seen = containers(d); const left = seen === null ? null : remainingOfRun(seen, done.value.projectId, workdir); const other = leftovers(d, done.value.projectId);
+      if (!d.fs.exists(workdir) && left !== null && left.mine === 0 && other === 0) return { ok: true, note: 'Already cleaned up: this run removed its disposable stack earlier and nothing of it remains.' };
+      return fail('Teardown refused: an earlier cleanup is recorded but its result could not be confirmed again. Nothing was stopped or removed.');
+    }
+  }
+  const t = teardownDecision({ tmpRoot: d.tmpRoot, marker: markerText, readManifest: d.fs.read });
   if (!t.ok) return fail(`Teardown refused: ${t.reason}. Nothing was stopped or removed.`);
   if (d.cli === null) return fail('Teardown incomplete: the stack CLI is unavailable. Recovery files were kept.');
+  const stage = d.fs.read(`${t.value.workdir}/${STACK_STAGE}`);
   const stop = d.exec(d.cli, ['stop', '--no-backup', '--workdir', t.value.workdir]);
-  const left = d.exec('docker', ['ps', '-a', '-q', '--filter', label(t.value.projectId)]);
-  if (!good(stop) || !good(left) || left.stdout.trim() !== '') return fail('Teardown incomplete: the stack stop failed or could not be confirmed. Recovery files were kept; run teardown again.');
-  d.fs.remove(t.value.workdir); d.fs.remove(p.marker); d.fs.remove(p.env);
-  return { ok: true, note: 'Disposable stack stopped and its files removed.' };
+  const seen = containers(d); const left = seen === null ? null : remainingOfRun(seen, t.value.projectId, t.value.workdir); const other = leftovers(d, t.value.projectId);
+  // Started but never identified: an empty match proves nothing, so only an entirely empty daemon counts.
+  const blind = stage === 'started' && left !== null && left.total > 0;
+  d.log(`Stack cleanup: stop ${good(stop) ? 'succeeded' : 'failed'}, containers of this run remaining ${left === null ? 'unknown' : left.mine}, networks and volumes of this run remaining ${other === null ? 'unknown' : other}${blind ? ', services were never identified after start' : ''}.`);
+  if (!good(stop) || left === null || left.mine !== 0 || other !== 0 || blind) return fail('Teardown incomplete: the stack stop failed or could not be confirmed. Recovery files were kept; run teardown again.');
+  d.fs.remove(t.value.workdir); d.fs.remove(p.marker); d.fs.remove(p.env); d.fs.mkdir(d.tmpRoot); d.fs.write(receiptPath(d), cleanupReceipt(t.value.runId));
+  return { ok: true, note: 'Disposable stack stopped, its removal confirmed and its files removed.' };
 }
 export async function setup(d: RunnerDeps): Promise<Outcome> {
   const pre = preflight(d); if (!pre.ok) return pre; const cli = d.cli as string;
@@ -59,23 +92,27 @@ export async function setup(d: RunnerDeps): Promise<Outcome> {
   const plan = planStack({ runId: newRunId(d.random), repoRoot: d.repo, tmpRoot: d.tmpRoot, appProjectId: appId, ports: { api: d.freePort(), db: d.freePort(), shadow: d.freePort() }, journal, exists: d.fs.exists });
   if (!plan.ok) return fail(`Setup refused: ${plan.reason}.`); const p = plan.value;
   for (const m of p.migrations) if (scanMigration(d.fs.read(m.from) ?? '').length) return fail('Setup refused: a migration would reach outside the stack.');
+  d.fs.remove(receiptPath(d));
   d.fs.mkdir(`${p.workdir}/supabase/migrations`); d.fs.write(`${p.workdir}/supabase/config.toml`, p.configToml); for (const m of p.migrations) d.fs.copy(m.from, m.to);
   const runMarker = newRunMarker(d.random);
   // From here on the stack is this run's: the manifest lets teardown prove it.
   d.fs.write(p.manifestPath, manifestFile(p, runMarker)); d.fs.write(paths(d).marker, markerFile(p, runMarker));
   const abort = (why: string): Outcome => { const t = teardown(d); return fail(`Setup failed: ${why}. ${t.ok ? 'The partial stack was removed.' : t.note}`, t.ok ? 1 : 3); };
+  d.fs.write(`${p.workdir}/${STACK_STAGE}`, 'started');
   if (!good(d.exec(cli, ['start', '--workdir', p.workdir]))) return abort('the local stack did not start');
   let info: Record<string, unknown>; try { info = JSON.parse(d.exec(cli, ['status', '--workdir', p.workdir, '-o', 'json']).stdout) as Record<string, unknown>; } catch { return abort('the local stack did not report its state'); }
   const api = acceptReportedApi(p, info['API_URL']); if (!api.ok) return abort(api.reason);
   const dbUrl = info['DB_URL']; const dbOk = acceptReportedDb(p, dbUrl); if (!dbOk.ok) return abort(dbOk.reason);
   const anon = info['ANON_KEY']; const service = info['SERVICE_ROLE_KEY']; if (typeof anon !== 'string' || typeof service !== 'string' || !anon || !service || anon === service) return abort('the local stack did not report its local keys');
-  const ports = d.exec('docker', ['ps', '--filter', label(p.projectId), '--format', '{{.Ports}}']); const bound = good(ports) ? bindingsAreLoopback(ports.stdout) : null;
-  if (!bound) return abort('the port bindings could not be read'); if (!bound.ok) return abort(bound.reason);
+  const seen = containers(d); if (seen === null) { d.log('Stack check (before SQL): the local container report could not be read.'); return abort('the services of this run could not be inspected'); }
+  const bound = inspectStack(seen, { projectId: p.projectId, workdir: p.workdir, apiPort: p.apiPort, dbPort: p.dbPort }); d.log(evidenceLine('before SQL', bound));
+  if (bound.evidence.matched > 0) d.fs.write(`${p.workdir}/${STACK_STAGE}`, 'observed');
+  if (!bound.ok) return abort(`the services of this run were not confirmed (${bound.reason})`);
   const sql = sentinelSql(runMarker); if (!sql.ok) return abort(sql.reason);
   if (!good(d.exec('psql', [dbUrl as string, '-v', 'ON_ERROR_STOP=1', '-q', '-f', '-'], { input: sql.value }))) return abort('the test sentinel could not be written');
   d.fs.write(paths(d).env, [`${DB_TEST_ENV.optIn}=${DB_TEST_OPT_IN_VALUE}`, `${DB_TEST_ENV.url}=${p.origin}`, `${DB_TEST_ENV.publishableKey}=${anon}`, `${DB_TEST_ENV.secretKey}=${service}`].join('\n'), 0o600);
   const v = await verify(d); if (!v.ok) return abort('final verification did not pass');
-  return { ok: true, note: `Disposable stack ready: ${inventory.value.count} repository migrations applied, test sentinel written (not a migration), ${bound.value.published} service ports bound to loopback only. ${v.note}` };
+  return { ok: true, note: `Disposable stack ready: ${inventory.value.count} repository migrations applied, test sentinel written (not a migration), ${bound.evidence.matched} services identified, ${bound.evidence.published} published ports all bound to loopback, planned API and database ports confirmed. ${v.note}` };
 }
 /**
  * Baseline: verify, classify the 13 files with no target, run the unchanged `test:db`, then judge the result

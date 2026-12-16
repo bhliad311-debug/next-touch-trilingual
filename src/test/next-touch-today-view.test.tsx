@@ -142,7 +142,7 @@ describe('Today view', () => {
     state.load = async () => result(null, [staff(T1, 'Команда')], `staff:${T1}`, { kind: 'staff', plans: [], runs: [] });
     render(<Screen />);
     expect(await screen.findByRole('link', { name: messages.ru.todayPlan })).toBeInTheDocument();
-    for (const k of ['todayAttendance', 'todayLibrary'] as const) expect(screen.getByRole('link', { name: messages.ru[k] })).toHaveClass('today-secondary');
+    for (const k of ['todayAttendance', 'todayLibrary'] as const) expect(screen.getByRole('link', { name: messages.ru[k] })).toHaveClass('row-link');
   });
   it('introduction: shown on first visit, dismissible, reopenable, and focus is restored', async () => {
     localStorage.clear(); state.user = null;

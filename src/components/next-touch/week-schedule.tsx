@@ -59,20 +59,20 @@ export function WeekSchedule({ teamId, teamName, staff, sessions, athletes, atte
   const placed = view === 'day' ? dayLayout(list) : []; const hours = axisHours(placed);
   return <section className="cal" aria-labelledby="cal-title" ref={root}>
     <div className="cal-bar">
-      <Button variant="outline" size="icon" className="size-11" aria-label={`${t('calPrev')}: ${t(viewLabel[view])}`} onClick={() => onNav({ date: shift(view, date, -1), session: undefined })}><ChevronRight className="ltr:rotate-180" aria-hidden /></Button>
       <h3 id="cal-title" className="cal-title" aria-live="polite">{title}</h3>
-      <Button variant="outline" size="icon" className="size-11" aria-label={`${t('calNext')}: ${t(viewLabel[view])}`} onClick={() => onNav({ date: shift(view, date, 1), session: undefined })}><ChevronLeft className="ltr:rotate-180" aria-hidden /></Button>
+      <button type="button" className="cal-step" aria-label={`${t('calPrev')}: ${t(viewLabel[view])}`} onClick={() => onNav({ date: shift(view, date, -1), session: undefined })}><ChevronRight className="ltr:rotate-180" aria-hidden /></button>
+      <button type="button" className="cal-step" aria-label={`${t('calNext')}: ${t(viewLabel[view])}`} onClick={() => onNav({ date: shift(view, date, 1), session: undefined })}><ChevronLeft className="ltr:rotate-180" aria-hidden /></button>
     </div>
-    <div className="cal-views" role="group" aria-label={t('calView')}>
-      {CAL_VIEWS.map(v => <Button key={v} variant={view === v ? 'default' : 'outline'} aria-pressed={view === v} onClick={() => onNav({ view: v }, true)}>{t(viewLabel[v])}</Button>)}
-      <Button variant="ghost" disabled={date === today} onClick={() => onNav({ date: today, session: undefined })}>{t('calToday')}</Button>
+    <div className="cal-controls">
+      <div className="seg" role="group" aria-label={t('calView')}>{CAL_VIEWS.map(v => <button key={v} type="button" aria-pressed={view === v} onClick={() => onNav({ view: v }, true)}>{t(viewLabel[v])}</button>)}</div>
+      <button type="button" className="cal-today" disabled={date === today} onClick={() => onNav({ date: today, session: undefined })}>{t('calToday')}</button>
     </div>
-    <p className="text-xs text-muted-foreground">{t('wfVenueTime')}</p>
+    <p className="cal-note">{t('wfVenueTime')}</p>
     {failed && <div role="alert" className="auth-error grid gap-2"><p>{t('calLoadFailed')}</p>{onRetry && <Button size="sm" variant="outline" className="justify-self-start" onClick={onRetry}>{t('retry')}</Button>}</div>}
     {loading && <p role="status" className="text-sm text-muted-foreground">{t('calLoading')}</p>}
     {view === 'month' && <div className="cal-weekdays" aria-hidden>{days.slice(0, 7).map(d => <span key={d}>{fmt(d, { weekday: 'short' })}</span>)}</div>}
     <div className="cal-strip" role="group" aria-label={t('calPickDay')}>{days.map(cell)}</div>
-    <div className="cal-agenda"><h4>{full(date)}{date === today ? ` · ${t('calToday')}` : ''}</h4>
+    <div className="cal-agenda" data-view={view}><h4>{full(date)}{date === today ? ` · ${t('calToday')}` : ''}</h4>
       {!list.length ? <p className="text-sm text-muted-foreground">{t('calNoEvents')}</p>
         : view === 'day' ? <div className="cal-day" style={{ height: (hours.to - hours.from) * HOUR_PX }}>
           {Array.from({ length: hours.to - hours.from }, (_, i) => <div key={i} className="cal-hour"><bdi dir="ltr" className="tnum">{String(hours.from + i).padStart(2, '0')}:00</bdi></div>)}
@@ -81,30 +81,35 @@ export function WeekSchedule({ teamId, teamName, staff, sessions, athletes, atte
     </div>
     {session && (() => { const marks = attendance.filter(a => a.session_id === session.id); const counts = attendanceCounts(active.map(a => a.id), marks);
       const present = active.filter(a => marks.find(m => m.athlete_id === a.id)?.state === 'attended'); const groups = grouping ? groupingPreview(present, grouping) : [];
-      return <section className="notice grid gap-4" aria-label={t('wfSessionDetail')}>
-        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2"><h4 ref={heading} tabIndex={-1} className="min-w-0 break-words text-lg font-semibold outline-hidden">{session.title}</h4><Button variant="ghost" size="sm" className="min-h-11" onClick={close}>{t('wfClose')}</Button></div>
-        <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-sm">
-          <dt className="text-muted-foreground">{t('startsAt')}</dt><dd>{full(venue(session.starts_at).date)} · <bdi dir="ltr" className="tnum">{venueRange(session.starts_at, session.minutes)}</bdi> · <bdi dir="ltr" className="tnum">{session.minutes}</bdi> {t('todayMinutes')}</dd>
-          <dt className="text-muted-foreground">{t('team')}</dt><dd className="break-words">{teamName}</dd>
-          <dt className="text-muted-foreground">{t('location')}</dt><dd className="break-words"><MapPin className="inline size-3.5" aria-hidden /> {session.location || t('npNoLocation')}</dd>
+      const total = Math.max(1, active.length);
+      return <section className="cal-detail" aria-label={t('wfSessionDetail')}>
+        <div className="cal-detail-head"><h4 ref={heading} tabIndex={-1}>{session.title}</h4><button type="button" className="cal-today" onClick={close}>{t('wfClose')}</button></div>
+        <p className="cal-detail-time"><bdi dir="ltr" className="tnum">{venueRange(session.starts_at, session.minutes)}</bdi></p>
+        <dl className="cal-detail-facts">
+          <dt>{t('startsAt')}</dt><dd>{full(venue(session.starts_at).date)} · <bdi dir="ltr" className="tnum">{session.minutes}</bdi> {t('todayMinutes')}</dd>
+          <dt>{t('team')}</dt><dd>{teamName}</dd>
+          <dt>{t('location')}</dt><dd><MapPin className="inline size-3.5" aria-hidden /> {session.location || t('npNoLocation')}</dd>
         </dl>
         {session.cancelled_at && <p role="status" className="auth-error"><Ban className="inline size-4" aria-hidden /> {t('wfCancelledNoStart')}</p>}
-        {staff && <div className="grid gap-2"><h5 className="font-semibold">{t('attendanceLabel')}</h5>
-          <div className="att-totals" role="group" aria-label={t('attendanceLabel')}>{([['attended', counts.attended], ['absent', counts.absent], ['not_marked', counts.unmarked]] as const).map(([k, n]) => { const Icon = markIcon[k]; return <p key={k} className="att-total"><b className="tnum">{n}</b><span><Icon className="inline" aria-hidden /> {t(k)}</span></p>; })}</div>
-          <p className="text-xs text-muted-foreground">{t('atNote')}</p>
-          {!session.cancelled_at && active.map(a => { const cur = (marks.find(x => x.athlete_id === a.id)?.state ?? 'not_marked') as Mark; const row = rows[`${session.id}:${a.id}`]; const saving = row?.status === 'saving';
+        {staff && <div className="att">
+          <div className="att-sticky"><h5>{t('attendanceLabel')}</h5>
+            <div className="att-totals" role="group" aria-label={t('attendanceLabel')}>{([['attended', counts.attended], ['absent', counts.absent], ['not_marked', counts.unmarked]] as const).map(([k, n]) => { const Icon = markIcon[k]; return <p key={k} className="att-total" data-mark={k}><b className="tnum">{n}</b><span><Icon aria-hidden /> {t(k)}</span></p>; })}</div>
+            <div className="att-bar" aria-hidden>{([['attended', counts.attended], ['absent', counts.absent], ['not_marked', counts.unmarked]] as const).map(([k, n]) => n > 0 && <i key={k} data-mark={k} style={{ flexGrow: n / total }} />)}</div>
+          </div>
+          <p className="cal-note">{t('atNote')}</p>
+          {!session.cancelled_at && <div className="att-list">{active.map(a => { const cur = (marks.find(x => x.athlete_id === a.id)?.state ?? 'not_marked') as Mark; const row = rows[`${session.id}:${a.id}`]; const saving = row?.status === 'saving';
             return <div key={a.id} className="att-row" role="group" aria-label={a.name}>
-              <div className="att-row-head"><span className="att-name">{a.name}</span>
-                {row?.status === 'saving' && <span className="att-status" role="status"><Loader2 className="size-3.5 animate-spin" aria-hidden />{t('atSaving')}</span>}
-                {row?.status === 'saved' && <span className="att-status" role="status"><Check className="size-3.5" aria-hidden />{t('atSaved')}</span>}</div>
-              {row?.status === 'failed' && <div role="alert" className="auth-error grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2"><span><AlertTriangle className="inline size-4" aria-hidden /> {t('atFailed')} · {t(row.why)}</span><Button size="sm" variant="outline" className="min-h-11" onClick={() => void send(session, a.id, row.want.state, row.want.reason)}>{t('wfRetry')}</Button></div>}
-              <div className="att-buttons">{(['attended', 'absent', 'not_marked'] as const).map(state => { const Icon = markIcon[state]; return <Button key={state} variant={cur === state ? 'default' : 'outline'} aria-pressed={cur === state} disabled={saving} onClick={() => { if (cur === state) return; let reason = ''; if (cur !== 'not_marked') { const r = window.prompt(t('correctionReasonPrompt'))?.trim(); if (!r) return; reason = r; } void send(session, a.id, state, reason); }}><Icon aria-hidden />{t(state)}</Button>; })}</div>
-            </div>; })}
+              <div className="att-who"><span className="att-name">{a.name}</span>
+                {/* The status line always keeps its height, so saving and saved never move a row under the coach's finger. */}
+                <span className="att-status">{row?.status === 'saving' && <span role="status"><Loader2 className="size-3.5 animate-spin" aria-hidden />{t('atSaving')}</span>}{row?.status === 'saved' && <span role="status"><Check className="size-3.5" aria-hidden />{t('atSaved')}</span>}</span></div>
+              <div className="att-buttons">{(['attended', 'absent', 'not_marked'] as const).map(state => { const Icon = markIcon[state]; return <button key={state} type="button" className="att-btn" data-mark={state} aria-pressed={cur === state} disabled={saving} onClick={() => { if (cur === state) return; let reason = ''; if (cur !== 'not_marked') { const r = window.prompt(t('correctionReasonPrompt'))?.trim(); if (!r) return; reason = r; } void send(session, a.id, state, reason); }}><Icon aria-hidden /><span>{t(state)}</span></button>; })}</div>
+              {row?.status === 'failed' && <div role="alert" className="att-failed"><span><AlertTriangle className="inline size-4" aria-hidden /> {t('atFailed')} · {t(row.why)}</span><button type="button" className="cal-today" onClick={() => void send(session, a.id, row.want.state, row.want.reason)}>{t('wfRetry')}</button></div>}
+            </div>; })}</div>}
         </div>}
-        {staff && !session.cancelled_at && <div className="grid gap-2"><h5 className="font-semibold">{t('grTitle')}</h5><p className="text-xs text-muted-foreground">{t('grNote')}</p>
-          <div className="flex flex-wrap gap-2">{(['pairs', 'sides'] as const).map(m => <Button key={m} variant={grouping === m ? 'default' : 'outline'} className="min-h-11" aria-pressed={grouping === m} onClick={() => setGrouping(grouping === m ? null : m)}>{t(m === 'pairs' ? 'grPairs' : 'grSides')}</Button>)}</div>
+        {staff && !session.cancelled_at && <div className="cal-block"><h5>{t('grTitle')}</h5><p className="cal-note">{t('grNote')}</p>
+          <div className="seg seg-2">{(['pairs', 'sides'] as const).map(m => <button key={m} type="button" aria-pressed={grouping === m} onClick={() => setGrouping(grouping === m ? null : m)}>{t(m === 'pairs' ? 'grPairs' : 'grSides')}</button>)}</div>
           {grouping && (groups.length ? <ol className="group-preview" aria-label={t('grTitle')}>{groups.map((g, i) => <li key={i}><b>{t('grGroup')} <bdi dir="ltr">{i + 1}</bdi> · <bdi dir="ltr">{g.length}</bdi></b>{g.map(a => a.name).join(' · ')}</li>)}</ol> : <p className="text-sm text-muted-foreground">{t('grNeed')}</p>)}</div>}
-        {staff && <div className="grid gap-2"><h5 className="font-semibold">{t('wfPlan')}</h5><p className="text-sm">{t('plNoLink')}</p>
+        {staff && <div className="cal-block"><h5>{t('wfPlan')}</h5><p className="text-sm">{t('plNoLink')}</p>
           {session.cancelled_at ? <p className="text-xs text-muted-foreground">{t('plCancelledUi')}</p> : <><Button asChild variant="outline" className="min-h-11 justify-self-start"><Link to="/training" search={{ mode: 'court' }}>{t('plChoose')}</Link></Button><p className="text-xs text-muted-foreground">{t('plChooseNote')}</p></>}</div>}
       </section>; })()}
   </section>;

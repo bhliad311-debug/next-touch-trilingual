@@ -1,10 +1,10 @@
 import { Link, useRouterState } from '@tanstack/react-router';
-import { BookOpen, CalendarDays, Dumbbell, TrendingUp, Users, Grid2X2, UserRound, Zap } from 'lucide-react';
-import { type ReactNode } from 'react';
-import { Button } from '@/components/ui/button';
+import { BookOpen, CalendarDays, Dumbbell, TrendingUp, Users, Grid2X2, UserRound } from 'lucide-react';
+import { useEffect, type ReactNode } from 'react';
 import { useAuth } from './auth-provider';
 import { useLocale } from './locale-provider';
 import { isLocale, localeNames, type TranslationKey } from '@/lib/next-touch/locales';
+import { themeColor } from '@/lib/next-touch/appearance';
 
 const destinations = [
   { path: '/', key: 'today', icon: CalendarDays },
@@ -18,17 +18,20 @@ export function LanguageSelector() {
   return <select className="locale-select" aria-label={t('language')} value={locale} onChange={event => { if (isLocale(event.target.value)) setLocale(event.target.value); }}>{Object.entries(localeNames).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select>;
 }
 export function AppShell({ children }: { children: ReactNode }) {
-  const { t } = useLocale();
+  const { t, palette, dark } = useLocale();
   const path = useRouterState({ select: state => state.location.pathname });
   const { user } = useAuth();
   // The guide keeps the context chosen on Today, so its links open the same team or child.
   const ctx = useRouterState({ select: state => { const v = (state.location.search as Record<string, unknown>)['ctx']; return typeof v === 'string' ? v : undefined; } });
+  // Today opens with the court-coloured top area, so the bar above it and the browser chrome take the same colour.
+  const stage = path === '/';
+  useEffect(() => { document.querySelector('meta[name="theme-color"]')?.setAttribute('content', themeColor(palette, dark, stage)); }, [palette, dark, stage]);
   const nav = () => destinations.map(item => <Link key={item.path} to={item.path} className="nav-item" data-active={path === item.path} aria-current={path === item.path ? 'page' : undefined}><item.icon /><span>{t(item.key)}</span></Link>);
-  return <div className="app-shell">
+  return <div className="app-shell" data-stage={stage}>
     <header className="topbar">
-      <Link to="/" className="wordmark" dir="ltr" aria-label="NEXT TOUCH"><span className="brand-symbol"><Zap size={21} fill="currentColor" /></span><span>NEXT TOUCH<span className="text-primary">.</span></span></Link>
+      <Link to="/" className="wordmark" dir="ltr" aria-label="NEXT TOUCH"><span>NEXT TOUCH<i className="wordmark-dot">.</i></span></Link>
       <nav className="desktop-nav" aria-label={t('training')}>{nav()}</nav>
-      <div className="top-controls"><Link to="/guide" search={ctx ? { ctx } : {}} className="guide-button" title={t('guideOpen')} aria-current={path === '/guide' ? 'page' : undefined}><BookOpen aria-hidden /><span>{t('guide')}</span></Link><LanguageSelector /><Button variant={user ? 'secondary' : 'ghost'} size="icon" asChild><Link to="/auth" aria-label={t('account')} title={t('account')}><UserRound /></Link></Button></div>
+      <div className="top-controls"><Link to="/guide" search={ctx ? { ctx } : {}} className="guide-button" title={t('guideOpen')} aria-current={path === '/guide' ? 'page' : undefined}><BookOpen aria-hidden /><span>{t('guide')}</span></Link><LanguageSelector /><Link to="/auth" className="guide-button" data-signed={!!user} aria-label={t('account')} title={t('account')}><UserRound aria-hidden /></Link></div>
     </header>
     <main className="main-content">{children}<footer className="shell-footer"><span>{t('footer')}</span><span>{t('privacy')}</span></footer></main>
     <nav className="mobile-nav" aria-label={t('training')}>{nav()}</nav>

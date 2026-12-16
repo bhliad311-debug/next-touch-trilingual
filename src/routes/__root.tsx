@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { DEFAULT_PALETTE, themeColor } from '@/lib/next-touch/appearance';
 import {
   Outlet,
   Link,
@@ -71,7 +72,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     // twitter:image here: every page without its own would inherit the root's preview image.
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
       { title: "NEXT TOUCH" },
       { name: "description", content: "כדורעף, כוח והתפתחות אישית — NEXT TOUCH" },
       { property: "og:title", content: "NEXT TOUCH" },
@@ -79,7 +80,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       // Home-screen metadata only: no service worker, no offline cache. The start URL carries no personal identifier.
-      { name: "theme-color", content: "#003578" },
+      { name: "theme-color", content: themeColor(DEFAULT_PALETTE, true, true) },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-title", content: "NEXT TOUCH" },
       { name: "apple-mobile-web-app-status-bar-style", content: "default" },
@@ -122,7 +123,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <ClientOnly fallback={<div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background text-foreground"><span className="wordmark" dir="ltr">NEXT TOUCH<span className="text-primary">.</span></span><p role="status" className="text-sm text-muted-foreground">טוען…</p></div>}>
+      <ClientOnly fallback={<div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background text-foreground"><span className="wordmark" dir="ltr">NEXT TOUCH<i className="wordmark-dot">.</i></span><p role="status" className="text-sm text-muted-foreground">טוען…</p></div>}>
         <AuthProvider><LocaleProvider><AppShell><Outlet /></AppShell></LocaleProvider></AuthProvider>
       </ClientOnly>
     </QueryClientProvider>

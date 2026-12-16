@@ -9,10 +9,16 @@ const journalText = readFileSync('drizzle/migrations/meta/_journal.json', 'utf8'
 const suites = Object.entries(DB_BASELINE);
 const results = (mode: 'offline' | 'db', tweak: (suite: string, name: string, status: string) => string | null = (_s, _n, st) => st): VitestJson => ({ success: true, numFailedTestSuites: 0, testResults: suites.map(([suite, n]) => ({ name: `/somewhere/src/test/${suite}`, status: 'passed', assertionResults: [...Array.from({ length: n }, (_, i) => ({ fullName: `${suite} database case ${i + 1}`, status: mode === 'offline' ? 'skipped' : 'passed' })), { fullName: `${suite} pure rule`, status: 'passed' }].flatMap(a => { const st = mode === 'db' ? tweak(suite, a.fullName, a.status) : a.status; return st === null ? [] : [{ ...a, status: st }]; }) })) });
 const RAN = { offline: 0, db: 0 }; const ev = (o: unknown, d: unknown, exits: { offline: number | null; db: number | null } = RAN) => evaluateBaseline(o, d, exits);
+type Box = { name: string; project?: string; workdir?: string; running?: boolean; ports?: Record<string, { HostIp: string; HostPort: string }[] | null> | null };
+const lo = (port: number) => [{ HostIp: '127.0.0.1', HostPort: String(port) }];
+/** What the pinned CLI is expected to leave on the daemon for a run: five services, the gateway and database published on loopback. */
+const stackOf = (id: string, workdir: string, patch: (svc: string, b: Box) => Box | null = (_s, b) => b): Box[] => ['db', 'kong', 'auth', 'rest', 'storage', 'pg_meta'].flatMap(svc => { const b = patch(svc, { name: `/supabase_${svc}_${id}`, project: id, workdir, running: true, ports: svc === 'db' ? { '5432/tcp': lo(54422) } : svc === 'kong' ? { '8000/tcp': lo(54421), '8443/tcp': null } : { '3000/tcp': null } }); return b ? [b] : []; });
+const line = (b: Box) => JSON.stringify({ name: b.name, project: b.project ?? '', workdir: b.workdir ?? '', running: b.running ?? true, ports: b.ports ?? {} });
 type Step = (cmd: string, args: string[], input?: string) => ExecResult | undefined;
-function world(over: { step?: Step; dockerHost?: string; cli?: string | null; markerFromDb?: (written: string) => string; dbJson?: unknown; offlineJson?: unknown; dbExit?: number | null; offlineExit?: number | null; files?: Record<string, string>; listed?: string[] } = {}) {
+function world(over: { step?: Step; dockerHost?: string; cli?: string | null; markerFromDb?: (written: string) => string; dbJson?: unknown; offlineJson?: unknown; dbExit?: number | null; offlineExit?: number | null; containers?: (id: string, workdir: string) => Box[]; stopLeaves?: () => boolean; extra?: Box[]; files?: Record<string, string>; listed?: string[] } = {}) {
   const files = new Map<string, string>([[`${REPO}/drizzle/migrations/meta/_journal.json`, journalText], [`${REPO}/supabase/config.toml`, 'project_id = "appprojectref"'], ...sqlFiles.map(f => [`${REPO}/drizzle/migrations/${f}`, 'SELECT 1;'] as [string, string]), ...Object.entries(over.files ?? {})]);
-  const calls: { cmd: string; args: string[]; env?: Record<string, string> }[] = []; const logs: string[] = []; const modes = new Map<string, number>(); let written = ''; let port = 54420; let seed = 7;
+  const calls: { cmd: string; args: string[]; env?: Record<string, string> }[] = []; const logs: string[] = []; const modes = new Map<string, number>(); let written = ''; let port = 54420; let seed = 7; let up: { id: string; workdir: string } | null = null;
+  const boxes = (): Box[] => [...(over.extra ?? []), ...(up ? (over.containers ?? stackOf)(up.id, up.workdir) : [])];
   const d: RunnerDeps = {
     repo: REPO, tmpRoot: TMP, cli: over.cli === undefined ? 'supabase' : over.cli, dockerHostEnv: over.dockerHost, summaryPath: '/gh/summary.md', log: l => logs.push(l), freePort: () => ++port,
     random: n => Uint8Array.from({ length: n }, () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) & 0xff),
@@ -23,8 +29,11 @@ function world(over: { step?: Step; dockerHost?: string; cli?: string | null; ma
       const custom = over.step?.(cmd, args, opts?.input); if (custom) return custom;
       const ok = (stdout = ''): ExecResult => ({ status: 0, stdout });
       if (cmd === 'docker' && args[0] === 'context') return ok('unix:///var/run/docker.sock\n');
-      if (cmd === 'docker' && args[0] === 'ps' && args.includes('-a')) return ok('');
-      if (cmd === 'docker' && args[0] === 'ps') return ok('127.0.0.1:54421->8000/tcp\n127.0.0.1:54422->5432/tcp');
+      if (cmd === 'supabase' && args[0] === 'start') { const workdir = args[2] as string; up = { id: workdir.split('/').pop() as string, workdir }; return ok(); }
+      if (cmd === 'supabase' && args[0] === 'stop') { if (!over.stopLeaves?.()) up = null; return ok(); }
+      if (cmd === 'docker' && args[0] === 'ps') return ok(boxes().map((_b, i) => `${String(i).padStart(2, '0')}${'ab'.repeat(31)}`).join('\n'));
+      if (cmd === 'docker' && args[0] === 'inspect') return ok(boxes().map(line).join('\n'));
+      if (cmd === 'docker' && (args[0] === 'network' || args[0] === 'volume')) return ok(up && over.stopLeaves?.() === undefined ? '' : up ? `supabase_network_${up.id}` : 'bridge\nhost');
       if (cmd === 'git' && args.includes('ls-files')) return ok(sqlFiles.map(f => `drizzle/migrations/${f}`).join('\n'));
       if (cmd === 'git') return ok('abc1234\n');
       if (cmd === 'supabase' && args[0] === 'status') return ok(JSON.stringify({ API_URL: 'http://127.0.0.1:54421', DB_URL: 'postgresql://postgres:localpw@127.0.0.1:54422/postgres', ANON_KEY: ANON, SERVICE_ROLE_KEY: SERVICE }));
@@ -35,7 +44,7 @@ function world(over: { step?: Step; dockerHost?: string; cli?: string | null; ma
     },
   };
   const ran = (cmd: string, first?: string) => calls.filter(c => c.cmd === cmd && (first === undefined || c.args[0] === first || c.args.includes(first)));
-  const stackFiles = () => [...files.keys()].filter(k => k.startsWith(TMP) || k.endsWith('.local')).sort();
+  const stackFiles = () => [...files.keys()].filter(k => (k.startsWith(TMP) || k.endsWith('.local')) && !k.endsWith('next-touch-last-cleanup.json')).sort();
   return { d, files, calls, logs, modes, ran, stackFiles, said: (o: { note: string }) => [o.note, ...logs].join('\n') };
 }
 const marker = `${REPO}/.next-touch-test-db.local`; const envFile = `${REPO}/.next-touch-test-db.env.local`;
@@ -51,12 +60,12 @@ describe('disposable stack orchestration (offline, fake processes)', () => {
   });
   it('setup creates one stack, checks the reported database and bindings before any SQL, writes the sentinel, and verifies; nothing secret is printed', async () => {
     const w = world(); const o = await setup(w.d);
-    expect(o).toMatchObject({ ok: true }); expect(o.note).toContain(`${sqlFiles.length} repository migrations applied, test sentinel written (not a migration), 2 service ports bound to loopback only`);
+    expect(o).toMatchObject({ ok: true }); expect(o.note).toContain(`${sqlFiles.length} repository migrations applied, test sentinel written (not a migration), 6 services identified, 2 published ports all bound to loopback, planned API and database ports confirmed`);
     expect(w.files.has(marker) && w.files.has(envFile)).toBe(true); expect(w.modes.get(envFile)).toBe(0o600);
     const order = w.calls.map(c => `${c.cmd} ${c.args[0]}`); const sql = w.calls.findIndex(c => c.cmd === 'psql' && c.args[0] !== '--version');
     expect(order.indexOf('supabase start')).toBeLessThan(order.indexOf('supabase status')); expect(order.indexOf('supabase status')).toBeLessThan(sql); expect(w.calls.findIndex(c => c.cmd === 'docker' && c.args[0] === 'ps')).toBeLessThan(sql);
     expect(w.calls[sql]?.args[0]).toBe('postgresql://postgres:localpw@127.0.0.1:54422/postgres');
-    expect(w.ran('supabase', 'start')[0]?.args).toEqual(['start', '--workdir', expect.stringMatching(/^\/tmp\/next-touch-test-stacks\/nt-disposable-[0-9a-f]{32}$/)]);
+    expect(w.ran('supabase', 'start')[0]?.args).toEqual(['start', '--workdir', expect.stringMatching(/^\/tmp\/next-touch-test-stacks\/ntd-[0-9a-f]{32}$/)]);
     const text = w.said(o); const run = JSON.parse(w.files.get(marker) as string) as { runMarker: string; runId: string };
     for (const secret of [ANON, SERVICE, 'localpw', run.runMarker, run.runId, '54421', '54422']) expect(text).not.toContain(secret);
     expect(w.calls.every(c => !c.env)).toBe(true); expect((await verify(w.d)).ok).toBe(true);
@@ -70,11 +79,56 @@ describe('disposable stack orchestration (offline, fake processes)', () => {
     expect(o).toMatchObject({ ok: false, code: 1 }); expect(o.note).toMatch(/Setup failed: .*The partial stack was removed\./);
     expect(w.calls.filter(c => c.cmd === 'psql' && c.args[0] !== '--version')).toEqual([]); expect(w.ran('supabase', 'stop')).toHaveLength(1); expect(w.stackFiles()).toEqual([]);
   });
-  it('setup aborts when a service is published beyond loopback or the bindings cannot be confirmed', async () => {
-    for (const ports of ['0.0.0.0:54421->8000/tcp\n127.0.0.1:54422->5432/tcp', '', null]) {
-      const w = world({ step: (c, a) => (c === 'docker' && a[0] === 'ps' && !a.includes('-a') ? (ports === null ? { status: 1, stdout: '' } : { status: 0, stdout: ports }) : undefined) }); const o = await setup(w.d);
-      expect(o.ok).toBe(false); expect(o.note).toMatch(/beyond loopback|could not confirm|could not be read/); expect(w.calls.filter(c => c.cmd === 'psql' && c.args[0] !== '--version')).toEqual([]); expect(w.stackFiles()).toEqual([]);
-    }
+  it('the observed failure: an identity the CLI would cut to 40 characters is refused by the plan, and containers under any other identity are never taken as this run', async () => {
+    // Run 49900876989: the label filter returned nothing because the daemon held the services under a shortened identity.
+    const w = world({ containers: (id, workdir) => stackOf(id.slice(0, 30), workdir) }); const o = await setup(w.d);
+    expect(o).toMatchObject({ ok: false }); expect(o.note).toMatch(/services of this run were not confirmed \(a container claims this run without its exact identity\)/);
+    expect(w.calls.filter(c => c.cmd === 'psql' && c.args[0] !== '--version')).toEqual([]);
+    expect(w.logs.join('\n')).toMatch(/Stack check \(before SQL\): matched services 6, published bindings 0, planned API port confirmed no, planned database port confirmed no/);
+    expect(w.ran('docker', 'ps').every(c => !c.args.includes('--filter'))).toBe(true);
+    const id = (w.ran('supabase', 'start')[0]?.args[2] as string).split('/').pop() as string; expect(id.length).toBeLessThanOrEqual(40);
+  });
+  it.each<[string, Parameters<typeof world>[0], RegExp]>([
+    ['no container at all', { containers: () => [] }, /no container of this run was found/],
+    ['only foreign containers', { containers: () => [{ name: '/supabase_db_someone-else', project: 'someone-else', ports: { '5432/tcp': lo(54422) } }] }, /no container of this run was found/],
+    ['a wildcard binding', { containers: (id, wd) => stackOf(id, wd, (s, b) => (s === 'kong' ? { ...b, ports: { '8000/tcp': [{ HostIp: '0.0.0.0', HostPort: '54421' }] } } : b)) }, /published on every interface/],
+    ['an empty host address', { containers: (id, wd) => stackOf(id, wd, (s, b) => (s === 'auth' ? { ...b, ports: { '9999/tcp': [{ HostIp: '', HostPort: '9999' }] } } : b)) }, /published on every interface/],
+    ['a LAN binding', { containers: (id, wd) => stackOf(id, wd, (s, b) => (s === 'db' ? { ...b, ports: { '5432/tcp': [{ HostIp: '192.168.1.5', HostPort: '54422' }] } } : b)) }, /beyond loopback/],
+    ['the database on another host port', { containers: (id, wd) => stackOf(id, wd, (s, b) => (s === 'db' ? { ...b, ports: { '5432/tcp': lo(54322) } } : b)) }, /planned database port is not published/],
+    ['the API port published by another service', { containers: (id, wd) => stackOf(id, wd, (s, b) => (s === 'kong' ? { ...b, ports: {} } : s === 'rest' ? { ...b, ports: { '3000/tcp': lo(54421) } } : b)) }, /planned API port is not published by the gateway/],
+    ['no published binding', { containers: (id, wd) => stackOf(id, wd, (_s, b) => ({ ...b, ports: null })) }, /no published port binding/],
+    ['a missing required service', { containers: (id, wd) => stackOf(id, wd, (s, b) => (s === 'storage' ? null : b)) }, /1 required service\(s\) are missing/],
+    ['a stopped service', { containers: (id, wd) => stackOf(id, wd, (s, b) => (s === 'auth' ? { ...b, running: false } : b)) }, /not running/],
+    ['two containers for one service', { containers: (id, wd) => [...stackOf(id, wd), ...stackOf(id, wd).slice(0, 1)] }, /same service/],
+    ['a container recording another folder', { containers: (id, wd) => stackOf(id, wd, (s, b) => (s === 'rest' ? { ...b, workdir: '/home/someone/project' } : b)) }, /another work folder/],
+    ['a foreign container wearing this identity in its name', { containers: (id, wd) => [...stackOf(id, wd), { name: `/other_${id}`, project: 'x' }] }, /without its exact identity/],
+    ['an unreadable report', { step: (c, a) => (c === 'docker' && a[0] === 'inspect' ? { status: 0, stdout: 'not json' } : undefined) }, /report was unreadable/],
+    ['a failed inspection', { step: (c, a) => (c === 'docker' && a[0] === 'inspect' ? { status: 1, stdout: '' } : undefined) }, /could not be inspected/],
+  ])('setup aborts before any SQL on %s', async (_name, over, why) => {
+    const w = world(over); const o = await setup(w.d);
+    expect(o.ok).toBe(false); expect(o.note).toMatch(why); expect(w.calls.filter(c => c.cmd === 'psql' && c.args[0] !== '--version')).toEqual([]);
+    const text = w.said(o); for (const secret of [ANON, SERVICE, 'localpw', '54421', '54422', '/tmp/next-touch-test-stacks/ntd-']) expect(text).not.toContain(secret);
+  });
+  it('foreign containers on the same daemon are ignored for a valid run and never removed', async () => {
+    const w = world({ extra: [{ name: '/someone_else_db', project: 'other', ports: { '5432/tcp': [{ HostIp: '0.0.0.0', HostPort: '5432' }] } }] }); expect(await setup(w.d)).toMatchObject({ ok: true });
+    expect(teardown(w.d)).toMatchObject({ ok: true }); expect(w.calls.some(c => c.cmd === 'docker' && ['rm', 'stop', 'kill', 'prune', 'system'].includes(c.args[0] as string))).toBe(false);
+  });
+  it('started but never identified: an empty match is not proof of removal, so recovery files are kept', async () => {
+    const w = world({ containers: () => [{ name: '/unrelated', project: 'x' }], stopLeaves: () => true }); const o = await setup(w.d);
+    expect(o).toMatchObject({ ok: false, code: 3 }); expect(o.note).toMatch(/Recovery files were kept/); expect(w.files.has(marker)).toBe(true); expect(w.logs.join('\n')).toMatch(/never identified after start/);
+  });
+  it('a second cleanup succeeds only on this run\'s own receipt and a daemon that holds nothing of it', async () => {
+    const w = world(); await setup(w.d); expect(teardown(w.d)).toMatchObject({ ok: true }); const stops = w.ran('supabase', 'stop').length;
+    const again = teardown(w.d); expect(again).toMatchObject({ ok: true }); expect(again.note).toMatch(/Already cleaned up/); expect(w.ran('supabase', 'stop')).toHaveLength(stops); expect(w.stackFiles().filter(f => !f.endsWith('next-touch-last-cleanup.json'))).toEqual([]);
+    // After a setup that failed and removed its partial stack (the observed step 8 then step 11).
+    const f = world({ containers: () => [] }); expect((await setup(f.d)).ok).toBe(false); expect(teardown(f.d)).toMatchObject({ ok: true });
+    // A receipt is not enough when the daemon cannot be read, or when it was not written by this tooling.
+    const blind = world({ step: (c, a) => (c === 'docker' && a[0] === 'ps' ? { status: 1, stdout: '' } : undefined), files: { [`${TMP}/next-touch-last-cleanup.json`]: JSON.stringify({ createdBy: 'next-touch-disposable-test-db', runId: 'a'.repeat(32), projectId: `ntd-${'a'.repeat(32)}`, cleaned: true }) } });
+    expect(teardown(blind.d).ok).toBe(false);
+    const forged = world({ files: { [`${TMP}/next-touch-last-cleanup.json`]: JSON.stringify({ createdBy: 'someone-else', runId: 'a'.repeat(32), projectId: `ntd-${'a'.repeat(32)}`, cleaned: true }) } }); const o = teardown(forged.d);
+    expect(o.ok).toBe(false); expect(o.note).toMatch(/Teardown refused/); expect(forged.calls).toEqual([]);
+    // A new setup discards the old receipt.
+    const next = world({ stopLeaves: () => false }); await setup(next.d); teardown(next.d); const old = next.files.get(`${TMP}/next-touch-last-cleanup.json`); expect(old).toBeTruthy(); await setup(next.d); expect(next.files.get(`${TMP}/next-touch-last-cleanup.json`)).not.toBe(old);
   });
   it('setup aborts and cleans up when start, the status report, the sentinel write or the final verification fails', async () => {
     const steps: Step[] = [(c, a) => (c === 'supabase' && a[0] === 'start' ? { status: 1, stdout: '' } : undefined), (c, a) => (c === 'supabase' && a[0] === 'status' ? { status: 0, stdout: 'not json' } : undefined), (c, a) => (c === 'psql' && a[0] !== '--version' ? { status: 3, stdout: '' } : undefined)];
@@ -93,11 +147,11 @@ describe('disposable stack orchestration (offline, fake processes)', () => {
     }
   });
   it('teardown removes files only after the stop is confirmed, keeps them otherwise, and never touches a stack it cannot prove is its own', async () => {
-    let leftovers = 'c0ffee\n'; const w = world({ step: (c, a) => (c === 'docker' && a[0] === 'ps' && a.includes('-a') ? { status: 0, stdout: leftovers } : undefined) }); await setup(w.d); const before = w.stackFiles();
+    let stuck = true; const w = world({ stopLeaves: () => stuck }); await setup(w.d); const before = w.stackFiles();
     const first = teardown(w.d); expect(first).toMatchObject({ ok: false, code: 1 }); expect(first.note).toMatch(/could not be confirmed/); expect(w.stackFiles()).toEqual(before);
-    leftovers = ''; expect(teardown(w.d)).toMatchObject({ ok: true }); expect(w.stackFiles()).toEqual([]);
-    const stop = w.ran('supabase', 'stop').at(-1)?.args; expect(stop?.slice(0, 3)).toEqual(['stop', '--no-backup', '--workdir']); expect(w.ran('docker', 'ps').at(-1)?.args.join(' ')).toMatch(/label=com\.supabase\.cli\.project=nt-disposable-[0-9a-f]{32}$/);
-    const foreign = world({ files: { [marker]: JSON.stringify({ createdBy: 'someone-else', runId: 'a'.repeat(32) }), [`${TMP}/nt-disposable-${'a'.repeat(32)}/next-touch-stack.json`]: '{}' } }); const o = teardown(foreign.d);
+    stuck = false; expect(teardown(w.d)).toMatchObject({ ok: true }); expect(w.stackFiles().filter(f => !f.endsWith('next-touch-last-cleanup.json'))).toEqual([]);
+    const stop = w.ran('supabase', 'stop').at(-1)?.args; expect(stop?.slice(0, 3)).toEqual(['stop', '--no-backup', '--workdir']);
+    const foreign = world({ files: { [marker]: JSON.stringify({ createdBy: 'someone-else', runId: 'a'.repeat(32) }), [`${TMP}/ntd-${'a'.repeat(32)}/next-touch-stack.json`]: '{}' } }); const o = teardown(foreign.d);
     expect(o.note).toMatch(/Teardown refused.*Nothing was stopped or removed/); expect(foreign.calls).toEqual([]); expect(foreign.files.has(marker)).toBe(true);
     const none = world(); expect(teardown(none.d).ok).toBe(false); expect(none.calls).toEqual([]);
   });
@@ -134,7 +188,7 @@ describe('database baseline judgement (offline, fake results)', () => {
     expect(o).toMatchObject({ ok: true, note: 'Baseline PASS: all 87 expected database cases passed.' });
     const [classify, db] = w.calls.filter(c => c.cmd === 'bun'); expect(classify?.args.slice(0, 2)).toEqual(['run', 'test']); expect(classify?.env).toBeUndefined(); expect(classify?.args.filter(a => a.startsWith('src/test/'))).toHaveLength(13);
     expect(db?.args.slice(0, 2)).toEqual(['run', 'test:db']); expect(Object.keys(db?.env ?? {}).sort()).toEqual(['NEXT_TOUCH_DB_TESTS', 'NEXT_TOUCH_TEST_DB_PUBLISHABLE_KEY', 'NEXT_TOUCH_TEST_DB_SECRET_KEY', 'NEXT_TOUCH_TEST_DB_URL']);
-    for (const c of [classify, db]) expect(c?.args.find(a => a.startsWith('--outputFile='))).toMatch(/^--outputFile=\/tmp\/next-touch-test-stacks\/nt-disposable-/);
+    for (const c of [classify, db]) expect(c?.args.find(a => a.startsWith('--outputFile='))).toMatch(/^--outputFile=\/tmp\/next-touch-test-stacks\/ntd-/);
     const summary = w.files.get('/gh/summary.md') ?? ''; expect(summary).toContain('database baseline — PASS'); expect(summary).toContain(`${sqlFiles.length} repository migrations`); for (const secret of [ANON, SERVICE, 'localpw', '127.0.0.1']) expect(summary + w.said(o)).not.toContain(secret);
     const gap = world({ dbJson: results('db', (s, n, st) => (s.includes('habits') && n.endsWith('case 1') ? 'skipped' : st)) }); await setup(gap.d); expect(await baseline(gap.d)).toMatchObject({ ok: false, code: 1 });
     const crashed = world({ dbJson: null }); await setup(crashed.d); expect(await baseline(crashed.d)).toMatchObject({ ok: false }); expect(crashed.files.get('/gh/summary.md')).toContain('FAIL');

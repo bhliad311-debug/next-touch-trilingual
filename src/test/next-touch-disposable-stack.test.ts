@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { checkDbTargetOffline, resolveDbTarget, DB_TEST_ENV, DB_TEST_OPT_IN_VALUE } from './support/db-target';
-import { STACK_PREFIX, acceptReportedApi, acceptReportedDb, bindingsAreLoopback, migrationInventory, manifestFile, markerFile, newRunId, newRunMarker, planStack, runtimeDecision, scanMigration, sentinelSql, teardownDecision, type StackPlan } from './support/disposable-stack';
+import { STACK_PREFIX, acceptReportedApi, acceptReportedDb, migrationInventory, manifestFile, markerFile, newRunId, newRunMarker, planStack, runtimeDecision, scanMigration, sentinelSql, teardownDecision, type StackPlan } from './support/disposable-stack';
 
 const APP = ['SUPA', 'BASE_'].join(''); // app variable prefix, spelled indirectly so the isolation scan stays strict
 let seed = 1; const random = (n: number) => Uint8Array.from({ length: n }, () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) & 0xff);
@@ -28,18 +28,14 @@ describe('disposable local stack planning', () => {
     expect(reason({ files: files.slice(1) })).toMatch(/have no SQL file/); expect(reason({ files: [...files, '9999_extra.sql'] })).toMatch(/not in the migration journal/);
     expect(reason({ tracked: tracked.slice(1) })).toMatch(/not tracked by git/); expect(reason({ journal: { entries: [...journal.entries, journal.entries[0]!] } })).toMatch(/twice/);
   });
-  it('the reported database must be the planned loopback one, and every published service port must be bound to loopback', () => {
+  it('the reported database must be the planned loopback one', () => {
     const p = good();
     expect(acceptReportedDb(p, 'postgresql://postgres:local@127.0.0.1:54422/postgres').ok).toBe(true);
     for (const bad of ['postgresql://postgres:local@127.0.0.1:54322/postgres', 'postgresql://postgres:local@localhost:54422/postgres', 'postgresql://postgres:local@db.example.invalid:54422/postgres', 'postgresql://postgres:local@127.0.0.1:54422/other', 'postgresql://postgres:local@127.0.0.1:54422/postgres?host=db.example.invalid', 'http://127.0.0.1:54422/postgres', undefined, 'x']) expect(acceptReportedDb(p, bad).ok, String(bad)).toBe(false);
-    expect(bindingsAreLoopback('127.0.0.1:54421->8000/tcp\n127.0.0.1:54422->5432/tcp, 5433/tcp\n[::1]:54423->9999/tcp\n\n8443/tcp')).toEqual({ ok: true, value: { published: 3 } });
-    expect(bindingsAreLoopback('0.0.0.0:54421->8000/tcp\n127.0.0.1:54422->5432/tcp')).toEqual({ ok: false, reason: '1 service port(s) are published beyond loopback' });
-    expect(bindingsAreLoopback(':::54421->8000/tcp, 0.0.0.0:54421->8000/tcp').ok).toBe(false); expect(bindingsAreLoopback('192.168.1.5:54421->8000/tcp').ok).toBe(false);
-    expect(bindingsAreLoopback('').ok).toBe(false); expect(bindingsAreLoopback('5432/tcp').ok).toBe(false);
   });
   it('a plan is a fresh identity, a temporary folder outside the repository and loopback-only endpoints with no external delivery', () => {
     const a = good(); const b = good();
-    expect(a.projectId).toMatch(/^nt-disposable-[0-9a-f]{32}$/); expect(a.projectId).not.toBe(b.projectId);
+    expect(a.projectId).toMatch(/^ntd-[0-9a-f]{32}$/); expect(a.projectId).not.toBe(b.projectId);
     expect(a.workdir).toBe(`/tmp/next-touch-test-stacks/${a.projectId}`); expect(a.workdir.startsWith('/repo')).toBe(false);
     expect(a.origin).toBe('http://127.0.0.1:54421');
     expect(a.configToml).toContain(`project_id = "${a.projectId}"`); expect(a.configToml).not.toContain('appprojectref');
@@ -112,7 +108,7 @@ describe('disposable local stack planning', () => {
   it('teardown touches only a stack whose manifest proves this tooling created it', () => {
     const p = good(); const marker = newRunMarker(random); const mk = markerFile(p, marker); const mf = manifestFile(p, marker);
     const t = (m: string | null, manifest: string | null, root = '/tmp/next-touch-test-stacks') => { const d = teardownDecision({ tmpRoot: root, marker: m, readManifest: path => (path === `${p.workdir}/next-touch-stack.json` ? manifest : null) }); return d.ok ? d.value : d.reason; };
-    expect(t(mk, mf)).toEqual({ projectId: p.projectId, workdir: p.workdir });
+    expect(t(mk, mf)).toEqual({ projectId: p.projectId, workdir: p.workdir, runId: p.runId });
     expect(t(null, mf)).toMatch(/no readable/); expect(t('{', mf)).toMatch(/no readable/);
     expect(t(JSON.stringify({ ...JSON.parse(mk), createdBy: 'someone-else' }), mf)).toMatch(/not written by this tooling/);
     expect(t(JSON.stringify({ ...JSON.parse(mk), runId: '../../etc' }), mf)).toMatch(/not written by this tooling/);

@@ -1,11 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Link } from '@tanstack/react-router';
-import { ArrowUpLeft, ArrowUpRight, CalendarDays, Dumbbell, Volleyball, Target } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { PageHeading } from '@/components/next-touch/app-shell';
 import { useLocale } from '@/components/next-touch/locale-provider';
 import { pageHead } from '@/lib/next-touch/metadata';
-import courtImage from '@/assets/volleyball-court.jpg';
 import { TodayCourtSessions } from '@/components/next-touch/court-workspace';
 import { TodayFocus } from '@/components/next-touch/progress-workspace';
 import { TodayStrength } from '@/components/next-touch/strength-workspace';
@@ -23,7 +18,7 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  const { t, locale } = useLocale();
+  const { t } = useLocale();
   const { user } = useAuth();
   const { ctx, tour } = Route.useSearch();
   const navigate = Route.useNavigate();
@@ -32,19 +27,14 @@ function Index() {
   // A selection made by one account never carries over to another.
   const account = useRef(user?.id);
   useEffect(() => { if (account.current !== undefined && account.current !== user?.id && ctx) setContext(undefined); account.current = user?.id; }, [user?.id, ctx, setContext]);
-  const Arrow = locale === 'he' ? ArrowUpLeft : ArrowUpRight;
   const focus = view?.single === true && view.kind !== 'guardian';
   const habits = view?.kind === 'adult' || view?.kind === 'trainee';
+  // One top area, then only what the selected context really has. Court and strength entry points live in Training.
   return <>
-    <div className="today-heading"><PageHeading title="greeting" subtitle="dateLabel" /></div>
+    <h1 className="sr-only">{t('today')}</h1>
     <TodayNext context={ctx} onContext={setContext} onView={setView} tour={tour === true} onTourDone={() => { if (tour) void navigate({ to: '.', search: ctx ? { ctx } : {}, replace: true, resetScroll: false }); }} />
-    {view && (view.kind !== 'guardian') && <><div className="section-heading"><h2>{t('todayWeek')}</h2><CalendarDays size={18} className="text-muted-foreground" /></div>
-      <div className="bottom-grid"><section><div className="grid gap-6">{view.kind === 'staff' && <TodayCourtSessions teamId={view.teamId} />}{view.kind === 'adult' && <TodayStrength />}{habits && <TodayHabits />}</div></section>{focus && <section><div className="section-heading today-focus-heading"><h2>{t('focus')}</h2><Target size={18} className="text-muted-foreground" /></div><TodayFocus /></section>}</div></>}
-    <section className="court-hero"><img src={courtImage} alt="" width={1536} height={1024} loading="lazy" /><div className="hero-copy"><p className="hero-kicker">{t('heroKicker')}</p><h2 dir="ltr">NEXT TOUCH.</h2><p>{t('heroText')}</p><Button asChild><Link to="/training">{t('explore')}<Arrow /></Link></Button></div></section>
-    <div className="section-heading"><h2>{t('yourTraining')}</h2><Button asChild variant="ghost" size="sm"><Link to="/training">{t('allTraining')}<Arrow /></Link></Button></div>
-    <div className="training-grid">
-      <article className="training-tile"><div className="tile-top"><span className="tile-icon"><Volleyball size={24} /></span><span className="tile-tag">{t('volleyball')}</span></div><h3>{t('court')}</h3><p>{t('courtDesc')}</p><Link to="/training" search={{ mode: 'court' }} className="tile-link" aria-label={t('court')} /></article>
-      <article className="training-tile"><div className="tile-top"><span className="tile-icon"><Dumbbell size={24} /></span><span className="tile-tag">{t('gym')}</span></div><h3>{t('strength')}</h3><p>{t('strengthDesc')}</p><Link to="/training" search={{ mode: 'strength' }} className="tile-link" aria-label={t('strength')} /></article>
-    </div>
+    {view && (view.kind !== 'guardian') && <div className="today-more">
+      {view.kind === 'staff' && <TodayCourtSessions teamId={view.teamId} />}{view.kind === 'adult' && <TodayStrength />}{habits && <TodayHabits />}
+      {focus && <section><div className="section-heading today-focus-heading"><h2>{t('focus')}</h2></div><TodayFocus /></section>}</div>}
   </>;
 }
