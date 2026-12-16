@@ -155,7 +155,16 @@ export function inspectStack(output: string, want: { projectId: string; workdir:
   const services = new Map<string, Seen>();
   for (const c of mine) {
     const svc = new RegExp(`^supabase_([a-z][a-z_]*)_${want.projectId}$`).exec(c.name)?.[1];
-    if (c.project !== want.projectId || !svc) return bad('a container claims this run without its exact identity');
+    // Never print names, labels or host paths. These categories distinguish
+    // a CLI naming change from a missing or mismatched project label.
+    if (c.project !== want.projectId || !svc) {
+      const label = c.project === want.projectId ? 'exact' : !c.project ? 'missing'
+        : want.projectId.startsWith(c.project) ? 'shortened' : 'different';
+      const name = svc ? 'exact' : c.name.endsWith('_' + want.projectId) ? 'unexpected service format'
+        : c.name.includes(want.projectId) ? 'unexpected suffix' : 'different project';
+      const service = REQUIRED_SERVICES.find(key => c.name.startsWith('supabase_' + key + '_')) ?? 'other';
+      return bad(`a container claims this run without its exact identity (service ${service}, name ${name}, project label ${label}, ports not evaluated)`);
+    }
     if (c.workdir !== '' && !inFolder(c.workdir, want.workdir)) return bad('a container of this run records another work folder');
     if (services.has(svc)) return bad('two containers claim the same service');
     services.set(svc, c);

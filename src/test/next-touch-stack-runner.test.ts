@@ -82,13 +82,16 @@ describe('disposable stack orchestration (offline, fake processes)', () => {
   it('the observed failure: an identity the CLI would cut to 40 characters is refused by the plan, and containers under any other identity are never taken as this run', async () => {
     // Run 49900876989: the label filter returned nothing because the daemon held the services under a shortened identity.
     const w = world({ containers: (id, workdir) => stackOf(id.slice(0, 30), workdir) }); const o = await setup(w.d);
-    expect(o).toMatchObject({ ok: false }); expect(o.note).toMatch(/services of this run were not confirmed \(a container claims this run without its exact identity\)/);
+    expect(o).toMatchObject({ ok: false }); expect(o.note).toMatch(/services of this run were not confirmed \(a container claims this run without its exact identity .*name different project, project label shortened, ports not evaluated/);
     expect(w.calls.filter(c => c.cmd === 'psql' && c.args[0] !== '--version')).toEqual([]);
     expect(w.logs.join('\n')).toMatch(/Stack check \(before SQL\): matched services 6, published bindings 0, planned API port confirmed no, planned database port confirmed no/);
     expect(w.ran('docker', 'ps').every(c => !c.args.includes('--filter'))).toBe(true);
     const id = (w.ran('supabase', 'start')[0]?.args[2] as string).split('/').pop() as string; expect(id.length).toBeLessThanOrEqual(40);
   });
   it.each<[string, Parameters<typeof world>[0], RegExp]>([
+    ['a missing project label', { containers: (id, wd) => stackOf(id, wd, (s, b) => s === 'db' ? { ...b, project: '' } : b) }, /service db, name exact, project label missing, ports not evaluated/],
+    ['a different label on a valid service name', { containers: (id, wd) => stackOf(id, wd, (s, b) => s === 'kong' ? { ...b, project: 'another-project' } : b) }, /service kong, name exact, project label different/],
+    ['a malformed service name with a valid label', { containers: (id, wd) => stackOf(id, wd, (s, b) => s === 'auth' ? { ...b, name: b.name + '-extra' } : b) }, /service auth, name unexpected suffix, project label exact/],
     ['no container at all', { containers: () => [] }, /no container of this run was found/],
     ['only foreign containers', { containers: () => [{ name: '/supabase_db_someone-else', project: 'someone-else', ports: { '5432/tcp': lo(54422) } }] }, /no container of this run was found/],
     ['a wildcard binding', { containers: (id, wd) => stackOf(id, wd, (s, b) => (s === 'kong' ? { ...b, ports: { '8000/tcp': [{ HostIp: '0.0.0.0', HostPort: '54421' }] } } : b)) }, /published on every interface/],
