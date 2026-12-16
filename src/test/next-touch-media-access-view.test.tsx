@@ -18,10 +18,11 @@ vi.mock('@tanstack/react-query', () => ({
   } }),
 }));
 vi.mock('@/lib/next-touch/media.functions', () => ({
-  getMediaWorkspace: vi.fn(), getClipPlayback: vi.fn(async () => ({ url: '' })),
+  getMediaWorkspace: vi.fn(),
   addClipNote: h.add, cleanupMyStaleUploads: vi.fn(), correctClipNote: vi.fn(), finishClipUpload: vi.fn(),
   grantClipViewer: vi.fn(), removeClip: vi.fn(), revokeClipViewer: vi.fn(), setClipSharing: vi.fn(), startClipUpload: vi.fn(),
 }));
+vi.mock('@/lib/next-touch/media-playback', () => ({ loadClip: vi.fn(async () => '') }));
 afterEach(() => { cleanup(); h.add.mockClear(); });
 describe('private video view-only grants', () => {
   it('viewer sees historical notes but cannot add or correct them', async () => {

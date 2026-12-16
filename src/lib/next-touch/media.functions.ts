@@ -61,16 +61,7 @@ export const finishClipUpload = createServerFn({ method: 'POST' }).middleware([r
   return { status: out.status, reason: v.ok ? null : v.reason, duplicateOf: out.duplicate_of ?? null };
 });
 
-/** Permission is re-checked for every request; the link expires after a short time. */
-export const getClipPlayback = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(z.object({ id: z.string().uuid() })).handler(async ({ data, context }) => {
-  const ok = await context.supabase.rpc('can_play_media_clip', { _clip: data.id });
-  if (ok.error || !ok.data) fail('denied');
-  const row = await context.supabase.from('media_clips').select('object_key').eq('id', data.id).single();
-  if (row.error) fail('denied');
-  const s = await (await admin()).storage.from(BUCKET).createSignedUrl(row.data!.object_key, MEDIA_POLICY.playbackSeconds);
-  if (s.error || !s.data) fail('storage');
-  return { url: s.data!.signedUrl, expiresInSeconds: MEDIA_POLICY.playbackSeconds };
-});
+/* Playback has no server function: clip bytes are served by /api/media/$clipId, which checks permission on every request. */
 
 export const removeClip = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(z.object({ id: z.string().uuid() })).handler(async ({ data, context }) => {
   const r = await context.supabase.rpc('remove_media_clip', { _clip: data.id });

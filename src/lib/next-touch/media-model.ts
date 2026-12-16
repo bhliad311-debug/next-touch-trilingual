@@ -1,5 +1,5 @@
 /** Conservative clip policy, enforced on the server after upload (bucket also caps size). */
-export const MEDIA_POLICY = { maxBytes: 30 * 1024 * 1024, maxDurationMs: 60_000, minDurationMs: 300, playbackSeconds: 120 } as const;
+export const MEDIA_POLICY = { maxBytes: 30 * 1024 * 1024, maxDurationMs: 60_000, minDurationMs: 300 } as const;
 export type Mp4Info = { mime: 'video/mp4' | 'video/quicktime'; durationMs: number };
 const at = (b: Uint8Array, o: number) => b[o] ?? 0;
 const u32 = (b: Uint8Array, o: number) => ((at(b, o) << 24) >>> 0) + (at(b, o + 1) << 16) + (at(b, o + 2) << 8) + at(b, o + 3);

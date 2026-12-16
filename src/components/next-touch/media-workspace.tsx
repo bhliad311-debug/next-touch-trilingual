@@ -9,7 +9,8 @@ import { useAuth } from './auth-provider';
 import { useLocale } from './locale-provider';
 import type { TranslationKey } from '@/lib/next-touch/locales';
 import { formatClipTime } from '@/lib/next-touch/media-model';
-import { addClipNote, cleanupMyStaleUploads, correctClipNote, finishClipUpload, getClipPlayback, getMediaWorkspace, grantClipViewer, removeClip, revokeClipViewer, setClipSharing, startClipUpload } from '@/lib/next-touch/media.functions';
+import { addClipNote, cleanupMyStaleUploads, correctClipNote, finishClipUpload, getMediaWorkspace, grantClipViewer, removeClip, revokeClipViewer, setClipSharing, startClipUpload } from '@/lib/next-touch/media.functions';
+import { loadClip } from '@/lib/next-touch/media-playback';
 
 type Phase = 'idle' | 'uploading' | 'validating' | 'done' | 'duplicate' | 'rejected' | 'failed' | 'cancelled';
 const errKey = (e: unknown): TranslationKey => { const m = e instanceof Error ? e.message : ''; return m === 'permission' ? 'clipPermissionDenied' : m === 'quota' ? 'clipQuota' : m === 'too_large' ? 'clip_reason_too_large' : 'clipDenied'; };
@@ -79,20 +80,22 @@ function Uploader({ data, onDone }: { data: WS; onDone: () => void }) {
 }
 
 function ClipDetail({ data, clipId, onChange }: { data: WS; clipId: string; onChange: () => void }) {
-  const { t, locale } = useLocale(); const play = useServerFn(getClipPlayback); const remove = useServerFn(removeClip); const share = useServerFn(setClipSharing); const grant = useServerFn(grantClipViewer); const revoke = useServerFn(revokeClipViewer); const add = useServerFn(addClipNote); const correct = useServerFn(correctClipNote);
+  const { t, locale } = useLocale(); const remove = useServerFn(removeClip); const share = useServerFn(setClipSharing); const grant = useServerFn(grantClipViewer); const revoke = useServerFn(revokeClipViewer); const add = useServerFn(addClipNote); const correct = useServerFn(correctClipNote);
   const clip = data.clips.find(c => c.id === clipId)!; const manage = clip.context === 'adult_private' ? clip.owner_id === data.userId : data.staffTeams.some(x => x.id === clip.team_id);
   const [url, setUrl] = useState<string | null>(null); const [err, setErr] = useState<TranslationKey | null>(null); const video = useRef<HTMLVideoElement | null>(null);
   const [at, setAt] = useState(0); const [body, setBody] = useState(''); const [vis, setVis] = useState<'staff' | 'learner'>(clip.context === 'team' ? 'staff' : 'learner'); const [lk, setLk] = useState(''); const [lid, setLid] = useState(''); const [grantee, setGrantee] = useState('');
   const [edit, setEdit] = useState<{ id: string; body: string; reason: string } | null>(null);
-  const fetchUrl = async () => { setErr(null); try { setUrl((await play({ data: { id: clipId } })).url); } catch { setUrl(null); setErr('clipDenied'); } };
-  useEffect(() => { void fetchUrl(); }, [clipId]); // eslint-disable-line react-hooks/exhaustive-deps
+  // The clip is fetched with the session and held only in this page; the address is released when the player closes.
+  useEffect(() => { let live = true; let made: string | null = null; setErr(null); setUrl(null);
+    loadClip(clipId).then(u => { made = u; if (live) setUrl(u); else URL.revokeObjectURL(u); }).catch(() => { if (live) setErr('clipDenied'); });
+    return () => { live = false; if (made) URL.revokeObjectURL(made); }; }, [clipId]);
   const act = async (f: () => Promise<unknown>) => { setErr(null); try { await f(); onChange(); } catch { setErr('clipDenied'); } };
   const subjectIds = data.subjects.filter(s => s.clip_id === clipId).map(s => s.athlete_id);
   const options = lk === 'goal' ? data.links.goal.filter(g => subjectIds.includes(g.athleteId)) : lk === 'exercise_version' ? data.links.exercise_version : lk === 'learn_version' ? data.links.learn_version : [];
   const notes = data.notes.filter(n => n.clip_id === clipId); const viewers = data.viewers.filter(v => v.clip_id === clipId && !v.revoked_at);
   const label = (k: string | null, id: string | null) => { if (!k || !id) return null; const all = [...data.links.exercise_version, ...data.links.learn_version, ...data.links.goal]; return `${t(`clipLink_${k}` as TranslationKey)}: ${all.find(x => x.id === id)?.label ?? id.slice(0, 8)}`; };
   return <div className="grid gap-2">
-    {url ? <video ref={video} src={url} controls playsInline preload="metadata" className="w-full max-w-xl rounded-md bg-muted" onError={() => void fetchUrl()} /> : null}
+    {url ? <video ref={video} src={url} controls playsInline preload="metadata" className="w-full max-w-xl rounded-md bg-muted" onError={() => { setUrl(null); setErr('clipDenied'); }} /> : null}
     <p className="text-xs text-muted-foreground">{t('clipLinkExpires')}</p>
     {err && <p role="alert" className="auth-error">{t(err)}</p>}
     {manage && <div className="flex flex-wrap gap-2">{clip.context === 'team' && <Button size="sm" variant="outline" onClick={() => void act(() => share({ data: { id: clipId, shared: !clip.shared_with_subjects } }))}>{clip.shared_with_subjects ? t('clipNotShared') : t('clipShare')}</Button>}<Button size="sm" variant="destructive" onClick={() => { if (window.confirm(t('clipRemoveConfirm'))) void act(() => remove({ data: { id: clipId } })); }}>{t('clipRemove')}</Button></div>}
