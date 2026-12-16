@@ -15,16 +15,37 @@ export const newRunMarker = (random: (n: number) => Uint8Array) => hex(random(32
 
 export type Ports = { api: number; db: number; shadow: number };
 export type Journal = { entries: { idx: number; tag: string }[] };
-export type StackPlan = { runId: string; projectId: string; workdir: string; origin: string; configToml: string; migrations: { from: string; to: string }[]; manifestPath: string; markerPath: string; envPath: string };
+export type StackPlan = { runId: string; projectId: string; workdir: string; origin: string; dbPort: number; configToml: string; migrations: { from: string; to: string }[]; manifestPath: string; markerPath: string; envPath: string };
 export type Decision<T> = { ok: true; value: T } | { ok: false; reason: string };
 const no = (reason: string): Decision<never> => ({ ok: false, reason });
 
-export type Runtime = { cli: boolean; containers: boolean };
-/** The API suites need Auth, PostgREST and Storage, which the CLI runs in containers. Without both there is no stack. */
+export type Runtime = { bun: boolean; psql: boolean; cli: boolean; dockerHostEnv: string | undefined; contextHost: string | null; daemon: boolean };
+const localSocket = (v: string) => /^unix:\/\/\/[^\s]+$/.test(v);
+/**
+ * Everything setup needs, checked before anything is created. The API suites need Auth, the REST layer and
+ * Storage, which the CLI runs in containers on a Docker daemon reached through a local socket only:
+ * a remote context or a network DOCKER_HOST is refused.
+ */
 export function runtimeDecision(r: Runtime): Decision<true> {
+  if (!r.bun) return no('Bun not found');
+  if (!r.psql) return no('psql not found');
   if (!r.cli) return no('local stack CLI not found');
-  if (!r.containers) return no('no container runtime is reachable');
+  if (r.dockerHostEnv !== undefined && !localSocket(r.dockerHostEnv)) return no('DOCKER_HOST is not a local socket');
+  if (r.contextHost === null) return no('Docker CLI not found or its context is unreadable');
+  if (!localSocket(r.contextHost.trim())) return no('the Docker context is remote');
+  if (!r.daemon) return no('no local Docker daemon is reachable');
   return { ok: true, value: true };
+}
+
+/** What the checkout really contains: journal entries, SQL files on disk and SQL files tracked by git must be the same set. */
+export function migrationInventory(input: { journal: Journal; files: string[]; tracked: string[] }): Decision<{ count: number }> {
+  const want = input.journal.entries.map(e => `${e.tag}.sql`).sort(); const have = input.files.filter(f => f.endsWith('.sql')).sort(); const tracked = new Set(input.tracked.map(t => t.split('/').pop() as string));
+  if (new Set(want).size !== want.length) return no('migration journal lists a file twice');
+  const missing = want.filter(f => !have.includes(f)); const extra = have.filter(f => !want.includes(f)); const untracked = have.filter(f => !tracked.has(f));
+  if (missing.length) return no(`${missing.length} journal migration(s) have no SQL file`);
+  if (extra.length) return no(`${extra.length} SQL file(s) are not in the migration journal`);
+  if (untracked.length) return no(`${untracked.length} migration file(s) are not tracked by git`);
+  return { ok: true, value: { count: want.length } };
 }
 
 /** Statements that would reach outside the stack. Links stored as lesson data are not calls and are not flagged. */
@@ -60,7 +81,7 @@ export function planStack(input: { runId: string; repoRoot: string; tmpRoot: str
   ].join('\n');
   // Journal order decides application order; the timestamp prefix only has to sort the same way.
   const migrations = entries.map((e, i) => ({ from: `${repo}/drizzle/migrations/${e.tag}.sql`, to: `${workdir}/supabase/migrations/${String(20000101000000 + i)}_${e.tag.replace(/^[0-9]{4}_/, '')}.sql` }));
-  return { ok: true, value: { runId, projectId, workdir, origin, configToml, migrations, manifestPath: `${workdir}/${STACK_MANIFEST}`, markerPath, envPath } };
+  return { ok: true, value: { runId, projectId, workdir, origin, dbPort: ports.db, configToml, migrations, manifestPath: `${workdir}/${STACK_MANIFEST}`, markerPath, envPath } };
 }
 
 /** The address the stack reports must be exactly the planned loopback origin. */
@@ -68,6 +89,21 @@ export function acceptReportedApi(plan: Pick<StackPlan, 'origin'>, reported: unk
   if (typeof reported !== 'string') return no('stack did not report an address');
   let url: URL; try { url = new URL(reported); } catch { return no('stack reported an unreadable address'); }
   return url.origin === plan.origin ? { ok: true, value: true } : no('stack reported an address other than the planned loopback one');
+}
+
+/** The database the stack reports must be exactly the planned one: loopback host, planned port, default database. Checked before any SQL is sent. */
+export function acceptReportedDb(plan: Pick<StackPlan, 'dbPort'>, reported: unknown): Decision<true> {
+  if (typeof reported !== 'string') return no('stack did not report a database address');
+  let url: URL; try { url = new URL(reported); } catch { return no('stack reported an unreadable database address'); }
+  if (!['postgresql:', 'postgres:'].includes(url.protocol) || url.hostname !== '127.0.0.1' || url.port !== String(plan.dbPort) || url.pathname !== '/postgres' || url.search || url.hash) return no('stack reported a database other than the planned loopback one');
+  return { ok: true, value: true };
+}
+/** `docker ps --format {{.Ports}}` output for this run's containers: every published port must be bound to loopback, and there must be some. */
+export function bindingsAreLoopback(portsOutput: string): Decision<{ published: number }> {
+  const bindings = portsOutput.split(/[\n,]/).map(x => x.trim()).filter(x => x.includes('->')).map(x => x.slice(0, x.indexOf('->')));
+  if (!bindings.length) return no('could not confirm the port bindings of the disposable services');
+  const bad = bindings.filter(b => !/^(127\.0\.0\.1|\[::1\]):\d+(-\d+)?$/.test(b));
+  return bad.length ? no(`${bad.length} service port(s) are published beyond loopback`) : { ok: true, value: { published: bindings.length } };
 }
 
 const SQL_MARKER = /^[0-9a-f]{64}$/;

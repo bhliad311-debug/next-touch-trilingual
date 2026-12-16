@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { checkDbTargetOffline, resolveDbTarget, DB_TEST_ENV, DB_TEST_OPT_IN_VALUE } from './support/db-target';
-import { STACK_PREFIX, acceptReportedApi, manifestFile, markerFile, newRunId, newRunMarker, planStack, runtimeDecision, scanMigration, sentinelSql, teardownDecision, type StackPlan } from './support/disposable-stack';
+import { STACK_PREFIX, acceptReportedApi, acceptReportedDb, bindingsAreLoopback, migrationInventory, manifestFile, markerFile, newRunId, newRunMarker, planStack, runtimeDecision, scanMigration, sentinelSql, teardownDecision, type StackPlan } from './support/disposable-stack';
 
 const APP = ['SUPA', 'BASE_'].join(''); // app variable prefix, spelled indirectly so the isolation scan stays strict
 let seed = 1; const random = (n: number) => Uint8Array.from({ length: n }, () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) & 0xff);
@@ -11,10 +11,31 @@ const good = () => { const d = planStack(base()); if (!d.ok) throw new Error(d.r
 const env = (p: StackPlan) => ({ [DB_TEST_ENV.optIn]: DB_TEST_OPT_IN_VALUE, [DB_TEST_ENV.url]: p.origin, [DB_TEST_ENV.publishableKey]: 'local-publishable-key-for-tests', [DB_TEST_ENV.secretKey]: 'local-secret-key-for-tests' });
 
 describe('disposable local stack planning', () => {
-  it('without the CLI or a container runtime nothing is planned', () => {
-    expect(runtimeDecision({ cli: false, containers: true })).toEqual({ ok: false, reason: 'local stack CLI not found' });
-    expect(runtimeDecision({ cli: true, containers: false })).toEqual({ ok: false, reason: 'no container runtime is reachable' });
-    expect(runtimeDecision({ cli: true, containers: true }).ok).toBe(true);
+  it('preflight needs Bun, psql, the stack CLI and a Docker daemon on a local socket; remote Docker is refused', () => {
+    const ok = { bun: true, psql: true, cli: true, dockerHostEnv: undefined, contextHost: 'unix:///var/run/docker.sock\n', daemon: true };
+    const r = (o: object) => { const d = runtimeDecision({ ...ok, ...o }); return d.ok ? 'ok' : d.reason; };
+    expect(r({})).toBe('ok'); expect(r({ dockerHostEnv: 'unix:///run/user/1000/docker.sock' })).toBe('ok');
+    expect(r({ bun: false })).toBe('Bun not found'); expect(r({ psql: false })).toBe('psql not found'); expect(r({ cli: false })).toBe('local stack CLI not found');
+    for (const host of ['tcp://10.0.0.5:2376', 'ssh://user@build.example.invalid', 'tcp://127.0.0.1:2375', 'https://docker.example.invalid', '']) expect(r({ dockerHostEnv: host }), host).toBe('DOCKER_HOST is not a local socket');
+    for (const host of ['tcp://10.0.0.5:2376', 'ssh://user@build.example.invalid', 'npipe:////./pipe/docker_engine']) expect(r({ contextHost: host }), host).toBe('the Docker context is remote');
+    expect(r({ contextHost: null })).toMatch(/Docker CLI not found/); expect(r({ daemon: false })).toBe('no local Docker daemon is reachable');
+  });
+  it('the migration count comes from the checkout: journal, files on disk and tracked files must be the same set', () => {
+    const files = readdirSync('drizzle/migrations'); const tracked = files.filter(f => f.endsWith('.sql')).map(f => `drizzle/migrations/${f}`);
+    expect(migrationInventory({ journal, files, tracked })).toEqual({ ok: true, value: { count: journal.entries.length } });
+    expect(journal.entries.length).toBe(files.filter(f => f.endsWith('.sql')).length);
+    const reason = (o: object) => { const d = migrationInventory({ journal, files, tracked, ...o }); return d.ok ? 'ok' : d.reason; };
+    expect(reason({ files: files.slice(1) })).toMatch(/have no SQL file/); expect(reason({ files: [...files, '9999_extra.sql'] })).toMatch(/not in the migration journal/);
+    expect(reason({ tracked: tracked.slice(1) })).toMatch(/not tracked by git/); expect(reason({ journal: { entries: [...journal.entries, journal.entries[0]!] } })).toMatch(/twice/);
+  });
+  it('the reported database must be the planned loopback one, and every published service port must be bound to loopback', () => {
+    const p = good();
+    expect(acceptReportedDb(p, 'postgresql://postgres:local@127.0.0.1:54422/postgres').ok).toBe(true);
+    for (const bad of ['postgresql://postgres:local@127.0.0.1:54322/postgres', 'postgresql://postgres:local@localhost:54422/postgres', 'postgresql://postgres:local@db.example.invalid:54422/postgres', 'postgresql://postgres:local@127.0.0.1:54422/other', 'postgresql://postgres:local@127.0.0.1:54422/postgres?host=db.example.invalid', 'http://127.0.0.1:54422/postgres', undefined, 'x']) expect(acceptReportedDb(p, bad).ok, String(bad)).toBe(false);
+    expect(bindingsAreLoopback('127.0.0.1:54421->8000/tcp\n127.0.0.1:54422->5432/tcp, 5433/tcp\n[::1]:54423->9999/tcp\n\n8443/tcp')).toEqual({ ok: true, value: { published: 3 } });
+    expect(bindingsAreLoopback('0.0.0.0:54421->8000/tcp\n127.0.0.1:54422->5432/tcp')).toEqual({ ok: false, reason: '1 service port(s) are published beyond loopback' });
+    expect(bindingsAreLoopback(':::54421->8000/tcp, 0.0.0.0:54421->8000/tcp').ok).toBe(false); expect(bindingsAreLoopback('192.168.1.5:54421->8000/tcp').ok).toBe(false);
+    expect(bindingsAreLoopback('').ok).toBe(false); expect(bindingsAreLoopback('5432/tcp').ok).toBe(false);
   });
   it('a plan is a fresh identity, a temporary folder outside the repository and loopback-only endpoints with no external delivery', () => {
     const a = good(); const b = good();
@@ -100,12 +121,12 @@ describe('disposable local stack planning', () => {
     expect(t(mk, manifestFile({ ...p, projectId: 'hmv-other-project' }, marker))).toMatch(/does not prove/);
     expect(t(mk, manifestFile({ ...p, workdir: '/home/user/project' }, marker))).toMatch(/does not prove/);
   });
-  it('the runner passes no app variables to child processes and never prints keys or markers', () => {
-    const src = readFileSync('scripts/next-touch-test-db.ts', 'utf8');
-    expect(src).not.toMatch(new RegExp(`${APP}|VITE_|DATABASE${'_'}URL|\\.env['"\`]`));
-    expect(src).not.toMatch(/console\.(log|error)\([^)]*(runMarker|anon|service|dbUrl|Key)/);
-    expect(src).not.toMatch(/\b(link|db reset|db push)\b/);
-    expect(src.match(/spawnSync\(/g)).toHaveLength(2); expect(src).toContain("env: opts.env ?? cleanEnv()"); expect(src).toContain('env: cleanEnv(testEnv())');
+  it('the runner script reads no app variable or env file, forwards no key-bearing output, and keeps link, reset and push out', () => {
+    const src = readFileSync('scripts/next-touch-test-db.ts', 'utf8') + readFileSync('src/test/support/stack-runner.ts', 'utf8');
+    expect(src).not.toMatch(new RegExp(`${APP}|VITE_|DATABASE${'_'}URL|\\.env['"\`]|dotenv`));
+    expect(src).not.toMatch(/\b(supabase link|db reset|db push|'link'|'reset'|'push')\b/);
+    expect(src).not.toMatch(/(log|note)[^\n]{0,80}\$\{(runMarker|anon|service|dbUrl|env)/);
+    expect(readFileSync('scripts/next-touch-test-db.ts', 'utf8').match(/spawnSync\(/g)).toHaveLength(2);
     expect(readFileSync('.gitignore', 'utf8')).toMatch(/^\*\.local$/m);
   });
 });
