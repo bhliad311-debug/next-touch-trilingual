@@ -13,3 +13,14 @@ export function visibleFor(author:boolean,state:ReturnType<typeof learnState>){r
 /** Allow only https links on a fixed public host list to be opened; nothing is embedded or auto-loaded. */
 export function safeLink(url:string){try{const u=new URL(url);return u.protocol==='https:'&&!u.username&&!u.password?u.toString():null;}catch{return null;}}
 export function score(quiz:{a:number}[],answers:number[]){return quiz.reduce((n,q,i)=>n+(answers[i]===q.a?1:0),0);}
+
+/** Learner payload: quiz questions and options only. The answer index and any other field are dropped, in every language. */
+export function stripAnswers<T>(texts:T):T{if(!texts||typeof texts!=='object')return texts;return Object.fromEntries(Object.entries(texts as Record<string,unknown>).map(([l,x])=>{if(!x||typeof x!=='object'||!Array.isArray((x as {quiz?:unknown}).quiz))return [l,x];return [l,{...(x as object),quiz:((x as {quiz:unknown[]}).quiz).map(q=>{const o=q as {q?:unknown;o?:unknown};return {q:o.q,o:o.o};})}];})) as T;}
+/** Per-question result, produced only after an answer was submitted. */
+export function gradeDetail(quiz:{a:number}[],answers:number[]){const results=quiz.map((q,i)=>answers[i]===q.a);return {correct:results.filter(Boolean).length,total:quiz.length,results,key:quiz.map(q=>q.a)};}
+/** 7 of 10 is 70%. Nothing attempted is unknown, not 0%. */
+export function percent(correct:number,total:number):number|null{return total>0&&correct>=0&&correct<=total?Math.round(correct/total*100):null;}
+/** Parts of the reusable lesson format that a language version still lacks (shown to reviewers only). */
+export function formatGaps(x:LocaleLesson|undefined):('goal'|'cues'|'mistake'|'practice'|'quiz')[]{if(!x)return ['goal','cues','mistake','practice','quiz'];const gaps:('goal'|'cues'|'mistake'|'practice'|'quiz')[]=[];if(!x.summary.trim())gaps.push('goal');if((x.steps?.length??0)<2)gaps.push('cues');if(!x.errors?.length)gaps.push('mistake');if(!x.easier&&!x.checks?.length)gaps.push('practice');if(!x.quiz?.length)gaps.push('quiz');return gaps;}
+/** Continue learning: the first visible lesson that has no completion yet. */
+export function nextLesson<R extends {version:{id:string}}>(rows:R[],done:{version_id:string}[]):R|undefined{return rows.find(r=>!done.some(p=>p.version_id===r.version.id));}

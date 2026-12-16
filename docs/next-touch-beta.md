@@ -226,3 +226,24 @@ Disposable local test database (from stage 01) to exercise `getToday` under the 
 **Not verified**: the section in a signed-in browser; Hebrew/Russian layout; that staff accounts cannot read another adult's workouts (existing database rule; its suite stays blocked until the disposable database exists).
 
 **Next dependency**: disposable test database → storage for session effort, jump counts, timed/contact sets and athlete-level assignments.
+
+## Stage 06/08 — Academy and content review (Partial)
+
+**Shipped (no schema change; no review, scope or content row created)**
+- Quiz answers no longer reach learners through the app: `getLearn` returns quiz questions and options only (`stripAnswers`) unless the caller is a lesson author or holds a Learn review scope. `completeLesson` still grades through the existing database function and now returns per-question results after a submission; the lesson shows right / wrong with the correct answer, a percentage, and Try again.
+- `src/lib/next-touch/review-queue.ts` (pure): state per version and language, the version learners currently get (`pickVersion`, now used by the lesson list), queue rows with previous version, live version and decision history, filters by area / language / state, `reviewGate` (active scope for exactly that area and language, not own work, text present) with a reason, changed parts between versions.
+- `src/components/next-touch/review-queue.tsx`: staff-only, read-only Review queue under Training → Learn with the three filters, the caller's own scopes, why review is unavailable, what learners see now, changed parts, decision history, missing lesson-format parts, and a link to the version. Decisions stay in the existing per-version review box (reason required for changes / rejection).
+- Lesson: "Preview as learner" for staff (hides review controls, states that learners cannot see an unapproved version). Learners get Continue learning → next lesson without a completion.
+- Fixture only: `src/test/fixtures/reception-lesson.he.ts` ("קבלה למטרה"); not in any migration or seed.
+
+**Checks run (offline)**: `next-touch-review-queue.test.ts` (7) and `next-touch-review-queue-view.test.tsx` (2) — Hebrew reviewer refused for Russian, wrong area, revoked scope, own work and missing text; draft / rejected / missing translation invisible to a learner including by direct link; revised draft neither replaces nor inherits approval; filters; fixture fits the lesson format; 7/10 = 70%; no answer index or hidden answer field in learner data; grading detail only after submission. Full offline suite and typecheck pass.
+
+**Backend changes still needed (not done)**
+- Approved lesson rows can still be read directly from the database by a signed-in learner, answers included; only the app's own loader strips them. Closing this needs answers moved out of the learner-readable row (or a learner-safe view) — a schema change that needs the disposable test database first.
+- Difficulty level per lesson (beginner → elite paths) and a stable skill id shared by lessons and drills with localized names: no fields exist.
+
+**Not built**: queue rows for drills and wellness cards (they keep their own review panels; the rules already support them); skill filter chips; adding an approved exercise to an existing court draft; resume position inside a lesson; the queue opens a lesson in the app's current language, not the row's.
+
+**Not verified**: any of this in a signed-in browser; Hebrew/Russian layout; `getLearn` / `completeLesson` against a database.
+
+**Next dependency**: disposable test database; a real Learn reviewer (manual, by the owner) before learners see anything.
