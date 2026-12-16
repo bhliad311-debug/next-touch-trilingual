@@ -51,7 +51,7 @@ describe('owner provisioning in source', () => {
     expect(lastFunction('is_approved_owner')).toMatch(/has_approved_access\(\) AND EXISTS\(SELECT 1 FROM public\.user_roles WHERE user_id=auth\.uid\(\) AND role='owner'\)/);
   });
   it('the app-side review and revoke inputs cannot name the owner role', () => {
-    const admin = readFileSync('src/lib/next-touch/admin.functions.ts', 'utf8');
+    const admin = readFileSync('src/lib/next-touch/admin.functions.ts', 'utf8') + readFileSync('src/lib/next-touch/owner-model.ts', 'utf8').replace(/role: z\.enum/g, 'role:z.enum'); // the review input schema lives in owner-model.ts since Sprint 09
     const enums = admin.match(/role:z\.enum\(\[[^\]]*\]\)/g) ?? [];
     expect(enums.length).toBeGreaterThanOrEqual(2);
     for (const e of enums) expect(e).not.toContain('owner');

@@ -269,3 +269,9 @@ Disposable local test database (from stage 01) to exercise `getToday` under the 
 ## Stage 08/08 — Beta verification and release decision (Done)
 
 Report: `docs/next-touch-beta-report.md` (revision `c764592`). Offline suite 193 passed / 87 database tests skipped; database suites refused as designed; type and build checks clean; signed-out browser sweep of 15 routes × 3 languages × 2 widths clean; tactics six-transition highlight verified in a browser. No regression needed a fix. Decisions: synthetic coach rehearsal GO with limits; adult pilot NO-GO; minors NO-GO. First incomplete step: disposable test database (stage 01). No signed-in browser flow was run in this stage.
+
+## Sprint 09 — access proof tooling and Owner center
+
+Details: `docs/next-touch-sprint-09.md`. A: disposable-stack tooling written and offline-tested; provisioning and database proof BLOCKED (no container runtime in the sandbox; 87 database cases still not run). B: Partial — owner and coach rules tested at rule, server-input and source level; database broader than Today for owners (draft in `docs/drafts/`, not applied); owner identity unverified. C: Owner center at `/owner` with entry under More, mocked-UI tested; signed-in browser run not possible. Offline suite 226 passed / 87 skipped. Pilots remain NO-GO.
+
+Deferred product requirements (not built): day/week/month calendar with Today, Israel time, session detail and attendance; independent light/dark/system mode with selectable volleyball/general palettes, accessible contrast and saved preferences.

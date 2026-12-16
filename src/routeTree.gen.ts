@@ -14,6 +14,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ClipsRouteImport } from './routes/clips'
 import { Route as HabitsRouteImport } from './routes/habits'
 import { Route as MoreRouteImport } from './routes/more'
+import { Route as OwnerRouteImport } from './routes/owner'
 import { Route as ProgressRouteImport } from './routes/progress'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as TeamRouteImport } from './routes/team'
@@ -44,6 +45,11 @@ const MoreRoute = MoreRouteImport.update({
   path: '/more',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OwnerRoute = OwnerRouteImport.update({
+  id: '/owner',
+  path: '/owner',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProgressRoute = ProgressRouteImport.update({
   id: '/progress',
   path: '/progress',
@@ -71,6 +77,7 @@ export interface FileRoutesByFullPath {
   '/clips': typeof ClipsRoute
   '/habits': typeof HabitsRoute
   '/more': typeof MoreRoute
+  '/owner': typeof OwnerRoute
   '/progress': typeof ProgressRoute
   '/reset-password': typeof ResetPasswordRoute
   '/team': typeof TeamRoute
@@ -82,6 +89,7 @@ export interface FileRoutesByTo {
   '/clips': typeof ClipsRoute
   '/habits': typeof HabitsRoute
   '/more': typeof MoreRoute
+  '/owner': typeof OwnerRoute
   '/progress': typeof ProgressRoute
   '/reset-password': typeof ResetPasswordRoute
   '/team': typeof TeamRoute
@@ -94,6 +102,7 @@ export interface FileRoutesById {
   '/clips': typeof ClipsRoute
   '/habits': typeof HabitsRoute
   '/more': typeof MoreRoute
+  '/owner': typeof OwnerRoute
   '/progress': typeof ProgressRoute
   '/reset-password': typeof ResetPasswordRoute
   '/team': typeof TeamRoute
@@ -107,6 +116,7 @@ export interface FileRouteTypes {
     | '/clips'
     | '/habits'
     | '/more'
+    | '/owner'
     | '/progress'
     | '/reset-password'
     | '/team'
@@ -118,6 +128,7 @@ export interface FileRouteTypes {
     | '/clips'
     | '/habits'
     | '/more'
+    | '/owner'
     | '/progress'
     | '/reset-password'
     | '/team'
@@ -129,6 +140,7 @@ export interface FileRouteTypes {
     | '/clips'
     | '/habits'
     | '/more'
+    | '/owner'
     | '/progress'
     | '/reset-password'
     | '/team'
@@ -141,6 +153,7 @@ export interface RootRouteChildren {
   ClipsRoute: typeof ClipsRoute
   HabitsRoute: typeof HabitsRoute
   MoreRoute: typeof MoreRoute
+  OwnerRoute: typeof OwnerRoute
   ProgressRoute: typeof ProgressRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   TeamRoute: typeof TeamRoute
@@ -184,6 +197,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MoreRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/owner': {
+      id: '/owner'
+      path: '/owner'
+      fullPath: '/owner'
+      preLoaderRoute: typeof OwnerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/progress': {
       id: '/progress'
       path: '/progress'
@@ -221,6 +241,7 @@ const rootRouteChildren: RootRouteChildren = {
   ClipsRoute: ClipsRoute,
   HabitsRoute: HabitsRoute,
   MoreRoute: MoreRoute,
+  OwnerRoute: OwnerRoute,
   ProgressRoute: ProgressRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   TeamRoute: TeamRoute,

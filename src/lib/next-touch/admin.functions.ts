@@ -1,6 +1,7 @@
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
+import { reviewInputSchema } from './owner-model';
 
 export const getOwnerAccess = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
  const { data, error } = await context.supabase.rpc('is_approved_owner');
@@ -20,7 +21,7 @@ export const getAdministration = createServerFn({ method: 'POST' }).middleware([
  if ([accounts,teams,memberships,roles,events].some(result => result.error)) throw new Error('Administration unavailable');
  return {accounts:accounts.data ?? [],teams:teams.data ?? [],memberships:memberships.data ?? [],roles:roles.data ?? [],events:events.data ?? []};
 });
-export const reviewAccount = createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(z.object({userId:z.string().uuid(),state:z.enum(['pending','approved','rejected','suspended']),role:z.enum(['coach','adult_player','trainee','parent']).optional(),teamId:z.string().uuid().optional()})).handler(async ({data,context}) => {
+export const reviewAccount = createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(reviewInputSchema).handler(async ({data,context}) => {
  const {error} = await context.supabase.rpc('owner_review_account',{_user_id:data.userId,_state:data.state,...(data.role ? {_role:data.role} : {}),...(data.teamId ? {_team_id:data.teamId} : {})});
  if (error) throw new Error('Review denied');
  return {ok:true};

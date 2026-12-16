@@ -29,3 +29,4 @@
 - [x] Beta stage 06/08 (partial): quiz answers hidden from learner payloads, server feedback, staff review queue for lessons; database-level answer separation, level/skill fields, drill/wellness queue rows and add-to-draft still open.
 - [x] Beta stage 07/08: 5–1 tactics board in Training (examples illustrative pending coach review; saved layouts, drawing tools and undo deferred).
 - [x] Beta stage 08/08: release report written — coach rehearsal GO with limits, adult pilot and minors NO-GO; next: disposable test database.
+- [x] Sprint 09: disposable-stack tooling (provisioning blocked: no container runtime), owner/coach access tests, Owner center under More. Next: run test:db:setup on a machine with Docker.

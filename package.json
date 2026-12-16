@@ -12,7 +12,12 @@
     "format": "prettier --write .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:db": "vitest run --config vitest.integration.config.ts"
+    "test:db": "vitest run --config vitest.integration.config.ts",
+    "test:db:check": "bun scripts/next-touch-test-db.ts check",
+    "test:db:setup": "bun scripts/next-touch-test-db.ts setup",
+    "test:db:verify": "bun scripts/next-touch-test-db.ts verify",
+    "test:db:isolated": "bun scripts/next-touch-test-db.ts test",
+    "test:db:teardown": "bun scripts/next-touch-test-db.ts teardown"
   },
   "overrides": {
     "rolldown": "1.2.1"
