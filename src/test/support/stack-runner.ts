@@ -118,7 +118,24 @@ export async function setup(d: RunnerDeps): Promise<Outcome> {
   const sql = sentinelSql(runMarker); if (!sql.ok) return abort(sql.reason);
   if (!good(d.exec('psql', [dbUrl as string, '-v', 'ON_ERROR_STOP=1', '-q', '-f', '-'], { input: sql.value }))) return abort('the test sentinel could not be written');
   d.fs.write(paths(d).env, [`${DB_TEST_ENV.optIn}=${DB_TEST_OPT_IN_VALUE}`, `${DB_TEST_ENV.url}=${p.origin}`, `${DB_TEST_ENV.publishableKey}=${anon}`, `${DB_TEST_ENV.secretKey}=${service}`].join('\n'), 0o600);
-  const v = await verify(d); if (!v.ok) return abort('final verification did not pass');
+  // NOTIFY is asynchronous. Only retry the explicit missing-table schema cache response.
+  let detail = 'before response';
+  const v = await verify({ ...d, fetch: async (url, init) => {
+    for (let attempt = 0; ; attempt++) {
+      detail = 'request failed';
+      const response = await d.fetch(url, init);
+      const status = 'status' in response ? response.status : undefined;
+      detail = typeof status === 'number' && Number.isInteger(status) && status >= 100 && status <= 599
+        ? 'HTTP ' + status : response.ok ? 'marker check' : 'HTTP failure';
+      if (response.ok || status !== 404) return response;
+      const body = await response.json();
+      if (!body || typeof body !== 'object' || !('code' in body) || body.code !== 'PGRST205') return response;
+      detail = 'HTTP 404 PGRST205';
+      if (attempt >= 5) return response;
+      await new Promise(resolve => setTimeout(resolve, 200 * (attempt + 1)));
+    }
+  } });
+  if (!v.ok) return abort('final verification did not pass (' + detail + ')');
   return { ok: true, note: `Disposable stack ready: ${inventory.value.count} repository migrations applied, test sentinel written (not a migration), ${bound.evidence.matched} services identified, ${bound.evidence.published} published ports all bound to loopback, planned API and database ports confirmed. ${v.note}` };
 }
 /**
