@@ -1,3 +1,4 @@
+import { dbTarget } from './support/db-target-runtime';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import { learnState, visibleFor, safeLink, score, linkSchema, learnTextsSchema } from '@/lib/next-touch/learn-model';
@@ -6,7 +7,7 @@ describe('learn model',()=>{
  it('only https links, no javascript/http/credentials',()=>{expect(safeLink('javascript:alert(1)')).toBeNull();expect(safeLink('http://x.org')).toBeNull();expect(safeLink('https://u:p@x.org')).toBeNull();expect(safeLink('https://usavolleyball.org/video/usav-skill-video-setting/')).not.toBeNull();expect(linkSchema.safeParse({url:'https://a.org/"><script>',publisher:'p',title:'t',describes:'d',verified_on:'2026-11-17'}).success).toBe(false);});
  it('title-only lessons are rejected; quiz scoring',()=>{expect(learnTextsSchema.safeParse({he:{title:'x',summary:'y'}}).success).toBe(false);expect(score([{a:1},{a:0}],[1,1])).toBe(1);});
 });
-const base=process.env['SUPABASE_URL'];const admin=process.env['SUPABASE_SERVICE_ROLE_KEY'];const key=process.env['SUPABASE_PUBLISHABLE_KEY'];
+const {base,admin,key}=dbTarget();
 describe.skipIf(!base||!admin||!key)('Learn API',()=>{
  type Actor={id:string;headers:Record<string,string>};const actors:Actor[]=[];const teams:string[]=[];let owner:Actor,coach:Actor,reviewer:Actor,trainee:Actor,pending:Actor;let version='';let item='';let scope='';
  const priv={apikey:admin??'',Authorization:`Bearer ${admin??''}`,'Content-Type':'application/json',Prefer:'return=representation'};

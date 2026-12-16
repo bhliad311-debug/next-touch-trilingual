@@ -1,3 +1,4 @@
+import { dbTarget } from './support/db-target-runtime';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import { deltaPoints, pooled, rate, series, comparable, validCounts, type Assessment } from '@/lib/next-touch/progress-model';
@@ -9,7 +10,7 @@ describe('progress evidence math',()=>{
  it('validates attempts > 0 and 0 <= successes <= attempts',()=>{expect(validCounts(0,1)).toBe(true);expect(validCounts(1,0)).toBe(false);expect(validCounts(6,5)).toBe(false);expect(validCounts(-1,5)).toBe(false);expect(validCounts(3,null)).toBe(false);});
  it('different protocols/difficulties/sources form separate series',()=>{const s=series([A({protocol_id:'p1',successes:4,attempts:10}),A({protocol_id:'p2',successes:7,attempts:10}),A({protocol_id:'p1',source:'observation',successes:5,attempts:10}),A({protocol_id:'p1',successes:6,attempts:10,observed_on:'2026-11-05'})]);expect(s.size).toBe(3);expect(s.get('p1|measured')?.map(x=>x.successes)).toEqual([4,6]);expect(comparable(A({protocol_id:'p1'}),A({protocol_id:'p2'}))).toBe(false);});
 });
-const base=process.env['SUPABASE_URL'];const admin=process.env['SUPABASE_SERVICE_ROLE_KEY'];const key=process.env['SUPABASE_PUBLISHABLE_KEY'];
+const {base,admin,key}=dbTarget();
 describe.skipIf(!base||!admin||!key)('Progress and journal API boundaries',()=>{
  type Actor={id:string;headers:Record<string,string>};const actors:Actor[]=[];const teams:string[]=[];let owner:Actor,coachA:Actor,coachB:Actor,parentA:Actor,trainee:Actor,stranger:Actor;let org='';let childA='',childB='',selfAthlete='';let protocol='',protocol2='';const ids:string[]=[];
  const priv={apikey:admin??'',Authorization:`Bearer ${admin??''}`,'Content-Type':'application/json',Prefer:'return=representation'};

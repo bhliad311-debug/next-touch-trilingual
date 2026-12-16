@@ -1,3 +1,4 @@
+import { dbTarget } from './support/db-target-runtime';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import { blockSeconds, planSchema, runSeconds, totalMinutes, type CourtBlock, type CourtRun } from '@/lib/next-touch/court-model';
@@ -7,7 +8,7 @@ it('counts transition, water and closing within 45/60/75-minute plans',()=>{for(
 it('supports 8/10/11/12/13 participants without requiring athlete/consent records',()=>{for(const participants of [8,10,11,12,13])expect(planSchema.safeParse({...example(),participants}).success).toBe(true);});
 it('requires explicit water/transition and complete exercise details',()=>{const p=example();expect(planSchema.safeParse({...p,blocks:p.blocks.filter(b=>b.kind!=='water')}).success).toBe(false);expect(planSchema.safeParse({...p,blocks:p.blocks.map(b=>({...b,instructions:''}))}).success).toBe(false);});
 it('timestamp timer survives refresh/background and excludes paused time',()=>{const p=example();const id=p.blocks[0]?.id??'';const run:CourtRun={id:randomUUID(),plan_id:randomUUID(),revision:1,notes:'',next_focus:'',started_at:'2026-11-17T18:00:00Z',finished_at:null,snapshot:p,current_index:0,results:{[id]:{seconds:12,status:'pending',note:''}},state:'running',running_since:'2026-11-17T18:00:00Z'};expect(blockSeconds(run,id,Date.parse('2026-11-17T18:00:08Z'))).toBe(20);const restored=JSON.parse(JSON.stringify(run)) as CourtRun;expect(runSeconds(restored,Date.parse('2026-11-17T18:00:38Z'))).toBe(50);expect(blockSeconds({...restored,state:'paused',running_since:null},id,Date.parse('2026-11-17T19:00:00Z'))).toBe(12);});
-const base=process.env['SUPABASE_URL'];const admin=process.env['SUPABASE_SERVICE_ROLE_KEY'];const key=process.env['SUPABASE_PUBLISHABLE_KEY'];
+const {base,admin,key}=dbTarget();
 describe.skipIf(!base||!admin||!key)('Persisted court ordinary-coach API',()=>{
  type Actor={id:string;headers:Record<string,string>};const actors:Actor[]=[];const teams:string[]=[];let owner:Actor;let coach:Actor;let pending:Actor;let parent:Actor;let athlete:Actor;let org='';const planId=randomUUID();const otherPlanId=randomUUID();let current:CourtRun;const p=example();
  const priv={apikey:admin??'',Authorization:`Bearer ${admin??''}`,'Content-Type':'application/json',Prefer:'return=representation'};

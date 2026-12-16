@@ -1,9 +1,10 @@
+import { dbTarget } from './support/db-target-runtime';
 import { randomUUID } from 'node:crypto';
 import { beforeAll,afterAll,describe,it,expect } from 'vitest';
 import { defaultSessionMinutes, teamActionSchema } from '@/lib/next-touch/team-validation';
 it('uses Sunday 60-minute and Tuesday 75-minute continuity defaults',()=>{expect(defaultSessionMinutes.sunday).toBe(60);expect(defaultSessionMinutes.tuesday).toBe(75);});
 it('requires no photos, birth date or body weight for ordinary athlete creation',()=>{expect(teamActionSchema.safeParse({kind:'athlete',teamId:randomUUID(),name:'Fictional athlete',grade:null,ageGroup:'minor'}).success).toBe(true);});
-const base=process.env['SUPABASE_URL'];const admin=process.env['SUPABASE_SERVICE_ROLE_KEY'];const key=process.env['SUPABASE_PUBLISHABLE_KEY'];
+const {base,admin,key}=dbTarget();
 describe.skipIf(!base || !admin || !key)('Team and guardian direct API security',()=>{
  type Actor={id:string;headers:Record<string,string>};let owner:Actor;let coach:Actor;let parentA:Actor;let parentB:Actor;let teamA='';let teamB='';let org='';let childA='';let childB='';let session='';let invite:{token:string;id:string};let text='';let link='';
  const actors:Actor[]=[];const teamIds:string[]=[];const textIds:string[]=[];const privileged={apikey:admin??'',Authorization:`Bearer ${admin??''}`,'Content-Type':'application/json'};

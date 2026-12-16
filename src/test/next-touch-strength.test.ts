@@ -1,3 +1,4 @@
+import { dbTarget } from './support/db-target-runtime';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import { comparableKey, externalVolume, previousComparable, programInputSchema, setSchema, setsFromSession, summarize, type StrengthSet, type Workout } from '@/lib/next-touch/strength-model';
@@ -13,7 +14,7 @@ it('expanded sessions start untouched: pending, no reps, no guessed load',()=>{c
 it('team drafts cannot prescribe loads',()=>{const base={id:randomUUID(),context:'team' as const,teamId:randomUUID(),expectedVersion:0,operationId:randomUUID(),title:'T',sessions:[{id:'s',title:'A',exercises:[{id:'e',exerciseVersionId:null,name:'Squat',variant:'',equipment:'',sets:2,reps:8,restSec:60,loadMode:'external' as const,convention:'total' as const,plannedLoadKg:10}]}]};expect(programInputSchema.safeParse(base).success).toBe(false);});
 it('strength strings exist in he/ru/en',()=>{for(const k of Object.keys(strengthMessages.en))for(const l of ['he','ru','en'] as const)expect((messages[l] as Record<string,string>)[k],l+k).toBeTruthy();});
 
-const base=process.env['SUPABASE_URL'];const admin=process.env['SUPABASE_SERVICE_ROLE_KEY'];const key=process.env['SUPABASE_PUBLISHABLE_KEY'];
+const {base,admin,key}=dbTarget();
 describe.skipIf(!base||!admin||!key)('Strength API privacy, idempotency and review gate',()=>{
  type Actor={id:string;headers:Record<string,string>};const actors:Actor[]=[];const teams:string[]=[];let owner:Actor,adult:Actor,coach:Actor,coach2:Actor,parent:Actor,pending:Actor,reviewer:Actor;
  const priv={apikey:admin??'',Authorization:`Bearer ${admin??''}`,'Content-Type':'application/json',Prefer:'return=representation'};

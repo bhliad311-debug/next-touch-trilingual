@@ -18,3 +18,12 @@ Object.defineProperty(window, "matchMedia", {
     dispatchEvent: () => {},
   }),
 });
+
+// The default test command is offline: any network attempt fails the test that made it.
+Object.defineProperty(globalThis, "fetch", {
+  writable: true,
+  configurable: true,
+  value: (input: unknown) => {
+    throw new Error(`Network access is blocked in offline tests: ${String(input).slice(0, 60)}`);
+  },
+});

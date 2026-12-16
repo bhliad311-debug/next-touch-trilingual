@@ -1,0 +1,118 @@
+# NEXT TOUCH beta log
+
+Entries are appended per stage. Live findings stay **unconfirmed** until an operator verifies them; nothing here is a claim that an incident is resolved.
+
+## Stage 01/08 — Test isolation and access review (2026-12-16) — status: Partial
+
+Done in source: tests are isolated and fail closed; access rules reviewed and pinned by offline regression tests; operator checklist written.
+Not done (blocked): database tests cannot run, because no project-created disposable local database exists yet (see "Next dependency").
+No live database access, account, role, publication or data change was made in this stage.
+
+### Commands
+
+| Command | What it runs | Destination | Credentials | Writes |
+| --- | --- | --- | --- | --- |
+| `bun run test` (`vitest run`) | All deterministic tests. Database suites in the same files are skipped because no target is provided. `fetch` throws. | None (offline) | None read | None |
+| `bun run test:watch` | Same, watch mode | None | None | None |
+| `bun run test:db` (`vitest run --config vitest.integration.config.ts`) | The 13 database suites, serially, no retries | Only a verified disposable local database | Test-only variables below | Fixture rows in that database only |
+| `bun run build`, `bun run lint` | Build / lint | None | None | None |
+
+There are no CI workflows in the repository (no `.github/`), so nothing runs tests automatically.
+
+`test:db` environment variable names (values are never committed or logged):
+
+- `NEXT_TOUCH_DB_TESTS` — must be exactly `disposable-local` (explicit opt-in).
+- `NEXT_TOUCH_TEST_DB_URL` — `http://127.0.0.1:<port>` or `http://[::1]:<port>` only; no path, credentials or host names.
+- `NEXT_TOUCH_TEST_DB_PUBLISHABLE_KEY`, `NEXT_TOUCH_TEST_DB_SECRET_KEY` — keys of the disposable database.
+- Marker file `.next-touch-test-db.local` (git-ignored) written by the provisioning step: `{ "createdBy": "next-touch-disposable-test-db", "origin": "<same origin>", "runMarker": "<32+ chars>" }`.
+- The database must return exactly that `runMarker` from the table `next_touch_test_sentinel(run_marker)`, which exists only in a disposable database.
+
+The app's own variables (`SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `VITE_SUPABASE_*`, `SUPABASE_PROJECT_ID`) are never used as a test target. They are read only to refuse a test configuration that matches them.
+
+### How the gate works
+
+`src/test/support/db-target.ts` is the single gate. Order: opt-in → complete test-only configuration → literal loopback address with a port → not equal to any app value → marker file matches the target → one loopback-only read proving the database holds the same marker. Only then is a target (and any client) created. `src/test/support/db-global-setup.ts` runs the gate before any database test module loads; a refusal throws and the command exits nonzero with a one-line reason that contains no configured value. Database test files obtain their target only through `dbTarget()` (`src/test/support/db-target-runtime.ts`).
+
+### Test entry-point map
+
+Pure only (no network, no credentials): `app-routing`, `next-touch-auth`, `next-touch-coach-ai`, `next-touch-development-model`, `next-touch-habits-model`, `next-touch-locales`, `next-touch-media-model`, `next-touch-preference-queue`, `next-touch-recovery`, `next-touch-test-isolation`, `next-touch-access-source`. `src/test/setup.ts` is the only module-level setup: jsdom shims plus the network block.
+
+Database suites (all previously read the app address and the privileged key from the environment and would write to whatever those pointed at — in this project that is the single live backend). Each creates temporary accounts through the admin API in `beforeAll`, writes rows as those accounts, and deletes by the ids it collected in `afterAll`:
+
+| File | Pure tests kept in default command | Database suite writes |
+| --- | --- | --- |
+| `next-touch-account-security` | – | accounts, preferences |
+| `next-touch-owner-security` | – | accounts incl. an owner role, teams, memberships, review events |
+| `next-touch-team-security` | 2 | accounts incl. owner, teams, athletes, sessions, attendance, guardian invitations/links, consent |
+| `next-touch-family` | – | as above plus notifications, record history |
+| `next-touch-catalog` | 8 | accounts incl. owner, exercises/versions/reviews, favorites, reviewer scopes |
+| `next-touch-court`, `next-touch-court-advanced` | 4 / 8 | accounts incl. owner, teams, court plans/runs/operations/drafts |
+| `next-touch-strength` | 8 | accounts incl. owner, programs, workouts, reviews |
+| `next-touch-progress` | 5 | accounts incl. owner, assessments, goals, journal |
+| `next-touch-learn` | 3 | accounts incl. owner, lessons/versions/reviews |
+| `next-touch-development` | – | accounts incl. owner, reports, evidence, plans |
+| `next-touch-habits` | – | accounts incl. owner, habits, wellness versions/reviews, talk requests |
+| `next-touch-media` | – | accounts incl. owner, clips, private storage objects |
+
+Cleanup: every delete is filtered by ids collected in the same run (asserted by an offline test). Known gap: cleanup runs in `afterAll`, so an interrupted run leaves its fixtures behind; and deleting an account does not remove notifications addressed to it. On a disposable database this is harmless; it is the likely origin of the leftovers listed below.
+
+### Access review (source only)
+
+- **Owner provisioning.** Signed-in users have read-only access to roles; no policy or function lets a client write one. `owner_review_account` refuses any target that is an owner and any request for the owner role ("trusted-only"), and the app-side inputs cannot name `owner`. In source, an owner role can therefore only come from a privileged path outside the app: the documented founder provisioning, or the database suites, each of which created an approved owner fixture with the privileged key.
+- **Guardian revocation.** `revoke_guardian_access` is staff-only for the row's own team and marks the row revoked (kept for audit). `is_linked_guardian` requires a non-revoked link **and** a current parent membership **and** an approved account. Base-table reads of `guardian_links` are staff-only; parents get the minimal summary function.
+- **Team scope.** `is_team_staff` = approved account and (approved owner or explicit coach membership of that team). Team inputs are validated before any database call.
+- No source defect found in these three areas. Not reviewed here: the other domains' functions, and whether the live database matches the migration files.
+
+### Launch-risk table
+
+| Finding | Evidence | Safe next action | Who must decide | Status |
+| --- | --- | --- | --- | --- |
+| Database tests wrote to the live backend | **Source:** 13 suites read app address + privileged key; one backend serves preview and published | Closed in source by the gate. Do not export test variables pointing anywhere but a disposable local database | Developer | Fixed in source; verified offline |
+| Second approved owner account | **Prior report (16 Dec):** two approved owners, one matching a test e-mail pattern, created the day tests ran. **Source:** every database suite created an owner fixture | Operator checklist step 1. Require independent confirmation of the person's identity and of their intended membership before any change. No removal by the agent | Club owner | Unconfirmed live; not changed |
+| Suspected test accounts and teams | **Prior report:** most accounts and five teams match fixture naming. **Source:** fixture e-mail/team name patterns in the suites | Checklist step 3: list, have the owner confirm each is not a person, then decide on removal as a separate reviewed task | Club owner | Unconfirmed live; not changed |
+| Orphan notifications | **Prior report:** notification rows whose recipients no longer exist. **Source:** account deletion in test cleanup does not delete notifications | Checklist step 4: confirm none belongs to a real person; decide retention/cleanup separately | Club owner | Unconfirmed live; not changed |
+| Site is published and reachable | **Prior report:** published address answers with the signed-out shell. **Source:** `robots.txt` allows indexing; all records are behind sign-in and per-row access rules | Checklist step 2. A reachable shell is not access to private records; decide whether the shell should be public/indexed before launch | Club owner | Intent unconfirmed; not changed |
+| Recovery / confirmation e-mails | **Prior records:** delivery never verified end to end | Checklist step 5 with a real mailbox the owner controls | Club owner | Unverified |
+| Security scan is stale | **Prior records:** last deep scan predates later fixes | Checklist step 6: rerun and review | Club owner | Unverified |
+| Manual seed script writes with the privileged key | **Source:** `scripts/seed-catalog-drafts.py` reads the app address and privileged key | Not automatic; do not run without a reviewed target. Candidate for the same gate | Developer | Flagged; unchanged |
+| Preview shares the live backend | **Project configuration:** one backend for preview and published | Treat every in-app action in preview as live. Use only real, intended accounts | Club owner / developer | Standing risk |
+| Migration files vs live schema | **Source:** `drizzle/migrations` is platform-managed | Do not hand-edit; schema drafts for later stages go outside this folder | Developer | Standing rule |
+
+Remaining automatic live-write paths found in source: **none**. Remaining manual ones: the seed script and any use of the app in preview.
+
+### Operator checklist (no private data needed here; record only yes/no and dates)
+
+1. **Owners.** In the app's administration screen, count accounts with the owner role. For each one you do not personally recognise: do not remove it yet. Confirm out of band who it is and whether they should be a member at all. Record "recognised / not recognised" only.
+2. **Public visibility.** Open the published address signed out in a private window. Confirm you see only the sign-in shell and no names, teams or content. Decide: should this address be public and searchable before launch? Record the decision.
+3. **Suspected test accounts.** In administration, note how many pending/approved accounts you do not recognise. Do not approve them. Record the count.
+4. **Notifications.** Sign in as yourself and confirm your own notification list contains nothing you did not expect. Leftover rows for deleted accounts are not visible to anyone in the app.
+5. **Recovery e-mail.** Request a password reset for an account whose mailbox you control; confirm the message arrives and the link works. Record delivered / not delivered.
+6. **Security scan.** Run a fresh security scan from the project's security view and review every open finding. Record the date.
+7. Bring the answers to the next stage; removals and publication changes are separate, reviewed tasks.
+
+### Files
+
+Added: `src/test/support/db-target.ts`, `db-target-runtime.ts`, `db-global-setup.ts`, `vitest.integration.config.ts`, `src/test/next-touch-test-isolation.test.ts`, `src/test/next-touch-access-source.test.ts`, this log.
+Changed: the 13 database test files (target line only), `src/test/setup.ts` (network block), `package.json` (`test:db`), `src/lib/next-touch/court.functions.ts` (type-only fix of an existing typecheck error).
+
+### Checks executed
+
+- `bun run test` with an empty environment: 18 files passed, 6 files skipped; 102 tests passed, 87 database tests skipped; no network.
+  - Isolation: 18 refusal cases (absent, app-credentials-only, missing opt-in, remote, look-alike, ambiguous, matching app values, missing/foreign marker) each with 0 client creations and 0 network requests; unproven local database refused with a single loopback request and 0 clients; one successful simulated configuration with exactly 1 client; entry-point and cleanup-scope source checks.
+  - Access: 9 source regression tests.
+- `bun run test:db` three times (empty environment; normal sandbox environment containing app variables; dummy loopback configuration without a marker): exited 1 each time with the refusal reason, no test module loaded.
+- Platform typecheck and build after the change: OK (an existing type error in `court.functions.ts` was fixed, type-only).
+
+### Unverified
+
+- Database suites against a real disposable database (none exists).
+- Whether the live database matches the migration files; all live findings above.
+- Signed-in browser flows (not in scope).
+
+### Manual actions
+
+Operator checklist above. Nothing else.
+
+### Next dependency
+
+A provisioning step that creates a disposable local database from the migration files, writes the sentinel table and the marker file. No local database runtime was verified in this environment, so it was not built; until it exists `test:db` stays blocked by design.

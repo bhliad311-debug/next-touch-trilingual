@@ -1,3 +1,4 @@
+import { dbTarget } from './support/db-target-runtime';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import { planSession, rotation, includeAll, checkExercise, conflictKey, waterBreaks, type PlannerExercise } from '@/lib/next-touch/court-planner';
@@ -14,7 +15,7 @@ describe('deterministic court planner',()=>{
  it('attendance change regroups deterministically (12 -> 11 pairs)',()=>{expect(checkExercise(ex(),0,12,lg).groups).toEqual([2,2,2,2,2,2]);expect(checkExercise(ex(),0,11,lg).groups).toEqual([3,2,2,2,2]);});
  it('duplication creates independent block IDs and keeps pinned catalog versions',()=>{const v=randomUUID();const b:CourtBlock={id:randomUUID(),kind:'exercise',name:'X',minutes:10,setup:'s',instructions:'i',cue:'c',easier:'e',harder:'h',exerciseVersionId:v,catalogRef:{versionId:v,version:3,locale:'he',reviewed:false,attributes:ex().attributes},groups:[2,2]};const saved:SavedCourtPlan={id:randomUUID(),team_id:randomUUID(),title:'T',starts_at:'2026-11-20T10:00:00.000Z',minutes:60,participants:4,equipment:'',blocks:[b],revision:4,logistics:lg};const d=duplicatePlan(saved,'2026-11-21T10:00:00.000Z');expect(d.blocks[0]?.id).not.toBe(b.id);expect(d.blocks[0]?.catalogRef?.versionId).toBe(v);expect(d.blocks[0]?.catalogRef?.version).toBe(3);expect(d.logistics).toEqual(lg);});
 });
-const base=process.env['SUPABASE_URL'];const admin=process.env['SUPABASE_SERVICE_ROLE_KEY'];const key=process.env['SUPABASE_PUBLISHABLE_KEY'];
+const {base,admin,key}=dbTarget();
 describe.skipIf(!base||!admin||!key)('Advanced court API',()=>{
  type Actor={id:string;headers:Record<string,string>};const actors:Actor[]=[];const teams:string[]=[];let owner:Actor;let coach:Actor;let coachB:Actor;let parent:Actor;const planId=randomUUID();let current:CourtRun;
  const priv={apikey:admin??'',Authorization:`Bearer ${admin??''}`,'Content-Type':'application/json',Prefer:'return=representation'};

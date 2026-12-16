@@ -1,6 +1,7 @@
+import { dbTarget } from './support/db-target-runtime';
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-const base=process.env['SUPABASE_URL']; const admin=process.env['SUPABASE_SERVICE_ROLE_KEY']; const key=process.env['SUPABASE_PUBLISHABLE_KEY'];
+const {base,admin,key}=dbTarget();
 describe.skipIf(!base || !admin || !key)('Owner and scoped access direct API rules',()=>{
  const ids:string[]=[]; const teams:string[]=[]; let ownerId='';let pendingId='';let ownerHeaders:Record<string,string>;let pendingHeaders:Record<string,string>;let teamA='';let teamB='';
  const privileged={apikey:admin ?? '',Authorization:`Bearer ${admin ?? ''}`,'Content-Type':'application/json'};

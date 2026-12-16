@@ -1,10 +1,9 @@
+import { dbTarget } from './support/db-target-runtime';
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 
 // Integration test uses isolated temporary auth fixtures only. Never log credentials or tokens.
-const base = process.env['SUPABASE_URL'];
-const admin = process.env['SUPABASE_SERVICE_ROLE_KEY'];
-const publishable = process.env['SUPABASE_PUBLISHABLE_KEY'];
+const {base,admin,key:publishable}=dbTarget();
 describe.skipIf(!base || !admin || !publishable)('Cloud account access rules', () => {
  it('keeps new users pending, denies self-promotion and isolates preferences', async () => {
   if (!base || !admin || !publishable) return;

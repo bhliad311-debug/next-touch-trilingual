@@ -1,3 +1,4 @@
+import { dbTarget } from './support/db-target-runtime';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import seed from '@/lib/next-touch/catalog-seed.json';
@@ -15,7 +16,7 @@ it('groupings include every attendee for 8/10/11/12/13',()=>{for(const n of [8,1
 it('catalog UI strings exist in all three locales',()=>{for(const k of Object.keys(catalogMessages.en))for(const l of ['he','ru','en'] as const)expect((messages[l] as Record<string,string>)[k],l+':'+k).toBeTruthy();});
 it('strength versions cannot carry a court diagram',()=>{const c=cards.find(x=>x.domain==='strength');expect(versionInputSchema.safeParse({exerciseId:null,domain:'strength',expectedVersion:0,attributes:c?.attributes,diagram:{court:'half',items:[{role:'player',label:'A',x:1,y:1}],arrows:[]},texts:c?.texts,sources:'',rights:''}).success).toBe(false);});
 
-const base=process.env['SUPABASE_URL'];const admin=process.env['SUPABASE_SERVICE_ROLE_KEY'];const key=process.env['SUPABASE_PUBLISHABLE_KEY'];
+const {base,admin,key}=dbTarget();
 describe.skipIf(!base||!admin||!key)('Catalog API permissions and immutability',()=>{
  type Actor={id:string;headers:Record<string,string>};const actors:Actor[]=[];const teams:string[]=[];const exercises:string[]=[];let owner:Actor,coach:Actor,coach2:Actor,pending:Actor,parent:Actor,reviewer:Actor;
  const priv={apikey:admin??'',Authorization:`Bearer ${admin??''}`,'Content-Type':'application/json',Prefer:'return=representation'};

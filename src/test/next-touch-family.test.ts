@@ -1,6 +1,7 @@
+import { dbTarget } from './support/db-target-runtime';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { randomUUID } from 'node:crypto';
-const base=process.env['SUPABASE_URL'];const admin=process.env['SUPABASE_SERVICE_ROLE_KEY'];const key=process.env['SUPABASE_PUBLISHABLE_KEY'];
+const {base,admin,key}=dbTarget();
 describe.skipIf(!base||!admin||!key)('Team and family workflows',{timeout:30000},()=>{
  type Actor={id:string;headers:Record<string,string>};const actors:Actor[]=[];const teams:string[]=[];const texts:string[]=[];
  let owner:Actor,coachA:Actor,coachB:Actor,parentA:Actor,parentA2:Actor,parentB:Actor,pending:Actor,suspended:Actor;let org='',childA='',childA2='',childB='',session='',ann='';
