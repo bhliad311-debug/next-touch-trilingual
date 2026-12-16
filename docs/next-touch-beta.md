@@ -264,3 +264,8 @@ Disposable local test database (from stage 01) to exercise `getToday` under the 
 **Needs a coach**: the 12 tactical examples are generated from one simple convention and are marked illustrative on screen; they have not been reviewed.
 
 **Deferred (stretch)**: saving board layouts on the device, drawing tools, undo.
+
+
+## Stage 08/08 — Beta verification and release decision (Done)
+
+Report: `docs/next-touch-beta-report.md` (revision `c764592`). Offline suite 193 passed / 87 database tests skipped; database suites refused as designed; type and build checks clean; signed-out browser sweep of 15 routes × 3 languages × 2 widths clean; tactics six-transition highlight verified in a browser. No regression needed a fix. Decisions: synthetic coach rehearsal GO with limits; adult pilot NO-GO; minors NO-GO. First incomplete step: disposable test database (stage 01). No signed-in browser flow was run in this stage.
