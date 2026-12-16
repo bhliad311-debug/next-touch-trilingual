@@ -46,7 +46,17 @@ jobs:
         run: |
           set -euo pipefail
           tmp="$(mktemp)"
-          if [ -s /etc/docker/daemon.json ]; then jq '. + {"ip":"127.0.0.1"}' /etc/docker/daemon.json > "$tmp"; else echo '{"ip":"127.0.0.1"}' > "$tmp"; fi
+          # "ip" covers Docker's default bridge. Supabase creates a separate bridge.
+          bind_local='
+            .ip = "127.0.0.1" |
+            ."default-network-opts".bridge."com.docker.network.bridge.host_binding_ipv4" = "127.0.0.1"
+          '
+          if [ -s /etc/docker/daemon.json ]; then
+            jq -e "$bind_local" /etc/docker/daemon.json > "$tmp"
+          else
+            echo '{}' | jq -e "$bind_local" > "$tmp"
+          fi
+          sudo dockerd --validate --config-file="$tmp" >/dev/null
           sudo install -m 0644 "$tmp" /etc/docker/daemon.json
           rm -f "$tmp"
           sudo systemctl restart docker
