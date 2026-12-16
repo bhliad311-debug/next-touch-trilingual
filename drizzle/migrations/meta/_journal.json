@@ -190,6 +190,13 @@
       "when": 1794981014945,
       "tag": "0026_coach_ai_requests_quotas",
       "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1797460252687,
+      "tag": "0027_selected_annotation_age_ai_security_guards",
+      "breakpoints": true
     }
   ]
 }

@@ -79,7 +79,13 @@ export const runCoachAi = createServerFn({ method: 'POST' }).middleware([require
   const reserve = await db.rpc('ai_reserve', { _team_id: data.teamId, _action: a, _model: MODEL, _prompt_version: PROMPT_VERSION });
   if (reserve.error || !reserve.data) return { ok: false, error: mapReserveError(reserve.error?.message ?? ''), issues: [] };
   const requestId = reserve.data as string; const started = Date.now();
-  const finish = (status: 'ok' | 'rejected' | 'failed' | 'timeout', issues: Issue[], usage?: { in?: number|undefined; out?: number|undefined }, err?: string) => db.rpc('ai_finish', { _id: requestId, _status: status, _validation: issues.map(i => i.code) as unknown as Json, _input_tokens: usage?.in ?? null as unknown as number, _output_tokens: usage?.out ?? null as unknown as number, _latency_ms: Date.now() - started, _error_code: err ?? null as unknown as string });
+  // Only this authenticated, team-checked handler can finalize its own reservation.
+  // Browser callers must never be able to supply billable usage to the database.
+  const finish = async (status: 'ok' | 'rejected' | 'failed' | 'timeout', issues: Issue[], usage?: { in?: number|undefined; out?: number|undefined }, err?: string) => {
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+    const result = await supabaseAdmin.rpc('ai_finish', { _id: requestId, _status: status, _validation: issues.map(i => i.code) as unknown as Json, _input_tokens: usage?.in ?? null as unknown as number, _output_tokens: usage?.out ?? null as unknown as number, _latency_ms: Date.now() - started, _error_code: err ?? null as unknown as string });
+    if (result.error) throw new Error('AI usage recording unavailable');
+  };
   const dataBlock = JSON.stringify({ catalog: candidates.map(c => ({ id: c.id, domain: c.domain, title: c.title, reviewed: c.reviewed, attributes: c.attributes })), facts, ...payload });
   let raw = ''; let usage: { in?: number|undefined; out?: number|undefined } = {};
   try {

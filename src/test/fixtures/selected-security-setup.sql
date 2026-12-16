@@ -1,0 +1,31 @@
+-- Minimal synthetic dependencies for selected functions, NOT a full application baseline.
+CREATE ROLE authenticated;
+CREATE ROLE anon;
+CREATE ROLE service_role;
+CREATE SCHEMA auth;
+CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql AS $$ SELECT nullif(current_setting('test.uid',true),'')::uuid $$;
+CREATE FUNCTION auth.role() RETURNS text LANGUAGE sql AS $$ SELECT nullif(current_setting('test.role',true),'') $$;
+GRANT USAGE ON SCHEMA public,auth TO authenticated,anon,service_role;
+GRANT EXECUTE ON FUNCTION auth.uid(),auth.role() TO authenticated,anon,service_role;
+CREATE TABLE public.teams(id uuid PRIMARY KEY);
+CREATE TABLE public.team_memberships(user_id uuid,team_id uuid,role text);
+CREATE TABLE public.account_access(user_id uuid,state text);
+CREATE TABLE public.athletes(id uuid,team_id uuid,user_id uuid,age_group text,name text);
+CREATE TABLE public.media_clips(id uuid,owner_id uuid,context text,status text,duration_ms int);
+CREATE TABLE public.media_annotations(id uuid DEFAULT gen_random_uuid(),clip_id uuid,at_ms int,body text,visibility text,link_kind text,link_id uuid,author_id uuid,revision int DEFAULT 1,updated_at timestamptz);
+CREATE TABLE public.media_annotation_history(annotation_id uuid,clip_id uuid,actor_id uuid,before jsonb,after jsonb,reason text);
+CREATE TABLE public.exercise_versions(id uuid);
+CREATE TABLE public.learn_versions(id uuid);
+CREATE TABLE public.progress_goals(id uuid,athlete_id uuid);
+CREATE TABLE public.media_clip_subjects(clip_id uuid,athlete_id uuid);
+CREATE TABLE public.dev_plan_versions(id uuid,plan_id uuid);
+CREATE TABLE public.dev_plans(id uuid,athlete_id uuid);
+CREATE FUNCTION public.can_manage_media_clip(_clip uuid) RETURNS boolean LANGUAGE sql AS $$ SELECT EXISTS(SELECT 1 FROM public.media_clips WHERE id=_clip AND owner_id=auth.uid()) $$;
+CREATE FUNCTION public.can_play_media_clip(_clip uuid) RETURNS boolean LANGUAGE sql AS $$ SELECT true $$;
+CREATE FUNCTION public.media_subjects_permitted(_clip uuid) RETURNS boolean LANGUAGE sql AS $$ SELECT true $$;
+CREATE FUNCTION public.is_team_staff(_team_id uuid) RETURNS boolean LANGUAGE sql AS $$ SELECT true $$;
+GRANT SELECT,UPDATE ON public.athletes TO authenticated;
+-- Test the actual deployed roster predicate, with only is_team_staff stubbed.
+ALTER TABLE public.athletes ENABLE ROW LEVEL SECURITY;
+CREATE POLICY roster_read ON public.athletes FOR SELECT TO authenticated USING (true);
+CREATE POLICY roster_update ON public.athletes FOR UPDATE TO authenticated USING (public.is_team_staff(team_id)) WITH CHECK (public.is_team_staff(team_id) AND user_id IS NULL);
