@@ -15,6 +15,7 @@ import { habitsMessages } from './habits-locales';
 import { coachAiMessages } from './coach-ai-locales';
 import { entryMessages } from './entry-locales';
 import { todayMessages } from './today-locales';
+import { measureMessages } from './measure-locales';
 export const localeNames = { he: 'עברית', ru: 'Русский', en: 'English' } as const;
 export type Locale = keyof typeof localeNames;
 export const defaultLocale: Locale = 'he';
@@ -39,6 +40,7 @@ const he = {
   ...coachAiMessages.he,
   ...entryMessages.he,
   ...todayMessages.he,
+  ...measureMessages.he,
   today: 'היום', training: 'אימון', progress: 'התקדמות', team: 'קבוצה', more: 'עוד',
   language: 'שפה', account: 'חשבון', close: 'סגירה', settings: 'הגדרות',
   greeting: 'כל נגיעה היא התחלה.', dateLabel: 'המרחב שלך להתפתח', preview: 'לפני ההתחברות',
@@ -79,6 +81,7 @@ const en: Messages = {
   ...coachAiMessages.en,
   ...entryMessages.en,
   ...todayMessages.en,
+  ...measureMessages.en,
   today: 'Today', training: 'Training', progress: 'Progress', team: 'Team', more: 'More',
   language: 'Language', account: 'Account', close: 'Close', settings: 'Settings',
   greeting: 'Every touch is a new start.', dateLabel: 'Your space to grow', preview: 'Before sign-in',
@@ -118,6 +121,7 @@ const ru: Messages = {
   ...coachAiMessages.ru,
   ...entryMessages.ru,
   ...todayMessages.ru,
+  ...measureMessages.ru,
   today: 'Сегодня', training: 'Тренировки', progress: 'Прогресс', team: 'Команда', more: 'Ещё',
   language: 'Язык', account: 'Аккаунт', close: 'Закрыть', settings: 'Настройки',
   greeting: 'Каждое касание — начало.', dateLabel: 'Твоё пространство для роста', preview: 'До входа',

@@ -166,3 +166,19 @@ Sign in with one real account per role and confirm the card, the shortcuts and t
 ### Next dependency
 
 Disposable local test database (from stage 01) to exercise `getToday` under the real access rules; icon assets for the deferred manifest.
+
+## Stage 03/08 — Athlete profiles and measurable progress (Partial)
+
+**Shipped**
+- `src/lib/next-touch/measure-model.ts` (pure): typed scalar protocols beside the unchanged success/attempt counts — unit (cm, s, kg, km/h, %), precision, higher/lower preference, version; built-in standing reach, approach touch, block touch, standing touch, sprint; validated custom protocols. Attempt parsing (finite, non-negative, plausible range, precision), real non-future dates, best valid attempt, comparable series (athlete + protocol version + method + footwear), latest / change / personal best, baseline for a single result, derived jump = touch − reach only for the same athlete and session with source ids and revisions, correction with reason and revision that keeps history, derived-jump history across corrections, targets with direction-aware remaining distance / Achieved / exceeded and edit history, `commit` that leaves the store untouched on a failed save.
+- `src/components/next-touch/measure-panel.tsx`: Measurements section on Progress (staff view of a roster athlete; own private view). Profile details (position, dominant hand, hitting arm, optional reach) kept apart from test history. Add result → protocol-specific fields with units → review → explicit confirmation. Summary, next target, trend by observation date, history, corrections.
+- Team → roster → **Progress** button opens that athlete (`/progress?athlete=<id>`); an athlete outside the caller's staff teams shows a refusal, never another athlete.
+- Strings in Hebrew, English, Russian (`measure-locales.ts`).
+
+**Storage is not connected (deliberate).** No table or database function was added: the disposable test database from stage 01 does not exist, so new write rules could not be tested without touching the live backend. `PERSISTENCE_READY = false`; "Save to account" is disabled; entries are an in-memory draft per signed-in account (no browser storage), cleared on reload, labelled "Draft · not saved", visibility fixed to private, nothing shared with team or guardians.
+
+**Checks run**: `next-touch-measure.test.ts` (11 rule tests: 310−234=76, 12 cm to a 322 goal, missing/other-day/other-session reach → no jump, 310→314, corrected reach 80→76 with history, two athletes same day, approach vs block vs method/footwear separation, invalid values/dates/unit mismatch, sprint 1.90→1.82 = 0.08 s improvement, failed save keeps best at 310, counts 17/25 = 68% and zero attempts untested) and `next-touch-measure-view.test.tsx` (2 screen tests). Full offline suite passes.
+
+**Not verified**: the section inside a signed-in browser session at phone width; Hebrew/Russian layout of the new section; the roster → Progress link with a real team.
+
+**Known limits / next**: persistence (tables, write rules, sharing through the existing publishing rules) needs the disposable database first; a session is identified by its date in the draft; an adult's own draft and a coach's draft for the same person are separate; custom protocols and kg / km/h / % are supported by the calculations but not offered in the entry form yet; the existing count form is unchanged and sits below the new section.
