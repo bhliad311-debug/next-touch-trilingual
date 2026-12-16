@@ -204,3 +204,25 @@ Disposable local test database (from stage 01) to exercise `getToday` under the 
 - Stretch deferred: monthly view, recurrence preview.
 
 **Next dependency**: disposable test database (stage 01) before any stored session ↔ plan link or new plan fields.
+
+## Stage 05/08 — Strength log and weekly load (Partial)
+
+**Already present and left as is (verified by reading and by the new tests)**: private adult programs → workout → summary; sets with reps, kg, load mode (external / bodyweight / assisted / not recorded) and set effort 1–10; server-timed rest; previous comparable set; corrections with reason and history; the program version stays attached to the workout; duplicate-submission guard with operation ids; bodyweight and unrecorded sets cannot carry kg.
+
+**Shipped (no schema change)**
+- `src/lib/next-touch/load-model.ts` (pure): session load = minutes × whole-session effort (0–10, half steps), unknown when either part is missing; venue-time Sunday–Saturday week; court vs gym minutes; jumps only from recorded counts; sessions missing effort; one count per session (a journal entry of the same kind on the same venue day as a recorded workout is the same session); reasoned correction with history and totals from current values only; `gymSessions` (completed workouts, active minutes), `journalSessions` (own private journal entries with minutes); personal bests per comparable exercise from checked sets of completed workouts.
+- `src/components/next-touch/weekly-load.tsx`: private Weekly load section on Training → Strength — four cards (court minutes, gym minutes, recorded jumps, session load with the number of sessions missing effort), week navigation, per-session effort and jump entry. Built only from the signed-in user's own workouts and journal entries; nothing is added to any staff or guardian view.
+- Workout summary shows the personal best next to the previous comparable performance.
+- `assignmentExecution` in `strength-model.ts`: only a version approved by a separate reviewer and naming the athlete is executable.
+
+**Disabled / blocked**
+- Whole-session effort and jump counts have no storage: entered values are an in-memory draft per signed-in account (no browser storage), cleared on reload and labelled as such. Workout minutes and journal minutes are real saved data.
+- Not built because the saved set format is validated in the database and cannot be extended without a tested schema change: RIR, seconds for holds, contacts for jumps, skip reason as its own field.
+- Assigned-program execution stays blocked: assignments are team-level and store no athlete, due date or completion state.
+- Not built: session preview before Start; duration + session effort step on Finish; +15 s on the rest timer.
+
+**Checks run (offline)**: `next-touch-load.test.ts` (8) — 3 × 50 kg × 5 with two checked = 500 kg; hold adds no kg and cannot be given one; 60 × 7 = 420; corrected to 6 → 360, counted once, history kept; Saturday 23:30 vs Sunday 00:30 venue time fall in different weeks; court/gym separation, jumps and load unknown when not recorded; recorded workout and manual log of the same day counted once; personal bests. `next-touch-load-view.test.tsx` (3) — cards, 420 → 360 with a required reason, a second account sees none of the first account's draft, previous week, unapproved assignment not executable. Full offline suite and typecheck pass.
+
+**Not verified**: the section in a signed-in browser; Hebrew/Russian layout; that staff accounts cannot read another adult's workouts (existing database rule; its suite stays blocked until the disposable database exists).
+
+**Next dependency**: disposable test database → storage for session effort, jump counts, timed/contact sets and athlete-level assignments.

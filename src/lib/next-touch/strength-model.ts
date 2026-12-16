@@ -21,3 +21,11 @@ export function summarize(sets:StrengthSet[]):ExerciseSummary[]{const map=new Ma
 /** Most recent earlier completed workout containing a done set with the same comparable key. */
 export function previousComparable(history:Workout[],current:Workout,key:string){return history.filter(w=>w.id!==current.id&&w.state==='completed'&&Date.parse(w.started_at)<Date.parse(current.started_at)).sort((a,b)=>b.started_at.localeCompare(a.started_at)).map(w=>({workout:w,sets:w.sets.filter(s=>s.status==='done'&&comparableKey(s)===key)})).find(x=>x.sets.length)??null;}
 export function activeSeconds(w:Pick<Workout,'active_seconds'|'state'|'running_since'>,now:number){return Number(w.active_seconds)+(w.state==='running'&&w.running_since?Math.max(0,(now-Date.parse(w.running_since))/1000):0);}
+
+/**
+ * Whether an assigned team program version may be executed by an athlete. Only a reviewer-approved version qualifies,
+ * and only when the assignment names the athlete; today's assignments are team-level with no athlete, due date or
+ * completion state in storage, so execution stays blocked rather than guessed.
+ */
+export type AssignmentExecution='not_approved'|'needs_athlete_link'|'ready';
+export function assignmentExecution(a:{status:string;reviewer_id:string|null;requested_by:string},link:{athleteLinked:boolean}):AssignmentExecution{if(a.status!=='approved'||!a.reviewer_id||a.reviewer_id===a.requested_by)return 'not_approved';return link.athleteLinked?'ready':'needs_athlete_link';}
