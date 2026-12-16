@@ -37,7 +37,7 @@ Files written by setup, all git-ignored by the existing `*.local` rule or outsid
 2. `bun run test:db:setup`. Expect "Verified: the target is the disposable local stack created by this tooling."
 3. `bun run test:db:isolated`. Keep the first full output unchanged as the baseline.
 4. `bun run test:db:teardown`.
-Unverified until someone runs it: that this CLI version accepts the generated config as written, binds its ports to loopback only, reports `API_URL`, `ANON_KEY`, `SERVICE_ROLE_KEY` and `DB_URL` under those names, and that all 28 migrations apply to a fresh local stack. The keys are whatever the local stack itself issues; they exist only for that stack.
+Unverified until someone runs it: that this CLI version accepts the generated config as written, binds its ports to loopback only, reports `API_URL`, `ANON_KEY`, `SERVICE_ROLE_KEY` and `DB_URL` under those names, and that all 27 migrations apply to a fresh local stack (an earlier version of this line said 28; the checkout has 27, see Sprint 10). The keys are whatever the local stack itself issues; they exist only for that stack.
 
 ### Database suites — result
 Baseline 13 files, 87 database cases. **None ran. No pass is claimed.**

@@ -30,3 +30,4 @@
 - [x] Beta stage 07/08: 5–1 tactics board in Training (examples illustrative pending coach review; saved layouts, drawing tools and undo deferred).
 - [x] Beta stage 08/08: release report written — coach rehearsal GO with limits, adult pilot and minors NO-GO; next: disposable test database.
 - [x] Sprint 09: disposable-stack tooling (provisioning blocked: no container runtime), owner/coach access tests, Owner center under More. Next: run test:db:setup on a machine with Docker.
+- [x] Sprint 10: corrected owner decision flow (generic coach grant to approved accounts disabled pending DB draft), hardened isolated runner, manual DB baseline workflow (never run). Next: owner triggers the workflow in GitHub.

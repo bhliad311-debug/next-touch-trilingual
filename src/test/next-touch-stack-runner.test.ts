@@ -148,7 +148,7 @@ describe('manual workflow file (text checks only; it has never run)', () => {
     expect(code).not.toMatch(/\b(push|pull_request|pull_request_target|schedule|workflow_run|repository_dispatch|workflow_call|inputs):/);
     expect(code).not.toMatch(/secrets\.|GITHUB_TOKEN|id-token|upload-artifact|deploy|publish|supabase (link|db push|db reset)|curl |wget /i);
     expect(code).toContain("if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)");
-    expect(code).toMatch(/runs-on: ubuntu-24\.04\n {4}timeout-minutes: 30/); expect(code.match(/^ {2}[a-z-]+:$/gm)).toEqual(['  workflow_dispatch:', '  contents: read', '  group: next-touch-db-baseline', '  cancel-in-progress: false', '  baseline:'].filter(l => /^ {2}[a-z-]+:$/.test(l)));
+    expect(code).toMatch(/runs-on: ubuntu-24\.04\n {4}timeout-minutes: 30/); expect(code.match(/^ {2}[a-z_-]+:$/gm)).toEqual(['  workflow_dispatch:', '  baseline:']);
   });
   it('pins every action to a full commit, pins Bun and the CLI, keeps no checkout credentials, installs from the frozen lockfile and always tears down', () => {
     const uses = [...code.matchAll(/uses: (\S+)/g)].map(m => m[1] as string);

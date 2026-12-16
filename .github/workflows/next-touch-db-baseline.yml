@@ -42,7 +42,7 @@ jobs:
       - name: Install dependencies (frozen lockfile)
         run: bun install --frozen-lockfile
 
-      - name: Publish container ports on loopback only
+      - name: Bind container ports to loopback only
         run: |
           set -euo pipefail
           tmp="$(mktemp)"
