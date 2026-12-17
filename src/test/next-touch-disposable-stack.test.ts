@@ -77,6 +77,10 @@ describe('disposable local stack planning', () => {
     const p = good(); const marker = newRunMarker(random);
     expect(marker).toMatch(/^[0-9a-f]{64}$/); expect(newRunMarker(random)).not.toBe(marker);
     const sql = sentinelSql(marker); if (!sql.ok) throw new Error(sql.reason);
+    expect(sql.value.startsWith('BEGIN;')).toBe(true);
+    expect(sql.value.endsWith('COMMIT;')).toBe(true);
+    expect(sql.value).toContain("INSERT INTO public.organizations(name) VALUES ('NEXT TOUCH disposable fixture');");
+    expect(sql.value).not.toMatch(/ON CONFLICT|INSERT INTO public\.(?:user_roles|account_access|team_memberships)/i);
     expect(sql.value).toContain('ENABLE ROW LEVEL SECURITY'); expect(sql.value).toContain('FROM PUBLIC, anon, authenticated'); expect(sql.value).toContain('GRANT SELECT ON public.next_touch_test_sentinel TO service_role');
     expect(sentinelSql("x'; DROP TABLE t; --").ok).toBe(false);
     expect(readdirSync('drizzle/migrations').filter(f => f.endsWith('.sql')).some(f => readFileSync(`drizzle/migrations/${f}`, 'utf8').includes('next_touch_test_sentinel'))).toBe(false);
