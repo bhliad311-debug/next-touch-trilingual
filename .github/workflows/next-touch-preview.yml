@@ -1,7 +1,7 @@
 name: NEXT TOUCH preview checks
 on:
   push:
-    branches: [feature/court-match-preview, feature/rotation-lab, fix/disposable-fixtures]
+    branches: [feature/court-match-preview, feature/rotation-lab]
 permissions:
   contents: read
 jobs:
