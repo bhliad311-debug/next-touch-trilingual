@@ -1,3 +1,4 @@
+import { TeamPractice } from './match-preview';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
@@ -35,6 +36,10 @@ export function TeamWorkspace({initialTab,search,onSearch}:{initialTab?:TeamTab|
  {query.isPending?<p>{t('loading')}</p>:query.isError?<div role="alert"><p>{t('teamFailed')}</p><Button variant="outline" onClick={()=>void query.refetch()}><RefreshCw />{t('retry')}</Button></div>:query.data?.requestedUnavailable?<div role="alert" className="notice"><p>{t('teamUnavailable')}</p><Button variant="outline" onClick={()=>go({team:undefined,session:undefined})}>{t('backToMyTeams')}</Button></div>:query.data?.selected?<>
  <label className="nt-team-pick"><span>{t('team')}</span><bdi>{query.data.teams.find(team=>team.id===query.data?.selected?.id)?.name ?? t('team')}</bdi><select aria-label={t('team')} className="admin-select" value={query.data.selected.id} onChange={event=>go({team:event.target.value,session:undefined},true)}>{query.data.teams.map(team=><option key={team.id} value={team.id}>{team.name}</option>)}</select></label>
  <div className="nt-team-rail">{(['roster','calendar','announcements','guardians',...(query.data.staff?['history' as const]:[])] as const).map(item=><Button key={item} variant={tab===item?'default':'ghost'} aria-pressed={tab===item} className="min-h-11" onClick={event=>{event.currentTarget.scrollIntoView?.({inline:"nearest",block:"nearest"});go({tab:item,session:undefined},true)}}>{t(item)}</Button>)}</div>
+ {tab==='roster' && user && query.data.staff && query.data.memberships.some(m=>m.user_id===user.id&&m.role==='coach') && <details className="nt-bench" key={user.id+query.data.selected.id}>
+   <summary>{({he:'משחק אימון · בוגרים בלבד',en:'Practice match · adults only',ru:'Тренировочный матч · только взрослые'})[locale]}</summary>
+   <TeamPractice key={query.data.athletes.filter(a=>a.active&&a.age_group==='adult').map(a=>a.id).sort().join(',')} members={query.data.athletes.filter(a=>a.active&&a.age_group==='adult').map(a=>({id:a.id,name:a.name}))}/>
+ </details>}
  {tab==='roster' && <Roster key={query.data.selected.id} data={query.data} run={run} busy={busy}/>}
  {tab==='calendar' && <Calendar key={query.data.selected.id} data={query.data} run={run} busy={busy} nav={nav} go={go}/>}
  {tab==='announcements' && <Announcements data={query.data} run={run} busy={busy}/>}
