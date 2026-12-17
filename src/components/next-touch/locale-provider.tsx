@@ -5,10 +5,28 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from './auth-provider';
 import { DEFAULT_PALETTE, DEFAULT_PREFS, modeOf, paletteOf, paletteVars, parsePrefs, prefsKey, resolveDark, type DevicePrefs, type Mode, type PaletteId } from '@/lib/next-touch/appearance';
 
-type Preferences = { locale: Locale; setLocale: (locale: Locale) => void; theme: 'light' | 'dark'; setTheme: (theme: 'light' | 'dark') => void; preferenceState: 'saved' | 'saving' | 'saveFailed'; mode: Mode; setMode: (mode: Mode) => void; dark: boolean; palette: PaletteId; setPalette: (palette: PaletteId) => void; t: (key: TranslationKey) => string };
+type Form = 'neutral' | 'male' | 'female';
+const forms: Partial<Record<TranslationKey, [string, string, string]>> = {
+  tbIntro: ['בחירת תפקיד וסבב תציג את המסלול במגרש.', 'בחר תפקיד וסבב כדי לראות לאן לנוע.', 'בחרי תפקיד וסבב כדי לראות לאן לנוע.'],
+  tbPlayer: ['תפקיד במגרש','שחקן','שחקנית'],
+  introTitle: ['כיף שהגעת ל־NEXT TOUCH','ברוך הבא ל־NEXT TOUCH','ברוכה הבאה ל־NEXT TOUCH'],
+  tbServes: ['ההגשה שלך מאחורי קו הסיום.', 'אתה מגיש מאחורי קו הסיום.', 'את מגישה מאחורי קו הסיום.'],
+  authFailed: ['הפעולה נכשלה. כדאי לבדוק את החיבור ולנסות שוב.', 'בדוק את החיבור ונסה שוב.', 'בדקי את החיבור ונסי שוב.'],
+  saveFailed: ['השמירה נכשלה. אפשר לנסות שוב.', 'השמירה נכשלה. נסה שוב.', 'השמירה נכשלה. נסי שוב.'],
+  todayGuestTitle: ['אחרי הכניסה יופיע כאן היום שלך','התחבר כדי לראות את היום שלך','התחברי כדי לראות את היום שלך'],
+  tourAdultGoal: ['המטרה האישית גלויה רק לך.', 'רק אתה רואה את המטרה האישית שלך.', 'רק את רואה את המטרה האישית שלך.'],
+  tourFocus: ['כאן מופיע הדגש מצוות האימון. מכאן אפשר לעבור להתקדמות שלי.', 'כאן תראה את הדגש מצוות האימון.', 'כאן תראי את הדגש מצוות האימון.'],
+  confirmEmail: ['יש לאשר את כתובת המייל לפני הכניסה. לאחר מכן יופיע כאן המזהה שלך.', 'אשר את כתובת המייל לפני הכניסה. לאחר מכן יופיע כאן המזהה שלך.', 'אשרי את כתובת המייל לפני הכניסה. לאחר מכן יופיע כאן המזהה שלך.'],
+  recoveryRequired: ['לאיפוס הסיסמה יש לפתוח את הקישור במייל.', 'פתח את הקישור במייל לאיפוס הסיסמה.', 'פתחי את הקישור במייל לאיפוס הסיסמה.'],
+  rateLimited: ['יותר מדי ניסיונות. אפשר לנסות שוב בעוד כמה דקות.', 'נסה שוב בעוד כמה דקות.', 'נסי שוב בעוד כמה דקות.'],
+};
+type Preferences = { form?: Form; setForm?: (value: Form) => void; locale: Locale; setLocale: (locale: Locale) => void; theme: 'light' | 'dark'; setTheme: (theme: 'light' | 'dark') => void; preferenceState: 'saved' | 'saving' | 'saveFailed'; mode: Mode; setMode: (mode: Mode) => void; dark: boolean; palette: PaletteId; setPalette: (palette: PaletteId) => void; t: (key: TranslationKey) => string };
 const LocaleContext = createContext<Preferences | null>(null);
 export function LocaleProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
+  const [choice, choose] = useState<{ id: string | undefined; form: Form } | null>(null);
+  useEffect(() => { choose(null); }, [user?.id]);
+  const form = choice && choice.id === user?.id ? choice.form : 'neutral';
   const accountId = useRef(user?.id);
   accountId.current = user?.id;
   const revision = useRef(0);
@@ -90,7 +108,7 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
     window.addEventListener('next-touch-before-sign-out', wait);
     return () => window.removeEventListener('next-touch-before-sign-out', wait);
   }, []);
-  return <LocaleContext.Provider value={{ locale, setLocale, theme, setTheme, preferenceState, mode: modeOf(device.system, theme), setMode, dark, palette: device.palette, setPalette, t: key => messages[locale][key] }}>{children}</LocaleContext.Provider>;
+  return <LocaleContext.Provider value={{ locale, setLocale, theme, setTheme, preferenceState, mode: modeOf(device.system, theme), setMode, dark, palette: device.palette, setPalette, form, setForm: value => choose({ id: user?.id, form: value }), t: key => (locale === 'he' ? forms[key]?.[form === 'female' ? 2 : form === 'male' ? 1 : 0] : undefined) ?? messages[locale][key] }}>{children}</LocaleContext.Provider>;
 }
 export function useLocale() {
   const value = useContext(LocaleContext);

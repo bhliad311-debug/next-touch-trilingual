@@ -1,0 +1,33 @@
+name: NEXT TOUCH preview checks
+on:
+  push:
+    branches: [feature/court-match-preview]
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      DO_NOT_TRACK: "1"
+      NEXT_TOUCH_QUIET: "1"
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@735343b667d3e6f658f44d0eca948eb6282f2b76
+        with:
+          bun-version: "1.4.5"
+      - name: Dependencies
+        id: deps
+        run: bun install --frozen-lockfile
+      - name: Type check
+        run: bun run tsc --noEmit
+      - name: Offline suite
+        if: "!cancelled() && steps.deps.outcome == 'success'"
+        run: bun run test
+      - name: Production build without deployment
+        if: "!cancelled() && steps.deps.outcome == 'success'"
+        run: bun run build
+      - name: Rehearse the match demo in Chrome (synthetic accounts)
+        run: bun scripts/preview-match.mjs

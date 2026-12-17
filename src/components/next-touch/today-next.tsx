@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { useServerFn } from '@tanstack/react-start';
-import { ArrowLeft, CalendarDays, ClipboardCheck, Clock, Info, MapPin, X } from 'lucide-react';
+import { ArrowLeft, Volleyball, CalendarDays, ClipboardCheck, Clock, Info, MapPin, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { getToday } from '@/lib/next-touch/today.functions';
 import { lastFocus, resultFor, staffStage, timeRange, todayActions, todayStatus, type ContextKind, type SessionInfo, type TeamUpdate, type TodayAction, type TodayContext, type TodayDetail, type TodayResult } from '@/lib/next-touch/today-model';
@@ -20,7 +20,7 @@ const INTRO_KEY = 'next-touch-intro-dismissed';
 function Ltr({ children }: { children: ReactNode }) { return <bdi dir="ltr" className="whitespace-nowrap">{children}</bdi>; }
 function When({ startsAt, minutes }: { startsAt: string; minutes: number }) {
   const { locale, t } = useLocale();
-  return <p className="today-meta"><span>{new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(startsAt))}</span><Ltr>{timeRange(startsAt, minutes)}</Ltr>{minutes > 0 && <span><Ltr>{minutes}</Ltr> {t('todayMinutes')}</span>}</p>;
+  return <p className="today-meta"><span>{new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long', timeZone: VENUE_TZ }).format(new Date(startsAt))}</span><Ltr>{timeRange(startsAt, minutes)}</Ltr>{minutes > 0 && <span><Ltr>{minutes}</Ltr> {t('todayMinutes')}</span>}</p>;
 }
 const Arrow = () => <ArrowLeft className="ltr:rotate-180" aria-hidden />;
 /** Original artwork: the cropped seams of a volleyball on the outside edge. It sits in its own column, so no text is ever drawn over it. */
@@ -106,9 +106,13 @@ function Detail({ detail, context, header, tour }: { detail: TodayDetail; contex
   const card = <Card stage={!practice} kicker={context.kind === 'guardian' ? `${kicker} · ${context.teamName}` : kicker} title={title}>{body}{primary && solid && <Go action={primary} look={practice ? 'solid' : 'stage'} />}</Card>;
   const links = [...(primary && !solid ? [primary] : []), ...secondary.slice(0, 3)];
   return <><div className="stage">{header}{practice ?? card}</div>{tour}
+    {(links.length > 0 || context.kind === 'staff') && <nav className="row-links nt-shortcuts" aria-label={t('entryActions')}>
+      {context.kind === 'staff' && links.length < 3 && <Link className="row-link nt-match-link" to="/training" search={{ mode: 'match' }}><span><Volleyball aria-hidden />{({he:'משחק אימון · דמו',ru:'Матч · Демо',en:'Match · Demo'})[locale]}</span><Arrow /></Link>}
+      {links.map(a => <Go key={a.label} action={a} />)}
+    </nav>}
     {practice && card}
     {update && <section className="sheet practice-update" aria-labelledby="today-update-title"><h3 id="today-update-title" className="sheet-kicker">{t('npUpdate')} · {new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: VENUE_TZ }).format(new Date(update.at))}</h3><p>{update.title}</p></section>}
-    {links.length > 0 && <nav className="row-links" aria-label={t('entryActions')}>{links.map(a => <Go key={a.label} action={a} />)}</nav>}</>;
+</>;
 }
 
 function Intro({ guest }: { guest: boolean }) {

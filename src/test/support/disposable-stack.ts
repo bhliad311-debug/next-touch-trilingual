@@ -200,12 +200,17 @@ const SQL_MARKER = /^[0-9a-f]{64}$/;
 export function sentinelSql(runMarker: string): Decision<string> {
   if (!SQL_MARKER.test(runMarker)) return no('run marker is not a fresh random value');
   return { ok: true, value: [
+    'BEGIN;',
     'CREATE TABLE public.next_touch_test_sentinel(run_marker text PRIMARY KEY);',
     'ALTER TABLE public.next_touch_test_sentinel ENABLE ROW LEVEL SECURITY;',
     'REVOKE ALL ON public.next_touch_test_sentinel FROM PUBLIC, anon, authenticated;',
     'GRANT SELECT ON public.next_touch_test_sentinel TO service_role;',
     `INSERT INTO public.next_touch_test_sentinel(run_marker) VALUES ('${runMarker}');`,
+    // owner_create_team expects a singleton provisioned outside migrations.
+    // A pre-existing organization is unexpected here: let its unique constraint abort setup.
+    "INSERT INTO public.organizations(name) VALUES ('NEXT TOUCH disposable fixture');",
     "NOTIFY pgrst, 'reload schema';",
+    'COMMIT;',
   ].join('\n') };
 }
 export const markerFile = (plan: Pick<StackPlan, 'origin' | 'runId'>, runMarker: string) => JSON.stringify({ createdBy: DB_TEST_MARKER_CREATOR, origin: plan.origin, runMarker, runId: plan.runId });

@@ -229,7 +229,10 @@ describe('manual workflow file (text checks only; it has never run)', () => {
     expect(code).toContain('persist-credentials: false'); expect(code).toContain('bun-version: "1.4.5"'); expect(code).toContain('version: "2.121.0"'); expect(code).toContain('bun install --frozen-lockfile');
     const runs = [...code.matchAll(/run: (bun run \S+)/g)].map(m => m[1]);
     expect(runs).toEqual(['bun run test:db:check', 'bun run test:db:setup', 'bun run test:db:verify', 'bun run test:db:isolated', 'bun run test:db:teardown']);
-    expect(code).toMatch(/if: always\(\)\n {8}run: bun run test:db:teardown/); expect(code).toContain('NEXT_TOUCH_QUIET: "1"'); expect(code).toContain('{"ip":"127.0.0.1"}');
+    expect(code).toMatch(/if: always\(\)\n {8}run: bun run test:db:teardown/); expect(code).toContain('NEXT_TOUCH_QUIET: "1"'); expect(code).toContain('.ip = "127.0.0.1"');
+    expect(code).toContain('."default-network-opts".bridge."com.docker.network.bridge.host_binding_ipv4" = "127.0.0.1"');
+    expect(code).toContain('sudo dockerd --validate');
+    expect(code).toContain('sudo systemctl restart docker');
     const pkg = JSON.parse(readFileSync('package.json', 'utf8')) as { scripts: Record<string, string> }; for (const r of runs) expect(pkg.scripts[(r as string).slice(8)]).toBeTruthy();
     expect(pkg.scripts['test:db']).toBe('vitest run --config vitest.integration.config.ts');
   });
