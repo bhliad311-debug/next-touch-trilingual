@@ -3,6 +3,9 @@
  * rules are proven offline. The runner in scripts/next-touch-test-db.ts only executes a plan
  * these functions accepted, and tears down only what a manifest proves this tooling created.
  */
+import catalog from '../../lib/next-touch/catalog-seed.json';
+import wellness from '../../lib/next-touch/wellness-seed.json';
+import { Buffer } from 'node:buffer';
 import { DB_TEST_MARKER_CREATOR, DB_TEST_MARKER_FILE } from './db-target';
 
 /**
@@ -195,6 +198,10 @@ export function receiptDecision(text: string | null): Decision<{ projectId: stri
   return { ok: true, value: { projectId: `${STACK_PREFIX}${runId}` } };
 }
 
+// Only hex reaches the SQL literal, including when a draft contains quotes or psql syntax.
+const fixtureJson = (rows: unknown[]) =>
+  "convert_from(decode('" + Buffer.from(JSON.stringify(rows), 'utf8').toString('hex') + "', 'hex'), 'UTF8')::jsonb";
+
 const SQL_MARKER = /^[0-9a-f]{64}$/;
 /** Test-only sentinel, applied to the disposable stack after its migrations and never part of them. Readable by the privileged test key only. */
 export function sentinelSql(runMarker: string): Decision<string> {
@@ -209,6 +216,28 @@ export function sentinelSql(runMarker: string): Decision<string> {
     // owner_create_team expects a singleton provisioned outside migrations.
     // A pre-existing organization is unexpected here: let its unique constraint abort setup.
     "INSERT INTO public.organizations(name) VALUES ('NEXT TOUCH disposable fixture');",
+    // Disposable prerequisites only. Leave all reviews, grants and object policies untouched.
+    `DO $fixtures$
+    DECLARE item jsonb; org uuid; ref uuid;
+    BEGIN
+      SELECT id INTO STRICT org FROM public.organizations WHERE singleton;
+      FOR item IN SELECT value FROM jsonb_array_elements(${fixtureJson(catalog)}) LOOP
+        INSERT INTO public.exercises(organization_id, domain)
+          VALUES (org, item->>'domain') RETURNING id INTO ref;
+        INSERT INTO public.exercise_versions(exercise_id, version, attributes, diagram, texts, sources, rights)
+          VALUES (ref, 1, item->'attributes', NULLIF(item->'diagram','null'::jsonb),
+                  item->'texts', item->>'sources', item->>'rights');
+      END LOOP;
+      FOR item IN SELECT value FROM jsonb_array_elements(${fixtureJson(wellness)}) LOOP
+        INSERT INTO public.wellness_cards(slug, topic, audience, sort)
+          VALUES (item->>'slug', item->>'topic', item->>'audience', (item->>'sort')::integer)
+          RETURNING id INTO ref;
+        INSERT INTO public.wellness_versions(card_id, version, texts, sources)
+          VALUES (ref, 1, item->'texts', 'NEXT TOUCH disposable draft');
+      END LOOP;
+    END;
+    $fixtures$;`,
+    "INSERT INTO storage.buckets(id, name, public) VALUES ('private-clips', 'private-clips', false);",
     "NOTIFY pgrst, 'reload schema';",
     'COMMIT;',
   ].join('\n') };
