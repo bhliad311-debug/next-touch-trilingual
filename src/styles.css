@@ -553,3 +553,30 @@ html[lang=ru] .mobile-nav .nav-item { font-size:10px; letter-spacing:-0.02em; }
   .sheet-action { justify-self:stretch; }
 }
 @media(min-width:900px) { .stage { padding-block:18px 44px; } .stage-action { justify-self:start; min-width:320px; } .stage-facts { max-width:560px; } }
+
+/* Mobile training switcher and live practice scoreboard */
+.mode-tabs { flex-wrap:nowrap; overflow-x:auto; scroll-snap-type:x proximity; padding:4px 3px 9px; margin-bottom:12px; }
+.mode-tabs a { flex:none; min-height:44px; border-radius:99px; scroll-snap-align:start; }
+.mode-tabs a:not([aria-current=page]) { border-color:transparent; background:var(--muted); box-shadow:none; }
+.nt-pane { min-width:0; }
+.nt-match { display:grid; gap:14px; max-width:38rem; margin-inline:auto; overflow-wrap:anywhere; }
+.nt-match button { min-height:46px; padding:8px 12px; border-radius:16px; background:var(--muted); color:var(--foreground); font-weight:700; }
+.nt-match button:disabled { opacity:.5; }
+.nt-match button[aria-pressed=true], .nt-match .nt-save { color:var(--primary-foreground); background:var(--primary); }
+.nt-match input { min-width:0; width:100%; font-size:16px; }
+.nt-score { display:grid; grid-template-columns:1fr 1fr; border-radius:26px; background:var(--court); padding:8px; gap:4px; }
+.nt-score button { background:transparent; color:var(--court-foreground); border-radius:20px; }
+.nt-score button[aria-pressed=true] { background:var(--highlight); color:var(--highlight-foreground,#111); }
+.nt-score strong { display:block; font-size:clamp(3rem,15vw,5rem); line-height:1.12; font-variant-numeric:tabular-nums; letter-spacing:-.05em; }
+.nt-hits, .nt-zones { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; }
+.nt-zones { gap:2px; padding:8px; border-radius:16px; background:var(--court); color:var(--court-foreground); }
+.nt-zones span { grid-column:1/-1; text-align:center; font-size:.8rem; border-bottom:3px solid currentColor; padding-bottom:4px; }
+.nt-zones button { border-radius:4px; font-size:1.1rem; }
+.nt-zones button:nth-last-child(-n+3) { min-height:84px; }
+@media (prefers-reduced-motion:no-preference) {
+  .nt-pane, .nt-score strong { animation:nt-arrive .26s cubic-bezier(.2,.8,.2,1); }
+  .nav-item, .mode-tabs a, .nt-match button { transition:transform .18s ease, background-color .2s, color .2s, opacity .2s; }
+  .nav-item:active, .mode-tabs a:active, .nt-match button:active { transform:scale(.96); }
+  .nav-item[data-active=true] svg { animation:nt-arrive .25s ease-out; }
+}
+@keyframes nt-arrive { from {opacity:.4; transform:translateY(6px)} to {opacity:1; transform:translateY(0)} }
