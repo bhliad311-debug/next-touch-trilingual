@@ -1,0 +1,41 @@
+import { createRoot } from 'react-dom/client';
+import { flushSync } from 'react-dom';
+import { MatchPreview } from '../src/components/next-touch/match-preview';
+const main=document.querySelector('main');
+const root=createRoot(main);
+const render=()=>flushSync(()=>root.render(<MatchPreview/>));
+function check(ok){ if(!ok) throw Error(document.body.dataset.phase); }
+function tap(selector){
+  const btn=main.querySelector(selector);
+  check(btn && !btn.disabled);
+  flushSync(()=>btn.click());
+  check(main.scrollWidth<=main.clientWidth+1);
+}
+document.body.dataset.phase='start';
+window.actor='alpha';
+render();
+document.body.dataset.phase='attack';
+tap('.nt-score button');
+tap('.nt-hits button');
+const field=main.querySelector('input');
+Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(field,'9');
+flushSync(()=>field.dispatchEvent(new Event('input',{bubbles:true})));
+tap('.nt-zones button');
+tap('.nt-save');
+check(main.querySelector('.nt-score strong').textContent==='1');
+document.body.dataset.phase='player';
+tap('.nt-switch button:last-child');
+check(main.querySelector('.nt-athlete bdi').textContent==='9');
+document.body.dataset.phase='error';
+tap('.nt-score button:last-child');
+tap('.nt-hits button:nth-child(5)');
+tap('.nt-save');
+check(main.querySelector('.nt-score button:last-child strong').textContent==='1');
+document.body.dataset.phase='undo';
+tap('.nt-match > .flex button');
+check(main.querySelector('.nt-score button:last-child strong').textContent==='0');
+document.body.dataset.phase='switch';
+window.actor='beta';
+render();
+check(main.querySelector('.nt-score strong').textContent==='0');
+document.body.dataset.outcome='pass';

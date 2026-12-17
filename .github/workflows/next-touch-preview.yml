@@ -29,3 +29,5 @@ jobs:
       - name: Production build without deployment
         if: "!cancelled() && steps.deps.outcome == 'success'"
         run: bun run build
+      - name: Rehearse the match demo in Chrome (synthetic accounts)
+        run: bun scripts/preview-match.mjs
