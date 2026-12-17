@@ -634,3 +634,48 @@ html[lang=ru] .mobile-nav .nav-item { font-size:10px; letter-spacing:-0.02em; }
  .nt-match .nt-hits,.nt-match .nt-summary,.nt-athlete,.guide-item details[open]>div { animation:nt-arrive .22s ease-out; }
  .nt-athlete i { transition:width .32s ease; }
 }
+
+/* The home court, team directory and performance log share palette tokens. */
+.page-heading { align-items:center; border:0; padding-bottom:0; margin-bottom:18px; }
+.page-heading h1 { line-height:1.2; }
+.today-next .stage { box-shadow:none; clip-path:none; overflow:visible; border-radius:0 0 30px 30px; padding-bottom:24px; }
+.stage .stage-action, .today-next .sheet-action { border-radius:18px; }
+.stage .stage-action { box-shadow:0 6px 22px #0002; }
+.stage .stage-art { opacity:.45; }
+.stage .stage-time { font-variant-numeric:tabular-nums; }
+.nt-shortcuts { display:flex; overflow-x:auto; gap:9px; padding:14px 3px 10px; scroll-snap-type:x proximity; min-width:0; }
+.nt-shortcuts .row-link { flex:0 0 auto; min-height:46px; max-width:85%; padding:10px 15px; border:0; background:var(--muted); border-radius:22px; font-size:14px; scroll-snap-align:start; }
+.nt-shortcuts .row-link span { display:flex; align-items:center; gap:8px; min-width:0; }
+.nt-shortcuts .row-link svg { width:17px; height:17px; flex-shrink:0; }
+.nt-shortcuts .nt-match-link { color:var(--primary-foreground); background:var(--primary); }
+.nt-profile { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:16px; background:var(--court); color:var(--court-foreground); padding:20px; border-radius:24px; margin-bottom:16px; }
+.nt-profile-icon { width:52px; height:52px; display:grid; place-items:center; background:var(--highlight); color:var(--highlight-foreground); border-radius:50%; }
+.nt-profile strong { display:block; font-size:21px; overflow-wrap:anywhere; }
+.nt-profile small { font-weight:800; letter-spacing:.12em; font-size:11px; }
+.nt-profile>span:last-child { font-size:24px; }
+.settings-list .setting-row { padding-block:16px; gap:12px; }
+.settings-list .setting-row :is(button,a) { min-height:44px; border-radius:16px; }
+.nt-settings-panel>summary, .nt-series summary { padding-block:15px; font-weight:700; cursor:pointer; }
+.nt-settings-panel { border-bottom:var(--rule); }
+.nt-roster-search { display:grid; gap:10px; font-weight:700; }
+.nt-roster-search input { font-size:16px; min-height:48px; border-radius:16px; }
+.nt-roster { display:grid; gap:10px; grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr)); }
+.nt-roster>div { background:var(--muted); padding:16px; border-radius:20px; border:0; }
+.nt-roster button,.nt-roster a { min-height:44px; border-radius:15px; white-space:normal; height:auto; }
+.nt-athlete-name { flex:1 0 100%; min-width:0; overflow-wrap:anywhere; }
+.nt-athlete-name h3 { font-size:19px; }
+.nt-progress-tabs { padding:5px; gap:4px; background:var(--muted); border-radius:18px; margin:0; }
+.nt-progress-tabs button { flex:1 0 auto; min-height:44px; border:0; border-radius:14px; }
+.nt-progress-tabs button[aria-selected=false] { background:transparent; box-shadow:none; }
+.nt-series { padding:18px; border-radius:24px; background:color-mix(in srgb,var(--muted) 64%,var(--background)); display:grid; gap:8px; min-width:0; grid-template-columns:minmax(0,1fr); }
+.nt-rate { display:flex; align-items:baseline; flex-wrap:wrap; gap:10px; font-size:14px; }
+.nt-rate bdi { color:var(--primary); font-size:clamp(32px,9vw,46px); font-weight:800; line-height:1.12; letter-spacing:-.04em; }
+.nt-chart { overflow-x:auto; max-width:100%; padding:6px 0; }
+.nt-series li { padding-block:10px; border-top:var(--rule); overflow-wrap:anywhere; }
+@media(prefers-reduced-motion:no-preference) {
+ .nt-shortcuts a, .nt-profile { transition:transform .16s ease-out; }
+ .nt-shortcuts a:active, .nt-profile:active { transform:scale(.97); }
+ .nt-chart rect { transform-box:fill-box; transform-origin:center bottom; animation:nt-rise .35s cubic-bezier(.2,.7,.3,1); }
+ .nt-settings-panel[open]>div, .nt-series details[open]>ul { animation:nt-arrive .22s ease-out; }
+}
+@keyframes nt-rise { from { transform:scaleY(.1); } to {transform:scaleY(1)} }
