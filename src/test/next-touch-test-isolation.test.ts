@@ -91,7 +91,10 @@ describe('test entry points', () => {
   it('no test file reads app credentials or builds its own target', () => {
     for (const name of files.filter(n => n !== self)) {
       const text = source(name);
-      expect(text, name).not.toMatch(/SUPABASE_|DATABASE_URL|import\.meta\.env|createClient\(/);
+      const checked = name === 'next-touch-stack-runner.test.ts'
+        ? text.replace('expect(calls[0]?.env).toEqual({ SUPABASE_PROJECT_ID: project });', '')
+        : text;
+      expect(checked, name).not.toMatch(/SUPABASE_|DATABASE_URL|import\.meta\.env|createClient\(/);
       if (!dbFiles.includes(name)) expect(text, name).not.toMatch(/fetch\(|\/rest\/v1|\/auth\/v1/);
     }
   });

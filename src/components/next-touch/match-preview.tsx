@@ -89,7 +89,7 @@ function Recorder() {
     </div>
     {last && <figure className="nt-lead">
       <figcaption>{ui[4]} · {t[2]} <bdi>{lead.at(-1)}</bdi></figcaption>
-      <svg viewBox="0 0 300 64" preserveAspectRatio="none" aria-hidden="true" dir="ltr">
+      <svg viewBox="0 0 300 64" preserveAspectRatio="none" aria-hidden="true" style={{direction:"ltr"}}>
         <path d="M0 32H300" stroke="currentColor" strokeDasharray="4 4" opacity=".35"/>
         <polyline fill="none" stroke="var(--primary)" strokeWidth="3" strokeLinejoin="round"
           points={lead.map((v,i)=>[i*300/current.length,32-v*28/peak].join(',')).join(' ')}/>

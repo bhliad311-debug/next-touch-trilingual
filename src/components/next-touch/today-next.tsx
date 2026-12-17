@@ -107,7 +107,7 @@ function Detail({ detail, context, header, tour }: { detail: TodayDetail; contex
   const links = [...(primary && !solid ? [primary] : []), ...secondary.slice(0, 3)];
   return <><div className="stage">{header}{practice ?? card}</div>{tour}
     {(links.length > 0 || context.kind === 'staff') && <nav className="row-links nt-shortcuts" aria-label={t('entryActions')}>
-      {context.kind === 'staff' && <Link className="row-link nt-match-link" to="/training" search={{ mode: 'match' }}><span><Volleyball aria-hidden />{({he:'משחק אימון · דמו',ru:'Матч · Демо',en:'Match · Demo'})[locale]}</span><Arrow /></Link>}
+      {context.kind === 'staff' && links.length < 3 && <Link className="row-link nt-match-link" to="/training" search={{ mode: 'match' }}><span><Volleyball aria-hidden />{({he:'משחק אימון · דמו',ru:'Матч · Демо',en:'Match · Demo'})[locale]}</span><Arrow /></Link>}
       {links.map(a => <Go key={a.label} action={a} />)}
     </nav>}
     {practice && card}
