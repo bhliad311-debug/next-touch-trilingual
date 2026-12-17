@@ -32,7 +32,7 @@ export function courtState(line:Lineup, points:ReadonlyArray<{winner:number}>) {
   const order=slots(rotation);
   const off=line.assignment.L ? replaced(rotation,mode) : null;
   const positions=([4,3,2,5,6,1] as const).map(zone=>{
-    const role=order[zone]===off?'L':order[zone];
+    const role:Player=order[zone]===off?'L':order[zone];
     return {zone,role,id:line.assignment[role]};
   });
   const serving=mode==='serve';

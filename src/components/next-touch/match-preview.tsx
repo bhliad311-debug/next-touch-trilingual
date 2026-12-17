@@ -32,7 +32,7 @@ function Recorder({members}:{members?:Member[]}) {
   const [line,setLine]=useState<Lineup|null>(null);
   const [editing,edit]=useState(!!members);
   const [timeouts,count]=useState<[number,number]>([0,0]);
-  const [changes,subs]=useState<Lineup[]>([]);
+  const [changes,subs]=useState<{previous:Lineup;at:number}[]>([]);
   const display=(id:string)=>line?'#'+line.numbers[id]+' · '+(pool.find(m=>m.id===id)?.name??''):id;
   const named=(side:Side,id:string)=>line&&side===0?display(id):id;
   const [events, update] = useState<Rally[]>([]);
@@ -110,14 +110,19 @@ function Recorder({members}:{members?:Member[]}) {
       </>}
     </>}
     <div className="flex flex-wrap gap-2">
-      <button disabled={!current.length} onClick={()=>{update(events.slice(0,-1));clear()}}>{t[17]}</button>
-      <button disabled={!current.length || winner!==null} onClick={()=>{if(window.confirm(t[25])) {changeSet(set+1);setFilter(0);count([0,0]);subs([]);if(line)edit(true)}}}>{t[18]}</button>
+      <button disabled={!current.length} onClick={()=>{
+        const rewind=changes.find(c=>c.at===current.length);
+        if(rewind){setLine(rewind.previous);subs(changes.filter(c=>c.at<current.length))}
+        update(events.slice(0,-1));clear()
+      }}>{t[17]}</button>
+      <button disabled={!current.length || winner!==null} onClick={()=>{if(window.confirm(t[25])) {changeSet(set+1);setFilter(0);count([0,0]);subs([]);if(line){setLine({...line,serveFirst:!line.serveFirst});edit(true)}}}}>{t[18]}</button>
     </div>
     {line && winner===null && <details className="nt-bench" open>
       <summary>{w[19]} · {w[2]} {changes.length}</summary>
-      <LiveSix key={set+'-'+current.length+'-'+changes.length} line={line} members={pool} points={current} disabled={false} swap={next=>{subs([...changes,line]);setLine(next)}}/>
-      {changes.length>0&&<button onClick={()=>{setLine(changes.at(-1)!);subs(changes.slice(0,-1))}}>{w[17]} · {w[2]}</button>}
+      <LiveSix key={set+'-'+current.length+'-'+changes.length} line={line} members={pool} points={current} disabled={false} swap={next=>{subs([...changes,{previous:line,at:current.length}]);setLine(next)}}/>
+      {changes.at(-1)?.at===current.length&&<button onClick={()=>{setLine(changes.at(-1)!.previous);subs(changes.slice(0,-1))}}>{w[17]} · {w[2]}</button>}
       <div className="nt-inline">{sides.map(side=><button key={side} disabled={timeouts[side]>=2} onClick={()=>count(side===0?[timeouts[0]+1,timeouts[1]]:[timeouts[0],timeouts[1]+1])}>{w[3]} · {t[2+side]} {timeouts[side]}/2</button>)}</div>
+      {timeouts.some(Boolean)&&<div className="nt-inline">{sides.map(side=>timeouts[side]>0&&<button key={side} onClick={()=>count(side===0?[timeouts[0]-1,timeouts[1]]:[timeouts[0],timeouts[1]-1])}>{w[17]} · {w[3]} · {t[side+2]}</button>)}</div>}
     </details>}
     {last && <figure className="nt-lead">
       <figcaption>{ui[4]} · {t[2]} <bdi>{lead.at(-1)}</bdi></figcaption>
