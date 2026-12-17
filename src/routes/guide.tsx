@@ -24,7 +24,7 @@ function Go({ target, ctx, team, label }: { target: GuideTarget; ctx: string | u
     : target === 'teamCalendar' ? teamTab('calendar') : target === 'teamRoster' ? teamTab('roster') : target === 'teamAnnouncements' ? teamTab('announcements') : target === 'teamGuardians' ? teamTab('guardians')
     : target === 'court' ? training('court') : target === 'courtCreate' ? training('court', true) : target === 'library' ? training('library') : target === 'strength' ? training('strength') : target === 'ai' ? training('ai') : target === 'tactics' ? training('tactics') : target === 'learn' ? training('learn')
     : target === 'progress' ? <Link to="/progress" search={{ goal: false }}>{label}</Link> : target === 'goal' ? <Link to="/progress" search={{ goal: true }}>{label}</Link> : target === 'habits' ? <Link to="/habits">{label}</Link> : target === 'clips' ? <Link to="/clips">{label}</Link> : target === 'legal' ? <Link to="/legal">{label}</Link> : target === 'tour' ? <Link to="/" search={{ ...(ctx ? { ctx } : {}), tour: true }}>{label}</Link> : <Link to="/owner">{label}</Link>;
-  return <Button asChild variant="outline" className="min-h-11">{link}</Button>;
+  return <Button asChild variant="outline" className="min-h-11 nt-jump">{link}</Button>;
 }
 function Guide() {
   const { t, locale } = useLocale(); const { user, ready } = useAuth(); const { q, ctx } = Route.useSearch(); const navigate = Route.useNavigate(); const load = useServerFn(getToday);
@@ -34,12 +34,12 @@ function Guide() {
   const team = today.data?.contexts.find(c => c.key === today.data?.selectedKey)?.teamId ?? undefined;
   const sections = guideFor(access, locale, q ?? '');
   return <><PageHeading title="guide" /><div className="guide">
-    <p className="text-sm text-muted-foreground">{t('guideIntro')}</p>
+    <p className="sr-only">{t('guideIntro')}</p>
     {user && today.isError && <p role="alert" className="notice">{t('guideUnavailable')}</p>}
-    <Input type="search" className="guide-search" aria-label={t('guideSearch')} placeholder={t('guideSearch')} value={q ?? ''} onChange={event => void navigate({ to: '.', search: prev => { const v = event.target.value; return { ...(prev.ctx ? { ctx: prev.ctx } : {}), ...(v ? { q: v } : {}) }; }, replace: true })} />
+    <Input type="search" className="guide-search" aria-label={t('guideSearch')} placeholder={t('guideSearch')} value={q ?? ''} onChange={event => { const v = event.target.value; void navigate({ to: '.', search: prev => { return { ...(prev.ctx ? { ctx: prev.ctx } : {}), ...(v ? { q: v } : {}) }; }, replace: true }); }} />
     {!ready || (user && today.isPending) ? <p role="status">{t('loading')}</p> : !sections.length ? <p role="status">{t('guideEmpty')}</p> : sections.map(s => <section key={s.section} className="guide-section" aria-labelledby={`guide-${s.section}`}>
       <h2 id={`guide-${s.section}`}>{t(s.section)}</h2>
-      <div className="guide-list">{s.items.map(item => <article key={item.id} className="guide-item"><h3>{item.title}</h3><p>{item.purpose}</p><ol aria-label={t('guideSteps')}>{item.steps.map((step, i) => <li key={i}>{step}</li>)}</ol><Go target={item.target} ctx={ctx} team={team} label={`${t('guideGo')}: ${item.title}`} /></article>)}</div>
+      <div className="guide-list">{s.items.map(item => <article key={item.id} className="guide-item"><h3><Go target={item.target} ctx={ctx} team={team} label={item.title} /></h3><details><summary aria-label={t('guideSteps') + ' · ' + item.title}>{({he:'איך?',ru:'Как?',en:'How?'})[locale]}</summary><div><p>{item.purpose}</p><ol aria-label={t('guideSteps')}>{item.steps.map((step, i) => <li key={i}>{step}</li>)}</ol></div></details></article>)}</div>
     </section>)}
   </div></>;
 }
