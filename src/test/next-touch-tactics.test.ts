@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ATTACK_LINE, BOUNDS, EXAMPLES, OPPOSITE, PHASES, R1, ROLES, ROTATIONS, SERVE_SPOT, SETTER_TARGET, ZONES, ZONE_POINT, caption, clamp, isFront, nextRotation, ordered, positions, prevRotation, server, slots, zoneOf, type Mode, type Point, type Role, type Rotation, type Zone } from '@/lib/next-touch/tactics-model';
+import { afterRally, replaced, ATTACK_LINE, BOUNDS, EXAMPLES, OPPOSITE, PHASES, R1, ROLES, ROTATIONS, SERVE_SPOT, SETTER_TARGET, ZONES, ZONE_POINT, caption, clamp, isFront, nextRotation, ordered, positions, prevRotation, server, slots, zoneOf, type Mode, type Point, type Role, type Rotation, type Zone } from '@/lib/next-touch/tactics-model';
 import { messages } from '@/lib/next-touch/locales';
 
 const byZone = (r: Rotation, pos: Record<Role, Point>) => Object.fromEntries(ZONES.map(z => [z, pos[slots(r)[z]]])) as Record<Zone, Point>;
@@ -60,7 +60,7 @@ describe('5–1 rotation simulator', () => {
     }
   });
   it('captions answer where I start, where I move and what my job is, in three languages', () => {
-    expect(caption('OH1', 1, 'receive')).toMatchObject({ zone: 2, front: true, destination: 'frontLeft', job: 'tbJob_OH_front_receive' });
+    expect(caption('OH1', 1, 'receive')).toMatchObject({ zone: 2, front: true, destination: 'frontRight', job: 'tbR1_OH1' });
     expect(caption('OH2', 1, 'receive')).toMatchObject({ zone: 5, front: false, destination: 'backMiddle', job: 'tbJob_OH_back_receive' });
     expect(caption('OH1', 2, 'serve')).toMatchObject({ zone: 1, front: false, serves: true, destination: 'backMiddle' });
     expect(caption('OH2', 2, 'serve')).toMatchObject({ zone: 4, front: true, serves: false, destination: 'frontLeft' });
@@ -72,4 +72,27 @@ describe('5–1 rotation simulator', () => {
     expect(() => { (positions(1, 'receive', 'initial') as Record<Role, Point>).S = { x: 0, y: 0 }; }).toThrow();
     expect(clamp({ x: -3, y: 9 })).toEqual({ x: 0, y: 1.25 }); expect(clamp({ x: NaN, y: Infinity })).toEqual({ x: 0, y: 0 });
   });
+});
+
+it('uses the back middle on serve in R3 and R6 and exchanges only after losing service',()=>{
+  expect(ROTATIONS.map(r=>replaced(r,'receive'))).toEqual(['MB1','MB1','MB2','MB2','MB2','MB1']);
+  expect(ROTATIONS.map(r=>replaced(r,'serve'))).toEqual(['MB1','MB1',null,'MB2','MB2',null]);
+  for(const rotation of ROTATIONS){
+    expect(afterRally(rotation,'serve',true)).toEqual({rotation,mode:'serve'});
+    expect(afterRally(rotation,'serve',false)).toEqual({rotation,mode:'receive'});
+    expect(afterRally(rotation,'receive',false)).toEqual({rotation,mode:'receive'});
+    expect(afterRally(rotation,'receive',true)).toEqual({rotation:nextRotation(rotation),mode:'serve'});
+    for(const mode of ['serve','receive'] as const){
+      const mb=replaced(rotation,mode);
+      if(mb) expect(isFront(zoneOf(rotation,mb))).toBe(false);
+      if(mode==='serve')expect(mb).not.toBe(server(rotation));
+    }
+  }
+});
+it('keeps space between all six markers at each illustrated stop',()=>{
+  for(const r of ROTATIONS)for(const mode of ['serve','receive'] as const)for(const phase of PHASES[mode]){
+    const points=Object.values(positions(r,mode,phase));
+    for(const [i,p] of points.entries())for(const q of points.slice(i+1))expect(Math.hypot(p.x-q.x,p.y-q.y)*88).toBeGreaterThan(14);
+  }
+  expect(caption('OPP',1,'receive').destination).toBe('frontLeft');
 });
