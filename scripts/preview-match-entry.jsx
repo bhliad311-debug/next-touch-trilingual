@@ -41,6 +41,15 @@ document.body.dataset.phase='switch';
 window.actor='beta';
 render();
 check(main.querySelector('.nt-score strong').textContent==='0');
+document.body.dataset.phase='lineup';
+tap('[data-lineup]');
+tap('[data-start-set]');
+check(main.querySelector('.nt-order [data-serving=true]').textContent==='#1');
+tap('.nt-score button:last-child');tap('.nt-match > .nt-inline button');
+tap('.nt-score button');tap('.nt-match > .nt-inline button');
+check(main.querySelector('.nt-order [data-serving=true]').textContent==='#2');
+tap('.nt-match > .flex button');
+check(!main.querySelector('.nt-order [data-serving=true]'));
 document.body.dataset.phase='rotations';
 flushSync(()=>root.render(<TacticsBoard/>));
 function verifyBench(id){
