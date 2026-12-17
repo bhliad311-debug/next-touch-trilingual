@@ -26,11 +26,36 @@ function Recorder() {
   const [hit, select] = useState(0);
   const [zone, aim] = useState(0);
   const [player, identify] = useState('');
+  const [filter, setFilter] = useState(0);
+  const [team, setTeam] = useState<Side>(0);
+  const [view, setView] = useState(0);
+  const ui = {
+    he:['סיכום','קבוצות','שחקנים','הכול','הפרש נקודות במערכה','עדיין אין פעולות','נקודה ללא פירוט','ביטול','נקודות מטעות יריבה','הגשה הבאה','מערכות שהסתיימו'],
+    ru:['Итог','Команды','Игроки','Все','Разница очков в партии','Нет действий','Без деталей','Отмена','Ошибки соперника','Следующая подача','Завершённые партии'],
+    en:['Summary','Teams','Players','All','Set point differential','No actions yet','Point only','Cancel','Opponent errors','Next serve','Completed sets'],
+  }[locale];
+  const rows = filter ? events.filter(e=>e.set===filter) : events;
+  const sets = Array.from({length:set},(_,i)=>i+1);
+  const scores = sets.map(n=>sides.map(side=>events.filter(e=>e.set===n&&e.winner===side).length));
+  const wins = sides.map(side=>scores.slice(0,-1).filter(score=>(score[side]??0)>(score[other(side)]??0)).length);
+  const current = events.filter(e => e.set === set);
+  const lead = [0];
+  for (const event of current) lead.push((lead.at(-1)??0)+(event.winner===0?1:-1));
+  const peak = Math.max(1,...lead.map(Math.abs));
+  const last = current.at(-1);
+  const roster = [...new Set(rows.filter(e=>e.actor===team && e.player).map(e=>e.player))].map(name=>{
+    const actions=rows.filter(e=>e.actor===team&&e.player===name);
+    return {name,actions,points:actions.filter(e=>e.hit<9).length};
+  }).sort((a,b)=>b.points-a.points);
   const actor = winner === null ? null : hit >= 9 ? other(winner) : winner;
   const serve = hit === 7 || hit === 9;
-  const current = events.filter(e => e.set === set);
+
   const players = (side: Side) => [...new Set(events.filter(e => e.actor === side).map(e => e.player))];
   function clear() { pick(null); select(0); aim(0); identify(''); }
+  function quick(side: Side) {
+    update([...events,{set,winner:side,actor:side,hit:0,player:'',zone:0}]);
+    clear();
+  }
   function save() {
     if (winner === null || actor === null || !hit) return;
     update([...events, {set,winner,actor,hit,player:player.trim(),zone:serve ? 7 : zone}]);
@@ -39,12 +64,14 @@ function Recorder() {
   return <section className="nt-match">
     <h2 className="text-xl font-bold">{t[0]} · {t[22]} {set}</h2>
     <p className="text-sm text-muted-foreground">{t[1]}</p>
+    {last && <p className="nt-service">{ui[9]} · {t[2+last.winner]}</p>}
     <div className="nt-score" role="group" aria-label={t[4]}>
-      {sides.map(s => <button key={s} aria-pressed={s===winner} onClick={()=>{clear();pick(s)}}>
-        {t[2+s]}<strong aria-live="polite" key={current.length}>{current.filter(e=>e.winner===s).length}</strong>
+      {sides.map(s => <button key={s} aria-label={t[4]+" "+t[2+s]+" · "+current.filter(e=>e.winner===s).length} aria-pressed={s===winner} onClick={()=>{clear();pick(s===winner?null:s)}}>
+        {t[2+s]}<strong aria-live="polite" key={current.length}>{current.filter(e=>e.winner===s).length}</strong><span className="nt-plus" aria-hidden>＋</span>
       </button>)}
     </div>
     {winner === null ? <p className="text-center font-bold">{t[4]} ↑</p> : <>
+      <div className="nt-inline"><button onClick={()=>quick(winner)}>{ui[6]} · {t[2+winner]}</button><button onClick={clear}>{ui[7]}</button></div>
       <div className="nt-hits">{hits.map(h=><button key={h} aria-pressed={hit===h} onClick={()=>{if((hit>=9)!==(h>=9)) identify('');select(h);aim(0)}}>{t[h]}</button>)}</div>
       {hit>0 && actor!==null && <>
         <label className="grid gap-1">{t[11]} · {t[2+actor]}
@@ -58,18 +85,44 @@ function Recorder() {
     </>}
     <div className="flex flex-wrap gap-2">
       <button disabled={!current.length} onClick={()=>{update(events.slice(0,-1));clear()}}>{t[17]}</button>
-      <button disabled={!current.length || winner!==null} onClick={()=>{if(window.confirm(t[25])) changeSet(set+1)}}>{t[18]}</button>
+      <button disabled={!current.length || winner!==null} onClick={()=>{if(window.confirm(t[25])) {changeSet(set+1);setFilter(0)}}}>{t[18]}</button>
     </div>
-    <h3 className="font-bold">{t[19]}</h3>
-    {Array.from({length:set},(_,i)=><p key={i}>{t[22]} {i+1} · <bdi dir="ltr">{sides.map(s=>events.filter(e=>e.set===i+1&&e.winner===s).length).join(' – ')}</bdi></p>)}
-    {sides.map(s=><div key={s} className="border-t pt-3">
-      <h4 className="font-bold">{t[2+s]} · {events.filter(e=>e.winner===s).length}</h4>
-      {players(s).map(p=>{
-        const own=events.filter(e=>e.actor===s&&e.player===p);
-        return <details key={p}><summary className="cursor-pointer py-3"><bdi>{p||t[23]}</bdi> · {t[20]} {own.filter(e=>e.hit<9).length} · {t[21]} {own.filter(e=>e.hit>=9).length}</summary>
-          {hits.map(h=>{const rows=own.filter(e=>e.hit===h);return rows.length?<p key={h}>{t[h]} × {rows.length} · {t[13]} {rows.map(e=>e.zone===7?t[14]:e.zone||t[15]).join(', ')}</p>:null})}
-        </details>
-      })}
-    </div>)}
+    {last && <figure className="nt-lead">
+      <figcaption>{ui[4]} · {t[2]} <bdi>{lead.at(-1)}</bdi></figcaption>
+      <svg viewBox="0 0 300 64" preserveAspectRatio="none" aria-hidden="true" dir="ltr">
+        <path d="M0 32H300" stroke="currentColor" strokeDasharray="4 4" opacity=".35"/>
+        <polyline fill="none" stroke="var(--primary)" strokeWidth="3" strokeLinejoin="round"
+          points={lead.map((v,i)=>[i*300/current.length,32-v*28/peak].join(',')).join(' ')}/>
+      </svg>
+    </figure>}
+    <div className="nt-switch">{ui.slice(0,3).map((label,i)=><button key={i} aria-pressed={view===i} onClick={()=>setView(i)}>{label}</button>)}</div>
+    {view===0 ? <div className="nt-summary">
+      <h3>{t[19]}</h3>
+      <div className="nt-inline"><b>{t[2]}</b><strong dir="ltr">{(locale==="he"?[...wins].reverse():wins).join(' – ')}</strong><b>{t[3]}</b></div>
+      <small>{ui[10]}</small>
+      <div className="nt-inline">{scores.map((pair,i)=><span key={i}>{t[22]} {i+1}<bdi dir="ltr">{(locale==="he"?[...pair].reverse():pair).join(' – ')}</bdi></span>)}</div>
+    </div> : <>
+      <div className="nt-inline">{[0,...sets].map(n=><button key={n} aria-pressed={filter===n} onClick={()=>setFilter(n)}>{n?t[22]+' '+n:ui[3]}</button>)}</div>
+      {view===1 ? <div className="nt-compare">
+        <div><b>{t[2]}</b><span>{t[0]}</span><b>{t[3]}</b></div>
+        {[-1,...hits,0].map(h=>{
+          const counts = sides.map(side=>rows.filter(e=>h===-1?e.winner===side:e.actor===side&&e.hit===h).length);
+          return <div key={h}><b>{counts[0]}</b><span>{h===-1?t[19]:h===0?t[23]:t[h]}</span><b>{counts[1]}</b></div>
+        })}
+      </div> : <>
+        <div className="nt-switch">{sides.map(side=><button key={side} aria-pressed={team===side} onClick={()=>setTeam(side)}>{t[2+side]}</button>)}</div>
+        <small>{ui[8]} · {rows.filter(e=>e.winner===team&&e.hit>=9).length} · {t[23]} · {rows.filter(e=>e.winner===team&&e.hit<9&&!e.player).length}</small>
+        {!roster.length && <p>{ui[5]}</p>}
+        {roster.map(({name,actions,points})=><details key={name} className="nt-athlete">
+          <summary><bdi>{name}</bdi><b>{t[20]} {points}</b><small>{t[21]} {actions.length-points}</small>
+            <span aria-hidden="true">{[5,6,7,8].map(h=><i key={h} style={{width:100*actions.filter(e=>e.hit===h).length/Math.max(1,roster[0]?.points??0)+'%'}}/>)}</span>
+          </summary>
+          {hits.map(h=>{
+            const attempts=actions.filter(e=>e.hit===h);
+            return attempts.length?<p key={h}>{t[h]} × {attempts.length} · {t[13]} {attempts.map(e=>e.zone===7?t[14]:e.zone||t[15]).join(', ')}</p>:null
+          })}
+        </details>)}
+      </>}
+    </>}
   </section>;
 }
