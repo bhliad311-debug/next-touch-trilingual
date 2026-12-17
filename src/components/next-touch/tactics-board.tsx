@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } fr
 import { Button } from '@/components/ui/button';
 import { useLocale } from './locale-provider';
 import type { TranslationKey } from '@/lib/next-touch/locales';
-import { ATTACK_LINE, PHASES, ROLES, ROTATIONS, ZONES, ZONE_POINT, caption, clamp, nextRotation, positions, prevRotation, type Mode, type Point, type Role, type Rotation } from '@/lib/next-touch/tactics-model';
+import { zoneOf, isFront, ATTACK_LINE, PHASES, ROLES, ROTATIONS, ZONES, ZONE_POINT, caption, clamp, nextRotation, positions, prevRotation, type Mode, type Point, type Role, type Rotation } from '@/lib/next-touch/tactics-model';
 
 // Fixed drawing space; the court is never mirrored for right-to-left languages.
 const W = 100, H = 126, PAD = 6, SIZE = 88, TOP = 8;
@@ -17,13 +17,16 @@ function useReducedMotion() {
 
 /** 5–1 rotation board: anonymous role tokens, runs on the device only. */
 export function TacticsBoard() {
-  const { t } = useLocale(); const reduced = useReducedMotion();
+  const { t, locale } = useLocale(); const reduced = useReducedMotion();
   const [player, setPlayer] = useState<'OH1' | 'OH2'>('OH1'); const [rotation, setRotation] = useState<Rotation>(1); const [mode, setMode] = useState<Mode>('receive');
   const [step, setStep] = useState(0); const [playing, setPlaying] = useState(false); const [practice, setPractice] = useState<Record<Role, Point> | null>(null);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]); const svg = useRef<SVGSVGElement>(null); const drag = useRef<Role | null>(null);
   const phases = PHASES[mode]; const phase = phases[Math.min(step, phases.length - 1)] ?? phases[0]!;
   const example = positions(rotation, mode, phase); const shown = practice ?? example;
   const nextPhase = phases[step + 1]; const target = !practice && nextPhase ? positions(rotation, mode, nextPhase) : null;
+  const middle = (['MB1','MB2'] as const).find(r => !isFront(zoneOf(rotation,r)))!;
+  const libero = mode === 'serve' && zoneOf(rotation,middle) === 1 ? null : middle;
+  const label = (r: Role) => r === libero ? 'L' : r;
   const cap = caption(player, rotation, mode);
   const stop = () => { timers.current.forEach(clearTimeout); timers.current = []; setPlaying(false); };
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
@@ -51,6 +54,11 @@ export function TacticsBoard() {
       <p>{t('tbJob')}: {t(cap.job as TranslationKey)}</p>
       {cap.serves && <p>{t('tbServes')}</p>}
     </div>
+    <div className="flex flex-wrap items-center gap-2 text-sm font-semibold" aria-live="polite">
+      <bdi dir="ltr" className="rounded-full bg-amber-300 px-3 py-1 text-slate-950">{libero ? 'L ↔ ' + middle : middle}</bdi>
+      {libero ? ({he:'ליברו במקום שחקן האמצע באזור ',en:'Libero replaces middle in zone ',ru:'Либеро вместо центрального в зоне '})[locale] + zoneOf(rotation,middle)
+        : ({he:'שחקן האמצע מגיש. הליברו מחוץ למגרש.',en:'Middle serving. Libero off court.',ru:'Центральный подаёт. Либеро вне площадки.'})[locale]}
+    </div>
     <div dir="ltr" className="mx-auto w-full max-w-md">
       <svg ref={svg} role="group" aria-label={t('tbCourtLabel')} viewBox={`0 0 ${W} ${H}`} className="block h-auto max-h-[62vh] w-full select-none" style={{ direction: 'ltr', touchAction: practice ? 'none' : 'auto' }}
         onPointerMove={e => { if (!drag.current || !practice) return; const p = fromPointer(e); if (p) move(drag.current, p); }} onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }}>
@@ -62,10 +70,10 @@ export function TacticsBoard() {
         {ZONES.map(z => <text key={z} data-zone={z} x={X(ZONE_POINT[z].x) - 12} y={Y(ZONE_POINT[z].y) - 9} fontSize="5" className="fill-muted-foreground" aria-hidden>{z}</text>)}
         {target && ROLES.map(r => { const a = example[r]; const b = target[r]; if (a.x === b.x && a.y === b.y) return null; return <line key={`a-${r}`} data-arrow={r} x1={X(a.x)} y1={Y(a.y)} x2={X(b.x)} y2={Y(b.y)} className={r === player ? 'stroke-primary' : 'stroke-muted-foreground'} strokeWidth={r === player ? 1.4 : 0.6} strokeDasharray={r === player ? undefined : '1.5 1.5'} markerEnd="url(#tb-arrow)" />; })}
         {ROLES.map(r => { const p = shown[r]; const sel = r === player;
-          return <g key={r} data-token={r} transform={reduced ? `translate(${X(p.x)} ${Y(p.y)})` : undefined} style={reduced ? undefined : { transform: `translate(${X(p.x)}px, ${Y(p.y)}px)`, transition: playing ? `transform ${STEP_MS - 300}ms ease-in-out` : 'none', cursor: practice ? 'grab' : 'default' }}
-            {...(practice ? { tabIndex: 0, role: 'button', 'aria-label': `${t('tbToken')} ${r}, ${t('tbMoveHint')}`, onKeyDown: onKey(r), onPointerDown: (e: PointerEvent) => { drag.current = r; (e.currentTarget as Element).setPointerCapture?.(e.pointerId); } } : { role: 'img', 'aria-label': `${r}, ${t('tbZone')} ${caption(r, rotation, mode).zone}` })}>
-            <circle r={sel ? 7.5 : 6} className={sel ? 'fill-primary stroke-foreground' : 'fill-background stroke-foreground'} strokeWidth={sel ? 1.2 : 0.7} />
-            <text textAnchor="middle" dominantBaseline="central" fontSize={r.length > 2 ? 4 : 5} fontWeight="700" className={sel ? 'fill-primary-foreground' : 'fill-foreground'}>{r}</text>
+          return <g key={r} data-token={r} data-display={label(r)} transform={reduced ? `translate(${X(p.x)} ${Y(p.y)})` : undefined} style={reduced ? undefined : { transform: `translate(${X(p.x)}px, ${Y(p.y)}px)`, transition: !practice && step > 0 ? `transform 720ms cubic-bezier(.22,.68,.2,1)` : 'none', cursor: practice ? 'grab' : 'default' }}
+            {...(practice ? { tabIndex: 0, role: 'button', 'aria-label': `${t('tbToken')} ${label(r)}, ${t('tbMoveHint')}`, onKeyDown: onKey(r), onPointerDown: (e: PointerEvent) => { drag.current = r; (e.currentTarget as Element).setPointerCapture?.(e.pointerId); } } : { role: 'img', 'aria-label': `${label(r)}, ${t('tbZone')} ${caption(r, rotation, mode).zone}` })}>
+            <circle r={sel ? 7.5 : 6} className={r === libero ? 'fill-amber-300 stroke-slate-950' : sel ? 'fill-primary stroke-foreground' : 'fill-background stroke-foreground'} strokeWidth={sel ? 1.2 : 0.7} />
+            <text textAnchor="middle" dominantBaseline="central" fontSize={label(r).length > 2 ? 4 : 5} fontWeight="700" className={r === libero ? 'fill-slate-950' : sel ? 'fill-primary-foreground' : 'fill-foreground'}>{label(r)}</text>
           </g>; })}
       </svg>
     </div>
@@ -77,6 +85,6 @@ export function TacticsBoard() {
       <Button className="min-h-11" variant="outline" aria-pressed={!!practice} onClick={() => { stop(); setPractice(practice ? null : { ...example }); }}>{t(practice ? 'tbPracticeOff' : 'tbPractice')}</Button>
     </div>
     <p className="text-xs text-muted-foreground">{t('tbR1Note')} {t('tbStepNote')}</p>
-    <details className="text-sm"><summary className="cursor-pointer font-semibold">{t('tbRoles')}</summary><ul className="mt-2 grid gap-1">{(['S', 'OPP', 'OH', 'MB'] as const).map(k => <li key={k}>{t(`tbRole_${k}`)}</li>)}</ul></details>
+    <details className="text-sm"><summary className="cursor-pointer font-semibold">{t('tbRoles')}</summary><ul className="mt-2 grid gap-1"><li>L – {({he:"ליברו, קבלה והגנה בקו האחורי",ru:"Либеро, приём и защита",en:"Libero, passing and back-row defence"})[locale]}</li>{(['S', 'OPP', 'OH', 'MB'] as const).map(k => <li key={k}>{t(`tbRole_${k}`)}</li>)}</ul></details>
   </section>;
 }
