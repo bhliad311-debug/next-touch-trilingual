@@ -49,6 +49,29 @@ const kind = (r: Role) => (r === 'S' ? 'S' : r === 'OPP' ? 'OPP' : r.startsWith(
 export const SETTER_TARGET: Point = { x: 0.64, y: 0.06 };
 export const SERVE_SPOT: Point = { x: 5 / 6, y: 1.1 };
 
+export type Player = Role | 'L';
+export function backMiddle(rotation: Rotation): 'MB1' | 'MB2' {
+  return isFront(zoneOf(rotation, 'MB1')) ? 'MB2' : 'MB1';
+}
+export function replaced(rotation: Rotation, mode: Mode) {
+  const mb = backMiddle(rotation);
+  return mode === 'serve' && server(rotation) === mb ? null : mb;
+}
+export function afterRally(rotation: Rotation, mode: Mode, won: boolean): {rotation:Rotation; mode:Mode} {
+  return {rotation: won && mode === 'receive' ? nextRotation(rotation) : rotation, mode: won ? 'serve' : 'receive'};
+}
+// One three-passer convention. Each row gives zones 1..6 at service contact.
+// A back middle's slot is occupied by L in reception. Zone order, not tactical base, governs overlap.
+type Pair = [number,number];
+const RECEIVE: Record<Rotation,[Pair,Pair,Pair,Pair,Pair,Pair]> = {
+  1: [[.93,.85],[.80,.62],[.41,.09],[.10,.14],[.16,.66],[.49,.70]],
+  2: [[.85,.64],[.91,.10],[.65,.09],[.16,.61],[.47,.70],[.64,.29]],
+  3: [[.84,.66],[.91,.10],[.24,.61],[.07,.24],[.28,.32],[.54,.69]],
+  4: [[.93,.90],[.41,.60],[.24,.11],[.06,.09],[.14,.71],[.76,.70]],
+  5: [[.83,.64],[.93,.12],[.64,.06],[.15,.59],[.49,.70],[.66,.91]],
+  6: [[.85,.66],[.83,.08],[.23,.61],[.08,.11],[.07,.89],[.54,.70]],
+};
+
 function build(rotation: Rotation, mode: Mode, phase: Phase): Record<Role, Point> {
   const s = slots(rotation); const out = {} as Record<Role, Point>;
   if (phase === 'service') {
@@ -59,15 +82,22 @@ function build(rotation: Rotation, mode: Mode, phase: Phase): Record<Role, Point
     for (const z of ZONES) { const k = kind(s[z]); out[s[z]] = isFront(z) ? { x: k === 'OH' ? 0.17 : k === 'MB' ? 0.5 : 0.83, y: 0.07 } : k === 'OH' ? { x: 0.5, y: 0.85 } : k === 'MB' ? { x: 0.18, y: 0.62 } : { x: 0.82, y: 0.62 }; }
     return out;
   }
-  // Serve receive, starting alignment: zone columns kept, depth by role, then front players pulled in front of the player behind them.
-  const y = {} as Record<Zone, number>;
-  for (const z of ZONES) { const k = kind(s[z]); y[z] = isFront(z) ? (k === 'OH' ? 0.5 : 0.06) : k === 'S' ? 0.16 : k === 'OPP' ? 0.85 : 0.68; }
-  for (const [f, b] of FRONT_BACK) if (y[f] > y[b] - 0.08) y[f] = Math.max(0.04, y[b] - 0.09);
-  for (const z of ZONES) out[s[z]] = { x: ZONE_POINT[z].x, y: y[z] };
+  for (const z of ZONES) {
+    const [x,y] = RECEIVE[rotation][z-1]!;
+    out[s[z]] = { x, y };
+  }
   if (phase === 'initial') return out;
   out.S = SETTER_TARGET;
-  if (phase === 'reception') return out;
-  for (const z of ZONES) { const r = s[z]; const k = kind(r); if (k === 'S') continue; out[r] = isFront(z) ? (k === 'OH' ? { x: 0.08, y: 0.38 } : k === 'MB' ? { x: 0.45, y: 0.3 } : { x: 0.92, y: 0.38 }) : k === 'OH' ? { x: 0.5, y: 0.56 } : k === 'MB' ? { x: 0.25, y: 0.62 } : { x: 0.86, y: 0.46 }; }
+  // Clear the setter lane and spread the three passing lanes after contact.
+  if (phase === 'reception') {
+    for (const z of ZONES) {
+      const role = s[z];
+      if (isFront(z) && kind(role) === 'MB') out[role] = {x:.43,y:.20};
+      if (isFront(z) && role === 'OPP') out[role] = {x:rotation === 1 ? .09 : .92,y:.23};
+    }
+    return out;
+  }
+  for (const z of ZONES) { const r = s[z]; const k = kind(r); if (k === 'S') continue; out[r] = isFront(z) ? (k === 'OH' ? { x: rotation === 1 ? .92 : .08, y: 0.38 } : k === 'MB' ? { x: 0.45, y: 0.3 } : { x: rotation === 1 ? .08 : .92, y: 0.38 }) : k === 'OH' ? { x: 0.5, y: 0.56 } : k === 'MB' ? { x: 0.25, y: 0.62 } : { x: 0.86, y: 0.46 }; }
   return out;
 }
 export type Example = Record<Phase, Record<Role, Point>>;
@@ -88,5 +118,5 @@ export type Caption = { role: Role; zone: Zone; front: boolean; serves: boolean;
 /** What a player needs: starting zone, row, where they end up in this example, and the key of their assignment text. */
 export function caption(role: Role, rotation: Rotation, mode: Mode): Caption {
   const zone = zoneOf(rotation, role); const front = isFront(zone); const last = PHASES[mode].at(-1) as Phase;
-  return { role, zone, front, serves: mode === 'serve' && zone === 1, destination: areaOf(positions(rotation, mode, last)[role]), job: `tbJob_${kind(role)}_${front ? 'front' : 'back'}_${mode}` };
+  return { role, zone, front, serves: mode === 'serve' && zone === 1, destination: areaOf(positions(rotation, mode, last)[role]), job: rotation === 1 && mode === 'receive' && (role === 'OH1' || role === 'OPP') ? 'tbR1_' + role : `tbJob_${kind(role)}_${front ? 'front' : 'back'}_${mode}` };
 }

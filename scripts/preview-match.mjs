@@ -14,7 +14,7 @@ try {
     entrypoints:['scripts/preview-match-entry.jsx'],target:'browser',format:'iife',minify:true,
     plugins:[{name:'synthetic',setup(build){
       build.onLoad({filter:/\/(auth|locale)-provider\.tsx$/},()=>({
-        loader:'js',contents:"export const useAuth=()=>({user:{id:window.actor}}); export const useLocale=()=>({locale:document.documentElement.lang})"
+        loader:'js',contents:"export const useAuth=()=>({user:{id:window.actor}}); export const useLocale=()=>({locale:document.documentElement.lang,t:k=>window.words[k]})"
       }))
     }}]
   });
@@ -25,6 +25,6 @@ try {
     writeFileSync(file, '<!doctype html><html lang="'+lang+'" dir="'+(lang==='he'?'rtl':'ltr')+'"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'"><style>'+css+'</style><body><main style="width:'+width+'px;padding:16px"></main><script>'+js.replaceAll('</script','<\\/script')+'</script></body></html>');
     const html=execFileSync('google-chrome',['--headless','--disable-background-networking','--disable-gpu','--user-data-dir='+join(dir,lang),'--virtual-time-budget=5000','--dump-dom',pathToFileURL(file).href],{encoding:'utf8',timeout:30000,maxBuffer:5000000});
     if(!html.includes('data-outcome="pass"')) throw Error('Match smoke failed '+lang+' at '+(html.match(/data-phase="([a-z-]+)"/)?.[1]??'startup'));
-    console.log('Match rehearsal passed',lang,width);
+    console.log('Match and rotations passed',lang,width);
   }
 } finally { rmSync(dir,{recursive:true,force:true}) }

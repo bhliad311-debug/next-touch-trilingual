@@ -1,3 +1,6 @@
+import { TacticsBoard } from '../src/components/next-touch/tactics-board';
+import { tacticsMessages } from '../src/lib/next-touch/tactics-locales';
+window.words=tacticsMessages[document.documentElement.lang];
 import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
 import { MatchPreview } from '../src/components/next-touch/match-preview';
@@ -38,4 +41,20 @@ document.body.dataset.phase='switch';
 window.actor='beta';
 render();
 check(main.querySelector('.nt-score strong').textContent==='0');
+document.body.dataset.phase='rotations';
+flushSync(()=>root.render(<TacticsBoard/>));
+function verifyBench(id){
+  check(main.querySelector('[data-bench]')?.dataset.display===id);
+  check(main.querySelectorAll('[data-token]').length===6);
+  check(main.querySelectorAll('[data-selected=true]').length===1);
+}
+verifyBench('MB1');
+for(const el of main.querySelectorAll('svg [data-display]')){
+  flushSync(()=>el.dispatchEvent(new MouseEvent('click',{bubbles:true})));
+  check(el.dataset.selected==='true');
+}
+for(const [serving,receiving] of [['MB1','MB1'],['L','MB2'],['MB2','MB2'],['MB2','MB2'],['L','MB1'],['MB1','MB1']]){
+  tap('[data-rally=won]');verifyBench(serving);
+  tap('[data-rally=lost]');verifyBench(receiving);
+}
 document.body.dataset.outcome='pass';
