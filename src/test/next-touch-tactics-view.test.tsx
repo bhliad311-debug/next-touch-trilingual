@@ -23,7 +23,7 @@ describe('tactics board on screen', () => {
   });
   it('answers where OH1 and OH2 start, move and what their job is, and R6 returns to R1 on Next', () => {
     render(<TacticsBoard />);
-    expect(cap()).toMatch(/OH1 · R1.*Starting zone: 2.*Front row.*front left.*Pass when the ball is yours/);
+    expect(cap()).toMatch(/OH1 · R1.*Starting zone: 2.*Front row.*front right.*Pass on the right.*zone 2/);
     pick('Player', 'OH2'); expect(cap()).toMatch(/OH2 · R1.*Starting zone: 5.*Back row/);
     pick('Rotation', 'R2'); pick('Situation', 'We serve'); expect(cap()).toMatch(/OH2 · R2.*Starting zone: 4.*Front row.*Block on the left/);
     pick('Player', 'OH1'); expect(cap()).toMatch(/Starting zone: 1.*Back row.*Serves in this rotation/);
@@ -51,7 +51,7 @@ describe('tactics board on screen', () => {
   it('practice copy: keyboard moves a token inside the bounds, the example and the rotation stay unchanged, Reset restores', () => {
     render(<TacticsBoard />);
     const before = JSON.stringify(EXAMPLES); const start = at(token('OH1'));
-    expect(token('OH1').getAttribute('tabindex')).toBeNull();
+    expect(token('OH1').getAttribute('tabindex')).toBe('0'); expect(token('OH1').getAttribute('aria-pressed')).toBe('true');
     fireEvent.keyDown(token('OH1'), { key: 'ArrowDown' }); expect(at(token('OH1'))).toEqual(start);
     fireEvent.click(screen.getByRole('button', { name: 'Practice copy' }));
     expect(screen.getByText(/original example is unchanged/)).toBeTruthy(); expect(token('OH1').getAttribute('tabindex')).toBe('0');
@@ -61,7 +61,7 @@ describe('tactics board on screen', () => {
     expect(at(token('OH1'))[0]).toBeCloseTo(94, 1); expect(at(token('OH1'))[1]).toBeCloseTo(118, 1);
     expect(cap()).toMatch(/OH1 · R1.*Starting zone: 2/); expect(JSON.stringify(EXAMPLES)).toBe(before);
     fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
-    expect(at(token('OH1'))).toEqual(start); expect(token('OH1').getAttribute('tabindex')).toBeNull();
+    expect(at(token('OH1'))).toEqual(start); expect(token('OH1').getAttribute('tabindex')).toBe('0'); expect(token('OH1').getAttribute('aria-pressed')).toBe('true');
   });
   it('reduced motion shows a static arrow and phase buttons instead of Play', () => {
     vi.stubGlobal('matchMedia', (q: string) => ({ matches: q.includes('reduce'), addEventListener() {}, removeEventListener() {} }));
