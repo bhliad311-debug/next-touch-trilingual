@@ -1,3 +1,4 @@
+import { EntryGate } from './entry-gate';
 import { Link, useRouterState } from '@tanstack/react-router';
 import { BookOpen, CalendarDays, Dumbbell, TrendingUp, Users, Grid2X2, UserRound } from 'lucide-react';
 import { useEffect, type ReactNode } from 'react';
@@ -27,7 +28,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const stage = path === '/';
   useEffect(() => { document.querySelector('meta[name="theme-color"]')?.setAttribute('content', themeColor(palette, dark, stage)); }, [palette, dark, stage]);
   const nav = () => destinations.map(item => <Link key={item.path} to={item.path} className="nav-item" data-active={path === item.path} aria-current={path === item.path ? 'page' : undefined}><item.icon /><span>{t(item.key)}</span></Link>);
-  return <div className="app-shell" data-stage={stage}>
+  return <EntryGate path={path} language={<LanguageSelector />} outlet={children}><div className="app-shell" data-stage={stage}>
     <header className="topbar">
       <Link to="/" className="wordmark" dir="ltr" aria-label="NEXT TOUCH"><span>NEXT TOUCH<i className="wordmark-dot">.</i></span></Link>
       <nav className="desktop-nav" aria-label={t('training')}>{nav()}</nav>
@@ -35,7 +36,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     </header>
     <main className="main-content">{children}<footer className="shell-footer"><span>{t('footer')}</span><span>{t('privacy')}</span></footer></main>
     <nav className="mobile-nav" aria-label={t('training')}>{nav()}</nav>
-  </div>;
+  </div></EntryGate>;
 }
 export function PageHeading({ title, subtitle }: { title: TranslationKey; subtitle?: TranslationKey }) {
   const { t } = useLocale();
