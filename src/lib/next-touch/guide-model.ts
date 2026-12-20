@@ -11,14 +11,14 @@ import { ASSIGNMENTS_BACKEND_READY } from './assignment-readiness';
 export type GuideSection = 'gsStart' | 'gsToday' | 'gsCalendar' | 'gsTraining' | 'gsProgress' | 'gsLearn' | 'gsTeam' | 'gsStaff' | 'gsOwner' | 'gsSettings';
 export const GUIDE_SECTIONS: GuideSection[] = ['gsStart', 'gsToday', 'gsCalendar', 'gsTraining', 'gsProgress', 'gsLearn', 'gsTeam', 'gsStaff', 'gsOwner', 'gsSettings'];
 /** Where an entry leads. Each target is one existing route with its exact tab or mode. */
-export type GuideTarget = 'auth' | 'more' | 'today' | 'teamCalendar' | 'teamRoster' | 'teamAnnouncements' | 'teamGuardians' | 'court' | 'courtCreate' | 'library' | 'strength' | 'ai' | 'tactics' | 'learn' | 'progress' | 'goal' | 'habits' | 'clips' | 'owner' | 'legal' | 'tour' | 'assignments';
+export type GuideTarget = 'auth' | 'more' | 'today' | 'teamCalendar' | 'teamRoster' | 'teamAnnouncements' | 'teamGuardians' | 'court' | 'courtCreate' | 'library' | 'strength' | 'ai' | 'tactics' | 'learn' | 'progress' | 'goal' | 'habits' | 'clips' | 'owner' | 'legal' | 'tour' | 'assignments' | 'games';
 export const GUIDE_ROUTES: Record<GuideTarget, '/' | '/auth' | '/more' | '/team' | '/training' | '/progress' | '/habits' | '/clips' | '/owner' | '/legal' | '/assignments'> = {
   auth: '/auth', more: '/more', today: '/', teamCalendar: '/team', teamRoster: '/team', teamAnnouncements: '/team', teamGuardians: '/team', court: '/training', courtCreate: '/training', library: '/training',
-  strength: '/training', ai: '/training', tactics: '/training', learn: '/training', progress: '/progress', goal: '/progress', habits: '/habits', clips: '/clips', owner: '/owner', legal: '/legal', tour: '/', assignments: '/assignments',
+  strength: '/training', ai: '/training', tactics: '/training', learn: '/training', progress: '/progress', goal: '/progress', habits: '/habits', clips: '/clips', owner: '/owner', legal: '/legal', tour: '/', assignments: '/assignments', games: '/training',
 };
 /** `guest` only signed out; `signed` any account; `approved` an approved account; a context kind needs that authorized context; `owner` an approved owner. */
 export type Audience = 'everyone' | 'guest' | 'signed' | 'approved' | 'owner' | ContextKind;
-export type GuideId = 'signIn' | 'account' | 'appearance' | 'today' | 'calendar' | 'attendance' | 'addSession' | 'courtPlan' | 'runSession' | 'library' | 'strength' | 'coachAi' | 'progress' | 'goal' | 'tactics' | 'lessons' | 'roster' | 'announcements' | 'guardians' | 'habits' | 'clips' | 'ownerCenter' | 'notifications' | 'tour' | 'legal' | 'install' | 'assignments';
+export type GuideId = 'signIn' | 'account' | 'appearance' | 'today' | 'calendar' | 'attendance' | 'addSession' | 'courtPlan' | 'runSession' | 'library' | 'strength' | 'coachAi' | 'progress' | 'goal' | 'tactics' | 'lessons' | 'roster' | 'announcements' | 'guardians' | 'habits' | 'clips' | 'ownerCenter' | 'notifications' | 'tour' | 'legal' | 'install' | 'assignments' | 'games';
 export type GuideEntry = { id: GuideId; section: GuideSection; target: GuideTarget; for: Audience[] };
 const e = (id: GuideId, section: GuideSection, target: GuideTarget, ...audience: Audience[]): GuideEntry => ({ id, section, target, for: audience });
 export const GUIDE: GuideEntry[] = [
@@ -29,7 +29,7 @@ export const GUIDE: GuideEntry[] = [
   e('progress', 'gsProgress', 'progress', 'staff', 'trainee', 'guardian', 'adult'), e('goal', 'gsProgress', 'goal', 'adult'), e('habits', 'gsProgress', 'habits', 'adult', 'trainee'),
   e('tactics', 'gsLearn', 'tactics', 'everyone'), e('lessons', 'gsLearn', 'learn', 'approved'),
   e('announcements', 'gsTeam', 'teamAnnouncements', 'staff', 'trainee', 'guardian'), e('guardians', 'gsTeam', 'teamGuardians', 'staff', 'guardian'), e('clips', 'gsTeam', 'clips', 'staff', 'adult', 'trainee'),
-  e('roster', 'gsStaff', 'teamRoster', 'staff'), e('coachAi', 'gsStaff', 'ai', 'staff'),
+  e('games', 'gsStaff', 'games', 'staff'), e('roster', 'gsStaff', 'teamRoster', 'staff'), e('coachAi', 'gsStaff', 'ai', 'staff'),
   e('ownerCenter', 'gsOwner', 'owner', 'owner'),
   e('notifications', 'gsSettings', 'more', 'signed'), e('legal', 'gsSettings', 'legal', 'everyone'),
 ];

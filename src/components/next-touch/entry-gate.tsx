@@ -6,6 +6,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from './auth-provider';
 import { useLocale } from './locale-provider';
 import { PracticePreview } from './practice-preview';
+import { MatchDemo } from './match-demo-view';
 import { entryView } from './entry-view';
 import { InviteEntry, inviteCopy } from './invite-entry';
 import { AccessBlocked, ChildAckStep, NoticesStep, familyCopy } from './family-next';
@@ -93,6 +94,7 @@ export function EntryGate({ path, language, outlet, children }: {
       </section>}
       {failed && closed && <p role="alert">{t('authFailed')}</p>}
       {(view === 'preview' || waiting) && <div key={id ?? 'guest'} id="practice-demo"><PracticePreview locale={locale} /></div>}
+      {view === 'preview' && <div id="match-demo"><MatchDemo locale={locale}/></div>}
       <footer className="py-6 text-center"><Link className="inline-flex min-h-11 items-center underline" to="/legal">{c[11]}</Link></footer>
     </main>
   </div>;

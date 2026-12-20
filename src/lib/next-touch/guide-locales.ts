@@ -4,6 +4,7 @@ const t = (title: string, purpose: string, ...steps: string[]): Text => ({ title
 /** Short purpose and one to three steps for each real feature. Kept beside the registry so an entry cannot exist without its text in all three languages. */
 export const GUIDE_TEXT: Record<'he' | 'ru' | 'en', Record<GuideId, Text>> = {
   he: {
+    games: t('משחקים', 'ניקוד מהיר, רוסטר קיים וסיכומים למאמן משויך בלבד. בוגרים בלבד.', 'פתחו אימונים → משחקים ובחרו קבוצה.', 'אשרו משתתפים והרכב ופתחו מערכה.', 'נקודה נרשמת בלחיצה אחת; פירוט מתקן את אותה נקודה.'),
     tour: t('סיור קצר במסך היום', 'שלושה צעדים: האימון הבא, הדגש שלך וכפתור המדריך.', 'פתחו את הסיור.', 'אפשר לדלג בכל שלב.'),
     install: t('הוספה למסך הבית', 'פתיחת NEXT TOUCH מסמל במסך הבית של הטלפון. דרוש חיבור לאינטרנט.', 'פתחו את "עוד".', 'פעלו לפי ההוראות לאייפון או לאנדרואיד.'),
     legal: t('תנאים ופרטיות (טיוטה)', 'טיוטות לעיון של תנאי השימוש, הודעת הפרטיות והסבר קצר לילדים. הן אינן מחייבות.', 'פתחו את המסמכים.', 'בחרו מסמך לקריאה.'),
@@ -33,6 +34,7 @@ export const GUIDE_TEXT: Record<'he' | 'ru' | 'en', Record<GuideId, Text>> = {
     notifications: t('התראות', 'התראות כלליות על שינויים, בלי שמות או תוכן.', 'פתחו את "עוד".', 'קראו את ההתראות וסמנו כנקראו.'),
   },
   en: {
+    games: t('Games', 'Fast scoring, existing roster and summaries for assigned coaches. Adults only.', 'Open Training → Games and select a team.', 'Confirm players and lineup; open a set.', 'One tap records a point. Details correct that same point.'),
     tour: t('Short tour of Today', 'Three steps: the next practice, your focus and the Guide button.', 'Open the tour.', 'You can skip at any step.'),
     install: t('Add to home screen', 'Open NEXT TOUCH from an icon on your phone. An internet connection is still needed.', 'Open More.', 'Follow the steps for iPhone or Android.'),
     legal: t('Terms and privacy (draft)', 'Review drafts of the terms, the privacy notice and a short explanation for children. They are not binding.', 'Open the documents.', 'Pick a document to read.'),
@@ -62,6 +64,7 @@ export const GUIDE_TEXT: Record<'he' | 'ru' | 'en', Record<GuideId, Text>> = {
     notifications: t('Notifications', 'General notices about changes, without names or content.', 'Open More.', 'Read your notifications and mark them read.'),
   },
   ru: {
+    games: t('Матчи', 'Быстрый счёт, состав и итоги для назначенных тренеров. Только взрослые.', 'Откройте Тренировки → Матчи и выберите команду.', 'Подтвердите игроков и состав; откройте партию.', 'Одно нажатие записывает очко. Детали исправляют то же очко.'),
     tour: t('Короткий тур по экрану «Сегодня»', 'Три шага: следующая тренировка, твой акцент и кнопка справки.', 'Открой тур.', 'Можно пропустить на любом шаге.'),
     install: t('Добавить на главный экран', 'Открывать NEXT TOUCH со значка на телефоне. Интернет всё равно нужен.', 'Открой «Ещё».', 'Следуй шагам для iPhone или Android.'),
     legal: t('Условия и конфиденциальность (черновик)', 'Черновики условий, уведомления о конфиденциальности и короткого объяснения для детей. Они не имеют юридической силы.', 'Открой документы.', 'Выбери документ.'),

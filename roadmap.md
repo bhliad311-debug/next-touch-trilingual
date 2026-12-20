@@ -38,3 +38,5 @@
 - [x] Beta 1.0 build 02A: family access behind disabled gates — one decision rule in a SQL draft with rollback (docs/drafts/beta-02a-family-access.sql, not applied), who-acts-next on entry, Owner center and guardian panel, synthetic family browser flow. Next: owner reads docs/next-touch-beta-02a-access.md and answers the operator decisions; nothing is installed until then.
 - [x] Beta 1.0 build 02B: family flow finished behind disabled gates — guardian accepts child documents, child acknowledges separately, owner-verified eligibility bands, two-guardian conflicts, rule on every protected request, blocked screen, review/deletion request route (docs/drafts/beta-02b-family-eligibility.sql, not applied).
 - [x] Beta 1.0 build 03: coach assigns → athlete schedules and completes → parent observes, behind a disabled gate (docs/drafts/beta-03-workout-assignments.sql, not applied); synthetic demo via harness/assign.py. Next: owner reads docs/next-touch-beta-02b-03.md; installing any draft is a separate approved step.
+
+- [ ] Build 04: shared coach match screens, synthetic tap-only demo, youth deny-by-default proposal, isolated tests and Hebrew report.
