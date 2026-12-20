@@ -1,0 +1,30 @@
+.nt-demo{--lime:#e3ff46;margin:20px auto;width:100%;max-width:540px;font:500 16px/1.5 Heebo,Arial,sans-serif;color:#fafdff;background:#091733;border:1px solid #33476a;border-radius:24px;padding:clamp(14px,4vw,24px);overflow-wrap:anywhere;box-sizing:border-box}
+.nt-demo *{box-sizing:border-box}
+.nt-demo .nt-label,.nt-count{color:var(--lime);font-size:14px;font-weight:700}
+.nt-demo button,.nt-demo summary{cursor:pointer;color:inherit;font:inherit;font-weight:700;background:none;border:0;padding:8px;min-height:46px;border-radius:13px}
+.nt-demo button:focus-visible,.nt-demo summary:focus-visible{outline:3px solid #ffca49;outline-offset:2px}
+.nt-demo button:disabled{cursor:default}
+.nt-tabs,.nt-actions,.nt-time,.nt-row,.nt-tries{display:flex;align-items:center;gap:6px}
+.nt-demo .nt-tabs{background:#030d21;padding:4px;margin:12px 0 20px;border-radius:16px;align-items:stretch;gap:0}
+.nt-tabs button{flex:1;font-size:14px;line-height:1.22;padding:4px;color:#c2d2f1}
+.nt-tabs button[aria-pressed=true]{background:#1943d0;color:white}
+.nt-demo .nt-time{gap:14px;flex-wrap:wrap;margin:14px 0}
+.nt-time bdi{font:900 italic clamp(44px,12vw,64px)/1 Arial;color:var(--lime);letter-spacing:-2px}
+.nt-demo h2{font-size:24px;line-height:1.2;font-weight:800;margin:10px 0;color:white}
+.nt-demo p,.nt-demo small{color:#c5d3ed;display:block;margin:8px 0 16px}
+.nt-demo small{margin:16px 0 4px;font-size:13px}
+.nt-demo summary{padding-inline:0}
+.nt-row{justify-content:space-between;padding:10px 0;border-top:1px solid #294069}
+.nt-row span{white-space:nowrap;color:#a6c2ff}
+.nt-demo .nt-primary{width:100%;background:var(--lime);color:#041028;margin-top:14px}
+.nt-demo .nt-net{text-align:center;font-size:13px;border-bottom:4px double white}
+.nt-court{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 2fr;height:clamp(168px,55vw,245px);gap:2px;background:#b9d5ff;padding:2px}
+.nt-court button{border-radius:0;background:#1943d0;font-size:24px}
+.nt-demo [data-hit=yes]{background:var(--lime);color:#041028}
+.nt-demo [data-hit=no]{background:#ff997e;color:#041028}
+.nt-count{margin-top:10px}
+.nt-tries{gap:3px}
+.nt-tries span{flex:1;text-align:center;background:#304366;border-radius:6px;padding:6px 0}
+.nt-actions button{flex:1;margin-top:14px;background:#243b67}
+.nt-actions button:disabled{opacity:.55}
+@media(prefers-reduced-motion:no-preference){.nt-stage{animation:nt-in .22s ease-out}.nt-demo button:active{transform:scale(.975)}@keyframes nt-in{from{opacity:.5;transform:translateY(5px)}}}
