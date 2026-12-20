@@ -53,7 +53,7 @@ const attributionIssue = (a: Attribution): string | null => {
   if (serve ? a.contactArea === 'zone' : a.contactArea === 'service') return 'Only a serve comes from the service area';
   return null;
 };
-const checked = <T extends z.ZodType<Attribution, z.ZodTypeDef, unknown>>(schema: T) => schema.superRefine((a, ctx) => { const issue = attributionIssue(a); if (issue) ctx.addIssue({ code: 'custom', message: issue }); });
+const checked = <T extends Attribution>(schema: z.ZodType<T, z.ZodTypeDef, unknown>) => schema.superRefine((a, ctx) => { const issue = attributionIssue(a); if (issue) ctx.addIssue({ code: 'custom', message: issue }); });
 
 export const correctionSchema = checked(z.object(attribution));
 export const eventSchema = z.union([

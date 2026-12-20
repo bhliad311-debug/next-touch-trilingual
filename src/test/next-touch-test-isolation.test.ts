@@ -99,7 +99,7 @@ describe('test entry points', () => {
     }
   });
   it('every database suite is gated on the provided target and listed for the separate command only', () => {
-    expect(dbFiles.length).toBe(13);
+    expect(dbFiles.length).toBe(13 + 1); // the pinned 13 suites plus the match suite added later (DB_ADDITIONS)
     const integrationConfig = readFileSync('vitest.integration.config.ts', 'utf8');
     for (const name of dbFiles) {
       const text = source(name);

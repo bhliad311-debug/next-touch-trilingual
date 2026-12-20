@@ -1,13 +1,13 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { DB_BASELINE, DB_BASELINE_TOTAL, baselineSummary, evaluateBaseline, sanitize, type VitestJson } from './support/db-baseline';
+import { DB_ADDITIONS, DB_ADDITIONS_TOTAL, DB_BASELINE, DB_BASELINE_TOTAL, baselineSummary, evaluateBaseline, sanitize, type VitestJson } from './support/db-baseline';
 import { baseline, preflight, setup, teardown, verify, type ExecResult, type RunnerDeps } from './support/stack-runner';
 
 // OFFLINE ORCHESTRATION TESTS: fake processes, fake files, fake loopback read. No container, database or network is used.
 const REPO = '/repo'; const TMP = '/tmp/next-touch-test-stacks'; const ANON = 'fake-local-anon-key-000000000000000000000000'; const SERVICE = 'fake-local-service-key-11111111111111111111111';
 const journalText = readFileSync('drizzle/migrations/meta/_journal.json', 'utf8'); const sqlFiles = readdirSync('drizzle/migrations').filter(f => f.endsWith('.sql'));
 const suites = Object.entries(DB_BASELINE);
-const results = (mode: 'offline' | 'db', tweak: (suite: string, name: string, status: string) => string | null = (_s, _n, st) => st): VitestJson => ({ success: true, numFailedTestSuites: 0, testResults: suites.map(([suite, n]) => ({ name: `/somewhere/src/test/${suite}`, status: 'passed', assertionResults: [...Array.from({ length: n }, (_, i) => ({ fullName: `${suite} database case ${i + 1}`, status: mode === 'offline' ? 'skipped' : 'passed' })), { fullName: `${suite} pure rule`, status: 'passed' }].flatMap(a => { const st = mode === 'db' ? tweak(suite, a.fullName, a.status) : a.status; return st === null ? [] : [{ ...a, status: st }]; }) })) });
+const results = (mode: 'offline' | 'db', tweak: (suite: string, name: string, status: string) => string | null = (_s, _n, st) => st): VitestJson => ({ success: true, numFailedTestSuites: 0, testResults: [...suites, ...Object.entries(DB_ADDITIONS)].map(([suite, n]) => ({ name: `/somewhere/src/test/${suite}`, status: 'passed', assertionResults: [...Array.from({ length: n }, (_, i) => ({ fullName: `${suite} database case ${i + 1}`, status: mode === 'offline' ? 'skipped' : 'passed' })), { fullName: `${suite} pure rule`, status: 'passed' }].flatMap(a => { const st = mode === 'db' ? tweak(suite, a.fullName, a.status) : a.status; return st === null ? [] : [{ ...a, status: st }]; }) })) });
 const RAN = { offline: 0, db: 0 }; const ev = (o: unknown, d: unknown, exits: { offline: number | null; db: number | null } = RAN) => evaluateBaseline(o, d, exits);
 type Box = { name: string; project?: string; workdir?: string; running?: boolean; ports?: Record<string, { HostIp: string; HostPort: string }[] | null> | null };
 const lo = (port: number) => [{ HostIp: '127.0.0.1', HostPort: String(port) }];
@@ -178,7 +178,16 @@ describe('disposable stack orchestration (offline, fake processes)', () => {
 describe('database baseline judgement (offline, fake results)', () => {
   it('the pinned baseline is 13 suites and 87 database cases, the same files the database command lists', () => {
     expect(suites).toHaveLength(13); expect(suites.reduce((n, [, c]) => n + c, 0)).toBe(DB_BASELINE_TOTAL); expect(DB_BASELINE_TOTAL).toBe(87);
-    const config = readFileSync('vitest.integration.config.ts', 'utf8'); for (const [suite] of suites) expect(config).toContain(`src/test/${suite}`); expect(config.match(/src\/test\/next-touch-[a-z-]+\.test\.ts/g)).toHaveLength(13);
+    const config = readFileSync('vitest.integration.config.ts', 'utf8'); for (const [suite] of suites) expect(config).toContain(`src/test/${suite}`); for (const suite of Object.keys(DB_ADDITIONS)) { expect(config).toContain(`src/test/${suite}`); expect(DB_BASELINE[suite]).toBeUndefined(); }
+    expect(config.match(/src\/test\/next-touch-[a-z-]+\.test\.ts/g)).toHaveLength(13 + Object.keys(DB_ADDITIONS).length);
+  });
+  it('database cases added later are required and reported apart, and never count toward or repair the pinned 87', () => {
+    expect(Object.values(DB_ADDITIONS).reduce((n, c) => n + c, 0)).toBe(DB_ADDITIONS_TOTAL);
+    const ok = ev(results('offline'), results('db')); expect(ok.ok).toBe(true); expect(ok.totals.expected).toBe(87); expect(ok.totals.passed).toBe(87); expect(ok.additions.map(a => [a.suite, a.expected, a.passed])).toEqual([['next-touch-match.test.ts', 10, 10]]);
+    const md = baselineSummary(ok, { migrations: 29, revision: 'abc1234' }); expect(md).toContain('| **Total** | **87** | **87** |'); expect(md).toContain('added after the pinned baseline'); expect(md).toContain('| match | 10 | 10 | 0 | 0 | 0 | 1/1 |');
+    for (const status of ['failed', 'skipped', null]) { const bad = ev(results('offline'), results('db', (s, n, st) => (s.includes('match') && n.endsWith('case 4') ? status : st))); expect(bad.ok, String(status)).toBe(false); expect(bad.totals.passed).toBe(87); expect(bad.additions[0]?.passed).toBe(9); }
+    const gone = results('db'); gone.testResults = (gone.testResults ?? []).filter(r => !r.name.includes('match')); expect(ev(results('offline'), gone).ok).toBe(false);
+    const short = ev(results('offline'), results('db', (s, n, st) => (s.includes('court.') && n.endsWith('case 1') ? 'failed' : st))); expect(short).toMatchObject({ ok: false, totals: { passed: 86 } }); expect(short.additions[0]?.passed).toBe(10);
   });
   it('passes only when every expected database case was collected and passed; pure and newly added tests are counted apart', () => {
     const ok = ev(results('offline'), results('db')); expect(ok.ok).toBe(true); expect(ok.totals).toEqual({ expected: 87, passed: 87, failed: 0, skipped: 0, missing: 0, pure: 13, purePassed: 13, added: 0 });
@@ -191,7 +200,7 @@ describe('database baseline judgement (offline, fake results)', () => {
     expect(bad((s, n, st) => (s.includes('owner') && n.endsWith('case 1') ? null : st))).toMatchObject({ ok: false, totals: { missing: 1 } });
     expect(bad((s, _n, st) => (s.includes('media') ? null : st)).problems.join()).toMatch(/media.*not collected/);
     const fewer = results('offline'); fewer.testResults?.[1]?.assertionResults?.shift(); expect(ev(fewer, results('db')).problems.join()).toMatch(/catalog.*5 database cases classified, 6 expected/);
-    const noSuite = results('db'); noSuite.testResults?.pop(); expect(ev(results('offline'), noSuite).problems.join()).toMatch(/team-security.*not collected in the database run/);
+    const noSuite = results('db'); noSuite.testResults = (noSuite.testResults ?? []).filter(r => !r.name.includes('team-security')); expect(ev(results('offline'), noSuite).problems.join()).toMatch(/team-security.*not collected in the database run/);
     expect(ev(results('offline'), null)).toMatchObject({ ok: false, totals: { passed: 0, missing: 87 } }); expect(ev(null, results('db')).ok).toBe(false);
     expect(bad((_s, n, st) => (n.endsWith('pure rule') ? 'failed' : st)).ok).toBe(false);
   });
@@ -199,12 +208,12 @@ describe('database baseline judgement (offline, fake results)', () => {
     expect(sanitize('reads 00000000-0000-4000-8000-000000000003 at http://127.0.0.1:54421/rest with key abcdefghijklmnopqrstuvwxyz0123456789ABCD | `x`')).toBe('reads <id> at <address> with key <redacted>    x ');
     const r = ev(results('offline'), results('db', (s, n, st) => (s.includes('court.') && n.endsWith('case 2') ? 'failed' : st))); const md = baselineSummary(r, { migrations: 27, revision: 'abc1234' });
     expect(md).toContain('## NEXT TOUCH database baseline — FAIL'); expect(md).toContain('| **Total** | **87** | **86** | **1** | **0** | **0** | **13/13** | **0** |'); expect(md).toContain('27 repository migrations applied to a disposable local stack, plus one test-only sentinel that is not a migration');
-    expect(md).toContain('- next-touch-court.test.ts: next-touch-court.test.ts database case 2'); expect(md.split('\n').filter(l => l.startsWith('| ') && !l.startsWith('| ---') && !l.startsWith('| Suite') && !l.startsWith('| **'))).toHaveLength(13);
+    expect(md).toContain('- next-touch-court.test.ts: next-touch-court.test.ts database case 2'); expect(md.split('\n').filter(l => l.startsWith('| ') && !l.startsWith('| ---') && !l.startsWith('| Suite') && !l.startsWith('| **'))).toHaveLength(13 + Object.keys(DB_ADDITIONS).length);
   });
   it('the baseline command verifies first, classifies without a target, runs the unchanged database command with only the test variables, writes the summary and fails on any gap', async () => {
     const w = world(); await setup(w.d); w.calls.length = 0; const o = await baseline(w.d);
     expect(o).toMatchObject({ ok: true, note: 'Baseline PASS: all 87 expected database cases passed.' });
-    const [classify, db] = w.calls.filter(c => c.cmd === 'bun'); expect(classify?.args.slice(0, 2)).toEqual(['run', 'test']); expect(classify?.env).toBeUndefined(); expect(classify?.args.filter(a => a.startsWith('src/test/'))).toHaveLength(13);
+    const [classify, db] = w.calls.filter(c => c.cmd === 'bun'); expect(classify?.args.slice(0, 2)).toEqual(['run', 'test']); expect(classify?.env).toBeUndefined(); expect(classify?.args.filter(a => a.startsWith('src/test/'))).toHaveLength(13 + Object.keys(DB_ADDITIONS).length);
     expect(db?.args.slice(0, 2)).toEqual(['run', 'test:db']); expect(Object.keys(db?.env ?? {}).sort()).toEqual(['NEXT_TOUCH_DB_TESTS', 'NEXT_TOUCH_TEST_DB_PUBLISHABLE_KEY', 'NEXT_TOUCH_TEST_DB_SECRET_KEY', 'NEXT_TOUCH_TEST_DB_URL']);
     for (const c of [classify, db]) expect(c?.args.find(a => a.startsWith('--outputFile='))).toMatch(/^--outputFile=\/tmp\/next-touch-test-stacks\/ntd-/);
     const summary = w.files.get('/gh/summary.md') ?? ''; expect(summary).toContain('database baseline — PASS'); expect(summary).toContain(`${sqlFiles.length} repository migrations`); for (const secret of [ANON, SERVICE, 'localpw', '127.0.0.1']) expect(summary + w.said(o)).not.toContain(secret);

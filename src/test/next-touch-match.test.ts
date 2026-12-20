@@ -68,7 +68,7 @@ describe.skipIf(!base || !admin || !key)('Persistent match center direct API', (
     minor = await athlete(teams[0] ?? '', 'Synthetic minor', 'minor'); outsider = await athlete(teams[1] ?? '', 'Synthetic outsider', 'adult');
   }, 60000);
   afterAll(async () => {
-    for (const team of teams) { for (const table of ['matches', 'athletes', 'team_memberships']) expect((await request('/rest/v1/' + table + '?team_id=eq.' + team, priv, 'DELETE')).ok).toBe(true); await request('/rest/v1/record_history?team_id=eq.' + team, priv, 'DELETE'); await request('/rest/v1/teams?id=eq.' + team, priv, 'DELETE'); }
+    for (const team of teams) { for (const table of ['match_lineup_slots', 'match_events', 'matches', 'athletes', 'team_memberships']) expect((await request('/rest/v1/' + table + '?team_id=eq.' + team, priv, 'DELETE')).ok).toBe(true); await request('/rest/v1/record_history?team_id=eq.' + team, priv, 'DELETE'); await request('/rest/v1/teams?id=eq.' + team, priv, 'DELETE'); }
     for (const a of actors) { await request('/rest/v1/account_review_events?actor_id=eq.' + a.id, priv, 'DELETE'); expect((await request('/auth/v1/admin/users/' + a.id, priv, 'DELETE')).ok).toBe(true); }
   }, 60000);
 
@@ -102,7 +102,8 @@ describe.skipIf(!base || !admin || !key)('Persistent match center direct API', (
     for (const bad of [{ ...external(), participants: [{ athlete_id: minor, side: 0 }] }, { ...external(), participants: [{ athlete_id: outsider, side: 0 }] }, { ...external(), participants: [{ athlete_id: adults[0], side: 1 }] }, { ...external(), away_label: '' }, { ...external(), participants: [{ athlete_id: adults[0], side: 0 }, { athlete_id: adults[0], side: 0 }] }, { ...external(), status: 'live' }])
       expect((await save(coach, U(), teams[0] ?? '', 0, bad)).ok, JSON.stringify(bad).slice(0, 80)).toBe(false);
     expect((await save(coach, matchId, teams[0] ?? '', 0, external())).ok).toBe(false);
-    for (const table of ['matches', 'match_participants']) { expect((await request('/rest/v1/' + table, coach.headers, 'POST', { id: U(), team_id: teams[0], organization_id: org, kind: 'internal', created_by: coach.id })).ok).toBe(false); expect((await request('/rest/v1/' + table + '?team_id=eq.' + teams[0], coach.headers, 'DELETE')).ok && (await rows(table + '?match_id=eq.' + matchId + '&select=id', coach)).length === 0).toBe(false); }
+    for (const table of ['matches', 'match_participants']) { expect((await request('/rest/v1/' + table, coach.headers, 'POST', { id: U(), team_id: teams[0], organization_id: org, kind: 'internal', created_by: coach.id })).ok).toBe(false); await request('/rest/v1/' + table + '?team_id=eq.' + teams[0], coach.headers, 'DELETE'); }
+    expect(await rows('matches?id=eq.' + matchId + '&select=id', coach)).toHaveLength(1); expect(await rows('match_participants?match_id=eq.' + matchId + '&select=id', coach)).toHaveLength(8);
     expect((await request('/rest/v1/matches?id=eq.' + matchId, coach.headers, 'PATCH', { status: 'completed' })).ok && (await rows('matches?id=eq.' + matchId, coach))[0]?.['status'] === 'completed').toBe(false);
     for (const a of [owner, rival, pending, trainee]) { for (const table of ['matches', 'match_participants', 'match_operations']) expect(await rows(table, a)).toEqual([]); expect((await command('start', {}, a)).ok).toBe(false); }
     // A suspended coach loses access at once and regains it only by a new approval.
@@ -242,7 +243,7 @@ describe.skipIf(!base || !admin || !key)('Persistent match center direct API', (
 
   it('historical statistics follow the athlete, not the name or number, by set, match and date range, and count voided events nowhere', async () => {
     const finished = await command('finish_set'); expect(finished.ok).toBe(true); rev = (await finished.json()).revision; expect((await record({ kind: 'rally', winner_side: 0, action: 'point' })).ok).toBe(false);
-    const second = await command('open_set', { first_serving_side: 1, lineups: { '0': { slots: [1, 2, 3, 7, 5, 0].map(p) } } }); expect(second.ok).toBe(true); const s2 = await second.json(); rev = s2.revision; const firstSet = setId; setId = s2.set_id; setRev = 2;
+    const second = await command('open_set', { first_serving_side: 1, lineups: { '0': { slots: [0, 1, 2, 3, 7, 5].map(p) } } }); expect(second.ok).toBe(true); const s2 = await second.json(); rev = s2.revision; const firstSet = setId; setId = s2.set_id; setRev = 2;
     await play({ kind: 'rally', winner_side: 0, action: 'attack_kill', participant_id: p(1), contact_area: 'zone', contact_zone: 4 }); await play({ kind: 'rally', winner_side: 0, action: 'ace', participant_id: p(1), contact_area: 'service' }); await play({ kind: 'rally', winner_side: 1, action: 'serve_error', participant_id: p(1), contact_area: 'service' });
     // After the match the player is renamed and gives the number away; another player takes it.
     expect((await rpc('update_team_record', coach, { _entity: 'athlete', _id: adults[1], _patch: { name: 'Renamed adult' }, _reason: 'Synthetic rename' })).ok).toBe(true);

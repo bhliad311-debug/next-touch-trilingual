@@ -33,3 +33,4 @@
 - [x] Beta stage 08/08: release report written — coach rehearsal GO with limits, adult pilot and minors NO-GO; next: disposable test database.
 - [x] Sprint 09: disposable-stack tooling (provisioning blocked: no container runtime), owner/coach access tests, Owner center under More. Next: run test:db:setup on a machine with Docker.
 - [x] Sprint 10: corrected owner decision flow (generic coach grant to approved accounts disabled pending DB draft), hardened isolated runner, manual DB baseline workflow (never run). Next: owner triggers the workflow in GitHub.
+- [x] Match center data foundation: persistent roster numbers/positions, matches, sets, lineups, event log, undo/corrections, statistics and typed server functions. Next: run the GitHub database baseline (87 pinned + 10 added), then connect the existing match screens.
