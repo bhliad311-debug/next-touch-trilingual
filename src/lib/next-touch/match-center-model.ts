@@ -128,3 +128,9 @@ export function lastLineup(d: MatchDetail, side: Side): { athleteId: string; slo
 
 /** A write that has been sent and not confirmed. It keeps its operation id until it succeeds or the server state is re-read. */
 export type Pending = { operationId: string; label: string; status: 'sending' | 'uncertain' };
+
+/** Same-side rapid repeated taps are a duplicate gesture, not another rally (different sides are never merged). */
+export function repeatPointTap(previous: { side: Side; at: number } | null, side: Side, at: number) { return previous !== null && previous.side === side && at - previous.at < 350; }
+
+/** An exact match URL never opens a match of another selected team, even if the coach has both teams. */
+export const detailInTeam = (d: MatchDetail, teamId: string) => d.match !== null && d.match.team_id === teamId;

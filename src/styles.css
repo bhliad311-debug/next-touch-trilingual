@@ -811,3 +811,9 @@ html[lang=ru] .mobile-nav .nav-item { font-size:10px; letter-spacing:-0.02em; }
 .mc button:focus-visible,.mc select:focus-visible,.mc-drawer button:focus-visible { outline:3px solid var(--ring); outline-offset:2px; }
 @media (min-width:760px) { .mc-scoreboard strong { font-size:100px; } .mc-action-grid { grid-template-columns:repeat(4,minmax(0,1fr)); } }
 @media (prefers-reduced-motion:no-preference) { .mc-point-buttons button:active { transform:scale(.98); } }
+/* Keep the sheet body scrollable instead of shrinking its grid beneath the fixed drawer. */
+.mc-drawer { height:min(900px,92dvh); overflow:hidden; }
+.mc-drawer>div { flex-shrink:0; }
+.mc-drawer .mc-rally-detail { flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; }
+.mc-rally-detail>.mc-actions { position:sticky; bottom:0; background:var(--background); padding-block:10px; z-index:1; }
+@media (prefers-reduced-motion:reduce) { .mc *, .mc-drawer, .mc-drawer * { animation-duration:.01ms!important; transition-duration:.01ms!important; scroll-behavior:auto!important; } }

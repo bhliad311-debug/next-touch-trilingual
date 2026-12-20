@@ -17,17 +17,18 @@ function useMatchPort(): MatchPort {
   return useMemo(() => ({ workspace: teamId => workspace({ data: { teamId } }), match: matchId => match({ data: { matchId } }), setProfile: input => profile({ data: input }), save: input => save({ data: input }), command: input => command({ data: input }), record: input => record({ data: input }), undo: input => undo({ data: input }), correct: input => correct({ data: input }), statistics: input => stats({ data: input }) }), [workspace, match, profile, save, command, record, undo, correct, stats]);
 }
 /** Team selection is not a saved lineup. A requested inaccessible team never falls back. Remounting clears the previous scope. */
-export function MatchWorkspace({ teamId }: { teamId?: string | undefined }) {
+type Selection = { teamId?: string | undefined; matchId?: string | undefined; onTeam?: ((id: string) => void) | undefined; onMatch?: ((id: string | null) => void) | undefined };
+export function MatchWorkspace(props: Selection) {
   const { user, ready } = useAuth(); const { locale } = useLocale();
   if (!ready) return <p>{MATCH_COPY[locale].loading}</p>;
-  return user ? <CoachGames key={user.id} teamId={teamId} /> : <MatchDemo locale={locale} />;
+  return user ? <CoachGames key={user.id} {...props} /> : <MatchDemo locale={locale} />;
 }
-function CoachGames({ teamId }: { teamId?: string | undefined }) {
-  const { user } = useAuth(); const { locale } = useLocale(); const c = MATCH_COPY[locale]; const port = useMatchPort(); const load = useServerFn(getToday); const [selected, select] = useState(teamId ?? '');
+function CoachGames({ teamId, matchId, onTeam, onMatch }: Selection) {
+  const { user } = useAuth(); const { locale } = useLocale(); const c = MATCH_COPY[locale]; const port = useMatchPort(); const load = useServerFn(getToday); const [local, setLocal] = useState(teamId ?? ''); const selected = onTeam ? teamId ?? '' : local; const select = (id: string) => { setLocal(id); onTeam?.(id); };
   const access = useQuery({ queryKey: ['today', user?.id, '', locale], queryFn: () => load({ data: { locale } }), gcTime: 0, retry: false, refetchOnWindowFocus: 'always' });
   const teams = access.data?.state === 'approved' ? access.data.contexts.filter(ctx => ctx.kind === 'staff' && ctx.teamId).map(ctx => ({ id: ctx.teamId!, name: ctx.teamName ?? ctx.label })) : [];
   return <><p className="mc-muted">{c.realNote}</p>{access.isPending ? <p role="status">{c.loading}</p> : access.isError ? <div role="alert"><p>{c.unavailable}</p><Button onClick={() => void access.refetch()}>{c.retry}</Button></div> : <>
     <label className="mc-team-select">{c.team}<select value={selected} onChange={e => select(e.target.value)}><option value="">{c.chooseTeam}</option>{teams.map(team => <option key={team.id} value={team.id}>{team.name}</option>)}</select></label>
-    {selected ? <MatchCenter key={(user?.id ?? '') + selected} port={port} scope={user!.id} teamId={selected} teamName={teams.find(team => team.id === selected)?.name ?? c.team} c={c} locale={locale} /> : !teams.length ? <p>{c.noTeams}</p> : null}
+    {selected ? <MatchCenter key={(user?.id ?? '') + selected} port={port} scope={user!.id} teamId={selected} teamName={teams.find(team => team.id === selected)?.name ?? c.team} c={c} locale={locale} matchId={matchId} onMatch={onMatch} /> : !teams.length ? <p>{c.noTeams}</p> : null}
   </>}<details className="mc-demo-secondary"><summary>{c.demo}</summary><MatchDemo locale={locale} /></details></>;
 }

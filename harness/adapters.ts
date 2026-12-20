@@ -1,4 +1,6 @@
 /** Synthetic data for the harness. Every name, team and date here is invented. Nothing is read from or sent to a backend. */
+import { createMatchEngine, demoMatchData, type DemoData } from '../src/lib/next-touch/match-demo';
+import type { MatchPort } from '../src/lib/next-touch/match-center-model';
 import { scheduleProblem, wallToInstant, type MyWorkout, type WorkoutItem } from '../src/lib/next-touch/assignment-model';
 export type AccountKey = 'player' | 'coach' | 'guardian' | 'guardian2' | 'owner' | 'pending' | 'pending2' | 'blocked';
 /** What the entry gate reads for each synthetic account. */
@@ -173,9 +175,21 @@ Object.assign(handlers, {
     work.assignments.push({ id: crypto.randomUUID(), operationId: op, sig: '', title: String(data?.['title']), kind: 'fitness', minutes: picked.length * 5, items: picked.map(p => item(p?.name ?? '', p?.versionId ?? null, '')), mode: 'personal', windowFrom: String(data?.['from']), windowTo: String(data?.['to']), sessionId: null, createdAt: nowIso(), cancelled: false, note: null, self: true, recipients: [newRecipient(athleteId)] });
     work.writes += 1; keep(); return { ok: true }; },
 } satisfies Record<string, (input: { data?: Record<string, unknown> }) => unknown>);
+// ---- 04: the SAME synthetic match adapter as the public demo, with tab-only storage for mocked reload evidence.
+const MATCH_STORE = 'next-touch-harness-matches'; let matchData: Promise<DemoData> | null = null;
+const MATCH_NAMES: Record<string, keyof MatchPort> = { getMatchWorkspace: 'workspace', getMatch: 'match', setAthleteMatchProfile: 'setProfile', saveMatch: 'save', commandMatch: 'command', recordMatchEvent: 'record', undoMatchEvent: 'undo', correctMatchEvent: 'correct', getMatchStatistics: 'statistics' };
+async function matchCall(name: string, input: { data?: Record<string, unknown> }) {
+  matchData ??= (async () => { try { const saved = sessionStorage.getItem(MATCH_STORE); if (saved) return JSON.parse(saved) as DemoData; } catch { /* fresh synthetic demo */ }
+    const d = await demoMatchData(); d.teamId = TEAM; for (const m of d.matches) m.team_id = TEAM; return d; })();
+  const d = await matchData; const engine = createMatchEngine(d, { can: team => team === TEAM && state.account === 'coach' && accountState.coach === 'approved' }); const key = MATCH_NAMES[name]; if (!key) throw new Error('Unavailable');
+  if (state.failNext && !['workspace','match','statistics'].includes(key)) { state.failNext = false; throw new Error('Synthetic save failed'); }
+  const args = key === 'workspace' ? input.data?.['teamId'] : key === 'match' ? input.data?.['matchId'] : input.data;
+  const result = await (engine[key] as (data: unknown) => Promise<unknown>)(args);
+  sessionStorage.setItem(MATCH_STORE, JSON.stringify(d)); return result;
+}
 /** Every server function goes through here. One that has no synthetic answer fails, exactly like an unavailable backend. */
 export async function call(name: string, input: { data?: Record<string, unknown> } = {}): Promise<unknown> {
   state.calls.push(name); await wait(); const h = handlers[name];
   // The drafted account gate, on every call: an approved family account that the rule closes gets nothing but its own status and its own step.
-  if (state.account && accountState[state.account] === 'approved' && !['getMyAccess', 'getMyInvitation', 'claimInvitation', 'acceptNotices', 'acknowledgeExplanation'].includes(name) && closedWhy(state.account).length) throw new Error('Access unavailable'); if (!h) throw new Error(`harness: ${name} has no synthetic adapter`); return h(input);
+  if (state.account && accountState[state.account] === 'approved' && !['getMyAccess', 'getMyInvitation', 'claimInvitation', 'acceptNotices', 'acknowledgeExplanation'].includes(name) && closedWhy(state.account).length) throw new Error('Access unavailable'); if (MATCH_NAMES[name]) return matchCall(name, input); if (!h) throw new Error(`harness: ${name} has no synthetic adapter`); return h(input);
 }

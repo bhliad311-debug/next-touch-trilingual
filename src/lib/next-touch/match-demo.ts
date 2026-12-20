@@ -205,9 +205,9 @@ export function createMatchEngine(data: DemoData, opts: { can?: (teamId: string)
 // ---- The demonstration team. Every name and number is invented; nothing here is read from an account or a roster. ----
 export const DEMO_TEAM = 'de300000-0000-4000-8000-000000000001';
 const A = (n: number) => `de300000-0000-4000-8000-0000000001${n.toString().padStart(2, '0')}`;
-const CAST: [number, string, 'S' | 'OH' | 'MB' | 'OPP' | 'L'][] = [[1, 'אלון', 'S'], [2, 'ברק', 'S'], [3, 'גל', 'OH'], [4, 'דור', 'OH'], [5, 'הדר', 'MB'], [6, 'זיו', 'MB'], [7, 'חן', 'OH'], [8, 'טל', 'OH'], [9, 'יובל', 'OPP'], [10, 'ליאור', 'OPP'], [11, 'מור', 'MB'], [12, 'ניר', 'MB'], [13, 'עומר', 'L'], [14, 'שחר', 'L']];
+const CAST: [number, string, 'S' | 'OH' | 'MB' | 'OPP' | 'L'][] = [[1, 'אלון', 'S'], [2, 'ברק', 'S'], [3, 'גל', 'OH'], [4, 'דור', 'OH'], [5, 'הדר', 'MB'], [6, 'זיו', 'MB'], [7, 'חן', 'OH'], [8, 'טל', 'OH'], [9, 'יובל', 'OPP'], [10, 'ליאור', 'OPP'], [11, 'מור', 'MB'], [12, 'ניר', 'MB'], [13, 'עומר', 'L'], [14, 'שחר', 'L'], [15, 'איתי', 'OH'], [16, 'רון', 'OH']];
 /** Side A wears the odd numbers except 9 and 13; side B the rest. B #9 starts in position 1; A #7 reaches zone 4 after A's first side-out. */
-export const DEMO_SIDES: Record<number, Side> = { 1: 0, 3: 0, 5: 0, 7: 0, 10: 0, 12: 0, 14: 0, 2: 1, 4: 1, 6: 1, 8: 1, 9: 1, 11: 1, 13: 1 };
+export const DEMO_SIDES: Record<number, Side> = { 1: 0, 3: 0, 5: 0, 7: 0, 10: 0, 12: 0, 14: 0, 15: 0, 2: 1, 4: 1, 6: 1, 8: 1, 9: 1, 11: 1, 13: 1, 16: 1 };
 export const DEMO_ORDER: [number[], number[]] = [[1, 3, 5, 10, 7, 12], [9, 4, 6, 2, 8, 11]];
 export const DEMO_LIBERO: [number, number] = [14, 13];
 export const demoAthlete = (jersey: number) => A(jersey);

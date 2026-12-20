@@ -74,6 +74,7 @@ export function EntryGate({ path, language, outlet, children }: {
           <p className="max-w-lg text-lg leading-relaxed">{c[3]}</p>
           <div className="my-6 flex flex-wrap items-center gap-x-6 gap-y-2">
             <a className={action} href="#practice-demo">{locale === 'he' ? 'לנסות בלי הרשמה' : locale === 'ru' ? 'Попробовать' : 'Try the demo'}</a>
+            <a className="min-h-12 py-3 underline underline-offset-4" href="#match-demo">{({he:'הדגמת משחק',en:'Match demo',ru:'Демо матча'})[locale]}</a>
             <Link className="py-3 underline underline-offset-4" to="/auth" search={{ login: true, from: "today" }}>{c[5]}</Link>
             <button type="button" className="min-h-12 py-3 underline underline-offset-4" onClick={() => setInviteOpen(true)}>{inviteCopy[locale].open}</button>
           </div>
