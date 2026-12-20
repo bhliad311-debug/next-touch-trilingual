@@ -107,11 +107,11 @@ export function OwnerCenter() {
       {isOpen(a.user_id) && Confirm()}
     </article>; };
   const list = tab === 'pending' ? pending : filterAccounts(data, { query, state });
-  return <section className="grid max-w-2xl gap-4" aria-labelledby="oc-title">
+  return <section className="grid max-w-2xl grid-cols-[minmax(0,1fr)] gap-4" aria-labelledby="oc-title">
     <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2"><h2 id="oc-title" className="truncate text-xl font-semibold">{t('ocTitle')}</h2><Button variant="ghost" size="icon" aria-label={t('refresh')} onClick={() => void refreshAll()}><RefreshCw /></Button></div>
     {owners.warn && <p role="alert" className="notice grid grid-cols-[auto_minmax(0,1fr)] gap-2 text-sm"><TriangleAlert className="size-5 shrink-0" aria-hidden /><span>{t('ocOwnersWarn').replace('{n}', String(owners.count))}</span></p>}
     <p className="text-xs text-muted-foreground">{t('ocRefNote')} {t('separateGates')}</p>
-    <div role="tablist" aria-label={t('ocTitle')} className="mode-tabs">{(['pending', 'invites', 'accounts', 'coaches', 'history'] as const).map(k => <Button key={k} role="tab" aria-selected={tab === k} className="min-h-11" variant={tab === k ? 'default' : 'outline'} onClick={() => { setTab(k); setDraft(null); setResult(null); }}>{t(({ pending: 'ocTabPending', invites: 'ocTabInvites', accounts: 'ocTabAccounts', coaches: 'ocTabCoaches', history: 'ocTabHistory' } as const)[k])}{k === 'pending' && <bdi dir="ltr" className="ms-1 tabular-nums">({pending.length})</bdi>}</Button>)}</div>
+    <div role="tablist" aria-label={t('ocTitle')} className="mode-tabs min-w-0 [&>button]:shrink-0">{(['pending', 'invites', 'accounts', 'coaches', 'history'] as const).map(k => <Button key={k} role="tab" aria-selected={tab === k} className="min-h-11" variant={tab === k ? 'default' : 'outline'} onClick={() => { setTab(k); setDraft(null); setResult(null); }}>{t(({ pending: 'ocTabPending', invites: 'ocTabInvites', accounts: 'ocTabAccounts', coaches: 'ocTabCoaches', history: 'ocTabHistory' } as const)[k])}{k === 'pending' && <bdi dir="ltr" className="ms-1 tabular-nums">({pending.length})</bdi>}</Button>)}</div>
     {result === 'saved' && <p role="status" className="auth-feedback">{t('ocSaved')}</p>}
     {result === 'failed' && !draft && <p role="alert" className="auth-error">{t('ocFailed')}</p>}
     {result === 'stale' && <p role="alert" className="auth-error">{t('ocStaleServer')}</p>}

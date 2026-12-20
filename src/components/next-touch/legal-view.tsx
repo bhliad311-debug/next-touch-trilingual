@@ -22,7 +22,7 @@ export function LegalPage({ doc, onDoc }: { doc: LegalDoc; onDoc: (doc: LegalDoc
 /** What still blocks consent-dependent activation. Static facts from source; nothing here can be switched on from a screen. */
 export function ActivationStatus() {
   const { t } = useLocale(); const blockers = activationBlockers();
-  return <section className="notice grid gap-2" aria-labelledby="activation-title"><h2 id="activation-title" className="font-semibold"><Lock className="inline size-4" aria-hidden /> {t('lgBlockers')}</h2><p className="text-sm">{t('lgLocked')}</p><ol className="grid list-decimal gap-1 ps-5 text-sm">{blockers.map(b => <li key={b}>{t(b)}</li>)}</ol><Button asChild variant="outline" className="min-h-11 justify-self-start"><Link to="/legal">{t('legalOpen')}</Link></Button></section>;
+  return <section className="notice grid grid-cols-[minmax(0,1fr)] gap-2" aria-labelledby="activation-title"><h2 id="activation-title" className="font-semibold"><Lock className="inline size-4" aria-hidden /> {t('lgBlockers')}</h2><p className="text-sm">{t('lgLocked')}</p><ol className="grid list-decimal gap-1 ps-5 text-sm">{blockers.map(b => <li key={b}>{t(b)}</li>)}</ol><Button asChild variant="outline" className="h-auto min-h-11 max-w-full justify-self-start whitespace-normal"><Link to="/legal">{t('legalOpen')}</Link></Button></section>;
 }
 /**
  * Shown on the sign-up form before any field or provider button. The documents open in place, so the form is never left

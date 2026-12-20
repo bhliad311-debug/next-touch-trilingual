@@ -13,3 +13,5 @@ Run: `bunx vite --config harness/vite.config.ts` (port 8099), then `python3 harn
 
 Limits: this proves screens, navigation and client rules. It proves nothing about database access rules, real sign-in,
 or what a real server function returns. It is **mocked browser evidence**, not end-to-end proof.
+
+Invitations: `python3 harness/invites.py` runs invitation-only entry (guest, owner issue and copy, player submit, request review) at 360 and 390 px in Hebrew, Russian and English. In the harness only, `fakes/invite-readiness.ts` pretends the invitation backend is installed; the product constant stays false.

@@ -33,3 +33,4 @@
 - [x] Beta stage 08/08: release report written — coach rehearsal GO with limits, adult pilot and minors NO-GO; next: disposable test database.
 - [x] Sprint 09: disposable-stack tooling (provisioning blocked: no container runtime), owner/coach access tests, Owner center under More. Next: run test:db:setup on a machine with Docker.
 - [x] Sprint 10: corrected owner decision flow (generic coach grant to approved accounts disabled pending DB draft), hardened isolated runner, manual DB baseline workflow (never run). Next: owner triggers the workflow in GitHub.
+- [x] Beta 1.0 build 01: invitation-only entry — code screen, Owner center invitations, server functions and SQL draft with rollback (docs/drafts/beta-01-invitations.sql, not applied; backend switch off). Next: owner reviews the draft; installing it and limiting sign-up at the provider are separate approved steps.
