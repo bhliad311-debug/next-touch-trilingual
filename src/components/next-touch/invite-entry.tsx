@@ -1,0 +1,51 @@
+import { Link } from '@tanstack/react-router';
+import { useServerFn } from '@tanstack/react-start';
+import { useRef, useState, type FormEvent } from 'react';
+import { claimInvitation } from '@/lib/next-touch/invite.functions';
+import { formatCode, normalizeCode, type ClaimResult, type EntryInvite } from '@/lib/next-touch/invite-model';
+import { useLocale } from './locale-provider';
+
+export const inviteCopy = {
+  he: { open: 'יש לי קוד הזמנה', title: 'קוד הזמנה', explain: 'הקוד מקשר את הבקשה שלך לקבוצה. הוא לא פותח את האפליקציה: ליעד מאשר כל בקשה בנפרד, אחרי שהוא מוודא מי ביקש.', contact: 'כרגע אי אפשר להזין כאן קוד, והרשמה חדשה עדיין סגורה. כדי להצטרף פונים לליעד ישירות, יחד עם הורה. אם קיבלתם קוד, שמרו אותו אצלכם ואל תעבירו אותו הלאה.', notReady: 'הזנת קודים עדיין לא הופעלה. החשבון שלך כבר ממתין לאישור, ואין צורך להירשם שוב. לשאלות פונים לליעד ישירות.', signIn: 'קוד מתקבל רק מחשבון מחובר. נכנסים לחשבון, ואז חוזרים לכאן ומזינים את הקוד.', signInLink: 'כניסה לחשבון', label: 'הקוד שקיבלת', paste: 'הדבקה', submit: 'שליחת הקוד', sending: 'שולח…', back: 'חזרה', received: 'הקוד התקבל. הבקשה ממתינה לאישור של ליעד, ועד אז האפליקציה נשארת סגורה.', invalid: 'הקוד לא התקבל. ייתכן שהוא שגוי, שפג תוקפו או שכבר נעשה בו שימוש. כדאי לבדוק אותו מול ליעד.', tooMany: 'יותר מדי ניסיונות. אפשר לנסות שוב בעוד רבע שעה.', unavailable: 'אי אפשר לשלוח קוד מהחשבון הזה כרגע.', failed: 'השליחה נכשלה ודבר לא נשמר. נסו שוב.', pasteFailed: 'ההדבקה לא זמינה בדפדפן הזה. אפשר להקליד את הקוד.', waiting: 'קוד ההזמנה שלך התקבל וממתין לאישור.' },
+  en: { open: 'I have an invitation code', title: 'Invitation code', explain: 'The code connects your request to a team. It does not open the app: Liad approves each request separately, after checking who asked.', contact: 'A code cannot be entered here right now, and new sign-ups are still closed. To join, contact Liad directly together with a parent. If you were given a code, keep it to yourself and do not pass it on.', notReady: 'Code entry is not switched on yet. Your account is already waiting for approval, so there is no need to register again. For questions, contact Liad directly.', signIn: 'A code is accepted only from a signed-in account. Sign in, then come back here and enter the code.', signInLink: 'Sign in', label: 'The code you received', paste: 'Paste', submit: 'Send code', sending: 'Sending…', back: 'Back', received: 'Code received. Your request is waiting for Liad’s approval, and the app stays closed until then.', invalid: 'The code was not accepted. It may be wrong, expired or already used. Check it with Liad.', tooMany: 'Too many attempts. Try again in fifteen minutes.', unavailable: 'A code cannot be sent from this account right now.', failed: 'Sending failed and nothing was saved. Try again.', pasteFailed: 'Paste is not available in this browser. You can type the code.', waiting: 'Your invitation code was received and is waiting for approval.' },
+  ru: { open: 'У меня есть код приглашения', title: 'Код приглашения', explain: 'Код связывает вашу заявку с командой. Он не открывает приложение: Лиад одобряет каждую заявку отдельно, проверив, кто её отправил.', contact: 'Сейчас код ввести нельзя, а новая регистрация пока закрыта. Чтобы присоединиться, напишите Лиаду напрямую вместе с родителями. Если вам дали код, сохраните его и никому не передавайте.', notReady: 'Ввод кодов пока не включён. Ваш аккаунт уже ждёт одобрения, повторная регистрация не нужна. По вопросам пишите Лиаду напрямую.', signIn: 'Код принимается только из аккаунта, в который выполнен вход. Войдите, затем вернитесь сюда и введите код.', signInLink: 'Войти', label: 'Полученный код', paste: 'Вставить', submit: 'Отправить код', sending: 'Отправка…', back: 'Назад', received: 'Код принят. Заявка ждёт одобрения Лиада, до этого приложение остаётся закрытым.', invalid: 'Код не принят. Возможно, он неверный, просрочен или уже использован. Уточните его у Лиада.', tooMany: 'Слишком много попыток. Повторите через пятнадцать минут.', unavailable: 'С этого аккаунта сейчас нельзя отправить код.', failed: 'Не удалось отправить, ничего не сохранено. Повторите.', pasteFailed: 'Вставка недоступна в этом браузере. Код можно ввести вручную.', waiting: 'Ваш код приглашения принят и ждёт одобрения.' },
+} as const;
+
+/**
+ * The "I have an invitation code" screen inside the entry gate. The code lives in this component's memory only: it is
+ * never put in the address, a query key or browser storage, and it is cleared as soon as it is accepted.
+ */
+export function InviteEntry({ mode, onBack, onReceived }: { mode: Exclude<EntryInvite, 'none'>; onBack: () => void; onReceived: () => void }) {
+  const { locale } = useLocale(); const c = inviteCopy[locale]; const send = useServerFn(claimInvitation);
+  const [code, setCode] = useState(''); const [busy, setBusy] = useState(false); const guard = useRef(false);
+  const [result, setResult] = useState<ClaimResult | null>(null); const [pasteFailed, setPasteFailed] = useState(false);
+  const ready = normalizeCode(code) !== null;
+  async function paste() { setPasteFailed(false); try { const text = await navigator.clipboard.readText(); setCode(formatCode(text)); setResult(null); } catch { setPasteFailed(true); } }
+  async function submit(event: FormEvent) {
+    event.preventDefault(); if (!ready || guard.current) return; guard.current = true; setBusy(true); setResult(null);
+    try { const r = await send({ data: { code } }); setResult(r); if (r.ok) { setCode(''); onReceived(); } } catch { setResult({ ok: false, reason: 'failed' }); } finally { guard.current = false; setBusy(false); }
+  }
+  const button = 'inline-flex min-h-12 items-center justify-center rounded-full px-6 py-3 font-bold';
+  return <div className="my-5 grid max-w-md gap-4" data-testid="invite-entry">
+    <h1 className="text-3xl font-bold">{c.title}</h1>
+    <p className="leading-relaxed">{c.explain}</p>
+    {mode === 'contact' && <p className="leading-relaxed text-blue-100">{c.contact}</p>}
+    {mode === 'notReady' && <p className="leading-relaxed text-blue-100">{c.notReady}</p>}
+    {mode === 'signIn' && <><p className="leading-relaxed text-blue-100">{c.signIn}</p><Link className={`${button} justify-self-start bg-[#e3ff46] text-[#071331]`} to="/auth" search={{ login: true, from: 'today' }}>{c.signInLink}</Link></>}
+    {mode === 'form' && (result?.ok ? <p role="status" className="rounded-2xl bg-white/10 p-4 font-semibold leading-relaxed">{c.received}</p> : <form className="grid gap-3" onSubmit={e => void submit(e)} noValidate>
+      <label htmlFor="invite-code" className="font-semibold">{c.label}</label>
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
+        <input id="invite-code" dir="ltr" lang="en" inputMode="text" autoCapitalize="characters" autoComplete="off" autoCorrect="off" spellCheck={false} maxLength={24} placeholder="XXXX-XXXX-XXXX"
+          className="min-h-12 min-w-0 rounded-xl border border-white/40 bg-white px-3 text-center font-mono text-lg tracking-[0.12em] text-[#071331] placeholder:text-slate-400"
+          value={code} onChange={e => { setCode(formatCode(e.target.value)); setResult(null); }} aria-describedby="invite-feedback" />
+        <button type="button" className={`${button} border border-white/50 px-4`} disabled={busy} onClick={() => void paste()}>{c.paste}</button>
+      </div>
+      <div id="invite-feedback" className="grid gap-1">
+        {result && !result.ok && <p role="alert" className="rounded-xl bg-white/10 p-3 leading-relaxed">{c[result.reason]}</p>}
+        {pasteFailed && <p role="status" className="text-sm text-blue-100">{c.pasteFailed}</p>}
+      </div>
+      <button type="submit" className={`${button} bg-[#e3ff46] text-[#071331] disabled:opacity-60`} disabled={busy || !ready}>{busy ? c.sending : c.submit}</button>
+    </form>)}
+    <button type="button" className={`${button} justify-self-start border border-white/50`} onClick={onBack}>{c.back}</button>
+  </div>;
+}
