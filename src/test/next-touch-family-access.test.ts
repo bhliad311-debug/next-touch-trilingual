@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { ACCESS_PATHS, BLOCKERS, REQUIRED_PURPOSES, evidenceOk, guardianNext, myRequest, nextActor, noticesSchema, parseBlockers, rosterFor, type RosterOption } from '@/lib/next-touch/family-access-model';
+import { accessStatus, acknowledgeSchema, bandOk, childDocs, childDocumentsSchema, eligibilitySchema, keepsOnBlock, MINIMUM_AGE, ACCESS_PATHS, BLOCKERS, REQUIRED_PURPOSES, evidenceOk, guardianNext, myRequest, nextActor, noticesSchema, parseBlockers, rosterFor, type RosterOption } from '@/lib/next-touch/family-access-model';
 import { planInviteDecision, type Invitation } from '@/lib/next-touch/invite-model';
 import { INVITES_BACKEND_READY } from '@/lib/next-touch/invite-readiness';
 import { LEGAL_STATUS, OPTIONAL_PURPOSES, type LegalStatus } from '@/lib/next-touch/legal-model';
@@ -20,8 +20,10 @@ describe('access paths', () => {
     expect(ACCESS_PATHS.some(p => p.id === 'Google sign-in')).toBe(true); expect(ACCESS_PATHS.some(p => p.id === 'email sign-up')).toBe(true);
   });
   it('every path that gives access is either ruled by the decision, by the commit check, or named as not covered', () => {
-    for (const p of ACCESS_PATHS.filter(p => p.givesAccess)) expect(['decision', 'commit-check', 'not-covered', 'none-needed'], p.id).toContain(p.ruled);
-    expect(ACCESS_PATHS.filter(p => p.ruled === 'not-covered').map(p => p.id)).toEqual(['trusted write to guardian_links, consent_history, legal_receipts', 'staff sets age group when adding a roster athlete']);
+    for (const p of ACCESS_PATHS.filter(p => p.givesAccess)) expect(['decision', 'commit-check', 'every-request', 'not-covered', 'none-needed'], p.id).toContain(p.ruled);
+    expect(ACCESS_PATHS.filter(p => p.ruled === 'not-covered').map(p => p.id)).toEqual(['trusted write to guardian_links, consent_history, legal_receipts']);
+    // 02B: a coach's roster age group opens nothing by itself, and old approvals are re-checked on every request.
+    expect(ACCESS_PATHS.find(p => p.id.startsWith('staff sets age group'))).toMatchObject({ givesAccess: false, ruled: 'decision' }); expect(ACCESS_PATHS.find(p => p.id.startsWith('account approved before'))?.ruled).toBe('every-request');
     expect(ACCESS_PATHS.find(p => p.id.startsWith('owner_review_account'))?.ruled).toBe('commit-check');
   });
 });
@@ -37,7 +39,7 @@ describe('blockers and who acts next', () => {
     for (const b of BLOCKERS) expect(['you', 'guardian', 'owner']).toContain(nextActor([b]));
   });
   it('a status reply carries only waiting, the requested role and the next actor', () => {
-    expect(myRequest({ status: 'waiting', role: 'parent', next: 'you' })).toEqual({ status: 'waiting', role: 'parent', next: 'you' });
+    expect(myRequest({ status: 'waiting', role: 'parent', next: 'you' })).toEqual({ status: 'waiting', role: 'parent', next: 'you', step: 'terms' }); expect(myRequest({ status: 'waiting', role: 'trainee', next: 'you', step: 'acknowledge' })).toEqual({ status: 'waiting', role: 'trainee', next: 'you', step: 'acknowledge' }); expect(myRequest({ status: 'waiting', role: 'trainee', next: 'guardian', step: 'terms' })).toEqual({ status: 'waiting', role: 'trainee', next: 'guardian' });
     expect(myRequest({ status: 'waiting', role: 'coach', next: 'approved', team: 'x' })).toEqual({ status: 'waiting', role: null, next: 'owner' });
     for (const none of [null, {}, { status: 'approved' }, 'waiting']) expect(myRequest(none)).toEqual({ status: 'none' });
   });
@@ -98,5 +100,36 @@ describe('source checks', () => {
   });
   it('the guardian and notice components keep nothing in browser storage or the address', () => {
     const src = read('src/components/next-touch/family-next.tsx'); expect(src).not.toMatch(/localStorage|sessionStorage|document\.cookie|console\.|history\.|URLSearchParams/); expect(src).not.toMatch(/defaultChecked|checked=\{true\}|useState\(true\)/);
+  });
+});
+
+describe('build 02B: eligibility, the child\'s own step and a closed account', () => {
+  const U = '11111111-1111-4111-8111-111111111111';
+  it('a band counts only when the owner recorded it and it agrees with the roster; unknown blocks; the minimum age is 10', () => {
+    expect(MINIMUM_AGE).toBe(10); expect(bandOk(true, 'minor_10_17')).toBe(true); expect(bandOk(false, 'adult')).toBe(true);
+    for (const [minor, band] of [[true, 'adult'], [false, 'minor_10_17'], [true, 'not_eligible'], [false, 'not_eligible'], [true, null], [false, undefined]] as const) expect(bandOk(minor, band), `${minor} ${band}`).toBe(false);
+    expect(eligibilitySchema.safeParse({ athleteId: U, band: 'adult', verified: true }).success).toBe(true);
+    for (const bad of [{ athleteId: U, band: 'adult' }, { athleteId: U, band: 'adult', verified: false }, { athleteId: U, band: 'over_9', verified: true }, { athleteId: U, band: 'adult', verified: true, birthDate: '2010-01-01' }]) expect(eligibilitySchema.safeParse(bad).success).toBe(false);
+  });
+  it('the child acts on their own acknowledgement first, the owner on conflicts and eligibility, the guardian on documents and permissions', () => {
+    expect(nextActor(['child_acknowledgement', 'guardian_documents'])).toBe('you'); expect(nextActor(['guardian_documents', 'permission_data'])).toBe('guardian');
+    expect(nextActor(['guardian_conflict', 'permission_data'])).toBe('owner'); expect(nextActor(['eligibility', 'guardian_documents'])).toBe('owner'); expect(nextActor(['guardian_link', 'eligibility'])).toBe('owner');
+  });
+  it('an unreadable or unexpected access reply is closed, never open, and names no one', () => {
+    expect(accessStatus({ open: true, state: 'approved' })).toEqual({ open: true });
+    for (const bad of [null, undefined, 'open', {}, { open: 'true' }, { open: true }, { open: true, state: 'pending' }]) expect(accessStatus(bad).open, JSON.stringify(bad)).toBe(false);
+    expect(accessStatus({ open: false, state: 'approved', next: 'guardian', reason: 'guardian', child: 'x' })).toEqual({ open: false, state: 'approved', next: 'guardian', reason: 'guardian' });
+    expect(accessStatus({ open: false, state: 'approved', reason: 'terms', next: 'owner' })).toMatchObject({ next: 'you', reason: 'terms' }); expect(accessStatus({ open: false, state: 'approved', reason: 'acknowledge' })).toMatchObject({ next: 'you' });
+    expect(accessStatus({ open: false, state: 'approved', reason: 'something' })).toMatchObject({ next: 'owner', reason: 'unknown' }); expect(accessStatus({ open: false, state: 'suspended' })).toMatchObject({ state: 'other', reason: 'review' });
+  });
+  it('losing access keeps only the entry checks in memory', () => {
+    for (const k of [['entry-approval', 'u'], ['entry-access', 'u'], ['entry-invitation', 'u']]) expect(keepsOnBlock(k)).toBe(true);
+    for (const k of [['today', 'u'], ['team', 'u'], ['child-documents', 'u', 'a'], ['my-workouts', 'u'], []]) expect(keepsOnBlock(k), String(k)).toBe(false);
+  });
+  it('the guardian\'s acceptance needs both separate ticks for one named child; the child\'s needs their own tick; neither can be sent pre-set to false', () => {
+    expect(childDocumentsSchema.safeParse({ athleteId: U, terms: true, privacy: true, locale: 'he' }).success).toBe(true);
+    for (const bad of [{ athleteId: U, terms: true, privacy: false, locale: 'he' }, { athleteId: U, terms: true, locale: 'he' }, { terms: true, privacy: true, locale: 'he' }, { athleteId: 'x', terms: true, privacy: true, locale: 'he' }]) expect(childDocumentsSchema.safeParse(bad).success).toBe(false);
+    expect(acknowledgeSchema.safeParse({ understood: true, locale: 'ru' }).success).toBe(true); expect(acknowledgeSchema.safeParse({ understood: false, locale: 'ru' }).success).toBe(false);
+    expect(childDocs({ state: 'current', acknowledged: true })).toEqual({ state: 'current', acknowledged: true }); expect(childDocs({ state: 'yes', acknowledged: 'true' })).toEqual({ state: 'none', acknowledged: false }); expect(childDocs(null)).toEqual({ state: 'none', acknowledged: false });
   });
 });

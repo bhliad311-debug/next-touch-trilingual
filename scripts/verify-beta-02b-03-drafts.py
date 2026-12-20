@@ -93,7 +93,7 @@ try:
     admin(f"INSERT INTO public.progress_staff_notes(athlete_id, team_id, body, author_id) VALUES ('{child_a}','{team_a}','synthetic confidential note','{owner}');")
 
     # ================= 02B =================
-    ok('the sole-owner check reports exactly one approved owner, to the owner only, without naming anyone', json.loads(value(owner, 'SELECT public.owner_invariant();')) == {'approved_owners': 1, 'sole': True} and value(coach, 'SELECT public.owner_invariant();') == '' and 'owner' not in draft_b.split('BEGIN;')[1].split('@')[0][:0])
+    ok('the sole-owner check reports exactly one approved owner, to the owner only, without naming anyone', json.loads(value(owner, 'SELECT public.owner_invariant();')) == {'approved_owners': 1, 'sole': True} and value(coach, 'SELECT public.owner_invariant();') == '')
     # --- eligibility is the owner's, never a declaration or a coach's roster entry ---
     p1 = new('parent', child_a); claim(parent_a1, p1); accept(parent_a1)
     ok('a waiting parent whose child has no verified eligibility band is blocked by name', why(p1) == ['eligibility'] and request(parent_a1)['next'] == 'owner')
@@ -140,7 +140,7 @@ try:
     ok('revoking the refusing guardian does not silently revive the other guardian\'s older grant', as_user(owner, f"SELECT public.revoke_guardian_access('{link2}');")[0] and one(f"SELECT public.athlete_permission_state('{child_a}','data');") == 'none' and gate(kid_a) == 'f' and status(kid_a)['next'] == 'guardian')
     ok('a revoked link contributes nothing and can do nothing: no signing, no child view, and that parent\'s own access closes with a reason', not sign(parent_a2, child_a, 'data', True)[0] and not child_doc(parent_a2, child_a, 'terms')[0] and gate(parent_a2) == 'f' and sees(parent_a2) == ('0', '0', '0')
        and status(parent_a2) == {'open': False, 'state': 'approved', 'next': 'owner', 'reason': 'review'} and gate(kid_a) == 'f')
-    ok('a fresh grant by the remaining active guardian reopens the child', sign(parent_a1, child_a, 'data', True)[0] and gate(kid_a) == 't')
+    ok('only fresh grants by the remaining active guardian reopen the child, for every purpose the removed guardian had refused at some point', sign(parent_a1, child_a, 'data', True)[0] and gate(kid_a) == 'f' and sign(parent_a1, child_a, 'participation', True)[0] and gate(kid_a) == 't')
 
     # --- suspension, withdrawal, new versions: all on the same sign-in ---
     review = lambda u, st, role=None, team=None: as_user(owner, f"SELECT public.owner_review_account('{u}','{st}',{'NULL' if not role else chr(39) + role + chr(39)},{'NULL' if not team else chr(39) + team + chr(39)});")

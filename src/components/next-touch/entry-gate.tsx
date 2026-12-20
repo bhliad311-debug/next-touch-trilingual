@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useServerFn } from '@tanstack/react-start';
 import { supabase } from '@/integrations/supabase/client';
@@ -8,10 +8,11 @@ import { useLocale } from './locale-provider';
 import { PracticePreview } from './practice-preview';
 import { entryView } from './entry-view';
 import { InviteEntry, inviteCopy } from './invite-entry';
-import { NoticesStep, familyCopy } from './family-next';
+import { AccessBlocked, ChildAckStep, NoticesStep, familyCopy } from './family-next';
+import { keepsOnBlock } from '@/lib/next-touch/family-access-model';
 import { entryInvite } from '@/lib/next-touch/invite-model';
 import { INVITES_BACKEND_READY } from '@/lib/next-touch/invite-readiness';
-import { getMyInvitation } from '@/lib/next-touch/invite.functions';
+import { getMyAccess, getMyInvitation } from '@/lib/next-touch/invite.functions';
 import { activationBlockers, LEGAL_STATUS } from '@/lib/next-touch/legal-model';
 
 const copy = {
@@ -47,7 +48,14 @@ export function EntryGate({ path, language, outlet, children }: {
   const invite = entryInvite({ signedIn: !!id, state: known, signupOpen: activationBlockers(LEGAL_STATUS).length === 0, backendReady: INVITES_BACKEND_READY });
   const loadMine = useServerFn(getMyInvitation);
   const mine = useQuery({ queryKey: ['entry-invitation', id], enabled: INVITES_BACKEND_READY && !!id && view === 'waiting', gcTime: 0, retry: false, refetchInterval: 15000, queryFn: () => loadMine() });
-  if (view === 'app') return <div key={id} style={{display:'contents'}}>{children}</div>;
+  // An approved account is re-checked against the family rule. While the answer says "closed", nothing protected is
+  // mounted and everything the account had loaded is dropped. Not installed (open: null) behaves exactly as before.
+  const loadAccess = useServerFn(getMyAccess); const client = useQueryClient();
+  const access = useQuery({ queryKey: ['entry-access', id], enabled: INVITES_BACKEND_READY && !!id && view === 'app', gcTime: 0, retry: false, refetchInterval: 15000, refetchOnWindowFocus: 'always', queryFn: () => loadAccess() });
+  // An unreadable answer counts as closed, never as open.
+  const closed = view !== 'app' || !INVITES_BACKEND_READY ? null : access.isError ? { open: false as const, state: 'other' as const, next: 'owner' as const, reason: 'unknown' as const } : access.data && access.data.open === false ? access.data : null;
+  useEffect(() => { if (closed) client.removeQueries({ predicate: q => !keepsOnBlock(q.queryKey) }); }, [closed, client]);
+  if (view === 'app' && !closed && !(INVITES_BACKEND_READY && access.isPending)) return <div key={id} style={{display:'contents'}}>{children}</div>;
   const c = copy[locale];
   const action = 'inline-flex min-h-12 items-center justify-center rounded-full bg-[#e3ff46] px-6 py-3 font-bold text-[#071331]';
   const waiting = view === 'waiting';
@@ -60,7 +68,7 @@ export function EntryGate({ path, language, outlet, children }: {
       {view === 'public' ? outlet : <section className="relative isolate overflow-hidden rounded-[2rem] bg-[#071331] px-4 py-5 text-white sm:p-8">
         <div aria-hidden className="pointer-events-none absolute inset-0 -z-10" style={{background:'radial-gradient(ellipse at 80% 0%, #1943d0, transparent 72%)'}} />
         <div className="flex items-center gap-3 text-sm font-bold text-[#e3ff46]"><img alt="" width="48" height="48" src="/icon-192.png" className="rounded-xl"/>{c[0]}</div>
-        {inviteOpen && invite !== 'none' && (view === 'preview' || view === 'waiting') ? <InviteEntry key={id ?? 'guest'} mode={invite} onBack={() => setInviteOpen(false)} onReceived={() => void mine.refetch()} /> : view === 'preview' ? <>
+        {closed ? <AccessBlocked status={closed} busy={access.isFetching} onRecheck={() => void access.refetch()} onSignOut={() => void signOut().catch(() => setFailed(true))} /> : view === 'app' ? <h1 role="status" className="my-5 text-3xl font-bold">{t('loading')}</h1> : inviteOpen && invite !== 'none' && (view === 'preview' || view === 'waiting') ? <InviteEntry key={id ?? 'guest'} mode={invite} onBack={() => setInviteOpen(false)} onReceived={() => void mine.refetch()} /> : view === 'preview' ? <>
           <div className="relative my-5 overflow-hidden rounded-2xl"><img src="/next-touch-team.webp" width="1536" height="1024" alt="" className="w-full object-cover object-center" style={{height:"clamp(220px,52vw,420px)"}}/><h1 className="absolute inset-x-0 bottom-0 px-4 pb-5 pt-20 font-black leading-[1.08] text-white" style={{background:"linear-gradient(transparent,#041028ed)",fontSize:"clamp(1.6rem,5vw,3.6rem)"}}>{c[1]}<br/><span className="text-[#e3ff46]">{c[2]}</span></h1></div>
           <p className="max-w-lg text-lg leading-relaxed">{c[3]}</p>
           <div className="my-6 flex flex-wrap items-center gap-x-6 gap-y-2">
@@ -74,7 +82,7 @@ export function EntryGate({ path, language, outlet, children }: {
           {view !== 'loading' && <p className="max-w-md">{waiting ? c[8] : c[10]}</p>}
           {waiting && mine.data?.status === 'waiting' && <><p role="status" className="mt-3 max-w-md font-semibold text-[#e3ff46]">{inviteCopy[locale].waiting}</p>
             <p role="status" className="mt-2 max-w-md leading-relaxed" data-testid="request-next" data-next={mine.data.next}>{familyCopy[locale].next[mine.data.next]}</p>
-            {mine.data.next === 'you' && <NoticesStep onAccepted={() => void mine.refetch()} />}</>}
+            {mine.data.next === 'you' && (mine.data.step === 'acknowledge' ? <ChildAckStep onDone={() => void mine.refetch()} /> : <NoticesStep onAccepted={() => void mine.refetch()} />)}</>}
           {id && <div className="mt-6 flex flex-wrap items-center gap-5">
             <button className={action} disabled={check.isFetching} onClick={() => void check.refetch()}>{problem ? t('retry') : c[12]}</button>
             {waiting && invite !== 'none' && mine.data?.status !== 'waiting' && <button type="button" className="min-h-12 py-3 underline underline-offset-4" onClick={() => setInviteOpen(true)}>{inviteCopy[locale].open}</button>}
@@ -83,6 +91,7 @@ export function EntryGate({ path, language, outlet, children }: {
           {failed && <p role="alert">{t('authFailed')}</p>}
         </>}
       </section>}
+      {failed && closed && <p role="alert">{t('authFailed')}</p>}
       {(view === 'preview' || waiting) && <div key={id ?? 'guest'} id="practice-demo"><PracticePreview locale={locale} /></div>}
       <footer className="py-6 text-center"><Link className="inline-flex min-h-11 items-center underline" to="/legal">{c[11]}</Link></footer>
     </main>

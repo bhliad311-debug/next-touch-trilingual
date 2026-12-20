@@ -35,16 +35,27 @@ const open = (r: Invite) => !r.revoked_at && !r.resolved_at;
 // ---- family access: the drafted decision rule, in memory. Receipts, links and consent rows are invented and reset on reload. ----
 type Consent = { id: string; athlete_id: string; team_id: string; purpose: string; version: number; granted: boolean; signed_at: string; signer_id: string; locale: string; text_snapshot: string };
 type Link = { id: string; athlete_id: string; team_id: string; guardian_id: string; verified_at: string; revoked_at: string | null; account: AccountKey };
-export const family: { legalOpen: boolean; receipts: AccountKey[]; links: Link[]; consents: Consent[]; bound: Record<string, AccountKey>; evidence: number } = { legalOpen: false, receipts: [], links: [], consents: [], bound: {}, evidence: 0 };
+export const family: { legalOpen: boolean; receipts: AccountKey[]; links: Link[]; consents: Consent[]; bound: Record<string, AccountKey>; evidence: number; bands: Record<string, string>; childDocs: { athlete: string; account: AccountKey }[]; acks: AccountKey[] } = { legalOpen: false, receipts: [], links: [], consents: [], bound: {}, evidence: 0, bands: {}, childDocs: [], acks: [] };
 const PURPOSES = ['participation', 'data', 'internal_filming', 'publication'] as const;
 const texts = PURPOSES.flatMap(purpose => (['he', 'ru', 'en'] as const).map(locale => ({ id: `text-${purpose}-${locale}`, organization_id: 'org', purpose, locale, version: 1, approved: true, body: 'נוסח סינתטי לבדיקה בלבד · synthetic wording, test only' })));
 const keyOf = (id: string | null) => (Object.keys(UID) as AccountKey[]).find(k => UID[k] === id) ?? null;
 const permitted = (athleteId: string, purpose: string) => family.consents.filter(c => c.athlete_id === athleteId && c.purpose === purpose && family.links.some(l => l.athlete_id === athleteId && !l.revoked_at && `synthetic-${l.account}` === c.signer_id)).at(-1)?.granted === true;
-const blockersOf = (r: Invite): string[] => { const who = keyOf(r.claimed_by); const out: string[] = []; if (!who || !family.receipts.includes(who)) out.push('terms');
-  const a = athletes.find(x => x.id === r.athlete_id); if (!a || !a.active) return [...out, 'athlete_binding'];
-  if (r.role === 'trainee' && a.age_group === 'minor') { if (!family.links.some(l => l.athlete_id === a.id && !l.revoked_at)) out.push('guardian_link'); for (const p of ['participation', 'data']) if (!permitted(a.id, p)) out.push(`permission_${p}`); }
+const bandOk = (a: { id: string; age_group: string }) => family.bands[a.id] === (a.age_group === 'minor' ? 'minor_10_17' : 'adult');
+const docsOk = (athleteId: string) => family.childDocs.some(d => d.athlete === athleteId && family.links.some(l => l.athlete_id === athleteId && !l.revoked_at && l.account === d.account));
+/** The 02B rule for one minor roster athlete and the account that is (or asks to be) theirs. A minor needs no adult receipts. */
+const minorBlockers = (athleteId: string, who: AccountKey | null): string[] => { const out: string[] = [];
+  if (!family.links.some(l => l.athlete_id === athleteId && !l.revoked_at)) out.push('guardian_link'); else { if (!family.links.some(l => l.athlete_id === athleteId && !l.revoked_at && family.receipts.includes(l.account))) out.push('guardian_terms'); if (!docsOk(athleteId)) out.push('guardian_documents'); }
+  for (const p of ['participation', 'data']) if (!permitted(athleteId, p)) out.push(`permission_${p}`); if (!who || !family.acks.includes(who)) out.push('child_acknowledgement'); return out; };
+const blockersOf = (r: Invite): string[] => { const who = keyOf(r.claimed_by); const out: string[] = [];
+  const a = athletes.find(x => x.id === r.athlete_id); if (!a || !a.active) return [...(!who || !family.receipts.includes(who) ? ['terms'] : []), 'athlete_binding'];
+  if (!bandOk(a)) out.push('eligibility'); const minor = a.age_group === 'minor';
+  if (!(r.role === 'trainee' && minor) && (!who || !family.receipts.includes(who))) out.push('terms');
+  if (r.role === 'trainee' && minor) out.push(...minorBlockers(a.id, who));
   return out; };
-const nextOf = (b: string[]) => (b.includes('terms') ? 'you' : b.some(x => x.startsWith('guardian_') || x.startsWith('permission_')) ? 'guardian' : 'owner');
+/** Why an approved synthetic family account is closed right now; empty for everyone else. */
+const closedWhy = (who: AccountKey): string[] => { const child = Object.keys(family.bound).find(id => family.bound[id] === who); if (child) return minorBlockers(child, who);
+  if (family.links.some(l => l.account === who)) return [...(family.receipts.includes(who) ? [] : ['terms']), ...(family.links.some(l => l.account === who && !l.revoked_at) ? [] : ['guardian_link'])]; return []; };
+const nextOf = (b: string[]) => (b.includes('terms') || b.includes('child_acknowledgement') ? 'you' : b.some(x => ['guardian_link', 'guardian_conflict', 'eligibility', 'athlete_binding'].includes(x)) ? 'owner' : b.some(x => x.startsWith('guardian_') || x.startsWith('permission_')) ? 'guardian' : 'owner');
 Object.assign(contexts, { owner: contexts.coach }); Object.assign(details, { owner: details.coach });
 const mine = (who: AccountKey) => family.links.filter(l => l.account === who && !l.revoked_at).map(l => l.athlete_id);
 const wait = (ms = 120) => new Promise(r => setTimeout(r, ms));
@@ -69,7 +80,7 @@ const handlers: Record<string, (input: { data?: Record<string, unknown> }) => un
   getOwnerAccess: () => me() === 'owner',
   getOwnerPending: () => (me() === 'owner' ? { owner: true, pending: 2 } : { owner: false }),
   getAdministration: () => { owner(); return { accounts: (['owner', 'pending', 'pending2', 'blocked'] as const).map((k, i) => ({ user_id: UID[k], state: accountState[k], created_at: `2027-01-0${i + 1}T08:00:00.000Z` })), teams: [{ id: TEAM, name: 'קבוצת הדגמה' }], memberships: [], roles: [{ id: 'r1', user_id: UID.owner, role: 'owner' }], events: [] }; },
-  getInvitations: () => { owner(); return { ready: true, invitations: invites.rows.map(listed), blockers: Object.fromEntries(invites.rows.filter(r => r.claimed_by && open(r)).map(r => [r.id, blockersOf(r)])), roster: athletes.map(a => ({ id: a.id, teamId: a.team_id, name: a.name, minor: a.age_group === 'minor', bound: Boolean(family.bound[a.id]) })), serverNow: nowIso() }; },
+  getInvitations: () => { owner(); return { ready: true, invitations: invites.rows.map(listed), blockers: Object.fromEntries(invites.rows.filter(r => r.claimed_by && open(r)).map(r => [r.id, blockersOf(r)])), roster: athletes.map(a => ({ id: a.id, teamId: a.team_id, name: a.name, minor: a.age_group === 'minor', bound: Boolean(family.bound[a.id]), band: family.bands[a.id] ?? null })), serverNow: nowIso() }; },
   issueInvitation: ({ data }) => { owner(); if (data?.['teamId'] !== TEAM || !['trainee', 'parent'].includes(String(data['role'])) || ![24, 48, 72, 168].includes(Number(data['hours'])) || !athletes.some(a => a.id === data['athleteId']) || (data['role'] === 'trainee' && family.bound[String(data['athleteId'])])) throw new Error('Invalid invitation');
     const code = random(12); const row: Invite = { id: crypto.randomUUID(), team_id: TEAM, athlete_id: String(data['athleteId']), role: String(data['role']), ref: random(6), code, expires_at: new Date(Date.now() + Number(data['hours']) * 3600000).toISOString(), created_at: nowIso(), revoked_at: null, claimed_by: null, claimed_at: null, resolved_at: null, resolution: null };
     invites.rows.unshift(row); return { ok: true, id: row.id, ref: row.ref, code: code.replace(/(.{4})(?=.)/g, '$1-'), expiresAt: row.expires_at }; },
@@ -79,8 +90,8 @@ const handlers: Record<string, (input: { data?: Record<string, unknown> }) => un
     if (r && r.claimed_by === id && open(r)) return { ok: true };
     if (!r || !open(r) || r.claimed_by || Date.parse(r.expires_at) <= Date.now() || invites.rows.some(x => x.claimed_by === id && open(x))) { invites.attempts[id] = (invites.attempts[id] ?? 0) + 1; return { ok: false, reason: 'invalid' }; }
     r.claimed_by = id; r.claimed_at = nowIso(); invites.claims += 1; return { ok: true }; },
-  getMyInvitation: () => { const id = UID[me()]; const r = invites.rows.find(x => x.claimed_by === id && open(x) && Date.parse(x.expires_at) > Date.now()); return r ? { status: 'waiting', role: r.role, next: nextOf(blockersOf(r)) } : { status: 'none' }; },
-  acceptNotices: ({ data }) => { const who = me(); if (accountState[who] !== 'pending' || data?.['terms'] !== true || data['privacy'] !== true) return { ok: false, reason: 'failed' }; if (!family.legalOpen) return { ok: false, reason: 'notReady' }; if (!family.receipts.includes(who)) family.receipts.push(who); return { ok: true }; },
+  getMyInvitation: () => { const id = UID[me()]; const r = invites.rows.find(x => x.claimed_by === id && open(x) && Date.parse(x.expires_at) > Date.now()); const b = r ? blockersOf(r) : []; return r ? { status: 'waiting', role: r.role, next: nextOf(b), ...(b.includes('terms') ? { step: 'terms' } : b.includes('child_acknowledgement') ? { step: 'acknowledge' } : {}) } : { status: 'none' }; },
+  acceptNotices: ({ data }) => { const who = me(); if (!['pending', 'approved'].includes(accountState[who]) || data?.['terms'] !== true || data['privacy'] !== true) return { ok: false, reason: 'failed' }; if (!family.legalOpen) return { ok: false, reason: 'notReady' }; if (!family.receipts.includes(who)) family.receipts.push(who); return { ok: true }; },
   // Approval through an invitation is locked in the product (legal prerequisites are false), and here as well.
   decideInvitation: ({ data }) => { owner(); const r = invites.rows.find(x => x.id === data?.['invitationId']); if (!r || !open(r) || r.claimed_by !== data?.['expectedUser'] || r.team_id !== data['expectedTeam'] || r.role !== data['expectedRole']) return { ok: false, reason: 'stale' };
     if (r.athlete_id !== data['expectedAthlete']) return { ok: false, reason: 'stale' };
@@ -92,12 +103,20 @@ const handlers: Record<string, (input: { data?: Record<string, unknown> }) => un
     if (r.role === 'parent') { family.evidence += 1; family.links.push({ id: crypto.randomUUID(), athlete_id: child, team_id: TEAM, guardian_id: `synthetic-${who}`, verified_at: nowIso(), revoked_at: null, account: who }); Object.assign(contexts, { [who]: { ...contexts.guardian, key: `guardian:${child}`, athleteId: child, label: name } }); Object.assign(details, { [who]: details.guardian }); }
     else { family.bound[child] = who; Object.assign(contexts, { [who]: { ...contexts.player, key: `trainee:${child}`, athleteId: child, label: name } }); Object.assign(details, { [who]: details.player }); }
     return { ok: true }; },
+  // ---- 02B: the status of a closed account, the child's own step, the guardian's step for a named child, the owner's band ----
+  getMyAccess: () => { const who = me(); if (accountState[who] !== 'approved') return { open: false, state: 'other', next: 'owner', reason: 'review' }; const b = closedWhy(who); if (!b.length) return { open: true };
+    const next = nextOf(b); return { open: false, state: 'approved', next, reason: b.includes('terms') ? 'terms' : next === 'you' ? 'acknowledge' : next === 'guardian' ? 'guardian' : 'review' }; },
+  acknowledgeExplanation: ({ data }) => { const who = me(); if (data?.['understood'] !== true) return { ok: false, reason: 'failed' }; if (!family.legalOpen) return { ok: false, reason: 'notReady' };
+    const id = UID[who]; const asked = invites.rows.some(x => x.claimed_by === id && open(x) && x.role === 'trainee'); if (!asked && !Object.values(family.bound).includes(who)) return { ok: false, reason: 'failed' }; if (!family.acks.includes(who)) family.acks.push(who); return { ok: true }; },
+  acceptChildDocuments: ({ data }) => { const who = me(); const child = String(data?.['athleteId']); if (!mine(who).includes(child) || data?.['terms'] !== true || data['privacy'] !== true) return { ok: false, reason: 'failed' }; if (!family.legalOpen) return { ok: false, reason: 'notReady' };
+    if (!family.childDocs.some(d => d.athlete === child && d.account === who)) family.childDocs.push({ athlete: child, account: who }); state.writes += 1; return { ok: true }; },
+  getChildDocuments: ({ data }) => { const who = me(); const child = String(data?.['athleteId']); if (who !== 'coach' && !mine(who).includes(child)) throw new Error('Status unavailable'); const kid = family.bound[child]; return { state: docsOk(child) ? 'current' : 'none', acknowledged: Boolean(kid && family.acks.includes(kid)) }; },
+  verifyEligibility: ({ data }) => { owner(); const id = String(data?.['athleteId']); if (!athletes.some(a => a.id === id) || data?.['verified'] !== true) return { ok: false, reason: 'failed' }; family.bands[id] = String(data['band']); return { ok: true }; },
   getProgress: () => ({ userId: `synthetic-${me()}`, accountState: 'approved', staffTeams: [], athletes: [], viewable: [], protocols: [], assessments: [], corrections: [], goals: [], assignments: [], notes: [], journal: [], grants: [], runs: [], workouts: [] }),
 };
 /** Every server function goes through here. One that has no synthetic answer fails, exactly like an unavailable backend. */
 export async function call(name: string, input: { data?: Record<string, unknown> } = {}): Promise<unknown> {
   state.calls.push(name); await wait(); const h = handlers[name];
-  // The drafted account gate: a bound minor whose guardian link or required permission is gone gets nothing on the next call.
-  const child = state.account ? Object.keys(family.bound).find(id => family.bound[id] === state.account) : undefined;
-  if (child && !['getMyInvitation', 'claimInvitation', 'acceptNotices'].includes(name) && !(family.links.some(l => l.athlete_id === child && !l.revoked_at) && permitted(child, 'participation') && permitted(child, 'data'))) throw new Error('Access unavailable'); if (!h) throw new Error(`harness: ${name} has no synthetic adapter`); return h(input);
+  // The drafted account gate, on every call: an approved family account that the rule closes gets nothing but its own status and its own step.
+  if (state.account && accountState[state.account] === 'approved' && !['getMyAccess', 'getMyInvitation', 'claimInvitation', 'acceptNotices', 'acknowledgeExplanation'].includes(name) && closedWhy(state.account).length) throw new Error('Access unavailable'); if (!h) throw new Error(`harness: ${name} has no synthetic adapter`); return h(input);
 }

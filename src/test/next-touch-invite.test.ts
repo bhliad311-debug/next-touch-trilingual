@@ -117,8 +117,8 @@ describe('source checks', () => {
   });
   it('every invitation server function requires sign-in, management functions check the owner first, and nothing is logged', () => {
     const src = read('src/lib/next-touch/invite.functions.ts'); const fns = [...src.matchAll(/export const (\w+) = createServerFn\(\{ method: 'POST' \}\)(\.middleware\(\[requireSupabaseAuth\]\))?/g)];
-    expect(fns.map(m => m[1])).toEqual(['getInvitations', 'issueInvitation', 'revokeInvitation', 'claimInvitation', 'getMyInvitation', 'acceptNotices', 'decideInvitation']); for (const m of fns) expect(m[2], m[1]).toBeTruthy();
-    for (const name of ['getInvitations', 'issueInvitation', 'revokeInvitation', 'decideInvitation']) { const body = src.slice(src.indexOf(`export const ${name} `)); expect(body.indexOf('await requireOwner(context.supabase);'), name).toBeGreaterThan(0); expect(body.indexOf('await requireOwner(context.supabase);')).toBeLessThan(body.indexOf('INVITES_BACKEND_READY')); }
+    expect(fns.map(m => m[1])).toEqual(['getInvitations', 'issueInvitation', 'revokeInvitation', 'claimInvitation', 'getMyInvitation', 'acceptNotices', 'decideInvitation', 'getMyAccess', 'acceptChildDocuments', 'getChildDocuments', 'acknowledgeExplanation', 'verifyEligibility']); for (const m of fns) expect(m[2], m[1]).toBeTruthy();
+    for (const name of ['getInvitations', 'issueInvitation', 'revokeInvitation', 'decideInvitation', 'verifyEligibility']) { const body = src.slice(src.indexOf(`export const ${name} `)); expect(body.indexOf('await requireOwner(context.supabase);'), name).toBeGreaterThan(0); expect(body.indexOf('await requireOwner(context.supabase);')).toBeLessThan(body.indexOf('INVITES_BACKEND_READY')); }
     expect(src).not.toMatch(/console\.|client\.server|supabaseAdmin|SERVICE_ROLE/); expect(src).not.toMatch(/userId|_user_id/);
   });
   it('the code is kept out of the address, query keys and browser storage on both screens', () => {

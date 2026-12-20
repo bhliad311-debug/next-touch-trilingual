@@ -8,7 +8,7 @@ import type { Invitation } from '@/lib/next-touch/invite-model';
 
 // MOCKED UI: the real entry gate, invitation screen and Owner center tab with stubbed server functions and a stubbed
 // account-state read. No network, no accounts, no database. The "enabled" backend state exists only inside this file.
-const h = vi.hoisted(() => ({ locale: 'he' as 'he' | 'en' | 'ru', ready: true, user: null as { id: string } | null, state: 'pending' as string | null, signOut: vi.fn(), claim: vi.fn(), mine: vi.fn(), accept: vi.fn(), list: vi.fn(), issue: vi.fn(), revoke: vi.fn(), decide: vi.fn() }));
+const h = vi.hoisted(() => ({ locale: 'he' as 'he' | 'en' | 'ru', ready: true, user: null as { id: string } | null, state: 'pending' as string | null, signOut: vi.fn(), claim: vi.fn(), mine: vi.fn(), accept: vi.fn(), list: vi.fn(), issue: vi.fn(), revoke: vi.fn(), decide: vi.fn(), access: vi.fn(), ack: vi.fn(), childAccept: vi.fn(), childStatus: vi.fn(), band: vi.fn() }));
 vi.mock('@/lib/next-touch/invite-readiness', () => ({ get INVITES_BACKEND_READY() { return h.ready; } }));
 vi.mock('@/components/next-touch/locale-provider', () => ({ useLocale: () => ({ locale: h.locale, t: (k: keyof typeof messages.en) => messages[h.locale][k] ?? k }) }));
 vi.mock('@/components/next-touch/auth-provider', () => ({ useAuth: () => ({ user: h.user, ready: true, signOut: h.signOut }) }));
@@ -16,11 +16,12 @@ vi.mock('@tanstack/react-router', () => ({ Link: ({ children, to }: { children: 
 vi.mock('@tanstack/react-start', async orig => ({ ...(await orig<typeof import('@tanstack/react-start')>()), useServerFn: (fn: unknown) => fn }));
 vi.mock('@/components/next-touch/practice-preview', () => ({ PracticePreview: () => <div data-testid="demo" /> }));
 vi.mock('@/integrations/supabase/client', () => ({ supabase: { from: () => { const chain: Record<string, unknown> = {}; for (const m of ['select', 'eq', 'abortSignal']) chain[m] = () => chain; chain['single'] = () => Promise.resolve(h.state === null ? { data: null, error: { message: 'offline' } } : { data: { state: h.state }, error: null }); return chain; } } }));
-vi.mock('@/lib/next-touch/invite.functions', () => ({ claimInvitation: h.claim, getMyInvitation: h.mine, acceptNotices: h.accept, getInvitations: h.list, issueInvitation: h.issue, revokeInvitation: h.revoke, decideInvitation: h.decide }));
+vi.mock('@/lib/next-touch/invite.functions', () => ({ claimInvitation: h.claim, getMyInvitation: h.mine, acceptNotices: h.accept, getInvitations: h.list, issueInvitation: h.issue, revokeInvitation: h.revoke, decideInvitation: h.decide, getMyAccess: h.access, acknowledgeExplanation: h.ack, acceptChildDocuments: h.childAccept, getChildDocuments: h.childStatus, verifyEligibility: h.band }));
+beforeEach(() => { h.access.mockReset(); h.access.mockResolvedValue({ open: true }); h.ack.mockReset(); h.ack.mockResolvedValue({ ok: true }); });
 import { EntryGate } from '@/components/next-touch/entry-gate';
 import { InviteEntry, inviteCopy } from '@/components/next-touch/invite-entry';
 import { OwnerInvites } from '@/components/next-touch/owner-invites';
-import { GuardianNext, NoticesStep, familyCopy } from '@/components/next-touch/family-next';
+import { GuardianNext, NoticesStep, familyCopy, stepCopy } from '@/components/next-touch/family-next';
 
 const c = inviteCopy.he; const CODE = 'ABCD-EFGH-JKMN'; const U = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const mount = (ui: ReactNode) => { const client = new QueryClient({ defaultOptions: { queries: { retry: false } } }); const wrap = (n: ReactNode) => <QueryClientProvider client={client}>{n}</QueryClientProvider>; const view = render(wrap(ui)); return { ...view, again: (n: ReactNode) => view.rerender(wrap(n)) }; };
@@ -170,5 +171,27 @@ describe('family access: who acts next (mocked UI)', () => {
   it('the three languages carry the same family keys', () => {
     const keys = (o: object): string[] => Object.entries(o).flatMap(([k, v]) => (v && typeof v === 'object' ? keys(v).map(x => `${k}.${x}`) : [k]));
     expect(keys(familyCopy.en)).toEqual(keys(familyCopy.he)); expect(keys(familyCopy.ru)).toEqual(keys(familyCopy.he));
+  });
+});
+
+describe('build 02B: a closed account and the child\'s own step (mocked UI)', () => {
+  it('an approved account the rule closes sees a reason, its next step, the contact and sign-out, and nothing protected is mounted', async () => {
+    h.state = 'approved'; h.user = { id: U(4) }; h.access.mockResolvedValue({ open: false, state: 'approved', next: 'guardian', reason: 'guardian' }); mount(gate('/team'));
+    const box = await screen.findByTestId('access-blocked'); expect(box.getAttribute('data-reason')).toBe('guardian'); expect(screen.queryByTestId('protected')).toBeNull();
+    expect(screen.getByRole('button', { name: messages.he.signOut })).toBeTruthy(); expect(screen.getByRole('link', { name: stepCopy.he.contactLink }).getAttribute('href')).toBe('/legal'); expect(screen.queryByRole('checkbox')).toBeNull();
+  });
+  it('a failed access check is closed, not open', async () => {
+    h.state = 'approved'; h.user = { id: U(4) }; h.access.mockRejectedValue(new Error('offline')); mount(gate('/team'));
+    expect((await screen.findByTestId('access-blocked')).getAttribute('data-reason')).toBe('unknown'); expect(screen.queryByTestId('protected')).toBeNull();
+  });
+  it('a waiting child is shown the short explanation with one unticked box, never the adult notices', async () => {
+    h.state = 'pending'; h.user = { id: U(5) }; h.mine.mockResolvedValue({ status: 'waiting', role: 'trainee', next: 'you', step: 'acknowledge' }); mount(gate('/'));
+    const step = await screen.findByTestId('ack-step'); expect(screen.queryByTestId('notices-step')).toBeNull(); const box = within(step).getByRole('checkbox') as HTMLInputElement; expect(box.checked).toBe(false);
+    const go = within(step).getByRole('button', { name: stepCopy.he.ack }) as HTMLButtonElement; expect(go.disabled).toBe(true); fireEvent.click(box); fireEvent.click(go); fireEvent.click(go);
+    await waitFor(() => expect(h.ack).toHaveBeenCalledTimes(1)); expect(h.ack).toHaveBeenCalledWith({ data: { understood: true, locale: 'he' } }); expect(screen.queryByTestId('protected')).toBeNull();
+  });
+  it('the three languages carry the same step keys', () => {
+    const keys = (o: object): string[] => Object.entries(o).flatMap(([k, v]) => (v && typeof v === 'object' ? keys(v).map(x => `${k}.${x}`) : [k]));
+    expect(keys(stepCopy.en)).toEqual(keys(stepCopy.he)); expect(keys(stepCopy.ru)).toEqual(keys(stepCopy.he));
   });
 });
