@@ -10,12 +10,18 @@ export const DB_BASELINE: Record<string, number> = {
   'next-touch-owner-security.test.ts': 10, 'next-touch-progress.test.ts': 8, 'next-touch-strength.test.ts': 3, 'next-touch-team-security.test.ts': 15,
 };
 export const DB_BASELINE_TOTAL = 87;
+/**
+ * Database cases added after the baseline was pinned. They are judged by the same rules and must all pass, but they are
+ * counted and reported apart: they never fill a gap in the pinned 87 and the pinned numbers above never change for them.
+ */
+export const DB_ADDITIONS: Record<string, number> = { 'next-touch-match.test.ts': 10 };
+export const DB_ADDITIONS_TOTAL = 10;
 export type VitestJson = { success?: unknown; numFailedTestSuites?: unknown; numRuntimeErrorTestSuites?: unknown; testResults?: { name: string; status?: string; assertionResults?: { fullName: string; status: string }[] }[] };
 /** Exit status of each Vitest process. `null` means the process did not complete; an absent status is treated the same way. */
 export type RunExits = { offline: number | null; db: number | null };
 export type RunHealth = { exit: number | null; report: 'ok' | 'missing' | 'malformed' | 'failed' };
 export type SuiteReport = { suite: string; expected: number; classified: number; passed: number; failed: number; skipped: number; missing: number; pureTotal: number; purePassed: number; added: number; firstFailure: string | null };
-export type BaselineReport = { ok: boolean; process: { offline: RunHealth; db: RunHealth }; suites: SuiteReport[]; totals: { expected: number; passed: number; failed: number; skipped: number; missing: number; pure: number; purePassed: number; added: number }; problems: string[] };
+export type BaselineReport = { ok: boolean; process: { offline: RunHealth; db: RunHealth }; suites: SuiteReport[]; additions: SuiteReport[]; totals: { expected: number; passed: number; failed: number; skipped: number; missing: number; pure: number; purePassed: number; added: number }; problems: string[] };
 
 const base = (p: string) => p.split('/').pop() as string;
 const index = (j: VitestJson | null) => new Map((j?.testResults ?? []).map(r => [base(r.name), r.assertionResults ?? []]));
@@ -59,7 +65,7 @@ export function evaluateBaseline(offlineReport: unknown, dbReport: unknown, exit
   const problems: string[] = [];
   const o = runHealth('classification', offlineReport, exits.offline, problems); const d = runHealth('database', dbReport, exits.db, problems);
   const offline = o.usable; const db = d.usable; const off = index(offline); const run = index(db);
-  const suites = Object.entries(DB_BASELINE).map(([suite, expected]): SuiteReport => {
+  const judge = ([suite, expected]: [string, number]): SuiteReport => {
     const o = off.get(suite); const r = run.get(suite);
     if (!o) problems.push(`${suite}: not collected in the classification run`); if (!r) problems.push(`${suite}: not collected in the database run`);
     const dbNames = (o ?? []).filter(a => a.status !== 'passed' && a.status !== 'failed').map(a => a.fullName); const pureNames = (o ?? []).filter(a => a.status === 'passed' || a.status === 'failed').map(a => a.fullName);
@@ -71,12 +77,16 @@ export function evaluateBaseline(offlineReport: unknown, dbReport: unknown, exit
     if (failedNames.length) problems.push(`${suite}: ${failedNames.length} database case(s) failed`); if (skipped) problems.push(`${suite}: ${skipped} database case(s) skipped`); if (missing && r) problems.push(`${suite}: ${missing} database case(s) not collected`);
     if (r && purePassed !== pureNames.length) problems.push(`${suite}: ${pureNames.length - purePassed} pure test(s) did not pass`);
     return { suite, expected, classified: dbNames.length, passed, failed: failedNames.length, skipped, missing, pureTotal: pureNames.length, purePassed, added, firstFailure: failedNames[0] ? sanitize(failedNames[0]) : null };
-  });
+  };
+  const suites = Object.entries(DB_BASELINE).map(judge); const additions = Object.entries(DB_ADDITIONS).map(judge);
   const sum = (k: keyof SuiteReport) => suites.reduce((n, s) => n + (s[k] as number), 0);
   const totals = { expected: sum('expected'), passed: sum('passed'), failed: sum('failed'), skipped: sum('skipped'), missing: sum('missing'), pure: sum('pureTotal'), purePassed: sum('purePassed'), added: sum('added') };
   if (totals.expected !== DB_BASELINE_TOTAL) problems.push('pinned baseline total is inconsistent');
   if (totals.passed !== DB_BASELINE_TOTAL && !problems.length) problems.push('not every expected database case passed');
-  return { ok: problems.length === 0, process: { offline: o.health, db: d.health }, suites, totals, problems };
+  const extra = additions.reduce((n, x) => n + x.passed, 0);
+  if (additions.reduce((n, x) => n + x.expected, 0) !== DB_ADDITIONS_TOTAL) problems.push('added database case total is inconsistent');
+  if (extra !== DB_ADDITIONS_TOTAL && !problems.length) problems.push('not every added database case passed');
+  return { ok: problems.length === 0, process: { offline: o.health, db: d.health }, suites, additions, totals, problems };
 }
 const show = (h: RunHealth) => `exit ${h.exit === null ? 'none' : h.exit === 0 ? '0' : 'non-zero'}, report ${h.report}`;
 /** Sanitized job summary: suite names, counts and first failing titles only. */
@@ -86,7 +96,9 @@ export function baselineSummary(r: BaselineReport, meta: { migrations: number; r
     '| Suite | Database cases expected | Passed | Failed | Skipped | Not collected | Pure tests passed | Newly added tests |', '| --- | --- | --- | --- | --- | --- | --- | --- |',
     ...r.suites.map(s => `| ${s.suite.replace('next-touch-', '').replace('.test.ts', '')} | ${s.expected} | ${s.passed} | ${s.failed} | ${s.skipped} | ${s.missing} | ${s.purePassed}/${s.pureTotal} | ${s.added} |`),
     `| **Total** | **${r.totals.expected}** | **${r.totals.passed}** | **${r.totals.failed}** | **${r.totals.skipped}** | **${r.totals.missing}** | **${r.totals.purePassed}/${r.totals.pure}** | **${r.totals.added}** |`, '',
+    '### Database cases added after the pinned baseline (counted apart, all required)', '', '| Suite | Database cases expected | Passed | Failed | Skipped | Not collected | Pure tests passed |', '| --- | --- | --- | --- | --- | --- | --- |',
+    ...r.additions.map(x => `| ${x.suite.replace('next-touch-', '').replace('.test.ts', '')} | ${x.expected} | ${x.passed} | ${x.failed} | ${x.skipped} | ${x.missing} | ${x.purePassed}/${x.pureTotal} |`), '',
     ...(r.problems.length ? ['### Problems', ...r.problems.map(p => `- ${sanitize(p)}`), ''] : []),
-    ...(r.suites.some(s => s.firstFailure) ? ['### First failing case per suite (title only)', ...r.suites.filter(s => s.firstFailure).map(s => `- ${s.suite}: ${s.firstFailure}`), ''] : []),
+    ...([...r.suites, ...r.additions].some(s => s.firstFailure) ? ['### First failing case per suite (title only)', ...[...r.suites, ...r.additions].filter(s => s.firstFailure).map(s => `- ${s.suite}: ${s.firstFailure}`), ''] : []),
   ].join('\n');
 }

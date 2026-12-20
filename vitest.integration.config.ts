@@ -22,6 +22,8 @@ export default defineConfig({
       "src/test/next-touch-progress.test.ts",
       "src/test/next-touch-strength.test.ts",
       "src/test/next-touch-team-security.test.ts",
+      // Added after the pinned 13-suite baseline; counted apart (DB_ADDITIONS).
+      "src/test/next-touch-match.test.ts",
     ],
     fileParallelism: false,
     retry: 0,

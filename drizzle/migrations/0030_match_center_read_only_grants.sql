@@ -1,0 +1,2 @@
+REVOKE ALL ON public.matches, public.match_participants, public.match_sets, public.match_lineup_slots, public.match_events, public.match_event_history, public.match_operations FROM PUBLIC, anon, authenticated;
+GRANT SELECT ON public.matches, public.match_participants, public.match_sets, public.match_lineup_slots, public.match_events, public.match_event_history, public.match_operations TO authenticated;

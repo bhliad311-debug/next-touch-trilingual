@@ -5,7 +5,7 @@
  */
 import { DB_TEST_ENV, DB_TEST_MARKER_FILE, DB_TEST_OPT_IN_VALUE, resolveDbTarget, type DbTargetDeps } from './db-target';
 import { STACK_ENV_FILE, acceptReportedApi, acceptReportedDb, cleanupReceipt, evidenceLine, inspectStack, receiptDecision, remainingOfRun, INSPECT_FORMAT, STACK_CLEANUP_RECEIPT, STACK_STAGE, manifestFile, markerFile, migrationInventory, newRunId, newRunMarker, planStack, runtimeDecision, scanMigration, sentinelSql, teardownDecision, type Journal } from './disposable-stack';
-import { DB_BASELINE, baselineSummary, evaluateBaseline, type BaselineReport } from './db-baseline';
+import { DB_ADDITIONS, DB_BASELINE, baselineSummary, evaluateBaseline, type BaselineReport } from './db-baseline';
 
 export type ExecResult = { status: number | null; stdout: string };
 export type RunnerDeps = {
@@ -149,7 +149,7 @@ export async function baseline(d: RunnerDeps): Promise<Outcome & { report?: Base
   const out = { offline: `${t.value.workdir}/baseline-offline.json`, db: `${t.value.workdir}/baseline-db.json` }; d.fs.remove(out.offline); d.fs.remove(out.db);
   const json = (p: string): unknown => { try { return JSON.parse(d.fs.read(p) ?? '') as unknown; } catch { return null; } };
   // Both exit statuses are evidence: an unsuccessful or unfinished process fails the baseline even if every reported row passed.
-  const classify = d.exec('bun', ['run', 'test', ...Object.keys(DB_BASELINE).map(f => `src/test/${f}`), '--reporter=json', `--outputFile=${out.offline}`]);
+  const classify = d.exec('bun', ['run', 'test', ...[...Object.keys(DB_BASELINE), ...Object.keys(DB_ADDITIONS)].map(f => `src/test/${f}`), '--reporter=json', `--outputFile=${out.offline}`]);
   const dbRun = d.exec('bun', ['run', 'test:db', '--reporter=default', '--reporter=json', `--outputFile=${out.db}`], { env });
   const report = evaluateBaseline(json(out.offline), json(out.db), { offline: classify.status, db: dbRun.status });
   const revision = d.exec('git', ['-C', d.repo, 'rev-parse', '--short', 'HEAD']); const tracked = d.exec('git', ['-C', d.repo, 'ls-files', 'drizzle/migrations']);

@@ -1,0 +1,13 @@
+CREATE INDEX matches_team_org_idx ON public.matches(team_id, organization_id);
+CREATE INDEX match_participants_match_team_idx ON public.match_participants(match_id, team_id);
+CREATE INDEX match_participants_athlete_scope_idx ON public.match_participants(athlete_id, team_id, organization_id);
+DROP INDEX public.match_participants_athlete_idx;
+CREATE INDEX match_sets_match_team_idx ON public.match_sets(match_id, team_id);
+CREATE INDEX match_lineup_slots_set_match_idx ON public.match_lineup_slots(set_id, match_id);
+CREATE INDEX match_events_match_team_idx ON public.match_events(match_id, team_id);
+DROP INDEX public.match_events_match_idx;
+CREATE INDEX match_events_set_match_idx ON public.match_events(set_id, match_id);
+CREATE INDEX match_event_history_match_team_idx ON public.match_event_history(match_id, team_id);
+DROP INDEX public.match_event_history_match_idx;
+CREATE INDEX match_operations_match_team_idx ON public.match_operations(match_id, team_id);
+DROP INDEX public.match_operations_match_idx;
