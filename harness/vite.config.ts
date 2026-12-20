@@ -12,6 +12,8 @@ const swap: Record<string, string> = {
   [path.join(src, 'routes/__root.tsx')]: path.join(here, 'root.tsx'),
   // The invitation backend is installed nowhere; only this harness pretends it is, to exercise the enabled screens on synthetic rows.
   [path.join(src, 'lib/next-touch/invite-readiness.ts')]: path.join(here, 'fakes/invite-readiness.ts'),
+  // Same idea for the legal prerequisites: closed unless a harness script opens them in memory for a synthetic family flow.
+  [path.join(src, 'lib/next-touch/legal-status.ts')]: path.join(here, 'fakes/legal-status.ts'),
 };
 const FN = /\/src\/lib\/next-touch\/([a-z-]+)\.functions\.ts$/;
 /** Replaces the auth provider, the backend client, the root route and every server-function module with synthetic stand-ins. */

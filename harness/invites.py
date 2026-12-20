@@ -40,7 +40,7 @@ async def run():
                     # ---- owner: issue one code, see it once, copy it ----
                     await page.evaluate('window.__go("/")'); await sign('owner'); await expect(nav).to_be_visible(); await page.evaluate('window.__go("/owner")')
                     await page.get_by_role('tab', name=t['tab']).click(); box = page.get_by_test_id('owner-invites'); await expect(box).to_be_visible(); await expect(page.get_by_test_id('invites-not-ready')).to_have_count(0)
-                    selects = box.get_by_role('combobox'); await expect(selects.nth(2)).to_have_value('48'); await selects.nth(0).select_option(index=1); await selects.nth(1).select_option('trainee')
+                    selects = box.get_by_role('combobox'); await expect(selects.nth(2)).to_have_value('48'); await selects.nth(0).select_option(index=1); await selects.nth(1).select_option('trainee'); await page.get_by_test_id('invite-athlete').select_option(index=1)
                     await box.get_by_role('button', name=t['create'], exact=True).dblclick(); panel = page.get_by_test_id('issued-code'); await expect(panel).to_be_visible()
                     code = await panel.get_by_test_id('code').inner_text(); assert re.fullmatch(r'[A-HJKMNP-Z2-9]{4}(-[A-HJKMNP-Z2-9]{4}){2}', code), 'unexpected code shape'
                     assert await panel.get_by_test_id('code').evaluate('e => getComputedStyle(e).direction') == 'ltr'; assert len(await h('state.calls.filter(c => c === "issueInvitation")')) == 1, 'double tap issued twice'

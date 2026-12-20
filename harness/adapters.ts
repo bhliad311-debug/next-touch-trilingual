@@ -27,31 +27,51 @@ const details = {
 // ---- invitations: a synthetic in-memory stand-in for the drafted database functions. Same rules, invented rows. ----
 const UID: Partial<Record<AccountKey, string>> = { owner: '00000000-0000-4000-8000-0000000000e1', pending: 'aaaaaaaa-0000-4000-8000-0000000000e2', pending2: 'bbbbbbbb-0000-4000-8000-0000000000e3', blocked: 'cccccccc-0000-4000-8000-0000000000e4' };
 const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; const random = (n: number) => [...crypto.getRandomValues(new Uint8Array(n))].map(b => ALPHABET[b % 31]).join('');
-type Invite = { id: string; team_id: string; role: string; ref: string; code: string; expires_at: string; created_at: string; revoked_at: string | null; claimed_by: string | null; claimed_at: string | null; resolved_at: string | null; resolution: string | null };
+type Invite = { id: string; team_id: string; athlete_id: string | null; role: string; ref: string; code: string; expires_at: string; created_at: string; revoked_at: string | null; claimed_by: string | null; claimed_at: string | null; resolved_at: string | null; resolution: string | null };
 export const invites: { rows: Invite[]; attempts: Record<string, number>; claims: number } = { rows: [], attempts: {}, claims: 0 };
 const listed = ({ code: _code, ...row }: Invite) => row; const nowIso = () => new Date().toISOString();
 const owner = () => { if (me() !== 'owner') throw new Error('Forbidden'); };
 const open = (r: Invite) => !r.revoked_at && !r.resolved_at;
+// ---- family access: the drafted decision rule, in memory. Receipts, links and consent rows are invented and reset on reload. ----
+type Consent = { id: string; athlete_id: string; team_id: string; purpose: string; version: number; granted: boolean; signed_at: string; signer_id: string; locale: string; text_snapshot: string };
+type Link = { id: string; athlete_id: string; team_id: string; guardian_id: string; verified_at: string; revoked_at: string | null; account: AccountKey };
+export const family: { legalOpen: boolean; receipts: AccountKey[]; links: Link[]; consents: Consent[]; bound: Record<string, AccountKey>; evidence: number } = { legalOpen: false, receipts: [], links: [], consents: [], bound: {}, evidence: 0 };
+const PURPOSES = ['participation', 'data', 'internal_filming', 'publication'] as const;
+const texts = PURPOSES.flatMap(purpose => (['he', 'ru', 'en'] as const).map(locale => ({ id: `text-${purpose}-${locale}`, organization_id: 'org', purpose, locale, version: 1, approved: true, body: 'נוסח סינתטי לבדיקה בלבד · synthetic wording, test only' })));
+const keyOf = (id: string | null) => (Object.keys(UID) as AccountKey[]).find(k => UID[k] === id) ?? null;
+const permitted = (athleteId: string, purpose: string) => family.consents.filter(c => c.athlete_id === athleteId && c.purpose === purpose && family.links.some(l => l.athlete_id === athleteId && !l.revoked_at && `synthetic-${l.account}` === c.signer_id)).at(-1)?.granted === true;
+const blockersOf = (r: Invite): string[] => { const who = keyOf(r.claimed_by); const out: string[] = []; if (!who || !family.receipts.includes(who)) out.push('terms');
+  const a = athletes.find(x => x.id === r.athlete_id); if (!a || !a.active) return [...out, 'athlete_binding'];
+  if (r.role === 'trainee' && a.age_group === 'minor') { if (!family.links.some(l => l.athlete_id === a.id && !l.revoked_at)) out.push('guardian_link'); for (const p of ['participation', 'data']) if (!permitted(a.id, p)) out.push(`permission_${p}`); }
+  return out; };
+const nextOf = (b: string[]) => (b.includes('terms') ? 'you' : b.some(x => x.startsWith('guardian_') || x.startsWith('permission_')) ? 'guardian' : 'owner');
 Object.assign(contexts, { owner: contexts.coach }); Object.assign(details, { owner: details.coach });
+const mine = (who: AccountKey) => family.links.filter(l => l.account === who && !l.revoked_at).map(l => l.athlete_id);
 const wait = (ms = 120) => new Promise(r => setTimeout(r, ms));
 const me = () => { if (!state.account) throw new Error('harness: signed out'); return state.account; };
 const handlers: Record<string, (input: { data?: Record<string, unknown> }) => unknown> = {
-  getToday: ({ data }) => { const who = me() as 'player' | 'coach' | 'guardian'; const c = contexts[who]; const requested = (data?.['context'] as string | undefined) ?? null; const denied = requested !== null && requested !== c.key;
+  getToday: ({ data }) => { const who = me() as 'player' | 'coach' | 'guardian'; const c = contexts[who]; if (!c) throw new Error('harness: no context'); const requested = (data?.['context'] as string | undefined) ?? null; const denied = requested !== null && requested !== c.key;
     return { requested, state: 'approved', owner: false, contexts: [c], selectedKey: denied ? null : c.key, denied, detail: denied ? null : details[who] }; },
   getTeamCalendar: ({ data }) => { const who = me(); const teamId = String(data?.['teamId']); const from = String(data?.['from']); const to = String(data?.['to']); const staff = who === 'coach';
     if (teamId !== TEAM) return { teamId, from, to, denied: true, staff: false, sessions: [], athletes: [], attendance: [] };
     const inRange = sessions.filter(s => { const d = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(new Date(s.starts_at)); return d >= from && d <= to; });
     return { teamId, from, to, denied: false, staff, sessions: inRange, athletes: staff ? athletes : [], attendance: staff ? attendance.map(a => ({ ...a })) : [] }; },
   getTeamWorkspace: ({ data }) => { const who = me(); const staff = who === 'coach'; const wanted = data?.['teamId'] as string | undefined; const none = wanted !== undefined && wanted !== TEAM; const team = { id: TEAM, name: 'קבוצת הדגמה', organization_id: 'org' };
-    return { requestedUnavailable: none, history: [], attendanceHistory: [], settings: null, teams: [team], owner: false, selected: none ? null : team, staff: none ? false : staff, athletes: none || !staff ? [] : athletes, sessions: none ? [] : sessions, attendance: [], announcements: [], handoffs: [], memberships: [], sessionStaff: [], links: [], invitations: [], texts: [], consents: [] }; },
-  saveTeamAction: ({ data }) => { if (me() !== 'coach' || data?.['kind'] !== 'attendance') throw new Error('Save denied'); if (state.failNext) { state.failNext = false; throw new Error('Save denied'); }
+    return { requestedUnavailable: none, history: [], attendanceHistory: [], settings: null, teams: [team], owner: false, selected: none ? null : team, staff: none ? false : staff, athletes: none || !staff ? [] : athletes, sessions: none ? [] : sessions, attendance: [], announcements: [], handoffs: [], memberships: [], sessionStaff: [], links: none ? [] : family.links.filter(l => staff || (l.account === who && !l.revoked_at)).map(({ account: _a, ...l }) => l), invitations: [], texts: none || !mine(who).length ? [] : texts, consents: none ? [] : family.consents.filter(c => staff || mine(who).includes(c.athlete_id)),
+      ...(none || staff ? {} : { athletes: athletes.filter(a => mine(who).includes(a.id)) }) }; },
+  saveTeamAction: ({ data }) => { const who = me();
+    // A linked guardian decides one purpose at a time for their own child only; nothing else is writable by a parent.
+    if (data?.['kind'] === 'consent' || data?.['kind'] === 'withdraw') { const child = String(data['athleteId']); if (!mine(who).includes(child)) throw new Error('Save denied');
+      const purpose = data['kind'] === 'withdraw' ? String(data['purpose']) : texts.find(t => t.id === data['textId'])?.purpose; if (!purpose) throw new Error('Save denied');
+      family.consents.push({ id: crypto.randomUUID(), athlete_id: child, team_id: TEAM, purpose, version: 1, granted: data['kind'] === 'consent' && data['granted'] === true, signed_at: nowIso(), signer_id: `synthetic-${who}`, locale: 'he', text_snapshot: 'synthetic' }); state.writes += 1; return { ok: true }; }
+    if (who !== 'coach' || data?.['kind'] !== 'attendance') throw new Error('Save denied'); if (state.failNext) { state.failNext = false; throw new Error('Save denied'); }
     state.writes += 1; const i = attendance.findIndex(a => a.session_id === data['sessionId'] && a.athlete_id === data['athleteId']); const row = { session_id: String(data['sessionId']), athlete_id: String(data['athleteId']), state: String(data['state']) }; if (i >= 0) attendance[i] = row; else attendance.push(row); return { ok: true }; },
   getOwnerAccess: () => me() === 'owner',
   getOwnerPending: () => (me() === 'owner' ? { owner: true, pending: 2 } : { owner: false }),
   getAdministration: () => { owner(); return { accounts: (['owner', 'pending', 'pending2', 'blocked'] as const).map((k, i) => ({ user_id: UID[k], state: accountState[k], created_at: `2027-01-0${i + 1}T08:00:00.000Z` })), teams: [{ id: TEAM, name: 'קבוצת הדגמה' }], memberships: [], roles: [{ id: 'r1', user_id: UID.owner, role: 'owner' }], events: [] }; },
-  getInvitations: () => { owner(); return { ready: true, invitations: invites.rows.map(listed), serverNow: nowIso() }; },
-  issueInvitation: ({ data }) => { owner(); if (data?.['teamId'] !== TEAM || !['trainee', 'parent'].includes(String(data['role'])) || ![24, 48, 72, 168].includes(Number(data['hours']))) throw new Error('Invalid invitation');
-    const code = random(12); const row: Invite = { id: crypto.randomUUID(), team_id: TEAM, role: String(data['role']), ref: random(6), code, expires_at: new Date(Date.now() + Number(data['hours']) * 3600000).toISOString(), created_at: nowIso(), revoked_at: null, claimed_by: null, claimed_at: null, resolved_at: null, resolution: null };
+  getInvitations: () => { owner(); return { ready: true, invitations: invites.rows.map(listed), blockers: Object.fromEntries(invites.rows.filter(r => r.claimed_by && open(r)).map(r => [r.id, blockersOf(r)])), roster: athletes.map(a => ({ id: a.id, teamId: a.team_id, name: a.name, minor: a.age_group === 'minor', bound: Boolean(family.bound[a.id]) })), serverNow: nowIso() }; },
+  issueInvitation: ({ data }) => { owner(); if (data?.['teamId'] !== TEAM || !['trainee', 'parent'].includes(String(data['role'])) || ![24, 48, 72, 168].includes(Number(data['hours'])) || !athletes.some(a => a.id === data['athleteId']) || (data['role'] === 'trainee' && family.bound[String(data['athleteId'])])) throw new Error('Invalid invitation');
+    const code = random(12); const row: Invite = { id: crypto.randomUUID(), team_id: TEAM, athlete_id: String(data['athleteId']), role: String(data['role']), ref: random(6), code, expires_at: new Date(Date.now() + Number(data['hours']) * 3600000).toISOString(), created_at: nowIso(), revoked_at: null, claimed_by: null, claimed_at: null, resolved_at: null, resolution: null };
     invites.rows.unshift(row); return { ok: true, id: row.id, ref: row.ref, code: code.replace(/(.{4})(?=.)/g, '$1-'), expiresAt: row.expires_at }; },
   revokeInvitation: ({ data }) => { owner(); const r = invites.rows.find(x => x.id === data?.['invitationId']); if (!r) return { ok: false, reason: 'failed' }; if (r.resolved_at) return { ok: false, reason: 'stale' }; r.revoked_at ??= nowIso(); return { ok: true }; },
   claimInvitation: ({ data }) => { const who = me(); const id = UID[who]; if (!id || accountState[who] !== 'pending') return { ok: false, reason: 'unavailable' };
@@ -59,13 +79,25 @@ const handlers: Record<string, (input: { data?: Record<string, unknown> }) => un
     if (r && r.claimed_by === id && open(r)) return { ok: true };
     if (!r || !open(r) || r.claimed_by || Date.parse(r.expires_at) <= Date.now() || invites.rows.some(x => x.claimed_by === id && open(x))) { invites.attempts[id] = (invites.attempts[id] ?? 0) + 1; return { ok: false, reason: 'invalid' }; }
     r.claimed_by = id; r.claimed_at = nowIso(); invites.claims += 1; return { ok: true }; },
-  getMyInvitation: () => { const id = UID[me()]; return { status: invites.rows.some(x => x.claimed_by === id && open(x) && Date.parse(x.expires_at) > Date.now()) ? 'waiting' : 'none' }; },
+  getMyInvitation: () => { const id = UID[me()]; const r = invites.rows.find(x => x.claimed_by === id && open(x) && Date.parse(x.expires_at) > Date.now()); return r ? { status: 'waiting', role: r.role, next: nextOf(blockersOf(r)) } : { status: 'none' }; },
+  acceptNotices: ({ data }) => { const who = me(); if (accountState[who] !== 'pending' || data?.['terms'] !== true || data['privacy'] !== true) return { ok: false, reason: 'failed' }; if (!family.legalOpen) return { ok: false, reason: 'notReady' }; if (!family.receipts.includes(who)) family.receipts.push(who); return { ok: true }; },
   // Approval through an invitation is locked in the product (legal prerequisites are false), and here as well.
   decideInvitation: ({ data }) => { owner(); const r = invites.rows.find(x => x.id === data?.['invitationId']); if (!r || !open(r) || r.claimed_by !== data?.['expectedUser'] || r.team_id !== data['expectedTeam'] || r.role !== data['expectedRole']) return { ok: false, reason: 'stale' };
-    if (data['decision'] !== 'decline') return { ok: false, reason: 'locked' }; r.resolved_at = nowIso(); r.resolution = 'declined'; return { ok: true }; },
+    if (r.athlete_id !== data['expectedAthlete']) return { ok: false, reason: 'stale' };
+    if (data['decision'] === 'decline') { r.resolved_at = nowIso(); r.resolution = 'declined'; return { ok: true }; }
+    const who = keyOf(r.claimed_by); if (!family.legalOpen || !who) return { ok: false, reason: 'locked' }; if (accountState[who] !== 'pending') return { ok: false, reason: 'stale' }; if (blockersOf(r).length) return { ok: false, reason: 'blocked' };
+    if (r.role === 'parent' && String(data['verificationNote'] ?? '').trim().length < 5) return { ok: false, reason: 'evidence' };
+    // Same order as the draft: scope, approval, then the link (parent) or the roster binding (player).
+    r.resolved_at = nowIso(); r.resolution = 'approved'; accountState[who] = 'approved'; const child = String(r.athlete_id); const name = athletes.find(a => a.id === child)?.name ?? '';
+    if (r.role === 'parent') { family.evidence += 1; family.links.push({ id: crypto.randomUUID(), athlete_id: child, team_id: TEAM, guardian_id: `synthetic-${who}`, verified_at: nowIso(), revoked_at: null, account: who }); Object.assign(contexts, { [who]: { ...contexts.guardian, key: `guardian:${child}`, athleteId: child, label: name } }); Object.assign(details, { [who]: details.guardian }); }
+    else { family.bound[child] = who; Object.assign(contexts, { [who]: { ...contexts.player, key: `trainee:${child}`, athleteId: child, label: name } }); Object.assign(details, { [who]: details.player }); }
+    return { ok: true }; },
   getProgress: () => ({ userId: `synthetic-${me()}`, accountState: 'approved', staffTeams: [], athletes: [], viewable: [], protocols: [], assessments: [], corrections: [], goals: [], assignments: [], notes: [], journal: [], grants: [], runs: [], workouts: [] }),
 };
 /** Every server function goes through here. One that has no synthetic answer fails, exactly like an unavailable backend. */
 export async function call(name: string, input: { data?: Record<string, unknown> } = {}): Promise<unknown> {
-  state.calls.push(name); await wait(); const h = handlers[name]; if (!h) throw new Error(`harness: ${name} has no synthetic adapter`); return h(input);
+  state.calls.push(name); await wait(); const h = handlers[name];
+  // The drafted account gate: a bound minor whose guardian link or required permission is gone gets nothing on the next call.
+  const child = state.account ? Object.keys(family.bound).find(id => family.bound[id] === state.account) : undefined;
+  if (child && !['getMyInvitation', 'claimInvitation', 'acceptNotices'].includes(name) && !(family.links.some(l => l.athlete_id === child && !l.revoked_at) && permitted(child, 'participation') && permitted(child, 'data'))) throw new Error('Access unavailable'); if (!h) throw new Error(`harness: ${name} has no synthetic adapter`); return h(input);
 }

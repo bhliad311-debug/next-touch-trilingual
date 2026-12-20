@@ -15,3 +15,5 @@ Limits: this proves screens, navigation and client rules. It proves nothing abou
 or what a real server function returns. It is **mocked browser evidence**, not end-to-end proof.
 
 Invitations: `python3 harness/invites.py` runs invitation-only entry (guest, owner issue and copy, player submit, request review) at 360 and 390 px in Hebrew, Russian and English. In the harness only, `fakes/invite-readiness.ts` pretends the invitation backend is installed; the product constant stays false.
+
+Family access: `python3 harness/family.py` runs one synthetic family at 390 px in Hebrew (parent code, own terms step, owner verification and link, per-purpose decisions, child activation, withdrawal) and the first screens at 360 px in English and Russian. In the harness only, `fakes/legal-status.ts` opens the legal prerequisites when a script sets `window.__harness.family.legalOpen`; the product constant stays false.

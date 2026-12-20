@@ -84,7 +84,7 @@ export function EntryGate({ path, language, outlet, children }: {
         </>}
       </section>}
       {(view === 'preview' || waiting) && <div key={id ?? 'guest'} id="practice-demo"><PracticePreview locale={locale} /></div>}
-      <footer className="py-6 text-center"><Link className="underline" to="/legal">{c[11]}</Link></footer>
+      <footer className="py-6 text-center"><Link className="inline-flex min-h-11 items-center underline" to="/legal">{c[11]}</Link></footer>
     </main>
   </div>;
 }
