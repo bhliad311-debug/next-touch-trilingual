@@ -416,8 +416,11 @@ export type Database = {
           created_at: string
           grade: number | null
           id: string
+          jersey_number: number | null
           name: string
           organization_id: string
+          primary_position: string | null
+          secondary_position: string | null
           team_id: string
           user_id: string | null
         }
@@ -428,8 +431,11 @@ export type Database = {
           created_at?: string
           grade?: number | null
           id?: string
+          jersey_number?: number | null
           name: string
           organization_id: string
+          primary_position?: string | null
+          secondary_position?: string | null
           team_id: string
           user_id?: string | null
         }
@@ -439,8 +445,11 @@ export type Database = {
           created_at?: string
           grade?: number | null
           id?: string
+          jersey_number?: number | null
           name?: string
           organization_id?: string
+          primary_position?: string | null
+          secondary_position?: string | null
           team_id?: string
           user_id?: string | null
         }
@@ -2027,6 +2036,442 @@ export type Database = {
           },
         ]
       }
+      match_event_history: {
+        Row: {
+          actor_id: string
+          after: NonNullable<Json>
+          before: NonNullable<Json>
+          change: string
+          created_at: string
+          event_id: string
+          id: string
+          match_id: string
+          reason: string
+          team_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id: string
+          after: NonNullable<Json>
+          before: NonNullable<Json>
+          change: string
+          created_at?: string
+          event_id: string
+          id?: string
+          match_id: string
+          reason?: string
+          team_id: string
+        }
+        Update: {
+          actor_id?: string
+          after?: NonNullable<Json>
+          before?: NonNullable<Json>
+          change?: string
+          created_at?: string
+          event_id?: string
+          id?: string
+          match_id?: string
+          reason?: string
+          team_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "match_event_history_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "match_events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "match_event_history_match_id_team_id_fkey"
+            columns: ["match_id", "team_id"]
+            isOneToOne: false
+            referencedRelation: "matches"
+            referencedColumns: ["id", "team_id"]
+          },
+        ]
+      }
+      match_events: {
+        Row: {
+          acting_side: number | null
+          action: string | null
+          away_rotation: number
+          contact_area: string | null
+          contact_zone: number | null
+          home_rotation: number
+          id: string
+          kind: string
+          match_id: string
+          operation_id: string
+          participant_id: string | null
+          participant_out_id: string | null
+          recorded_at: string
+          recorded_by: string
+          revision: number
+          sequence: number
+          server_participant_id: string | null
+          serving_side: number
+          set_id: string
+          team_id: string
+          void_reason: string | null
+          voided_at: string | null
+          voided_by: string | null
+          winner_side: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          acting_side?: number | null
+          action?: string | null
+          away_rotation: number
+          contact_area?: string | null
+          contact_zone?: number | null
+          home_rotation: number
+          id?: string
+          kind: string
+          match_id: string
+          operation_id: string
+          participant_id?: string | null
+          participant_out_id?: string | null
+          recorded_at?: string
+          recorded_by: string
+          revision?: number
+          sequence: number
+          server_participant_id?: string | null
+          serving_side: number
+          set_id: string
+          team_id: string
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
+          winner_side?: number | null
+        }
+        Update: {
+          acting_side?: number | null
+          action?: string | null
+          away_rotation?: number
+          contact_area?: string | null
+          contact_zone?: number | null
+          home_rotation?: number
+          id?: string
+          kind?: string
+          match_id?: string
+          operation_id?: string
+          participant_id?: string | null
+          participant_out_id?: string | null
+          recorded_at?: string
+          recorded_by?: string
+          revision?: number
+          sequence?: number
+          server_participant_id?: string | null
+          serving_side?: number
+          set_id?: string
+          team_id?: string
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
+          winner_side?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "match_events_match_id_team_id_fkey"
+            columns: ["match_id", "team_id"]
+            isOneToOne: false
+            referencedRelation: "matches"
+            referencedColumns: ["id", "team_id"]
+          },
+          {
+            foreignKeyName: "match_events_participant_id_match_id_acting_side_fkey"
+            columns: ["participant_id", "match_id", "acting_side"]
+            isOneToOne: false
+            referencedRelation: "match_participants"
+            referencedColumns: ["id", "match_id", "side"]
+          },
+          {
+            foreignKeyName: "match_events_participant_out_id_match_id_acting_side_fkey"
+            columns: ["participant_out_id", "match_id", "acting_side"]
+            isOneToOne: false
+            referencedRelation: "match_participants"
+            referencedColumns: ["id", "match_id", "side"]
+          },
+          {
+            foreignKeyName: "match_events_server_participant_id_match_id_serving_side_fkey"
+            columns: ["server_participant_id", "match_id", "serving_side"]
+            isOneToOne: false
+            referencedRelation: "match_participants"
+            referencedColumns: ["id", "match_id", "side"]
+          },
+          {
+            foreignKeyName: "match_events_set_id_match_id_fkey"
+            columns: ["set_id", "match_id"]
+            isOneToOne: false
+            referencedRelation: "match_sets"
+            referencedColumns: ["id", "match_id"]
+          },
+        ]
+      }
+      match_lineup_slots: {
+        Row: {
+          match_id: string
+          participant_id: string
+          set_id: string
+          side: number
+          slot: number
+          team_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          match_id: string
+          participant_id: string
+          set_id: string
+          side: number
+          slot: number
+          team_id: string
+        }
+        Update: {
+          match_id?: string
+          participant_id?: string
+          set_id?: string
+          side?: number
+          slot?: number
+          team_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "match_lineup_slots_participant_id_match_id_side_fkey"
+            columns: ["participant_id", "match_id", "side"]
+            isOneToOne: false
+            referencedRelation: "match_participants"
+            referencedColumns: ["id", "match_id", "side"]
+          },
+          {
+            foreignKeyName: "match_lineup_slots_set_id_match_id_fkey"
+            columns: ["set_id", "match_id"]
+            isOneToOne: false
+            referencedRelation: "match_sets"
+            referencedColumns: ["id", "match_id"]
+          },
+        ]
+      }
+      match_operations: {
+        Row: {
+          actor_id: string
+          created_at: string
+          match_id: string
+          operation_id: string
+          payload: NonNullable<Json>
+          result: NonNullable<Json>
+          team_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id: string
+          created_at?: string
+          match_id: string
+          operation_id: string
+          payload: NonNullable<Json>
+          result: NonNullable<Json>
+          team_id: string
+        }
+        Update: {
+          actor_id?: string
+          created_at?: string
+          match_id?: string
+          operation_id?: string
+          payload?: NonNullable<Json>
+          result?: NonNullable<Json>
+          team_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "match_operations_match_id_team_id_fkey"
+            columns: ["match_id", "team_id"]
+            isOneToOne: false
+            referencedRelation: "matches"
+            referencedColumns: ["id", "team_id"]
+          },
+        ]
+      }
+      match_participants: {
+        Row: {
+          added_by: string
+          athlete_id: string
+          created_at: string
+          id: string
+          jersey_number: number | null
+          match_id: string
+          name: string
+          organization_id: string
+          primary_position: string | null
+          secondary_position: string | null
+          side: number
+          team_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          added_by: string
+          athlete_id: string
+          created_at?: string
+          id?: string
+          jersey_number?: number | null
+          match_id: string
+          name: string
+          organization_id: string
+          primary_position?: string | null
+          secondary_position?: string | null
+          side: number
+          team_id: string
+        }
+        Update: {
+          added_by?: string
+          athlete_id?: string
+          created_at?: string
+          id?: string
+          jersey_number?: number | null
+          match_id?: string
+          name?: string
+          organization_id?: string
+          primary_position?: string | null
+          secondary_position?: string | null
+          side?: number
+          team_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "match_participants_athlete_id_team_id_organization_id_fkey"
+            columns: ["athlete_id", "team_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "athletes"
+            referencedColumns: ["id", "team_id", "organization_id"]
+          },
+          {
+            foreignKeyName: "match_participants_match_id_team_id_fkey"
+            columns: ["match_id", "team_id"]
+            isOneToOne: false
+            referencedRelation: "matches"
+            referencedColumns: ["id", "team_id"]
+          },
+        ]
+      }
+      match_sets: {
+        Row: {
+          away_points: number
+          finished_at: string | null
+          first_serving_side: number
+          home_points: number
+          id: string
+          match_id: string
+          next_sequence: number
+          number: number
+          revision: number
+          serving_side: number
+          started_at: string
+          state: NonNullable<Json>
+          status: string
+          team_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          away_points?: number
+          finished_at?: string | null
+          first_serving_side: number
+          home_points?: number
+          id?: string
+          match_id: string
+          next_sequence?: number
+          number: number
+          revision?: number
+          serving_side: number
+          started_at?: string
+          state?: NonNullable<Json>
+          status?: string
+          team_id: string
+        }
+        Update: {
+          away_points?: number
+          finished_at?: string | null
+          first_serving_side?: number
+          home_points?: number
+          id?: string
+          match_id?: string
+          next_sequence?: number
+          number?: number
+          revision?: number
+          serving_side?: number
+          started_at?: string
+          state?: NonNullable<Json>
+          status?: string
+          team_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "match_sets_match_id_team_id_fkey"
+            columns: ["match_id", "team_id"]
+            isOneToOne: false
+            referencedRelation: "matches"
+            referencedColumns: ["id", "team_id"]
+          },
+        ]
+      }
+      matches: {
+        Row: {
+          away_label: string
+          cancel_reason: string
+          created_at: string
+          created_by: string
+          finished_at: string | null
+          home_label: string
+          id: string
+          kind: string
+          organization_id: string
+          revision: number
+          scheduled_at: string | null
+          started_at: string | null
+          status: string
+          team_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          away_label?: string
+          cancel_reason?: string
+          created_at?: string
+          created_by: string
+          finished_at?: string | null
+          home_label?: string
+          id?: string
+          kind: string
+          organization_id: string
+          revision?: number
+          scheduled_at?: string | null
+          started_at?: string | null
+          status?: string
+          team_id: string
+        }
+        Update: {
+          away_label?: string
+          cancel_reason?: string
+          created_at?: string
+          created_by?: string
+          finished_at?: string | null
+          home_label?: string
+          id?: string
+          kind?: string
+          organization_id?: string
+          revision?: number
+          scheduled_at?: string | null
+          started_at?: string | null
+          status?: string
+          team_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "matches_team_id_organization_id_fkey"
+            columns: ["team_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id", "organization_id"]
+          },
+        ]
+      }
       media_annotation_history: {
         Row: {
           actor_id: string
@@ -3327,6 +3772,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: boolean
       }
+      can_manage_matches: { Args: { _team_id: string }; Returns: boolean }
       can_manage_media_clip: { Args: { _clip: string }; Returns: boolean }
       can_play_media_clip: { Args: { _clip: string }; Returns: boolean }
       can_read_athlete: { Args: { _athlete_id: string }; Returns: boolean }
@@ -3356,6 +3802,16 @@ export type Database = {
           _revision: number
         }
         Returns: string
+      }
+      command_match: {
+        Args: {
+          _action: string
+          _match_id: string
+          _operation_id: string
+          _payload?: Json
+          _revision: number
+        }
+        Returns: Json
       }
       command_strength_workout: {
         Args: {
@@ -3393,6 +3849,16 @@ export type Database = {
           _revision: number
         }
         Returns: undefined
+      }
+      correct_match_event: {
+        Args: {
+          _event_id: string
+          _operation_id: string
+          _patch: Json
+          _reason: string
+          _revision: number
+        }
+        Returns: Json
       }
       correct_media_annotation: {
         Args: {
@@ -3556,6 +4022,18 @@ export type Database = {
       }
       mark_media_object_removed: { Args: { _clip: string }; Returns: undefined }
       mark_notifications_read: { Args: { _ids: string[] }; Returns: number }
+      match_refresh_set: { Args: { _set_id: string }; Returns: Json }
+      match_set_state: { Args: { _set_id: string }; Returns: Json }
+      match_statistics: {
+        Args: {
+          _from?: string
+          _match_id?: string
+          _set_id?: string
+          _team_id: string
+          _to?: string
+        }
+        Returns: Json
+      }
       media_clip_pending_key: { Args: { _clip: string }; Returns: string }
       media_retention_candidates: {
         Args: Record<PropertyKey, never>
@@ -3620,6 +4098,15 @@ export type Database = {
           _successes: number
         }
         Returns: string
+      }
+      record_match_event: {
+        Args: {
+          _event: Json
+          _operation_id: string
+          _revision: number
+          _set_id: string
+        }
+        Returns: Json
       }
       remove_media_clip: { Args: { _clip: string }; Returns: string }
       request_strength_assignment: {
@@ -3733,6 +4220,16 @@ export type Database = {
         }
         Returns: Json
       }
+      save_match: {
+        Args: {
+          _id: string
+          _match: Json
+          _operation_id: string
+          _revision: number
+          _team_id: string
+        }
+        Returns: Json
+      }
       save_progress_assignment: {
         Args: {
           _athlete_id: string
@@ -3776,6 +4273,16 @@ export type Database = {
         Args: { _id: string; _state: string }
         Returns: undefined
       }
+      set_athlete_match_profile: {
+        Args: {
+          _athlete_id: string
+          _jersey_number: number
+          _primary_position: string
+          _reason?: string
+          _secondary_position: string
+        }
+        Returns: undefined
+      }
       set_media_sharing: {
         Args: { _clip: string; _shared: boolean }
         Returns: undefined
@@ -3791,6 +4298,15 @@ export type Database = {
       transition_dev_plan: {
         Args: { _action: string; _note: string; _version_id: string }
         Returns: string
+      }
+      undo_match_event: {
+        Args: {
+          _operation_id: string
+          _reason?: string
+          _revision: number
+          _set_id: string
+        }
+        Returns: Json
       }
       update_team_record: {
         Args: { _entity: string; _id: string; _patch: Json; _reason: string }
