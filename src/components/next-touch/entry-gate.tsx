@@ -8,9 +8,9 @@ import { PracticePreview } from './practice-preview';
 import { entryView } from './entry-view';
 
 const copy = {
-  he: ['בטא סגורה', 'האימון נגמר.', 'המשחק שלכם ממשיך.', 'מתי האימון הבא? מה מתרגלים השבוע? כאן עוקבים אחרי המשימות, לומדים את הסבבים במגרש ורואים את ההתקדמות האישית.', 'בקשת הצטרפות', 'כבר יש לי חשבון', 'הבטא מיועדת למתאמנים של ליעד בלבד. לפני ההצטרפות פונים לליעד יחד עם הורה בהודעה פרטית.', 'הבקשה התקבלה', 'החשבון ממתין לאישור. אחרי האישור אפשר יהיה להיכנס מכאן, בלי להירשם שוב.', 'הגישה לחשבון חסומה', 'לבירור אפשר לפנות למנהל האפליקציה.', 'תנאים ופרטיות', 'בדיקת מצב הבקשה'],
-  en: ['Closed beta', 'Practice is over.', 'Your game continues.', 'Check your next practice and weekly goals, learn court rotations and follow your progress.', 'Request access', 'I have an account', 'For Liad’s players only. Contact Liad privately with a parent before joining.', 'Request received', 'Waiting for approval. You can return here after approval without registering again.', 'Access unavailable', 'Contact the app owner for help.', 'Terms and privacy', 'Check status'],
-  ru: ['Закрытая бета', 'Тренировка окончена.', 'Игра продолжается.', 'Смотрите расписание и задания на неделю, изучайте расстановки и следите за своим прогрессом.', 'Запросить доступ', 'У меня есть аккаунт', 'Только для тех, кто тренируется у Лиада. Сначала напишите Лиаду лично вместе с родителями.', 'Заявка получена', 'Ожидайте одобрения. После этого вернитесь сюда. Повторная регистрация не нужна.', 'Доступ закрыт', 'Обратитесь к владельцу приложения.', 'Условия и конфиденциальность', 'Проверить статус'],
+  he: ['בטא סגורה', 'האימון נגמר.', 'המשחק שלכם ממשיך.', 'מתי האימון הבא? מה מתרגלים השבוע? כאן עוקבים אחרי המשימות, לומדים את הסבבים במגרש ורואים את ההתקדמות האישית.', 'בקשת הצטרפות', 'כבר יש לי חשבון', 'הבטא מיועדת למתאמנים של ליעד בלבד. לפני ההצטרפות פונים לליעד יחד עם הורה בהודעה פרטית.', 'הבקשה התקבלה', 'אפשר לנסות את האתגר למטה בזמן שמחכים. כדי להשלים את ההצטרפות, פונים לליעד יחד עם הורה. אין צורך להירשם שוב.', 'הגישה לחשבון חסומה', 'לבירור אפשר לפנות למנהל האפליקציה.', 'תנאים ופרטיות', 'בדיקת מצב הבקשה'],
+  en: ['Closed beta', 'Practice is over.', 'Your game continues.', 'Check your next practice and weekly goals, learn court rotations and follow your progress.', 'Request access', 'I have an account', 'For Liad’s players only. Contact Liad privately with a parent before joining.', 'Request received', 'Try the challenge below while you wait. Message Liad with a parent to complete the process. No need to register again.', 'Access unavailable', 'Contact the app owner for help.', 'Terms and privacy', 'Check status'],
+  ru: ['Закрытая бета', 'Тренировка окончена.', 'Игра продолжается.', 'Смотрите расписание и задания на неделю, изучайте расстановки и следите за своим прогрессом.', 'Запросить доступ', 'У меня есть аккаунт', 'Только для тех, кто тренируется у Лиада. Сначала напишите Лиаду лично вместе с родителями.', 'Заявка получена', 'Пока заявка на рассмотрении, попробуйте задание ниже. Напишите Лиаду вместе с родителями. Повторная регистрация не нужна.', 'Доступ закрыт', 'Обратитесь к владельцу приложения.', 'Условия и конфиденциальность', 'Проверить статус'],
 };
 
 export function EntryGate({ path, language, outlet, children }: {
@@ -64,7 +64,7 @@ export function EntryGate({ path, language, outlet, children }: {
           {failed && <p role="alert">{t('authFailed')}</p>}
         </>}
       </section>}
-      {view === 'preview' && <div id="practice-demo"><PracticePreview locale={locale} /></div>}
+      {(view === 'preview' || waiting) && <div key={id ?? 'guest'} id="practice-demo"><PracticePreview locale={locale} /></div>}
       <footer className="py-6 text-center"><Link className="underline" to="/legal">{c[11]}</Link></footer>
     </main>
   </div>;
