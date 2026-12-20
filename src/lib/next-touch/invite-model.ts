@@ -4,6 +4,7 @@
  * It is unrelated to guardian invitations and links, which record a verified family relationship.
  */
 import { z } from 'zod';
+import { EVIDENCE_MAX, evidenceOk, type Blocker } from './family-access-model';
 import { activationBlockers, type LegalStatus } from './legal-model';
 import { scopeKeys, scopesOf, type Admin } from './owner-model';
 
@@ -27,8 +28,8 @@ export function formatCode(raw: string): string {
 }
 
 /** A list row as an owner may read it. There is no code and no stored hash in it. */
-export type Invitation = { id: string; team_id: string; role: InviteRole; ref: string; expires_at: string; created_at: string; revoked_at: string | null; claimed_by: string | null; claimed_at: string | null; resolved_at: string | null; resolution: 'approved' | 'declined' | 'superseded' | null };
-export const invitationSchema = z.object({ id: z.string().uuid(), team_id: z.string().uuid(), role: z.enum(INVITE_ROLES), ref: z.string().regex(/^[A-HJKMNP-Z2-9]{6}$/), expires_at: z.string(), created_at: z.string(), revoked_at: z.string().nullable(), claimed_by: z.string().uuid().nullable(), claimed_at: z.string().nullable(), resolved_at: z.string().nullable(), resolution: z.enum(['approved', 'declined', 'superseded']).nullable() }).strict();
+export type Invitation = { id: string; team_id: string; athlete_id: string | null; role: InviteRole; ref: string; expires_at: string; created_at: string; revoked_at: string | null; claimed_by: string | null; claimed_at: string | null; resolved_at: string | null; resolution: 'approved' | 'declined' | 'superseded' | null };
+export const invitationSchema = z.object({ id: z.string().uuid(), team_id: z.string().uuid(), athlete_id: z.string().uuid().nullable(), role: z.enum(INVITE_ROLES), ref: z.string().regex(/^[A-HJKMNP-Z2-9]{6}$/), expires_at: z.string(), created_at: z.string(), revoked_at: z.string().nullable(), claimed_by: z.string().uuid().nullable(), claimed_at: z.string().nullable(), resolved_at: z.string().nullable(), resolution: z.enum(['approved', 'declined', 'superseded']).nullable() }).strict();
 export type InviteStatus = 'issued' | 'expired' | 'revoked' | 'claimed' | 'resolved';
 /** A request that lapsed before a decision counts as expired: it can only be declined, never approved. */
 export function inviteStatus(i: Pick<Invitation, 'expires_at' | 'revoked_at' | 'claimed_by' | 'resolved_at'>, now: number): InviteStatus {
@@ -40,10 +41,11 @@ export function inviteStatus(i: Pick<Invitation, 'expires_at' | 'revoked_at' | '
 export const openRequests = (list: Invitation[]) => list.filter(i => i.claimed_by && !i.resolved_at && !i.revoked_at).sort((a, b) => (a.claimed_at ?? '').localeCompare(b.claimed_at ?? ''));
 export const canRevoke = (i: Invitation) => !i.revoked_at && !i.resolved_at;
 
-export const issueSchema = z.object({ teamId: z.string().uuid(), role: z.enum(INVITE_ROLES), hours: z.union([z.literal(24), z.literal(48), z.literal(72), z.literal(168)]) }).strict();
+/** A family invitation always names the roster athlete it is about: the child for a parent, the player for a trainee. */
+export const issueSchema = z.object({ teamId: z.string().uuid(), athleteId: z.string().uuid(), role: z.enum(INVITE_ROLES), hours: z.union([z.literal(24), z.literal(48), z.literal(72), z.literal(168)]) }).strict();
 export const claimSchema = z.object({ code: z.string().max(64) }).strict();
 export const revokeSchema = z.object({ invitationId: z.string().uuid() }).strict();
-export const decideSchema = z.object({ invitationId: z.string().uuid(), decision: z.enum(['approve', 'decline']), expectedUser: z.string().uuid(), expectedTeam: z.string().uuid(), expectedRole: z.enum(INVITE_ROLES), expectedScopes: z.array(z.string().max(80)).max(60), identityConfirmed: z.literal(true) }).strict();
+export const decideSchema = z.object({ invitationId: z.string().uuid(), decision: z.enum(['approve', 'decline']), expectedUser: z.string().uuid(), expectedTeam: z.string().uuid(), expectedRole: z.enum(INVITE_ROLES), expectedScopes: z.array(z.string().max(80)).max(60), expectedAthlete: z.string().uuid(), verificationNote: z.string().trim().min(5).max(EVIDENCE_MAX).optional(), identityConfirmed: z.literal(true) }).strict();
 export type DecideInput = z.infer<typeof decideSchema>;
 export const issuedSchema = z.object({ id: z.string().uuid(), ref: z.string(), code: z.string().regex(/^[A-HJKMNP-Z2-9]{4}(-[A-HJKMNP-Z2-9]{4}){2}$/), expires_at: z.string() });
 
@@ -73,25 +75,30 @@ export function entryInvite(i: { signedIn: boolean; state: string | undefined; s
 
 /** Approval through an invitation stays locked until every legal prerequisite is true in reality. Declining is never locked. */
 export const approvalLocked = (legal: LegalStatus) => activationBlockers(legal).length > 0;
-export type InviteRefusal = 'notFound' | 'notClaimed' | 'revoked' | 'resolved' | 'expired' | 'ownerTarget' | 'wrongState' | 'teamMissing' | 'locked' | 'confirmIdentity';
+export type InviteRefusal = 'notFound' | 'notClaimed' | 'revoked' | 'resolved' | 'expired' | 'ownerTarget' | 'wrongState' | 'teamMissing' | 'unbound' | 'locked' | 'blocked' | 'evidence' | 'confirmIdentity';
 export type InvitePlan = { ok: true; request: DecideInput } | { ok: false; reason: InviteRefusal };
 /**
  * Turns one owner decision on one request into the exact request sent, or the reason it is not offered. Role and team
  * are read from the invitation and sent back only as what the owner saw; the database refuses when they differ.
+ * Approval also needs the athlete the invitation names, no open blocker reported by the server (an unknown list counts
+ * as blocked) and, for a parent, the owner's own note on how the relationship was verified outside the app.
  */
-export function planInviteDecision(input: { admin: Admin; invitation: Invitation | undefined; decision: 'approve' | 'decline'; now: number; identityConfirmed: boolean; legal: LegalStatus }): InvitePlan {
+export function planInviteDecision(input: { admin: Admin; invitation: Invitation | undefined; decision: 'approve' | 'decline'; now: number; identityConfirmed: boolean; legal: LegalStatus; blockers: Blocker[] | null; evidence: string }): InvitePlan {
   const { admin, invitation: inv, decision } = input; const no = (reason: InviteRefusal): InvitePlan => ({ ok: false, reason });
   if (!inv) return no('notFound');
   if (inv.revoked_at) return no('revoked'); if (inv.resolved_at) return no('resolved');
   const user = inv.claimed_by; if (!user) return no('notClaimed');
   const account = admin.accounts.find(a => a.user_id === user); if (!account) return no('notFound');
   if (admin.roles.some(r => r.user_id === user && r.role === 'owner')) return no('ownerTarget');
+  if (!inv.athlete_id) return no('unbound');
   if (decision === 'approve') {
     if (account.state !== 'pending') return no('wrongState');
     if (inviteStatus(inv, input.now) !== 'claimed') return no('expired');
     if (!admin.teams.some(t => t.id === inv.team_id)) return no('teamMissing');
     if (approvalLocked(input.legal)) return no('locked');
+    if (!input.blockers || input.blockers.length) return no('blocked');
+    if (inv.role === 'parent' && !evidenceOk(input.evidence)) return no('evidence');
   }
   if (!input.identityConfirmed) return no('confirmIdentity');
-  return { ok: true, request: { invitationId: inv.id, decision, expectedUser: user, expectedTeam: inv.team_id, expectedRole: inv.role, expectedScopes: scopeKeys(scopesOf(admin, user)), identityConfirmed: true } };
+  return { ok: true, request: { invitationId: inv.id, decision, expectedUser: user, expectedTeam: inv.team_id, expectedRole: inv.role, expectedScopes: scopeKeys(scopesOf(admin, user)), expectedAthlete: inv.athlete_id, ...(decision === 'approve' && inv.role === 'parent' ? { verificationNote: input.evidence.trim() } : {}), identityConfirmed: true } };
 }

@@ -8,6 +8,7 @@ import { useLocale } from './locale-provider';
 import { PracticePreview } from './practice-preview';
 import { entryView } from './entry-view';
 import { InviteEntry, inviteCopy } from './invite-entry';
+import { NoticesStep, familyCopy } from './family-next';
 import { entryInvite } from '@/lib/next-touch/invite-model';
 import { INVITES_BACKEND_READY } from '@/lib/next-touch/invite-readiness';
 import { getMyInvitation } from '@/lib/next-touch/invite.functions';
@@ -45,7 +46,7 @@ export function EntryGate({ path, language, outlet, children }: {
   useEffect(() => { setInviteOpen(false); }, [id]);
   const invite = entryInvite({ signedIn: !!id, state: known, signupOpen: activationBlockers(LEGAL_STATUS).length === 0, backendReady: INVITES_BACKEND_READY });
   const loadMine = useServerFn(getMyInvitation);
-  const mine = useQuery({ queryKey: ['entry-invitation', id], enabled: INVITES_BACKEND_READY && !!id && view === 'waiting', gcTime: 0, retry: false, queryFn: () => loadMine() });
+  const mine = useQuery({ queryKey: ['entry-invitation', id], enabled: INVITES_BACKEND_READY && !!id && view === 'waiting', gcTime: 0, retry: false, refetchInterval: 15000, queryFn: () => loadMine() });
   if (view === 'app') return <div key={id} style={{display:'contents'}}>{children}</div>;
   const c = copy[locale];
   const action = 'inline-flex min-h-12 items-center justify-center rounded-full bg-[#e3ff46] px-6 py-3 font-bold text-[#071331]';
@@ -71,7 +72,9 @@ export function EntryGate({ path, language, outlet, children }: {
         </> : <>
           <h1 role="status" className="my-5 text-3xl font-bold">{view === 'loading' ? t(problem ? 'statusFailed' : 'loading') : waiting ? c[7] : c[9]}</h1>
           {view !== 'loading' && <p className="max-w-md">{waiting ? c[8] : c[10]}</p>}
-          {waiting && mine.data?.status === 'waiting' && <p role="status" className="mt-3 max-w-md font-semibold text-[#e3ff46]">{inviteCopy[locale].waiting}</p>}
+          {waiting && mine.data?.status === 'waiting' && <><p role="status" className="mt-3 max-w-md font-semibold text-[#e3ff46]">{inviteCopy[locale].waiting}</p>
+            <p role="status" className="mt-2 max-w-md leading-relaxed" data-testid="request-next" data-next={mine.data.next}>{familyCopy[locale].next[mine.data.next]}</p>
+            {mine.data.next === 'you' && <NoticesStep onAccepted={() => void mine.refetch()} />}</>}
           {id && <div className="mt-6 flex flex-wrap items-center gap-5">
             <button className={action} disabled={check.isFetching} onClick={() => void check.refetch()}>{problem ? t('retry') : c[12]}</button>
             {waiting && invite !== 'none' && mine.data?.status !== 'waiting' && <button type="button" className="min-h-12 py-3 underline underline-offset-4" onClick={() => setInviteOpen(true)}>{inviteCopy[locale].open}</button>}

@@ -8,11 +8,11 @@ import type { Admin } from '@/lib/next-touch/owner-model';
 
 // PURE RULES AND SOURCE CHECKS. No database, no network, no accounts.
 const U = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
-const OWNER = U(1), KID = U(2), TA = U(101), TB = U(102); const NOW = Date.parse('2027-01-10T12:00:00Z');
-const inv = (over: Partial<Invitation> = {}): Invitation => ({ id: U(900), team_id: TA, role: 'trainee', ref: 'ABC234', expires_at: '2027-01-12T12:00:00Z', created_at: '2027-01-10T10:00:00Z', revoked_at: null, claimed_by: KID, claimed_at: '2027-01-10T11:00:00Z', resolved_at: null, resolution: null, ...over });
+const OWNER = U(1), KID = U(2), TA = U(101), TB = U(102), ATH = U(300); const NOW = Date.parse('2027-01-10T12:00:00Z');
+const inv = (over: Partial<Invitation> = {}): Invitation => ({ id: U(900), team_id: TA, athlete_id: ATH, role: 'trainee', ref: 'ABC234', expires_at: '2027-01-12T12:00:00Z', created_at: '2027-01-10T10:00:00Z', revoked_at: null, claimed_by: KID, claimed_at: '2027-01-10T11:00:00Z', resolved_at: null, resolution: null, ...over });
 const admin = (over: Partial<Admin> = {}): Admin => ({ accounts: [{ user_id: OWNER, state: 'approved', created_at: '' }, { user_id: KID, state: 'pending', created_at: '' }], teams: [{ id: TA, name: 'Team A' }, { id: TB, name: 'Team B' }], memberships: [], roles: [{ id: 'r1', user_id: OWNER, role: 'owner' }], events: [], ...over });
 const OPEN: LegalStatus = { wordingApproved: true, operatorDetailsSet: true, receiptStorageProven: true, signupEnforcedByProvider: true, ownerVerified: true };
-const plan = (o: Partial<Parameters<typeof planInviteDecision>[0]> = {}) => planInviteDecision({ admin: admin(), invitation: inv(), decision: 'approve', now: NOW, identityConfirmed: true, legal: OPEN, ...o });
+const plan = (o: Partial<Parameters<typeof planInviteDecision>[0]> = {}) => planInviteDecision({ admin: admin(), invitation: inv(), decision: 'approve', now: NOW, identityConfirmed: true, legal: OPEN, blockers: [], evidence: '', ...o });
 
 describe('invitation codes', () => {
   it('accepts a code in any case with spaces or dashes and refuses everything else', () => {
@@ -66,7 +66,7 @@ describe('entry screen', () => {
 
 describe('owner decision on a request', () => {
   it('sends exactly what the owner saw: the claiming account, the invitation team and role, and the account’s current access', () => {
-    expect(plan()).toEqual({ ok: true, request: { invitationId: U(900), decision: 'approve', expectedUser: KID, expectedTeam: TA, expectedRole: 'trainee', expectedScopes: [], identityConfirmed: true } });
+    expect(plan()).toEqual({ ok: true, request: { invitationId: U(900), decision: 'approve', expectedUser: KID, expectedTeam: TA, expectedRole: 'trainee', expectedScopes: [], expectedAthlete: ATH, identityConfirmed: true } });
     const withAccess = admin({ memberships: [{ id: 'm', user_id: KID, role: 'parent', team_id: TB }] }); const p = plan({ admin: withAccess }); expect(p.ok && p.request.expectedScopes).toEqual([`parent:${TB}`]);
   });
   it('approval is locked while any legal prerequisite is false; declining is not', () => {
@@ -89,14 +89,14 @@ describe('owner decision on a request', () => {
   });
   it('needs the identity confirmation, and a parent request stays a parent request for that team only', () => {
     expect(plan({ identityConfirmed: false })).toEqual({ ok: false, reason: 'confirmIdentity' }); expect(plan({ identityConfirmed: false, decision: 'decline' })).toEqual({ ok: false, reason: 'confirmIdentity' });
-    const p = plan({ invitation: inv({ role: 'parent', team_id: TB }) }); expect(p.ok && [p.request.expectedRole, p.request.expectedTeam]).toEqual(['parent', TB]);
+    const p = plan({ invitation: inv({ role: 'parent', team_id: TB }), evidence: 'Synthetic: met in person' }); expect(p.ok && [p.request.expectedRole, p.request.expectedTeam]).toEqual(['parent', TB]);
   });
 });
 
 describe('request shapes', () => {
   it('an invitation is for a trainee or a parent of one team with a listed expiry, nothing else', () => {
-    expect(issueSchema.safeParse({ teamId: TA, role: 'trainee', hours: 48 }).success).toBe(true);
-    for (const bad of [{ teamId: TA, role: 'coach', hours: 48 }, { teamId: TA, role: 'owner', hours: 48 }, { teamId: TA, role: 'adult_player', hours: 48 }, { teamId: TA, role: 'trainee', hours: 1 }, { teamId: TA, role: 'trainee', hours: 8760 }, { teamId: 'x', role: 'trainee', hours: 48 }, { teamId: TA, role: 'trainee', hours: 48, userId: KID }, { teamId: TA, role: 'trainee', hours: 48, code: 'ABCD-EFGH-JKMN' }]) expect(issueSchema.safeParse(bad).success, JSON.stringify(bad)).toBe(false);
+    expect(issueSchema.safeParse({ teamId: TA, athleteId: ATH, role: 'trainee', hours: 48 }).success).toBe(true); expect(issueSchema.safeParse({ teamId: TA, role: 'trainee', hours: 48 }).success).toBe(false);
+    for (const bad of [{ teamId: TA, role: 'coach', hours: 48 }, { teamId: TA, role: 'owner', hours: 48 }, { teamId: TA, role: 'adult_player', hours: 48 }, { teamId: TA, role: 'trainee', hours: 1 }, { teamId: TA, role: 'trainee', hours: 8760 }, { teamId: 'x', role: 'trainee', hours: 48 }, { teamId: TA, role: 'trainee', hours: 48, userId: KID }, { teamId: TA, role: 'trainee', hours: 48, code: 'ABCD-EFGH-JKMN' }]) expect(issueSchema.safeParse({ athleteId: ATH, ...bad }).success, JSON.stringify(bad)).toBe(false);
   });
   it('a claim carries a code and nothing that could name another account, team or role', () => {
     expect(claimSchema.safeParse({ code: 'ABCD-EFGH-JKMN' }).success).toBe(true);
@@ -104,7 +104,7 @@ describe('request shapes', () => {
     expect(claimSchema.safeParse({ code: 'A'.repeat(65) }).success).toBe(false);
   });
   it('a decision cannot carry a grant of its own or skip the identity confirmation', () => {
-    const ok = { invitationId: U(900), decision: 'approve', expectedUser: KID, expectedTeam: TA, expectedRole: 'trainee', expectedScopes: [], identityConfirmed: true };
+    const ok = { invitationId: U(900), decision: 'approve', expectedUser: KID, expectedTeam: TA, expectedRole: 'trainee', expectedScopes: [], expectedAthlete: ATH, identityConfirmed: true };
     expect(decideSchema.safeParse(ok).success).toBe(true);
     for (const bad of [{ ...ok, expectedRole: 'coach' }, { ...ok, expectedRole: 'owner' }, { ...ok, decision: 'grant' }, { ...ok, identityConfirmed: false }, { ...ok, role: 'coach' }, { ...ok, state: 'approved' }, { ...ok, grant: { role: 'coach', teamId: TA } }]) expect(decideSchema.safeParse(bad).success, JSON.stringify(bad).slice(0, 90)).toBe(false);
   });
@@ -117,7 +117,7 @@ describe('source checks', () => {
   });
   it('every invitation server function requires sign-in, management functions check the owner first, and nothing is logged', () => {
     const src = read('src/lib/next-touch/invite.functions.ts'); const fns = [...src.matchAll(/export const (\w+) = createServerFn\(\{ method: 'POST' \}\)(\.middleware\(\[requireSupabaseAuth\]\))?/g)];
-    expect(fns.map(m => m[1])).toEqual(['getInvitations', 'issueInvitation', 'revokeInvitation', 'claimInvitation', 'getMyInvitation', 'decideInvitation']); for (const m of fns) expect(m[2], m[1]).toBeTruthy();
+    expect(fns.map(m => m[1])).toEqual(['getInvitations', 'issueInvitation', 'revokeInvitation', 'claimInvitation', 'getMyInvitation', 'acceptNotices', 'decideInvitation']); for (const m of fns) expect(m[2], m[1]).toBeTruthy();
     for (const name of ['getInvitations', 'issueInvitation', 'revokeInvitation', 'decideInvitation']) { const body = src.slice(src.indexOf(`export const ${name} `)); expect(body.indexOf('await requireOwner(context.supabase);'), name).toBeGreaterThan(0); expect(body.indexOf('await requireOwner(context.supabase);')).toBeLessThan(body.indexOf('INVITES_BACKEND_READY')); }
     expect(src).not.toMatch(/console\.|client\.server|supabaseAdmin|SERVICE_ROLE/); expect(src).not.toMatch(/userId|_user_id/);
   });

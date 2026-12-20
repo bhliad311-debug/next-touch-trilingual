@@ -4,8 +4,8 @@
  * storage for app-terms receipts does not exist yet (see docs/drafts/sprint-17-legal-receipts.sql).
  */
 export const LEGAL_VERSION = '0.1-draft';
-/** Facts only the operator can change. Every value is false until it is true in reality, not when a screen looks finished. */
-export const LEGAL_STATUS = { wordingApproved: false, operatorDetailsSet: false, receiptStorageProven: false, signupEnforcedByProvider: false, ownerVerified: false } as const;
+import { LEGAL_STATUS } from './legal-status';
+export { LEGAL_STATUS };
 export type LegalStatus = { [K in keyof typeof LEGAL_STATUS]: boolean };
 export type Blocker = 'lgBlockWording' | 'lgBlockOperator' | 'lgBlockStorage' | 'lgBlockBypass' | 'lgBlockOwner';
 /** What still blocks activation of consent-dependent signup, in the order the operator should resolve it. */
