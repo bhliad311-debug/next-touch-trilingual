@@ -54,9 +54,9 @@ export function TacticsBoard() {
     <div className="tb-setup">
       <div role="group" aria-label={t('tbMode')} className="seg seg-2">{(['receive', 'serve'] as const).map(m => <button key={m} type="button" aria-pressed={mode === m} onClick={() => go(() => setMode(m))}>{t(m === 'serve' ? 'tbServe' : 'tbReceive')}</button>)}</div>
       <div role="group" aria-label={t('tbRotation')} className="tb-rot">
-        <button type="button" className="tb-chev" aria-label={t('tbPrev')} onClick={() => go(() => setRotation(prevRotation(rotation)))}><ChevronRight className="ltr:rotate-180" aria-hidden /></button>
         <div className="tb-rot-list" dir="ltr">{ROTATIONS.map(r => <button key={r} type="button" aria-pressed={rotation === r} onClick={() => go(() => setRotation(r))}>R{r}</button>)}</div>
-        <button type="button" className="tb-chev" aria-label={t('tbNext')} onClick={() => go(() => setRotation(nextRotation(rotation)))}><ChevronLeft className="ltr:rotate-180" aria-hidden /></button>
+        <button type="button" className="tb-chev" onClick={() => go(() => setRotation(prevRotation(rotation)))}><ChevronRight className="ltr:rotate-180" aria-hidden />{t('tbPrev')}</button>
+        <button type="button" className="tb-chev" onClick={() => go(() => setRotation(nextRotation(rotation)))}>{t('tbNext')}<ChevronLeft className="ltr:rotate-180" aria-hidden /></button>
       </div>
     </div>
     <div className="tb-answers" role="status" aria-live="polite" data-testid="tb-caption" data-off={off}>

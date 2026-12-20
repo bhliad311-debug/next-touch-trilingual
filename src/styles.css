@@ -823,7 +823,6 @@ html[lang=ru] .mobile-nav .nav-item { font-size:10px; letter-spacing:-0.02em; }
    saturated colour only for the live state and the main action. */
 :root { --ease-out: cubic-bezier(.22,.68,.2,1); --t-fast: 160ms; --t-base: 220ms; }
 html { scroll-padding-top: 12px; }
-@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 html[lang=ru] { --font-sans: 'Heebo', system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Helvetica Neue', Arial, sans-serif; }
 .nt-pane { animation: nt-in var(--t-base) var(--ease-out); }
 @keyframes nt-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
@@ -889,7 +888,7 @@ html[lang=ru] { --font-sans: 'Heebo', system-ui, -apple-system, 'Segoe UI', Robo
 .seg a[aria-current=page] { background: var(--card); color: var(--foreground); font-weight: 800; box-shadow: 0 1px 3px oklch(0 0 0 / 16%); }
 .tr-areas { margin-bottom: 12px; }
 .tr-modes { display: flex; gap: 20px; overflow-x: auto; margin-bottom: 16px; border-bottom: var(--rule); scrollbar-width: none; }
-.tr-modes a { flex: none; display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 600; color: var(--muted-foreground); border-bottom: 3px solid transparent; margin-bottom: -1px; transition: color var(--t-fast), border-color var(--t-fast); }
+.tr-modes a { flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; font-size: 14px; font-weight: 600; color: var(--muted-foreground); border-bottom: 3px solid transparent; margin-bottom: -1px; transition: color var(--t-fast), border-color var(--t-fast); }
 .tr-modes a[aria-current=page] { color: var(--foreground); font-weight: 800; border-bottom-color: var(--primary); }
 .tr-back { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-bottom: 8px; font-size: 14px; font-weight: 700; color: var(--muted-foreground); }
 .tr-back svg { width: 18px; height: 18px; }
@@ -898,7 +897,9 @@ html[lang=ru] { --font-sans: 'Heebo', system-ui, -apple-system, 'Segoe UI', Robo
 .nt-team-one { display: grid; gap: 2px; }
 .nt-team-one span { font-size: 12px; color: var(--muted-foreground); }
 .nt-team-one bdi { font-size: 20px; font-weight: 800; overflow-wrap: anywhere; }
-.team-nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 2px; padding: 3px; border-radius: 12px; background: var(--secondary); min-width: 0; }
+.team-nav { display: flex; gap: 2px; padding: 3px; border-radius: 12px; background: var(--secondary); min-width: 0; }
+.team-nav button { flex: 1 1 0; min-width: 0; font-size: 13px !important; }
+.team-nav .team-nav-more { flex: 0 0 auto; }
 .team-nav button, .team-more button, .team-more a { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 6px 8px; border-radius: 9px; font-size: 14px; font-weight: 600; color: var(--muted-foreground); overflow-wrap: anywhere; transition: background-color var(--t-fast), color var(--t-fast); }
 .team-nav button[aria-pressed=true], .team-more button[aria-pressed=true], .team-nav-more[data-on=true] { background: var(--card); color: var(--foreground); font-weight: 800; box-shadow: 0 1px 3px oklch(0 0 0 / 16%); }
 .team-nav-more { padding-inline: 12px !important; }
@@ -911,7 +912,9 @@ html[lang=ru] { --font-sans: 'Heebo', system-ui, -apple-system, 'Segoe UI', Robo
 .nt-tech-label { font-size: 12px; color: var(--muted-foreground); }
 .nt-people { display: grid; }
 .nt-people li, .nt-people-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-height: 44px; border-bottom: var(--rule); font-size: 15px; font-weight: 600; }
-.cal-strip { position: sticky; top: 0; z-index: 3; background: var(--background); }
+/* The week strip stays in view while the day's events and attendance scroll; a month grid is too tall to pin. */
+.cal-strip { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 3; background: var(--background); }
+.cal:has(.cal-agenda[data-view=month]) .cal-strip { position: static; }
 
 /* Guide */
 .guide { gap: 20px; }
@@ -945,11 +948,12 @@ html[lang=ru] { --font-sans: 'Heebo', system-ui, -apple-system, 'Segoe UI', Robo
 .dark .tb-roles button[aria-pressed=true] { box-shadow: 0 0 0 2px var(--background), 0 0 0 4px #fff; }
 .tb-roles button[aria-pressed=true] span { opacity: 1; font-weight: 700; }
 .tb-setup { display: grid; gap: 8px; }
-.tb-rot { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 4px; align-items: center; }
+.tb-rot { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+.tb-rot-list { grid-column: 1 / -1; }
 .tb-rot-list { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; padding: 3px; border-radius: 10px; background: var(--secondary); }
 .tb-rot-list button { min-height: 44px; border-radius: 8px; font-size: 14px; font-weight: 700; color: var(--muted-foreground); font-variant-numeric: tabular-nums; transition: background-color var(--t-fast), color var(--t-fast); }
 .tb-rot-list button[aria-pressed=true] { background: var(--foreground); color: var(--background); }
-.tb-chev { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; background: var(--secondary); }
+.tb-chev { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; border-radius: 10px; font-size: 13px; font-weight: 600; color: var(--muted-foreground); }
 .tb-chev svg { width: 20px; height: 20px; }
 .tb-answers { display: grid; gap: 8px; padding: 14px 16px; border-radius: 16px; background: var(--secondary); }
 .tb-who { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; }
@@ -1015,3 +1019,7 @@ html[lang=ru] { --font-sans: 'Heebo', system-ui, -apple-system, 'Segoe UI', Robo
 .account-state[data-state=approved] { color: var(--foreground); background: color-mix(in oklab, var(--highlight) 55%, transparent) !important; }
 
 @media (prefers-reduced-motion: reduce) { .nt-pane, .team-more, .guide-row ol { animation: none; } * { scroll-behavior: auto !important; } }
+html[lang=ru] .tb-roles span { font-size: 10px; overflow-wrap: normal; letter-spacing: -.01em; }
+html[lang=ru] .tb-roles button { padding-inline: 2px; }
+.cal { --strip-h: 89px; }
+.cal:not(:has(.cal-agenda[data-view=month])) .att-sticky { top: calc(env(safe-area-inset-top, 0px) + var(--strip-h)); }

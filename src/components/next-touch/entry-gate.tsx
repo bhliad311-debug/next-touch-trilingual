@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type MouseEvent, type ReactNode } from 'react';
 import { ArrowDown } from 'lucide-react';
 import { useServerFn } from '@tanstack/react-start';
 import { supabase } from '@/integrations/supabase/client';
@@ -74,6 +74,8 @@ export function EntryGate({ path, language, outlet, children }: {
   useEffect(() => { if (closed) client.removeQueries({ predicate: q => !keepsOnBlock(q.queryKey) }); }, [closed, client]);
   if (view === 'app' && !closed && !(INVITES_BACKEND_READY && access.isPending)) return <div key={id} style={{display:'contents'}}>{children}</div>;
   const c = copy[locale]; const p = pv[locale];
+  // A short glide to the section, or a plain jump when the device asks for less motion. Only this tap scrolls smoothly; the rest of the app does not.
+  const jump = (target: string) => (event: MouseEvent) => { const el = document.getElementById(target); if (!el?.scrollIntoView) return; event.preventDefault(); el.scrollIntoView({ block: 'start', behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
   const action = 'inline-flex min-h-12 items-center justify-center rounded-full bg-[#e3ff46] px-6 py-3 font-bold text-[#071331]';
   const waiting = view === 'waiting';
   const problem = check.isError || check.fetchStatus === 'paused';
@@ -87,8 +89,8 @@ export function EntryGate({ path, language, outlet, children }: {
         <p className="pv-kicker"><img alt="" width="28" height="28" src="/icon-192.png" /><span>{c[0]}</span><b>{p.tag}</b></p>
         <h1 id="pv-title">{c[1]}<br /><span>{c[2]}</span></h1>
         <p className="pv-line">{p.line}</p>
-        <a className="pv-primary" href="#match-demo">{p.demo}<ArrowDown aria-hidden /></a>
-        <a className="pv-second" href="#practice-demo">{p.taste}</a>
+        <a className="pv-primary" href="#match-demo" onClick={jump('match-demo')}>{p.demo}<ArrowDown aria-hidden /></a>
+        <a className="pv-second" href="#practice-demo" onClick={jump('practice-demo')}>{p.taste}</a>
         <ul className="pv-tiles" aria-label={p.tag}>{p.tiles.map(([title, text]) => <li key={title}><b>{title}</b><span>{text}</span><i>{p.tag}</i></li>)}</ul>
         <p className="pv-note">{p.note}</p>
         <div className="pv-access" role="group" aria-label={p.access}>

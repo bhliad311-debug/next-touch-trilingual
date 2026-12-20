@@ -75,7 +75,7 @@ async def run():
                 await card.scroll_into_view_if_needed(); await page.screenshot(path=f'{OUT}/owner-child-blocked-{tag}.png')
                 # ---- parent, now linked: one child only; accepts the child's documents for the named child, then each purpose separately ----
                 await sign('pending'); await expect(nav).to_be_visible(); await page.evaluate('window.__go("/team")'); await expect(page.get_by_text(CHILD).first).to_be_visible(); await expect(page.get_by_text(OTHER)).to_have_count(0)
-                await page.get_by_role('button', name=t['guardians'], exact=True).click(); docs = page.get_by_test_id('child-docs'); await expect(docs).to_have_attribute('data-state', 'none'); await expect(docs).to_contain_text(CHILD)
+                await page.locator('.team-nav-more').click(); await page.get_by_role('button', name=t['guardians'], exact=True).click(); docs = page.get_by_test_id('child-docs'); await expect(docs).to_have_attribute('data-state', 'none'); await expect(docs).to_contain_text(CHILD)
                 boxes = docs.get_by_role('checkbox'); await expect(boxes).to_have_count(2)
                 for i in (0, 1): await expect(boxes.nth(i)).not_to_be_checked()
                 send = docs.get_by_role('button', name=t['accept'], exact=True); await expect(send).to_be_disabled(); await boxes.nth(0).check(); await expect(send).to_be_disabled(); await boxes.nth(1).check()
@@ -93,7 +93,7 @@ async def run():
                 await sign('pending2'); await expect(nav).to_be_visible(); await page.evaluate('window.__go("/")'); await expect(page.get_by_text('אימון יום ראשון').first).to_be_visible(); await page.screenshot(path=f'{OUT}/child-active-{tag}.png')
                 assert await h('family.receipts.includes("pending2")') is False, 'the child was asked for adult terms'
                 # ---- withdrawal while the child is signed in elsewhere: the child gets a blocked screen with a reason, not load errors ----
-                await sign('pending'); await page.evaluate('window.__go("/team")'); await page.get_by_role('button', name=t['guardians'], exact=True).click()
+                await sign('pending'); await page.evaluate('window.__go("/team")'); await page.locator('.team-nav-more').click(); await page.get_by_role('button', name=t['guardians'], exact=True).click()
                 await page.get_by_role('button', name=t['withdraw'], exact=True).first.click(); await page.wait_for_function('window.__harness.family.consents.length === 4'); await expect(page.get_by_test_id('guardian-next')).to_have_attribute('data-next', 'decide')
                 before = len(await h('state.calls')); await sign_plain('pending2'); blocked = page.get_by_test_id('access-blocked'); await expect(blocked).to_be_visible(); await expect(blocked).to_have_attribute('data-reason', 'guardian'); await expect(nav).to_have_count(0)
                 await expect(page.get_by_text('אימון יום ראשון')).to_have_count(0); await expect(page.get_by_text(CHILD)).to_have_count(0); await expect(blocked.get_by_role('button', name='התנתקות')).to_be_visible(); await expect(blocked.get_by_role('link', name='תנאים, פרטיות ופרטי קשר')).to_be_visible()
@@ -101,7 +101,7 @@ async def run():
                 await check('blocked child', '[data-testid=access-blocked] button, [data-testid=access-blocked] a'); await page.screenshot(path=f'{OUT}/child-blocked-{tag}.png')
                 assert await h('family.consents.length') == 4, 'the withdrawal was not kept as its own row'
                 # ---- same session: the parent grants again and the child's screen opens on the next check, with nothing cached from before ----
-                await sign('pending'); await page.evaluate('window.__go("/team")'); await page.get_by_role('button', name=t['guardians'], exact=True).click(); await page.get_by_role('button', name=t['grant'], exact=True).first.click(); await expect(page.get_by_test_id('guardian-next')).to_have_attribute('data-next', 'owner')
+                await sign('pending'); await page.evaluate('window.__go("/team")'); await page.locator('.team-nav-more').click(); await page.get_by_role('button', name=t['guardians'], exact=True).click(); await page.get_by_role('button', name=t['grant'], exact=True).first.click(); await expect(page.get_by_test_id('guardian-next')).to_have_attribute('data-next', 'owner')
                 # ---- a new version of the notices closes the approved parent until they accept it themselves ----
                 await page.evaluate('window.__go("/")'); await expect(nav).to_be_visible(); await page.evaluate('window.__harness.family.receipts = window.__harness.family.receipts.filter(k => k !== "pending")')
                 await page.get_by_role('link', name='התקדמות').first.click(); await page.evaluate('window.dispatchEvent(new Event("focus"))'); await expect(blocked).to_be_visible(timeout=20000); await expect(blocked).to_have_attribute('data-reason', 'terms'); await expect(nav).to_have_count(0)
