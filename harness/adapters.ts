@@ -1,7 +1,8 @@
 /** Synthetic data for the harness. Every name, team and date here is invented. Nothing is read from or sent to a backend. */
-export type AccountKey = 'player' | 'coach' | 'guardian' | 'owner' | 'pending' | 'pending2' | 'blocked';
+import { scheduleProblem, wallToInstant, type MyWorkout, type WorkoutItem } from '../src/lib/next-touch/assignment-model';
+export type AccountKey = 'player' | 'coach' | 'guardian' | 'guardian2' | 'owner' | 'pending' | 'pending2' | 'blocked';
 /** What the entry gate reads for each synthetic account. */
-export const accountState: Record<AccountKey, string> = { player: 'approved', coach: 'approved', guardian: 'approved', owner: 'approved', pending: 'pending', pending2: 'pending', blocked: 'suspended' };
+export const accountState: Record<AccountKey, string> = { player: 'approved', coach: 'approved', guardian: 'approved', guardian2: 'approved', owner: 'approved', pending: 'pending', pending2: 'pending', blocked: 'suspended' };
 export const state: { account: AccountKey | null; writes: number; failNext: boolean; calls: string[] } = { account: 'player', writes: 0, failNext: false, calls: [] };
 const TEAM = '00000000-0000-4000-8000-0000000000a1'; const KID = '00000000-0000-4000-8000-0000000000b1';
 const S = (n: number) => `00000000-0000-4000-8000-0000000000c${n}`;
@@ -53,7 +54,7 @@ const blockersOf = (r: Invite): string[] => { const who = keyOf(r.claimed_by); c
   if (r.role === 'trainee' && minor) out.push(...minorBlockers(a.id, who));
   return out; };
 /** Why an approved synthetic family account is closed right now; empty for everyone else. */
-const closedWhy = (who: AccountKey): string[] => { const child = Object.keys(family.bound).find(id => family.bound[id] === who); if (child) return minorBlockers(child, who);
+const closedWhy = (who: AccountKey): string[] => { if (work.closed.includes(who)) return ['permission_participation']; const child = Object.keys(family.bound).find(id => family.bound[id] === who); if (child) return minorBlockers(child, who);
   if (family.links.some(l => l.account === who)) return [...(family.receipts.includes(who) ? [] : ['terms']), ...(family.links.some(l => l.account === who && !l.revoked_at) ? [] : ['guardian_link'])]; return []; };
 const nextOf = (b: string[]) => (b.includes('terms') || b.includes('child_acknowledgement') ? 'you' : b.some(x => ['guardian_link', 'guardian_conflict', 'eligibility', 'athlete_binding'].includes(x)) ? 'owner' : b.some(x => x.startsWith('guardian_') || x.startsWith('permission_')) ? 'guardian' : 'owner');
 Object.assign(contexts, { owner: contexts.coach }); Object.assign(details, { owner: details.coach });
@@ -114,6 +115,64 @@ const handlers: Record<string, (input: { data?: Record<string, unknown> }) => un
   verifyEligibility: ({ data }) => { owner(); const id = String(data?.['athleteId']); if (!athletes.some(a => a.id === id) || data?.['verified'] !== true) return { ok: false, reason: 'failed' }; family.bands[id] = String(data['band']); return { ok: true }; },
   getProgress: () => ({ userId: `synthetic-${me()}`, accountState: 'approved', staffTeams: [], athletes: [], viewable: [], protocols: [], assessments: [], corrections: [], goals: [], assignments: [], notes: [], journal: [], grants: [], runs: [], workouts: [] }),
 };
+// ---- 03: assigned workouts, in memory. Same rules as the draft; invented templates, roster and rows. Kept in this tab's
+// session storage only so that a real page reload shows the same record again, as a stored row would.
+type Assignment = { id: string; operationId: string; sig: string; title: string; kind: 'fitness' | 'volleyball'; minutes: number; items: WorkoutItem[]; mode: 'personal' | 'session'; windowFrom: string | null; windowTo: string | null; sessionId: string | null; createdAt: string; cancelled: boolean; note: string | null; self: boolean;
+  recipients: { id: string; athleteId: string; state: MyWorkout['state']; scheduledAt: string | null; startedAt: string | null; completedAt: string | null; done: number[]; revision: number }[] };
+const STORE = 'next-touch-harness-work';
+const saved = (() => { try { return JSON.parse(sessionStorage.getItem(STORE) ?? 'null') as { assignments: Assignment[]; grants: string[] } | null; } catch { return null; } })();
+export const work: { assignments: Assignment[]; ops: Record<string, number>; grants: string[]; closed: AccountKey[]; writes: number } = { assignments: saved?.assignments ?? [], ops: {}, grants: saved?.grants ?? [], closed: [], writes: 0 };
+const keep = () => { try { sessionStorage.setItem(STORE, JSON.stringify({ assignments: work.assignments, grants: work.grants })); } catch { /* memory only */ } };
+const ADULT = 'athlete-adult';
+const wRoster = [{ id: KID, name: 'שחקנית לדוגמה', minor: true, bound: true }, ...athletes.map(a => ({ id: a.id, name: a.name, minor: true, bound: false })), { id: ADULT, name: 'שחקן בוגר לדוגמה', minor: false, bound: false }];
+const item = (name: string, v: string | null, instructions: string, sets: number | null = 3, reps: number | null = 10, seconds: number | null = null): WorkoutItem => ({ name, exerciseVersionId: v, sets, reps, seconds, restSec: 45, instructions });
+const V = (n: number) => `00000000-0000-4000-8000-0000000000d${n}`;
+const templates = [
+  { key: `court:${V(1)}`, kind: 'volleyball' as const, sourceKind: 'court_plan' as const, sourceId: V(1), sourceRevision: 1, title: 'אימון אישי: קבלה ותנועה', minutes: 20, reviewed: true, items: [item('קבלה לקיר', V(2), 'עמידה נמוכה, 20 נגיעות רצופות.', null, null, 300), item('צעדי הזזה', V(3), 'ארבעה צעדים לכל צד, בלי להצליב רגליים.'), item('הגשה תחתית למטרה', V(4), 'עשר הגשות לאזור מסומן.', 2, 10)] },
+  { key: `strength:${V(5)}:s1`, kind: 'fitness' as const, sourceKind: 'strength_version' as const, sourceId: V(5), sourceRevision: 2, title: 'כושר בסיסי · יום א׳ (לא נבדק)', minutes: 25, reviewed: false, items: [item('סקוואט משקל גוף', null, 'קצב איטי.'), item('פלאנק', null, 'גב ישר.', 3, null, 30)] },
+];
+const library = [{ versionId: V(2), name: 'קבלה לקיר' }, { versionId: V(3), name: 'צעדי הזזה' }, { versionId: V(4), name: 'הגשה תחתית למטרה' }];
+const athleteOf = (who: AccountKey) => (who === 'player' ? KID : null); const childOf = (who: AccountKey) => (who === 'guardian' ? KID : who === 'guardian2' ? 'athlete-2' : null);
+const rowsFor = (athleteId: string, own: boolean): MyWorkout[] => work.assignments.filter(a => own || !a.self).flatMap(a => a.recipients.filter(r => r.athleteId === athleteId).map(r => { const s = sessions.find(x => x.id === a.sessionId);
+  return { recipientId: r.id, assignmentId: a.id, athleteId, teamId: TEAM, title: a.title, kind: a.kind, minutes: a.minutes, items: a.items, mode: a.mode, windowFrom: a.windowFrom, windowTo: a.windowTo, self: a.self, cancelled: a.cancelled, session: s ? { id: s.id, title: s.title, startsAt: s.starts_at, minutes: s.minutes, cancelled: Boolean(s.cancelled_at) } : null,
+    state: r.state, scheduledAt: r.scheduledAt, startedAt: r.startedAt, completedAt: r.completedAt, done: r.done, revision: r.revision }; })).reverse();
+const mineRow = (who: AccountKey, recipientId: unknown) => { const athleteId = athleteOf(who); for (const a of work.assignments) { const r = a.recipients.find(x => x.id === recipientId && x.athleteId === athleteId); if (r) return { a, r }; } return null; };
+const staffOf = (who: AccountKey) => who === 'coach' || who === 'owner';
+const newRecipient = (athleteId: string) => ({ id: crypto.randomUUID(), athleteId, state: 'assigned' as const, scheduledAt: null, startedAt: null, completedAt: null, done: [], revision: 1 });
+export const sessionsSig = () => JSON.stringify(sessions.map(s => [s.id, s.starts_at, s.minutes, s.title, s.cancelled_at]));
+Object.assign(contexts, { guardian2: { ...contexts.guardian, key: 'guardian:athlete-2', athleteId: 'athlete-2', label: 'שחקנית 02' } }); Object.assign(details, { guardian2: details.guardian });
+Object.assign(handlers, {
+  getTeamWorkouts: ({ data }) => { const who = me(); if (!staffOf(who) || data?.['teamId'] !== TEAM) throw new Error('Forbidden');
+    return { ready: true, owner: who === 'owner', roster: wRoster.map(a => ({ ...a, selfBuild: work.grants.includes(a.id) })), templates, sessions: sessions.filter(s => !s.cancelled_at && Date.parse(s.starts_at) > Date.now()).map(s => ({ id: s.id, title: s.title, startsAt: s.starts_at, minutes: s.minutes })),
+      assignments: work.assignments.filter(a => !a.self).map(a => ({ id: a.id, title: a.title, kind: a.kind, minutes: a.minutes, mode: a.mode, windowFrom: a.windowFrom, windowTo: a.windowTo, sessionId: a.sessionId, createdAt: a.createdAt, cancelled: a.cancelled, note: a.note, recipients: a.recipients.map(r => ({ athleteId: r.athleteId, state: r.state, scheduledAt: r.scheduledAt, completedAt: r.completedAt })) })).reverse(), serverNow: nowIso() }; },
+  assignWorkout: ({ data }) => { const who = me(); if (!staffOf(who) || data?.['teamId'] !== TEAM) return { ok: false, reason: 'forbidden' }; const sig = JSON.stringify({ ...data, operationId: null });
+    const prev = work.assignments.find(a => a.operationId === data['operationId']); if (prev) return prev.sig === sig ? { ok: true, recipients: prev.recipients.length, replayed: true } : { ok: false, reason: 'failed' };
+    const t = templates.find(x => x.key === data['templateKey']); if (!t) return { ok: false, reason: 'forbidden' }; const ids = data['whole'] === true ? wRoster.map(a => a.id) : (data['athleteIds'] as string[]);
+    if (!ids.length || !ids.every(id => wRoster.some(a => a.id === id))) return { ok: false, reason: 'forbidden' }; if (!t.reviewed && ids.some(id => wRoster.find(a => a.id === id)?.minor)) return { ok: false, reason: 'unreviewed' };
+    const sch = data['schedule'] as { mode: 'personal' | 'session'; from?: string; to?: string; sessionId?: string }; const s = sessions.find(x => x.id === sch.sessionId);
+    if (sch.mode === 'session' ? !s || s.cancelled_at : !sch.from || !sch.to || sch.to < sch.from) return { ok: false, reason: 'invalid' };
+    work.assignments.push({ id: crypto.randomUUID(), operationId: String(data['operationId']), sig, title: t.title, kind: t.kind, minutes: t.minutes, items: t.items, mode: sch.mode, windowFrom: sch.from ?? null, windowTo: sch.to ?? null, sessionId: sch.sessionId ?? null, createdAt: nowIso(), cancelled: false, note: String(data['staffNote'] ?? '').trim() || null, self: false, recipients: ids.map(newRecipient) });
+    work.writes += 1; keep(); return { ok: true, recipients: ids.length, replayed: false }; },
+  getMyWorkouts: () => { const who = me(); const athleteId = athleteOf(who); if (!athleteId) return { ready: true, workouts: [], sessions: [], selfBuild: false, library: [], serverNow: nowIso() };
+    const allowed = work.grants.includes(athleteId); return { ready: true, workouts: rowsFor(athleteId, true), sessions: sessions.filter(s => !s.cancelled_at).map(s => ({ startsAt: s.starts_at, minutes: s.minutes })), selfBuild: allowed, library: allowed ? library : [], serverNow: nowIso() }; },
+  getChildWorkouts: ({ data }) => { const who = me(); if (childOf(who) !== data?.['athleteId']) throw new Error('Workouts unavailable'); return { ready: true, workouts: rowsFor(String(data['athleteId']), false), serverNow: nowIso() }; },
+  scheduleWorkout: ({ data }) => { const who = me(); const hit = mineRow(who, data?.['recipientId']); if (!hit) return { ok: false, reason: 'forbidden' }; const { a, r } = hit; const op = String(data['operationId']); if (work.ops[op]) return { ok: true, revision: work.ops[op] };
+    if (a.cancelled) return { ok: false, reason: 'cancelled' }; if (a.mode !== 'personal' || !a.windowFrom || !a.windowTo) return { ok: false, reason: 'fixed' }; if (r.revision !== data['revision'] || !['assigned', 'scheduled'].includes(r.state)) return { ok: false, reason: 'stale' };
+    const problem = scheduleProblem({ date: String(data['date']), time: String(data['time']), windowFrom: a.windowFrom, windowTo: a.windowTo, now: Date.now(), minutes: a.minutes, sessions: sessions.filter(s => !s.cancelled_at).map(s => ({ startsAt: s.starts_at, minutes: s.minutes })) });
+    if (problem) return { ok: false, reason: problem === 'gap' ? 'invalid' : problem }; const at = wallToInstant(String(data['date']), String(data['time'])); if (!at.ok) return { ok: false, reason: 'invalid' };
+    r.state = 'scheduled'; r.scheduledAt = at.iso; r.revision += 1; work.ops[op] = r.revision; work.writes += 1; keep(); return { ok: true, revision: r.revision }; },
+  progressWorkout: ({ data }) => { const who = me(); const hit = mineRow(who, data?.['recipientId']); if (!hit) return { ok: false, reason: 'forbidden' }; if (state.failNext) { state.failNext = false; throw new Error('Save failed'); } const { a, r } = hit; const op = String(data['operationId']); if (work.ops[op]) return { ok: true, revision: work.ops[op] };
+    if (a.cancelled) return { ok: false, reason: 'cancelled' }; if (a.sessionId && sessions.find(s => s.id === a.sessionId)?.cancelled_at) return { ok: false, reason: 'sessionCancelled' }; if (r.revision !== data['revision']) return { ok: false, reason: 'stale' };
+    if (data['action'] === 'start') { if (!['assigned', 'scheduled'].includes(r.state)) return { ok: false, reason: 'stale' }; r.state = 'in_progress'; r.startedAt = nowIso(); }
+    else { if (r.state !== 'in_progress') return { ok: false, reason: 'stale' }; const done = data['done'] as number[]; if (!done.every(i => Number.isInteger(i) && i >= 0 && i < a.items.length)) return { ok: false, reason: 'failed' }; r.state = 'completed'; r.completedAt = nowIso(); r.done = done; }
+    r.revision += 1; work.ops[op] = r.revision; work.writes += 1; keep(); return { ok: true, revision: r.revision }; },
+  setSelfBuild: ({ data }) => { if (me() !== 'owner') throw new Error('Forbidden'); const id = String(data?.['athleteId']); const a = wRoster.find(x => x.id === id); if (!a) return { ok: false, reason: 'failed' };
+    if (data?.['allowed'] === true) { if (!a.bound) return { ok: false, reason: 'forbidden' }; if (!work.grants.includes(id)) work.grants.push(id); } else work.grants = work.grants.filter(x => x !== id); keep(); return { ok: true }; },
+  buildOwnWorkout: ({ data }) => { const athleteId = athleteOf(me()); if (!athleteId || !work.grants.includes(athleteId)) return { ok: false, reason: 'forbidden' }; const op = String(data?.['operationId']); if (work.assignments.some(a => a.operationId === op)) return { ok: true };
+    const picked = (data?.['versionIds'] as string[]).map(v => library.find(l => l.versionId === v)); if (!picked.length || picked.some(p => !p)) return { ok: false, reason: 'unreviewed' };
+    work.assignments.push({ id: crypto.randomUUID(), operationId: op, sig: '', title: String(data?.['title']), kind: 'fitness', minutes: picked.length * 5, items: picked.map(p => item(p?.name ?? '', p?.versionId ?? null, '')), mode: 'personal', windowFrom: String(data?.['from']), windowTo: String(data?.['to']), sessionId: null, createdAt: nowIso(), cancelled: false, note: null, self: true, recipients: [newRecipient(athleteId)] });
+    work.writes += 1; keep(); return { ok: true }; },
+} satisfies Record<string, (input: { data?: Record<string, unknown> }) => unknown>);
 /** Every server function goes through here. One that has no synthetic answer fails, exactly like an unavailable backend. */
 export async function call(name: string, input: { data?: Record<string, unknown> } = {}): Promise<unknown> {
   state.calls.push(name); await wait(); const h = handlers[name];

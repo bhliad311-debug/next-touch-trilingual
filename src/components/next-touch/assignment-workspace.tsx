@@ -62,7 +62,7 @@ const Chip = ({ state, children }: { state: string; children: ReactNode }) => <s
 function Items({ items, done, onToggle }: { items: WorkoutItem[]; done?: number[]; onToggle?: (i: number) => void }) {
   const { c } = useText();
   return <ol className="grid gap-2" data-testid="workout-items">{items.map((it, i) => { const dose = [it.sets && it.reps ? `${it.sets}×${it.reps}` : it.sets ? `${it.sets} ${c.sets}` : null, it.seconds ? `${it.seconds >= 120 ? Math.round(it.seconds / 60) : it.seconds} ${it.seconds >= 120 ? c.minutes : c.seconds}` : null, it.restSec ? `${c.rest} ${it.restSec}` : null].filter(Boolean).join(' · ');
-    const body = <span className="grid min-w-0 gap-0.5"><span className="font-semibold">{it.name}</span>{dose && <bdi dir="ltr" className="tnum text-sm text-muted-foreground">{dose}</bdi>}{it.instructions && <span className="text-sm leading-relaxed">{it.instructions}</span>}</span>;
+    const body = <span className="grid min-w-0 gap-0.5"><span className="font-semibold">{it.name}</span>{dose && <span className="tnum text-sm text-muted-foreground">{dose}</span>}{it.instructions && <span className="text-sm leading-relaxed">{it.instructions}</span>}</span>;
     return <li key={i} className="border-b border-border pb-2">{onToggle ? <label className="flex min-h-11 items-start gap-3"><input type="checkbox" className="mt-1 size-6 shrink-0" checked={done?.includes(i) ?? false} onChange={() => onToggle(i)} />{body}</label> : <div className="flex items-start gap-3">{done && <CheckCircle2 aria-hidden className={`mt-1 size-5 shrink-0 ${done.includes(i) ? '' : 'opacity-20'}`} />}{body}</div>}</li>; })}</ol>;
 }
 function Meta({ w }: { w: MyWorkout }) { const { c, when, day } = useText(); const at = whenOf(w);
