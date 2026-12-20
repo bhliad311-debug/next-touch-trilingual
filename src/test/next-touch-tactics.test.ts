@@ -96,3 +96,28 @@ it('keeps space between all six markers at each illustrated stop',()=>{
   }
   expect(caption('OPP',1,'receive').destination).toBe('frontLeft');
 });
+
+import { PLAYERS as ALL, activeSix as six6, benchInfo as bench6, phaseKind as kindOf } from '@/lib/next-touch/tactics-model';
+import { TACTICS_UI } from '@/lib/next-touch/tactics-locales';
+import { teamLabel, teamLabels, technicalName } from '@/lib/next-touch/team-label';
+import { trainingArea, TRAINING_AREAS } from '@/lib/next-touch/training-nav';
+it('bench: always six active, L never a seventh, and the waiting player has a stated return', () => {
+  for (const r of ROTATIONS) for (const mode of ['serve', 'receive'] as const) { const b = bench6(r, mode); const s = six6(r, mode); const on = Object.values(s);
+    expect(on).toHaveLength(6); expect(new Set(on).size).toBe(6); expect(on).not.toContain(b.off); expect([...on, b.off].sort()).toEqual([...ALL].sort());
+    if (b.off === 'L') { expect(mode).toBe('serve'); expect([3, 6]).toContain(r); expect(s[1]).toBe(r === 3 ? 'MB2' : 'MB1'); expect(b.back).toMatchObject({ rotation: r, how: 'receive' }); }
+    else { expect(b.by).toBe('L'); expect(s[b.zone]).toBe('L'); expect(isFront(b.zone)).toBe(false); expect(b.back.how).toBe('front'); expect(zoneOf(b.back.rotation, b.off)).toBe(4); } }
+  expect(bench6(1, 'receive')).toMatchObject({ off: 'MB1', back: { rotation: 3 } }); expect(bench6(4, 'serve')).toMatchObject({ off: 'MB2', back: { rotation: 6 } }); expect(bench6(6, 'receive')).toMatchObject({ off: 'MB1', back: { rotation: 3 } });
+  expect(kindOf('initial')).toBe('contact'); expect(kindOf('service')).toBe('contact'); expect(kindOf('transition')).toBe('move');
+  for (const l of ['he', 'en', 'ru'] as const) { for (const p of ALL) expect(TACTICS_UI[l].roles[p]).toBeTruthy(); expect(Object.keys(TACTICS_UI[l])).toEqual(Object.keys(TACTICS_UI.he)); }
+});
+it('team labels: machine names become numbered teams, human names stay, selection is never by name', () => {
+  expect(technicalName('isolated-court2-A-27d2d749-8300-4481-b665-c3f648600c20')).toBe(true); expect(technicalName('UI4 fictional 851517')).toBe(true); expect(technicalName('')).toBe(true);
+  expect(technicalName('קרית ים')).toBe(false); expect(technicalName('U16 Girls')).toBe(false);
+  expect(teamLabel('קרית ים', 3, 'he')).toBe('קרית ים'); expect(teamLabel(null, 1, 'ru')).toBe('Команда 2');
+  const l = teamLabels([{ id: 'a', name: 'קרית ים' }, { id: 'b', name: 'isolated-team-A-06dd4249-5710-492c-acb3-1b954fe5666e' }, { id: 'c', name: 'isolated-learn-7dac2227-c825-42f4-aad8-aae2084e586c' }, { id: 'd', name: 'קבוצה 1' }], 'he');
+  expect([...l.values()]).toEqual(['קרית ים', 'קבוצה 1', 'קבוצה 2', 'קבוצה 3']); expect(new Set(l.values()).size).toBe(4); expect([...l.values()].join()).not.toMatch(/[0-9a-f]{8}-/);
+});
+it('training navigation keeps every mode and puts the match apart', () => {
+  expect(Object.values(TRAINING_AREAS).flat().sort()).toEqual(['ai', 'court', 'learn', 'library', 'strength', 'tactics']);
+  expect(trainingArea('match')).toBeNull(); expect(trainingArea('tactics')).toBe('learn'); expect(trainingArea('library')).toBe('court'); expect(trainingArea('strength')).toBe('fitness');
+});
