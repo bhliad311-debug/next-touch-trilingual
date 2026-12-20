@@ -16,6 +16,7 @@ import type { TranslationKey } from '@/lib/next-touch/locales';
 import { useLocale } from './locale-provider';
 import { useAuth } from './auth-provider';
 import { ChildDocumentsStep, GuardianNext } from './family-next';
+import { WorkoutStrip } from './assignment-workspace';
 import { WeekSchedule, type MarkResult } from './week-schedule';
 type Workspace=Awaited<ReturnType<typeof getTeamWorkspace>>;
 type Run=(action:TeamAction)=>Promise<boolean>;
@@ -42,6 +43,7 @@ export function TeamWorkspace({initialTab,search,onSearch}:{initialTab?:TeamTab|
    <TeamPractice key={query.data.athletes.filter(a=>a.active&&a.age_group==='adult').map(a=>a.id).sort().join(',')} members={query.data.athletes.filter(a=>a.active&&a.age_group==='adult').map(a=>({id:a.id,name:a.name}))}/>
  </details>}
  {tab==='roster' && <Roster key={query.data.selected.id} data={query.data} run={run} busy={busy}/>}
+ {tab==='calendar' && <WorkoutStrip ctx={undefined}/>}
  {tab==='calendar' && <Calendar key={query.data.selected.id} data={query.data} run={run} busy={busy} nav={nav} go={go}/>}
  {tab==='announcements' && <Announcements data={query.data} run={run} busy={busy}/>}
  {tab==='guardians' && <Guardians data={query.data} run={run} busy={busy}/>}

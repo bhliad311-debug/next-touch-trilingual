@@ -7,6 +7,7 @@ import { TodayStrength } from '@/components/next-touch/strength-workspace';
 import { TodayHabits } from '@/components/next-touch/habits-workspace';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { TodayNext, type TodayView } from '@/components/next-touch/today-next';
+import { WorkoutStrip } from '@/components/next-touch/assignment-workspace';
 import { useAuth } from '@/components/next-touch/auth-provider';
 
 // The home route ships no og:image, so serve-time hosting can inject the
@@ -33,6 +34,7 @@ function Index() {
   return <>
     <h1 className="sr-only">{t('today')}</h1>
     <TodayNext context={ctx} onContext={setContext} onView={setView} tour={tour === true} onTourDone={() => { if (tour) void navigate({ to: '.', search: ctx ? { ctx } : {}, replace: true, resetScroll: false }); }} />
+    {view && <WorkoutStrip ctx={ctx} />}
     {view && (view.kind !== 'guardian') && <div className="today-more">
       {view.kind === 'staff' && <TodayCourtSessions teamId={view.teamId} />}{view.kind === 'adult' && <TodayStrength />}{habits && <TodayHabits />}
       {focus && <section><div className="section-heading today-focus-heading"><h2>{t('focus')}</h2></div><TodayFocus /></section>}</div>}

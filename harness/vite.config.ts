@@ -12,6 +12,8 @@ const swap: Record<string, string> = {
   [path.join(src, 'routes/__root.tsx')]: path.join(here, 'root.tsx'),
   // The invitation backend is installed nowhere; only this harness pretends it is, to exercise the enabled screens on synthetic rows.
   [path.join(src, 'lib/next-touch/invite-readiness.ts')]: path.join(here, 'fakes/invite-readiness.ts'),
+  // The assignment storage is installed nowhere either; the harness pretends, to exercise the assign → schedule → complete screens.
+  [path.join(src, 'lib/next-touch/assignment-readiness.ts')]: path.join(here, 'fakes/assignment-readiness.ts'),
   // Same idea for the legal prerequisites: closed unless a harness script opens them in memory for a synthetic family flow.
   [path.join(src, 'lib/next-touch/legal-status.ts')]: path.join(here, 'fakes/legal-status.ts'),
 };
