@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState, type ReactNode } from 'react';
+import { ArrowDown } from 'lucide-react';
 import { useServerFn } from '@tanstack/react-start';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from './auth-provider';
@@ -16,6 +17,21 @@ import { INVITES_BACKEND_READY } from '@/lib/next-touch/invite-readiness';
 import { getMyAccess, getMyInvitation } from '@/lib/next-touch/invite.functions';
 import { activationBlockers, LEGAL_STATUS } from '@/lib/next-touch/legal-model';
 
+/** Signed-out preview wording. Everything on that screen is sample content, and it says so. */
+const pv = {
+  he: { tag: 'תצוגה מקדימה', line: 'אימונים, לוח שבועי והתקדמות אישית במקום אחד, בין אימון לאימון.', demo: 'הדגמת משחק', taste: 'טעימה מהאפליקציה', note: 'כל מה שמוצג כאן הוא דוגמה. חשבונות ילדים ואימונים אישיים עדיין לא נפתחו.', tiles: [['אימונים', 'מה מתרגלים באימון הבא'], ['לוח', 'מתי ואיפה נפגשים'], ['התקדמות', 'הדגש והמשימה שלך']], access: 'כניסה והצטרפות', tomorrow: 'בשביל מה חוזרים מחר' },
+  en: { tag: 'Preview', line: 'Workouts, the weekly schedule and your own progress in one place, between practices.', demo: 'Match demo', taste: 'Try the app', note: 'Everything shown here is a sample. Children’s accounts and personal workouts are not open yet.', tiles: [['Workouts', 'What the next practice works on'], ['Schedule', 'When and where you meet'], ['Progress', 'Your focus and task']], access: 'Sign-in and joining', tomorrow: 'Why come back tomorrow' },
+  ru: { tag: 'Предпросмотр', line: 'Тренировки, расписание на неделю и личный прогресс в одном месте, между тренировками.', demo: 'Демо матча', taste: 'Попробовать приложение', note: 'Всё показанное здесь — пример. Детские аккаунты и личные тренировки пока не открыты.', tiles: [['Тренировки', 'Над чем работаем на следующей'], ['Расписание', 'Когда и где встречаемся'], ['Прогресс', 'Ваш акцент и задание']], access: 'Вход и участие', tomorrow: 'Зачем возвращаться завтра' },
+} as const;
+/** Original linework: a court seen from behind the end line, the net, the attack line and one ball path. No photograph, no people. */
+function CourtLines() {
+  return <svg className="pv-art" viewBox="0 0 360 260" preserveAspectRatio="xMidYMin slice" aria-hidden focusable="false"><g fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
+    <g strokeWidth="2" opacity=".5"><path d="M92 66H268L340 250H20Z" /><path d="M70 122H290" /><path d="M180 66V250" opacity=".5" /></g>
+    <g strokeWidth="1" opacity=".35"><path d="M60 30H300M60 42H300M60 54H300" /><path d="M90 18V66M120 18V66M150 18V66M180 18V66M210 18V66M240 18V66M270 18V66" /></g>
+    <g strokeWidth="3" opacity=".9"><path d="M60 18H300" /><path d="M60 66H300" /><path d="M60 8V78M300 8V78" /></g>
+    <path className="pv-arc" d="M96 214C150 20 250 10 286 150" strokeWidth="2.5" strokeDasharray="3 9" />
+    <g className="pv-ball" strokeWidth="2.5"><circle cx="288" cy="158" r="15" /><path d="M275 151C284 156 294 157 302 153M281 171C283 162 289 154 297 146" /></g></g></svg>;
+}
 const copy = {
   he: ['בטא סגורה', 'האימון נגמר.', 'המשחק שלכם ממשיך.', 'מתי האימון הבא? מה מתרגלים השבוע? כאן עוקבים אחרי המשימות, לומדים את הסבבים במגרש ורואים את ההתקדמות האישית.', 'בקשת הצטרפות', 'כבר יש לי חשבון', 'הבטא מיועדת למתאמנים של ליעד בלבד. לפני ההצטרפות פונים לליעד יחד עם הורה בהודעה פרטית.', 'הבקשה התקבלה', 'אפשר לנסות את האתגר למטה בזמן שמחכים. כדי להשלים את ההצטרפות, פונים לליעד יחד עם הורה. אין צורך להירשם שוב.', 'הגישה לחשבון חסומה', 'לבירור אפשר לפנות למנהל האפליקציה.', 'תנאים ופרטיות', 'בדיקת מצב הבקשה'],
   en: ['Closed beta', 'Practice is over.', 'Your game continues.', 'Check your next practice and weekly goals, learn court rotations and follow your progress.', 'Request access', 'I have an account', 'For Liad’s players only. Contact Liad privately with a parent before joining.', 'Request received', 'Try the challenge below while you wait. Message Liad with a parent to complete the process. No need to register again.', 'Access unavailable', 'Contact the app owner for help.', 'Terms and privacy', 'Check status'],
@@ -57,7 +73,7 @@ export function EntryGate({ path, language, outlet, children }: {
   const closed = view !== 'app' || !INVITES_BACKEND_READY ? null : access.isError ? { open: false as const, state: 'other' as const, next: 'owner' as const, reason: 'unknown' as const } : access.data && access.data.open === false ? access.data : null;
   useEffect(() => { if (closed) client.removeQueries({ predicate: q => !keepsOnBlock(q.queryKey) }); }, [closed, client]);
   if (view === 'app' && !closed && !(INVITES_BACKEND_READY && access.isPending)) return <div key={id} style={{display:'contents'}}>{children}</div>;
-  const c = copy[locale];
+  const c = copy[locale]; const p = pv[locale];
   const action = 'inline-flex min-h-12 items-center justify-center rounded-full bg-[#e3ff46] px-6 py-3 font-bold text-[#071331]';
   const waiting = view === 'waiting';
   const problem = check.isError || check.fetchStatus === 'paused';
@@ -66,20 +82,24 @@ export function EntryGate({ path, language, outlet, children }: {
       <Link to="/" className="wordmark" dir="ltr">NEXT TOUCH<i className="wordmark-dot">.</i></Link>{language}
     </header>
     <main className="mx-auto max-w-5xl px-4">
-      {view === 'public' ? outlet : <section className="relative isolate overflow-hidden rounded-[2rem] bg-[#071331] px-4 py-5 text-white sm:p-8">
+      {view === 'public' ? outlet : view === 'preview' && !(inviteOpen && invite !== 'none') ? <section className="pv" aria-labelledby="pv-title">
+        <CourtLines />
+        <p className="pv-kicker"><img alt="" width="28" height="28" src="/icon-192.png" /><span>{c[0]}</span><b>{p.tag}</b></p>
+        <h1 id="pv-title">{c[1]}<br /><span>{c[2]}</span></h1>
+        <p className="pv-line">{p.line}</p>
+        <a className="pv-primary" href="#match-demo">{p.demo}<ArrowDown aria-hidden /></a>
+        <a className="pv-second" href="#practice-demo">{p.taste}</a>
+        <ul className="pv-tiles" aria-label={p.tag}>{p.tiles.map(([title, text]) => <li key={title}><b>{title}</b><span>{text}</span><i>{p.tag}</i></li>)}</ul>
+        <p className="pv-note">{p.note}</p>
+        <div className="pv-access" role="group" aria-label={p.access}>
+          <Link className="pv-link" to="/auth" search={{ login: true, from: "today" }}>{c[5]}</Link>
+          <button type="button" className="pv-link" onClick={() => setInviteOpen(true)}>{inviteCopy[locale].open}</button>
+        </div>
+        <p className="pv-status">{c[6]}</p>
+      </section> : <section className="relative isolate overflow-hidden rounded-[2rem] bg-[#071331] px-4 py-5 text-white sm:p-8">
         <div aria-hidden className="pointer-events-none absolute inset-0 -z-10" style={{background:'radial-gradient(ellipse at 80% 0%, #1943d0, transparent 72%)'}} />
         <div className="flex items-center gap-3 text-sm font-bold text-[#e3ff46]"><img alt="" width="48" height="48" src="/icon-192.png" className="rounded-xl"/>{c[0]}</div>
-        {closed ? <AccessBlocked status={closed} busy={access.isFetching} onRecheck={() => void access.refetch()} onSignOut={() => void signOut().catch(() => setFailed(true))} /> : view === 'app' ? <h1 role="status" className="my-5 text-3xl font-bold">{t('loading')}</h1> : inviteOpen && invite !== 'none' && (view === 'preview' || view === 'waiting') ? <InviteEntry key={id ?? 'guest'} mode={invite} onBack={() => setInviteOpen(false)} onReceived={() => void mine.refetch()} /> : view === 'preview' ? <>
-          <div className="relative my-5 overflow-hidden rounded-2xl"><img src="/next-touch-team.webp" width="1536" height="1024" alt="" className="w-full object-cover object-center" style={{height:"clamp(220px,52vw,420px)"}}/><h1 className="absolute inset-x-0 bottom-0 px-4 pb-5 pt-20 font-black leading-[1.08] text-white" style={{background:"linear-gradient(transparent,#041028ed)",fontSize:"clamp(1.6rem,5vw,3.6rem)"}}>{c[1]}<br/><span className="text-[#e3ff46]">{c[2]}</span></h1></div>
-          <p className="max-w-lg text-lg leading-relaxed">{c[3]}</p>
-          <div className="my-6 flex flex-wrap items-center gap-x-6 gap-y-2">
-            <a className={action} href="#practice-demo">{locale === 'he' ? 'לנסות בלי הרשמה' : locale === 'ru' ? 'Попробовать' : 'Try the demo'}</a>
-            <a className="min-h-12 py-3 underline underline-offset-4" href="#match-demo">{({he:'הדגמת משחק',en:'Match demo',ru:'Демо матча'})[locale]}</a>
-            <Link className="py-3 underline underline-offset-4" to="/auth" search={{ login: true, from: "today" }}>{c[5]}</Link>
-            <button type="button" className="min-h-12 py-3 underline underline-offset-4" onClick={() => setInviteOpen(true)}>{inviteCopy[locale].open}</button>
-          </div>
-          <p className="max-w-lg text-sm text-blue-100">{c[6]}</p>
-        </> : <>
+        {closed ? <AccessBlocked status={closed} busy={access.isFetching} onRecheck={() => void access.refetch()} onSignOut={() => void signOut().catch(() => setFailed(true))} /> : view === 'app' ? <h1 role="status" className="my-5 text-3xl font-bold">{t('loading')}</h1> : inviteOpen && invite !== 'none' && (view === 'preview' || view === 'waiting') ? <InviteEntry key={id ?? 'guest'} mode={invite} onBack={() => setInviteOpen(false)} onReceived={() => void mine.refetch()} /> : <>
           <h1 role="status" className="my-5 text-3xl font-bold">{view === 'loading' ? t(problem ? 'statusFailed' : 'loading') : waiting ? c[7] : c[9]}</h1>
           {view !== 'loading' && <p className="max-w-md">{waiting ? c[8] : c[10]}</p>}
           {waiting && mine.data?.status === 'waiting' && <><p role="status" className="mt-3 max-w-md font-semibold text-[#e3ff46]">{inviteCopy[locale].waiting}</p>
@@ -94,8 +114,8 @@ export function EntryGate({ path, language, outlet, children }: {
         </>}
       </section>}
       {failed && closed && <p role="alert">{t('authFailed')}</p>}
-      {(view === 'preview' || waiting) && <div key={id ?? 'guest'} id="practice-demo"><PracticePreview locale={locale} /></div>}
-      {view === 'preview' && <div id="match-demo"><MatchDemo locale={locale}/></div>}
+      {view === 'preview' && <div id="match-demo" className="pv-anchor"><MatchDemo locale={locale}/></div>}
+      {(view === 'preview' || waiting) && <div key={id ?? 'guest'} id="practice-demo" className="pv-anchor">{view === 'preview' && <h2 className="pv-heading">{p.tomorrow}<b>{p.tag}</b></h2>}<PracticePreview locale={locale} /></div>}
       <footer className="py-6 text-center"><Link className="inline-flex min-h-11 items-center underline" to="/legal">{c[11]}</Link></footer>
     </main>
   </div>;

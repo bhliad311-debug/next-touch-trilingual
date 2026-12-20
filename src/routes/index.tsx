@@ -28,7 +28,8 @@ function Index() {
   // A selection made by one account never carries over to another.
   const account = useRef(user?.id);
   useEffect(() => { if (account.current !== undefined && account.current !== user?.id && ctx) setContext(undefined); account.current = user?.id; }, [user?.id, ctx, setContext]);
-  const focus = view?.single === true && view.kind !== 'guardian';
+  // The top card already carries the player's focus and the coach's objective; the private-goal entry stays for the adult context only.
+  const focus = view?.single === true && view.kind === 'adult';
   const habits = view?.kind === 'adult' || view?.kind === 'trainee';
   // One top area, then only what the selected context really has. Court and strength entry points live in Training.
   return <>

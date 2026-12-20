@@ -57,6 +57,33 @@ export function replaced(rotation: Rotation, mode: Mode) {
   const mb = backMiddle(rotation);
   return mode === 'serve' && server(rotation) === mb ? null : mb;
 }
+/**
+ * Who is off the court and when they come back, for the same convention as `replaced`.
+ * There are always six players in the six slots: either L plays in the back middle's slot (the middle waits),
+ * or that middle is serving and L waits. `back` is the next moment the waiting player is on court again.
+ */
+export type BenchInfo = { off: Player; by: Player | null; zone: Zone; back: { rotation: Rotation; how: 'front' | 'serve' | 'receive'; zone: Zone } };
+export function benchInfo(rotation: Rotation, mode: Mode): BenchInfo {
+  const mb = replaced(rotation, mode); const middle = backMiddle(rotation);
+  // L waits only while the back middle serves; L comes in for that middle as soon as the team receives.
+  if (!mb) return { off: 'L', by: null, zone: zoneOf(rotation, middle), back: { rotation, how: 'receive', zone: zoneOf(rotation, middle) } };
+  let r = rotation;
+  for (let i = 0; i < 6; i++) {
+    r = nextRotation(r); const z = zoneOf(r, mb);
+    if (z === 1) return { off: mb, by: 'L', zone: zoneOf(rotation, mb), back: { rotation: r, how: 'serve', zone: z } };
+    if (isFront(z)) return { off: mb, by: 'L', zone: zoneOf(rotation, mb), back: { rotation: r, how: 'front', zone: z } };
+  }
+  throw new Error('a middle always reaches the front row within six rotations');
+}
+/** The six active players by zone: the rotation slots with L shown in the slot of the middle L replaces. Never seven. */
+export function activeSix(rotation: Rotation, mode: Mode): Record<Zone, Player> {
+  const s = slots(rotation); const mb = replaced(rotation, mode); const out = {} as Record<Zone, Player>;
+  for (const z of ZONES) out[z] = s[z] === mb ? 'L' : s[z];
+  return out;
+}
+export const PLAYERS: Player[] = [...ROLES, 'L'];
+/** `contact`: the alignment that the rotation order governs at the moment of service. `move`: an example of tactical movement after it. */
+export function phaseKind(phase: Phase): 'contact' | 'move' { return phase === 'initial' || phase === 'service' ? 'contact' : 'move'; }
 export function afterRally(rotation: Rotation, mode: Mode, won: boolean): {rotation:Rotation; mode:Mode} {
   return {rotation: won && mode === 'receive' ? nextRotation(rotation) : rotation, mode: won ? 'serve' : 'receive'};
 }

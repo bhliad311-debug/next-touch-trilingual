@@ -10,6 +10,7 @@ import type { TranslationKey } from '@/lib/next-touch/locales';
 import { inProgress } from '@/lib/next-touch/calendar-model';
 import { VENUE_TZ, venue, venueRange } from '@/lib/next-touch/session-flow';
 import { tourKey, tourStep, tourSteps } from '@/lib/next-touch/tour-model';
+import { teamLabels } from '@/lib/next-touch/team-label';
 import { useAuth } from './auth-provider';
 import { useLocale } from './locale-provider';
 
@@ -162,13 +163,15 @@ export function TodayNext({ context, onContext, onView, tour = false, onTourDone
   // Only a response requested for this exact account and context may be shown.
   const result: TodayResult | null = user ? resultFor(context, query.data) : null;
   const status = result ? todayStatus(result) : null;
-  const selected = result && status === 'ready' ? result.contexts.find(c => c.key === result.selectedKey) ?? null : null;
+  // A machine-made team name is shown as a numbered team. The context is still chosen by its key, never by the words.
+  const pretty = (list: TodayContext[]) => { const labels = teamLabels(list.filter(c => c.teamId).map(c => ({ id: c.teamId as string, name: c.teamName })), locale); return list.map(c => { const l = c.teamId ? labels.get(c.teamId) : undefined; return l && l !== c.teamName ? { ...c, teamName: l, label: c.label === c.teamName ? l : c.label } : c; }); };
+  const selected = result && status === 'ready' ? pretty(result.contexts).find(c => c.key === result.selectedKey) ?? null : null;
   const viewKey = selected ? `${selected.key}|${result?.contexts.length === 1 ? 1 : 0}` : '';
   useEffect(() => { onView(selected ? { kind: selected.kind, teamId: selected.teamId, single: viewKey.endsWith('|1') } : null); }, [viewKey, onView]); // eslint-disable-line react-hooks/exhaustive-deps
   // The list of contexts (labels only) stays available while another context loads; it is dropped with the account.
   const known = useRef<{ user: string; contexts: TodayContext[] } | null>(null);
   if (!user) known.current = null; else if (result) known.current = { user: user.id, contexts: result.contexts };
-  const contexts = user && known.current?.user === user.id ? known.current.contexts : [];
+  const contexts = user && known.current?.user === user.id ? pretty(known.current.contexts) : [];
   const today = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
   const option = (c: TodayContext) => `${t(roleLabel[c.kind])}${c.label ? ` · ${c.label}` : ''}${c.kind === 'trainee' || c.kind === 'guardian' ? ` · ${c.teamName}` : ''}`;
   const header = <div className="stage-context"><p className="today-date">{today}</p>{contexts.length > 1 ? <label className="today-switch"><span>{t('todayContext')}</span><select value={context ?? result?.selectedKey ?? contexts[0]?.key ?? ''} onChange={event => onContext(event.target.value)}>{context && !contexts.some(c => c.key === context) && <option value={context} disabled>—</option>}{contexts.map(c => <option key={c.key} value={c.key}>{option(c)}</option>)}</select></label> : contexts[0] ? <p className="today-single">{option(contexts[0])}</p> : null}</div>;

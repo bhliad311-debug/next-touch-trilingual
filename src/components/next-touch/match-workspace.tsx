@@ -6,6 +6,7 @@ import { getToday } from '@/lib/next-touch/today.functions';
 import { MATCH_COPY } from '@/lib/next-touch/match-center-locales';
 import type { MatchPort } from '@/lib/next-touch/match-center-model';
 import { Button } from '@/components/ui/button';
+import { teamLabels } from '@/lib/next-touch/team-label';
 import { useAuth } from './auth-provider';
 import { useLocale } from './locale-provider';
 import { MatchCenter } from './match-center';
@@ -26,7 +27,9 @@ export function MatchWorkspace(props: Selection) {
 function CoachGames({ teamId, matchId, onTeam, onMatch }: Selection) {
   const { user } = useAuth(); const { locale } = useLocale(); const c = MATCH_COPY[locale]; const port = useMatchPort(); const load = useServerFn(getToday); const [local, setLocal] = useState(teamId ?? ''); const selected = onTeam ? teamId ?? '' : local; const select = (id: string) => { setLocal(id); onTeam?.(id); };
   const access = useQuery({ queryKey: ['today', user?.id, '', locale], queryFn: () => load({ data: { locale } }), gcTime: 0, retry: false, refetchOnWindowFocus: 'always' });
-  const teams = access.data?.state === 'approved' ? access.data.contexts.filter(ctx => ctx.kind === 'staff' && ctx.teamId).map(ctx => ({ id: ctx.teamId!, name: ctx.teamName ?? ctx.label })) : [];
+  const raw = access.data?.state === 'approved' ? access.data.contexts.filter(ctx => ctx.kind === 'staff' && ctx.teamId).map(ctx => ({ id: ctx.teamId!, name: ctx.teamName ?? ctx.label })) : [];
+  // The team is chosen by id; a machine-made name is shown as a numbered team, never as a raw string.
+  const labels = teamLabels(raw, locale); const teams = raw.map(team => ({ id: team.id, name: labels.get(team.id) ?? c.team }));
   return <><p className="mc-muted">{c.realNote}</p>{access.isPending ? <p role="status">{c.loading}</p> : access.isError ? <div role="alert"><p>{c.unavailable}</p><Button onClick={() => void access.refetch()}>{c.retry}</Button></div> : <>
     <label className="mc-team-select">{c.team}<select value={selected} onChange={e => select(e.target.value)}><option value="">{c.chooseTeam}</option>{teams.map(team => <option key={team.id} value={team.id}>{team.name}</option>)}</select></label>
     {selected ? <MatchCenter key={(user?.id ?? '') + selected} port={port} scope={user!.id} teamId={selected} teamName={teams.find(team => team.id === selected)?.name ?? c.team} c={c} locale={locale} matchId={matchId} onMatch={onMatch} /> : !teams.length ? <p>{c.noTeams}</p> : null}
