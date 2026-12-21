@@ -152,7 +152,7 @@ function Tour({ userId, context, replay, onDone }: { userId: string; context: To
   </section>;
 }
 
-export type TodayView = { kind: ContextKind; teamId: string | null; single: boolean } | null;
+export type TodayView = { kind: ContextKind; teamId: string | null; athleteId?:string|null; single: boolean } | null;
 /**
  * Context header, one next-action card and at most three shortcuts.
  * `onView` reports the authorized context kind so the page mounts only the widgets that belong to it.
@@ -167,7 +167,7 @@ export function TodayNext({ context, onContext, onView, tour = false, onTourDone
   const pretty = (list: TodayContext[]) => { const labels = teamLabels(list.filter(c => c.teamId).map(c => ({ id: c.teamId as string, name: c.teamName })), locale); return list.map(c => { const l = c.teamId ? labels.get(c.teamId) : undefined; return l && l !== c.teamName ? { ...c, teamName: l, label: c.label === c.teamName ? l : c.label } : c; }); };
   const selected = result && status === 'ready' ? pretty(result.contexts).find(c => c.key === result.selectedKey) ?? null : null;
   const viewKey = selected ? `${selected.key}|${result?.contexts.length === 1 ? 1 : 0}` : '';
-  useEffect(() => { onView(selected ? { kind: selected.kind, teamId: selected.teamId, single: viewKey.endsWith('|1') } : null); }, [viewKey, onView]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { onView(selected ? { kind: selected.kind, teamId: selected.teamId, athleteId:selected.athleteId, single: viewKey.endsWith('|1') } : null); }, [viewKey, onView]); // eslint-disable-line react-hooks/exhaustive-deps
   // The list of contexts (labels only) stays available while another context loads; it is dropped with the account.
   const known = useRef<{ user: string; contexts: TodayContext[] } | null>(null);
   if (!user) known.current = null; else if (result) known.current = { user: user.id, contexts: result.contexts };
