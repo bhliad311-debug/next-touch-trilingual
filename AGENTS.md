@@ -55,3 +55,5 @@ use the editor.
 <!-- AGENT-MEMORY:END -->
 
 - Match screens share one `MatchPort`: the authenticated adapter calls the existing nine caller-scoped operations; the labelled synthetic adapter never calls a service. UI code never scores or persists a real roster, so rehearsal cannot impersonate production.
+
+- 06A integration tooling stays under `scripts/next-touch-integration`: scratch HTTP and socket-only SQL evidence are separate, use only local synthetic callers, never alter canonical suites or release flags, and reverse drafts only on a throwaway target — release conclusions must keep failed and unrun cases visible.

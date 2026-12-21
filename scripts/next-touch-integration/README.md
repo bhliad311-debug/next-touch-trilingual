@@ -1,0 +1,42 @@
+# NEXT TOUCH · 06A integration rehearsal
+
+This folder is test tooling, never imported by the app. It does not contact Cloud, read app configuration, change a
+release gate, install hosted SQL or run a GitHub workflow. Use **existing local binaries**; the commands fetch nothing.
+
+- `suites.py`: scratch PostgreSQL + PostgREST + stand-in auth gateway, pinned suites unchanged. Reports baseline 87 and
+  added match 10 separately via the existing evaluator. Four environments: original migrations, five drafts with old
+  fixtures, drafts plus own-receipt fixture, fresh drafts plus family-path fixture. Any unhealthy environment exits 1.
+- `journey.py`: same local REST layer, a single family/workout flow with second-sign-in readbacks. Authentication is
+  explicitly mocked. Trusted synthetic wording/reviewer/switch exceptions are printed. Media checks the DB permission,
+  not actual storage bytes or production server functions.
+- `impact.py`: pre-existing approved accounts, read-only aggregate preflight, impact, recovery, then all five rollbacks
+  in reverse. Full catalog signatures and row digests, not just counts. `--sql-only` needs no PostgREST: socket-only
+  PostgreSQL with session-setting auth. It cannot prove HTTP or real sign-in.
+- `socket_db.py`: SQL-only fallback. `lib.py`: shared helpers. `judge.ts`: existing baseline evaluator bridge.
+- `post-draft-receipts.setup.ts`, `synthetic-prerequisites.sql`, `synthetic-switch-override.sql`: separately labelled
+  integration fixtures. No canonical suite/assertion or policy is altered. Family fixture adds extra linked synthetic
+  athletes, so canonical exact-roster/link expectations legitimately fail. Do not interpret that as production leakage.
+- `test_tools.py`: offline extraction/isolation regression tests.
+
+```sh
+# Set these to binaries ALREADY present locally. No install/download command belongs in this rehearsal.
+PG=/path/to/postgresql/bin
+PR=/path/to/postgrest
+python3 -B scripts/next-touch-integration/test_tools.py
+python3 -B scripts/next-touch-integration/suites.py --pg-bin "$PG" --postgrest "$PR"
+# Exit 1 is expected until the full baseline is green; raw reports stay in /tmp/nt06a, never print them.
+python3 -B scripts/next-touch-integration/journey.py --pg-bin "$PG" --postgrest "$PR"
+python3 -B scripts/next-touch-integration/impact.py --pg-bin "$PG" --postgrest "$PR"
+# When PostgREST is absent: SQL-only impact/rollback; HTTP suite/journey checks are NOT RUN.
+python3 -B scripts/next-touch-integration/impact.py --pg-bin "$PG" --sql-only
+python3 -B scripts/verify-beta-02b-03-drafts.py --pg-bin "$PG"
+bun run test --maxWorkers=2
+bun run build
+```
+
+All scratch processes are stopped and their temporary database removed in `finally`. `journey.py --keep` is for an
+operator actively inspecting synthetic data; stop that target with `lib.stop(PG)` before ending a rehearsal. Do not
+use it for unattended work. The socket-only fallback has no keep option. Python bytecode must not be committed.
+
+The canonical manual GitHub workflow runs default-branch tracked migrations only. It was NOT invoked and cannot certify
+the beta commit, these drafts or these scratch fixtures. No passing scratch result substitutes for that baseline.

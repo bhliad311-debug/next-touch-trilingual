@@ -13,6 +13,7 @@ U = lambda: str(uuid.uuid4())
 
 def start(pg_bin, postgrest):
     """Fresh scratch target with every tracked migration, unmodified. Returns the number of migrations applied."""
+    if not Path(postgrest).is_file() or not os.access(postgrest, os.X_OK): raise SystemExit('PostgREST unavailable: use impact.py --sql-only; HTTP integration cases NOT RUN')
     r = subprocess.run(['bash', str(REPO / 'scripts/next-touch-scratch-db/run.sh'), pg_bin, postgrest], env=CLEAN_ENV, capture_output=True, text=True)
     if r.returncode != 0 or 'scratch database ready' not in r.stdout: raise SystemExit('scratch target failed: ' + (r.stdout + r.stderr)[-600:])
     return int(r.stdout.split('ready: ')[1].split()[0])
@@ -32,7 +33,7 @@ def sql(text, check=True, single=False):
 def forward(name):
     """The install section of a draft: everything before its rollback comment. Rollback text is never part of it."""
     text = (REPO / 'docs/drafts' / name).read_text(); cut = min(i for i in (text.find('-- ROLLBACK'), text.find('-- Rollback for'), len(text)) if i >= 0)
-    body = text[:cut]; assert 'DROP TABLE' not in body and body.rstrip().endswith('COMMIT;') or name.startswith('sprint-17'), name
+    body = text[:cut]; assert 'DROP TABLE' not in body and 'COMMIT;' in body, name
     return body
 
 def rollback(name):
@@ -90,7 +91,7 @@ SELECT 'tbl|'||c.relname||'|'||c.relrowsecurity||'|'||coalesce(array_to_string(c
 SELECT 'col|'||table_name||'.'||column_name||'|'||data_type||'|'||is_nullable||'|'||coalesce(column_default,'') FROM information_schema.columns WHERE table_schema='public' ORDER BY 1;
 SELECT 'colacl|'||c.relname||'.'||a.attname||'|'||array_to_string(a.attacl,',') FROM pg_attribute a JOIN pg_class c ON c.oid=a.attrelid WHERE c.relnamespace='public'::regnamespace AND a.attacl IS NOT NULL ORDER BY 1;
 SELECT 'pol|'||tablename||'.'||policyname||'|'||cmd||'|'||array_to_string(roles,',')||'|'||md5(coalesce(qual,'')||'/'||coalesce(with_check,'')) FROM pg_policies WHERE schemaname='public' ORDER BY 1;
-SELECT 'trg|'||c.relname||'.'||t.tgname||'|'||t.tgenabled||'|'||t.tgtype||'|'||t.tgfoid::regproc FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid WHERE NOT t.tgisinternal AND c.relnamespace='public'::regnamespace ORDER BY 1;
+SELECT 'trg|'||c.relname||'.'||t.tgname||'|'||t.tgenabled::text||'|'||t.tgtype||'|'||t.tgfoid::regproc FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid WHERE NOT t.tgisinternal AND c.relnamespace='public'::regnamespace ORDER BY 1;
 SELECT 'idx|'||indexname||'|'||md5(indexdef) FROM pg_indexes WHERE schemaname='public' ORDER BY 1;
 SELECT 'con|'||conrelid::regclass||'.'||conname||'|'||md5(pg_get_constraintdef(oid)) FROM pg_constraint WHERE connamespace='public'::regnamespace ORDER BY 1;
 SELECT 'typ|'||t.typname||'|'||coalesce((SELECT string_agg(enumlabel, ',' ORDER BY enumsortorder) FROM pg_enum WHERE enumtypid=t.oid),'') FROM pg_type t WHERE t.typnamespace='public'::regnamespace AND t.typtype='e' ORDER BY 1;

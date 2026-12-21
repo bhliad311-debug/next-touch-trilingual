@@ -15,12 +15,13 @@ def vitest(tag, target=True, setup=None, family=False):
     open(cfg, 'w').write(f"export default {{ root: '{lib.REPO}', test: {{ environment: 'node', globals: true, {gs} include: '{FILES}'.split(','), fileParallelism: false, retry: 0{extra} }}, resolve: {{ alias: {{ '@': '{lib.REPO}/src' }} }} }};")
     r = subprocess.run(['bunx', 'vitest', 'run', '--config', cfg, '--reporter=json', f'--outputFile={a.out}/{tag}.json'], cwd=lib.REPO, capture_output=True, text=True, env={**lib.CLEAN_ENV, **({'NT_POST_DRAFT_FAMILY': '1'} if family else {})})
     return r.returncode
+health = []
 def judge(tag, off_exit, db_exit):
     r = subprocess.run(['bun', f'{here}/judge.ts', f'{a.out}/classify.json', f'{a.out}/{tag}.json', str(off_exit), str(db_exit)], cwd=lib.REPO, capture_output=True, text=True); j = json.loads(r.stdout)
     t = j['totals']; print(f"[{tag}] evaluator ok={j['ok']} exit={db_exit} | pinned 87: passed {t['passed']} failed {t['failed']} skipped {t['skipped']} missing {t['missing']} | additions: " + ', '.join(f"{s['suite']} {s['passed']}/{s['expected']}" for s in j['suites'] if 'match' in s['suite']), flush=True)
     for s in j['suites']:
         if s['failed'] or s['skipped'] or s['missing']: print(f"    {s['suite']}: passed {s['passed']}/{s['expected']}, failed {s['failed']}, skipped {s['skipped']}, not collected {s['missing']}")
-    return j
+    health.append(j['ok']); return j
 def passed_titles(tag):
     j = json.load(open(f'{a.out}/{tag}.json')); return {f"{r['name'].split('/')[-1]} :: {x['fullName']}" for r in j['testResults'] for x in r['assertionResults'] if x['status'] == 'passed'}
 def failed_titles(tag):
@@ -46,3 +47,6 @@ try:
                 json.dump(sorted(base_pass & now_fail), open(f'{a.out}/{tag}.new-failures.json', 'w'), indent=1)
 finally:
     lib.stop(a.pg_bin); print('scratch target stopped and removed')
+
+# Finishing orchestration is not passing the baseline: any unhealthy environment exits nonzero.
+sys.exit(0 if health and all(health) else 1)
