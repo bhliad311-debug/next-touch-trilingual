@@ -22,7 +22,7 @@ vi.mock('@/lib/next-touch/media.functions', () => ({
   addClipNote: h.add, cleanupMyStaleUploads: vi.fn(), correctClipNote: vi.fn(), finishClipUpload: vi.fn(),
   grantClipViewer: vi.fn(), removeClip: vi.fn(), revokeClipViewer: vi.fn(), setClipSharing: vi.fn(), startClipUpload: vi.fn(),
 }));
-vi.mock('@/lib/next-touch/media-playback', () => ({ loadClip: vi.fn(async () => { if (h.denied) throw new Error('permission withdrawn'); return ''; }) }));
+vi.mock('@/lib/next-touch/media-playback', () => ({ sendClip: vi.fn(), loadClip: vi.fn(async () => { if (h.denied) throw new Error('permission withdrawn'); return ''; }) }));
 afterEach(() => { cleanup(); h.add.mockClear(); h.locale = 'en'; h.denied = false; });
 describe('private video view-only grants', () => {
   it('viewer sees historical notes but cannot add or correct them', async () => {
