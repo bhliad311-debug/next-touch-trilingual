@@ -57,3 +57,5 @@ use the editor.
 - Match screens share one `MatchPort`: the authenticated adapter calls the existing nine caller-scoped operations; the labelled synthetic adapter never calls a service. UI code never scores or persists a real roster, so rehearsal cannot impersonate production.
 
 - 06A integration tooling stays under `scripts/next-touch-integration`: scratch HTTP and socket-only SQL evidence are separate, use only local synthetic callers, never alter canonical suites or release flags, and reverse drafts only on a throwaway target — release conclusions must keep failed and unrun cases visible.
+
+- Installation bundle: `docs/install/stage-16b` is generated from the compatible drafts by `scripts/next-touch-integration/bundle.py` and never edited by hand; the migration tool applies to the connected database at once, so it is called only in an explicitly approved install step, one bundle file per call by source path, with the read-only preflight before and after each — a rehearsal on a throwaway database is never reported as full-stack evidence.

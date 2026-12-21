@@ -1,0 +1,143 @@
+{
+ "stage": "16B",
+ "original_migrations": 32,
+ "last_original": "0031_dev_plan_responses_current_access",
+ "install": [
+  {
+   "order": 1,
+   "file": "0032_beta_legal_receipts.sql",
+   "migration_name": "beta_legal_receipts",
+   "draft": "sprint-17-legal-receipts.sql",
+   "draft_sha256": "0fe7f6c2252169fb2e23b7532fac6de9249b5d3fa2208841e4932b664df62053",
+   "file_sha256": "e91bd48846fa466f45cc9df3fbc4ca91367e5c99ba17e7860fcfd80cb24e3c16",
+   "requires": []
+  },
+  {
+   "order": 2,
+   "file": "0033_beta_invitations.sql",
+   "migration_name": "beta_invitations",
+   "draft": "beta-01-invitations.sql",
+   "draft_sha256": "781093d3c7e080d351bb3ae34171135e3d79f37c8fb9a98b263eb44326a05339",
+   "file_sha256": "63d07b24b08e42599c2a9f8eb469b7d515f7994c6a5d04e16b668e556da2f304",
+   "requires": []
+  },
+  {
+   "order": 3,
+   "file": "0034_beta_family_access.sql",
+   "migration_name": "beta_family_access",
+   "draft": "beta-02a-family-access.sql",
+   "draft_sha256": "a48e3dd19c086a28712459f2f3efbd48948b9cb22e1dc3af7909dc1bb30ebcb9",
+   "file_sha256": "d467f45735172d3b4e243c7e8c8a3702556ca90d96ff9dfc9b0c3efa7cff93b5",
+   "requires": [
+    "0032",
+    "0033"
+   ]
+  },
+  {
+   "order": 4,
+   "file": "0035_beta_family_eligibility.sql",
+   "migration_name": "beta_family_eligibility",
+   "draft": "beta-02b-family-eligibility.sql",
+   "draft_sha256": "090baa3e7c52b5ce4b937599b6d96bba16513c9f228b524310230c5d60ac9ae8",
+   "file_sha256": "611bde4134efefffac545570478c564684aed52c8e12aa378d64b2fb3c2197c3",
+   "requires": [
+    "0034"
+   ]
+  },
+  {
+   "order": 5,
+   "file": "0036_beta_workout_assignments.sql",
+   "migration_name": "beta_workout_assignments",
+   "draft": "beta-03-workout-assignments.sql",
+   "draft_sha256": "7224bec832b390022066791c337753c746ceb6c657e140944c0f4ecd1e6d25f0",
+   "file_sha256": "735b13cffde3b7362053641a03e011b9a6964f464ab0d6a07330842f9ee27bbf",
+   "requires": [
+    "0035"
+   ]
+  },
+  {
+   "order": 6,
+   "file": "0037_beta_personal_entry.sql",
+   "migration_name": "beta_personal_entry",
+   "draft": "beta-08c-personal-entry.sql",
+   "draft_sha256": "4ac3cc2a23b9e2575b9b3b8d8eae1338baf9ec0b71250b629c08c012227c279b",
+   "file_sha256": "1e75f753bd77ae70786094e952fe336be01034b1975186d8d0aec81447c0afe8",
+   "requires": [
+    "0033",
+    "0034",
+    "0035",
+    "0036"
+   ]
+  },
+  {
+   "order": 7,
+   "file": "0038_beta_match_observations.sql",
+   "migration_name": "beta_match_observations",
+   "draft": "beta-09-match-observations.sql",
+   "draft_sha256": "2406a8507c46b828e8d409aae584b253248706a40fab68a8d9a42ea0f0ff402a",
+   "file_sha256": "164ab37c0a6f8f9b48e8d4d76d1d178d9d097bd933d4002fb86d18b7450dca30",
+   "requires": [
+    "0035",
+    "0037"
+   ]
+  },
+  {
+   "order": 8,
+   "file": "0039_beta_jump_tests.sql",
+   "migration_name": "beta_jump_tests",
+   "draft": "beta-10-jump-tests.sql",
+   "draft_sha256": "1f7b34a80c5bc0ef628fe8472df59d8e3318097bc7af5c2397a476d4890d8039",
+   "file_sha256": "1e38f6ed1ea7a2326e0dee3b19ca09abc8f5460cc1f31f0b74c83e5055fd1822",
+   "requires": [
+    "0035"
+   ]
+  },
+  {
+   "order": 9,
+   "file": "0040_beta_session_tools.sql",
+   "migration_name": "beta_session_tools",
+   "draft": "beta-11-session-tools.sql",
+   "draft_sha256": "462a4323f84dbf1b81d0b5d179a39a038cd3f5df2332ffae1b06d2b99365b521",
+   "file_sha256": "6c362c6a5189a25348bf4acce175a0842df5c98699ee1ff813de31f9f1b02cfc",
+   "requires": [
+    "0035"
+   ]
+  },
+  {
+   "order": 10,
+   "file": "0041_beta_athlete_card.sql",
+   "migration_name": "beta_athlete_card",
+   "draft": "beta-12-athlete-card.sql",
+   "draft_sha256": "f58e3fdce3b7134a4a3eb0b90f556aadc895f4c7fcda992262b91f2c41cfa363",
+   "file_sha256": "df981d53a6709b3f70e32c85a16097cf70088b48291345bd0eecc0bc820adfe5",
+   "requires": [
+    "0035",
+    "0036",
+    "0039"
+   ]
+  },
+  {
+   "order": 11,
+   "file": "0042_beta_youth_match.sql",
+   "migration_name": "beta_youth_match",
+   "draft": "beta-15-youth-match.sql",
+   "draft_sha256": "f30cc3e411d36a1597759141ca270a8daa3f8d86b5484a47628ec2d27fe80195",
+   "file_sha256": "e99f2ad36c2fcd0e79c87c63aac6e7d5afec1c7dbe218bf5fc26b2d2851d8f28",
+   "requires": [
+    "0035",
+    "0038",
+    "0041"
+   ]
+  }
+ ],
+ "excluded": {
+  "beta-04-youth-match-denial.sql": "superseded by beta-15",
+  "beta-07b-player-attempts.sql": "superseded by beta-09 and beta-15; same table name, must never be installed with them",
+  "beta-08a-match-privacy.sql": "superseded by beta-15; same table names, must never be installed with it",
+  "sprint-11-scalar-measurements.sql": "superseded by beta-10",
+  "sprint-09-owner-staff-scope.sql": "not in the compatible chain",
+  "sprint-10-owner-decisions.sql": "not in the compatible chain",
+  "selected-security-fixes.sql": "already installed: byte-identical to drizzle/migrations/0027",
+  "beta-06a-preflight-readonly.sql": "read-only tool for the first five drafts; replaced by preflight-readonly.sql here"
+ }
+}

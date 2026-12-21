@@ -1,3 +1,4 @@
+-- SUPERSEDED for installation by docs/install/stage-16b/preflight-readonly.sql (32 originals + 11 files). Kept for the 06A tooling.
 -- NEXT TOUCH · 06A · READ-ONLY PREFLIGHT for a later, trusted review. NOT executed on any connected backend by 06A.
 -- Proven only on a throwaway local PostgreSQL (scripts/next-touch-integration/impact.py).
 --

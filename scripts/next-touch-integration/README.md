@@ -40,3 +40,12 @@ use it for unattended work. The socket-only fallback has no keep option. Python 
 
 The canonical manual GitHub workflow runs default-branch tracked migrations only. It was NOT invoked and cannot certify
 the beta commit, these drafts or these scratch fixtures. No passing scratch result substitutes for that baseline.
+
+## Stage 16B additions
+
+- `bundle.py`: builds and checks `docs/install/stage-16b` from the 11 compatible drafts; refuses superseded ones.
+- `install_rehearsal.py --pg-bin <dir>`: installation, four-account transition, owner access, backup and restore on a
+  throwaway real PostgreSQL through Drizzle's migrator. `chain_on_pg.py --pg-bin <dir>`: `chain.mjs` on a real server
+  with the bundle (`real_pg.mjs` is the loopback-only bridge). `suites.py --bundle`: pinned suites after the bundle.
+- The stand-in sign-in now records a confirmed e-mail when asked, as the real service does; `0037` reads that field.
+- None of this is the disposable full stack: no real sign-in, storage or API. Report it as database rehearsal evidence.

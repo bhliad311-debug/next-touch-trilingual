@@ -1,17 +1,21 @@
 // Offline, fresh in-memory PostgreSQL, synthetic auth only. Run from repository root.
+// Stage 16B: NT_PG_URL=<loopback throwaway PostgreSQL> runs the same cases on a real server; NT_BUNDLE=1 installs the
+// reviewed bundle files (docs/install/stage-16b) instead of the draft install sections. Rollbacks always come from the drafts.
 // Requires @electric-sql/pglite@0.6.3 externally. No provider, Storage or PostgREST.
-import {PGlite} from '@electric-sql/pglite';
 import {readFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import assert from 'node:assert/strict';
-const db=new PGlite(),read=p=>readFileSync(p,'utf8');
+const read=p=>readFileSync(p,'utf8');
+const db=process.env.NT_PG_URL?await (await import('./real_pg.mjs')).connect(process.env.NT_PG_URL):new (await import('@electric-sql/pglite')).PGlite();
+const bundle=process.env.NT_BUNDLE?Object.fromEntries(JSON.parse(read('docs/install/stage-16b/MANIFEST.json')).install.map(x=>[x.draft,x.file])):null;
+const later=draft=>bundle?'BEGIN;\n'+read('docs/install/stage-16b/'+bundle[draft])+'COMMIT;':read('docs/drafts/'+draft).split('-- Rollback only')[0];
 const stages=JSON.parse(read('drizzle/migrations/meta/_journal.json')).entries;
 const py=snippet=>execFileSync('python3',['-c','import sys;sys.path.insert(0,"scripts/next-touch-integration");import lib,content_fixture;'+snippet],{encoding:'utf8',maxBuffer:16*1024*1024});
 let step='bootstrap';
 try{
  const bootstrap=read('scripts/next-touch-scratch-db/run.sh').split("<<'SQL'\n")[1].split('\nSQL\n')[0];
  await db.exec(bootstrap);
- await db.exec('ALTER TABLE auth.users ADD COLUMN email_confirmed_at timestamptz');
+ await db.exec('ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS email_confirmed_at timestamptz');
  for(const {tag} of stages){
    step=tag; await db.exec('BEGIN;\n'+read('drizzle/migrations/'+tag+'.sql').replaceAll('--> statement-breakpoint','')+'\nCOMMIT;');
  }
@@ -27,11 +31,11 @@ try{
  await db.query("update public.account_access set state='approved' where user_id=$1",[foreignCoach]);
  const drafts=JSON.parse(py('print(lib.json.dumps(lib.DRAFTS+["beta-08c-personal-entry.sql"]))'));
  for(const draft of drafts){
-   step=draft; await db.exec(draft.startsWith('beta-08c')?read('docs/drafts/'+draft).split('-- Rollback only')[0]:py('print(lib.forward('+JSON.stringify(draft)+'))'));console.log(step,'OK');
+   step=draft; await db.exec(bundle||draft.startsWith('beta-08c')?later(draft):py('print(lib.forward('+JSON.stringify(draft)+'))'));console.log(step,'OK');
  }
  // Install all active proposals together. 07B and 08A are alternative, inactive prototypes; 09 supersedes 07B.
  for(const draft of ['beta-09-match-observations.sql','beta-10-jump-tests.sql','beta-11-session-tools.sql','beta-12-athlete-card.sql','beta-15-youth-match.sql']){
-   step=draft;await db.exec(read('docs/drafts/'+draft).split('-- Rollback only')[0]);console.log(step,'OK');
+   step=draft;await db.exec(later(draft));console.log(step,'OK');
  }
  step='empty youth draft rollback';
  const youthDraft=read('docs/drafts/beta-15-youth-match.sql');
@@ -47,8 +51,8 @@ try{
  await db.exec(read('docs/drafts/beta-09-match-observations.sql').split('-- Rollback only')[1].split('\n').filter(l=>l.startsWith('-- DROP')).map(l=>l.slice(3)).join('\n'));
  assert.equal(await val("select to_regclass('public.match_observations') is null as v"),true);
  console.log('New draft rollbacks passed on throwaway full chain');
- for(const draft of ['beta-09-match-observations.sql','beta-10-jump-tests.sql','beta-11-session-tools.sql','beta-12-athlete-card.sql'])await db.exec(read('docs/drafts/'+draft).split('-- Rollback only')[0]);
- await db.exec(youthDraft.split('-- Rollback only')[0]);
+ for(const draft of ['beta-09-match-observations.sql','beta-10-jump-tests.sql','beta-11-session-tools.sql','beta-12-athlete-card.sql'])await db.exec(later(draft));
+ await db.exec(later('beta-15-youth-match.sql'));
  step='personal family path';
  await db.exec(read('scripts/next-touch-integration/synthetic-prerequisites.sql'));
  const account=async name=>val("insert into auth.users(email,email_confirmed_at) values ($1,now()) returning id as v",[name+'@example.invalid']);
