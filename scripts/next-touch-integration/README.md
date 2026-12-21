@@ -60,3 +60,10 @@ private Storage, family/coaching invitations, reviewed workouts and own youth-ma
 The new installed-stack checks are reported separately from the unchanged original 87+10. Teardown is still mandatory.
 Do not call `full-stack.mjs` with app credentials; it has no app fallback and independently requires matching local
 REST and SQL sentinels. `NEXT TOUCH beta gate` runs these steps automatically on the beta branch.
+
+
+`node scripts/next-touch-integration/native-restore.mjs /absolute/path/to/pg-17.12/bin` runs a non-root,
+loopback-only native PostgreSQL cluster, installs the original migration ledger plus current bundle, then verifies
+stopped-cluster physical backups/restores before and after installation using catalog signatures and all-row digests.
+Binaries must already be available. It creates/removes only its temporary cluster. These are local physical copies,
+not evidence for the managed Cloud backup/export service.

@@ -5,7 +5,7 @@
  * legal basis, age limit or effective date. The same section ids exist in all three languages (tested).
  */
 /** The public contact for these draft notices, as the operator stated it. Shown on the legal page only: never logged, mailed to or used in any check. */
-export const DRAFT_CONTACT = { name: 'Liad', email: 'b.h.liad311@gmail.com' } as const;
+export const DRAFT_CONTACT = { name: 'ליעד בן הרוש', email: 'b.h.liad311@gmail.com' } as const;
 export type LegalDoc = 'terms' | 'privacy' | 'kids';
 export const LEGAL_DOCS: LegalDoc[] = ['terms', 'privacy', 'kids'];
 export type LegalSection = { id: string; h: string; p: string[] };
@@ -16,7 +16,7 @@ export const LEGAL_DRAFTS: Record<'he' | 'ru' | 'en', Record<LegalDoc, LegalText
   he: {
     terms: { title: 'תנאי שימוש — טיוטה', sections: [
       s('status', 'מעמד המסמך', 'זו טיוטה לעיון בלבד. היא לא אושרה, אינה מחייבת, ואין לה תאריך תחילה: [[תאריך תחילה — לקביעת המפעיל]].'),
-      s('operator', 'מי מפעיל את השירות', 'ליעד מפעיל את הבטא הפרטית למתאמנים שלו. [[פרטי זיהוי מלאים להשלמה]]. דרך פנייה: ליעד, בדוא"ל b.h.liad311@gmail.com.'),
+      s('operator', 'מי מפעיל את השירות', 'ליעד בן הרוש מפעיל את הבטא הפרטית למתאמנים שלו. [[פרטי זיהוי מלאים להשלמה]]. דרך פנייה: ליעד, בדוא"ל b.h.liad311@gmail.com.'),
       s('accounts', 'חשבון', 'נרשמים עם אימייל וסיסמה, או דרך Google או Lovable. שמרו על הסיסמה ואל תשתפו חשבון.', 'הבטא פרטית, בהזמנה בלבד, למתאמנים של ליעד. גיל מינימלי: 10. מתחת לגיל 18 נדרש הורה או אפוטרופוס שליעד אימת וקישר לילד/ה: ההורה מאשר את המסמכים בשם הילד/ה, והילד/ה מאשר/ת בנפרד שקרא/ה הסבר קצר.'),
       s('approval', 'אישור חשבון', 'חשבון חדש ממתין לאישור של בעל/ת המועדון. עד האישור לא מוצג מידע קבוצתי. אישור החשבון נפרד מקבלת התנאים ומהסכמות ההורים.'),
       s('conduct', 'התנהגות', 'משתמשים בשירות בכבוד. אין להעלות תוכן פוגעני, אין להתחזות, ואין לנסות לגשת למידע של אחרים. אין בשירות הודעות פרטיות בין מבוגר לקטין.'),
@@ -28,7 +28,7 @@ export const LEGAL_DRAFTS: Record<'he' | 'ru' | 'en', Record<LegalDoc, LegalText
     ] },
     privacy: { title: 'הודעת פרטיות — טיוטה', sections: [
       s('status', 'מעמד המסמך', 'זו טיוטה לעיון בלבד, לא מאושרת ולא מחייבת. הבסיס המשפטי לכל שימוש: [[לקביעה על ידי יועץ משפטי]].'),
-      s('operator', 'מי אחראי למידע', 'ליעד מפעיל את הבטא הפרטית. [[פרטי זיהוי מלאים להשלמה]]. פנייה בנושאי פרטיות: ליעד, בדוא"ל b.h.liad311@gmail.com.'),
+      s('operator', 'מי אחראי למידע', 'ליעד בן הרוש מפעיל את הבטא הפרטית. [[פרטי זיהוי מלאים להשלמה]]. פנייה בנושאי פרטיות: ליעד, בדוא"ל b.h.liad311@gmail.com.'),
       s('collected', 'איזה מידע נאסף', 'חשבון: אימייל, אמצעי כניסה, שפה ותצוגה, ומצב אישור החשבון.', 'קבוצה: שם השחקן/ית, שכבת גיל (קטין/בוגר) וכיתה אם הוזנה, אימונים ונוכחות, עדכוני קבוצה.', 'התקדמות: הערכות, מטרות ומשימות שהצוות רושם; יומן אישי, אימוני כוח והרגלים — פרטיים למשתמש/ת.', 'הורים: קישור מאומת בין הורה לילד/ה והיסטוריית ההסכמות לפי מטרה.', 'וידאו: קטעים פרטיים שהועלו. לא נאספים תאריך לידה, תמונת פרופיל או משקל גוף.'),
       s('why', 'למה המידע נאסף', 'כדי לנהל אימונים ונוכחות, להציג לשחקן/ית את ההתקדמות שפורסמה לו/לה, לאפשר להורה לראות ולאשר מה שנוגע לילד/ה, ולשמור על גישה מורשית בלבד.'),
       s('recipients', 'מי מקבל את המידע', 'צוות הקבוצה רואה את סגל הקבוצה, הנוכחות וההערכות. שחקן/ית רואה רק מה שפורסם לו/לה. הורה מקושר רואה רק מה שפורסם על הילד/ה.', 'ספקים שנמצאו בקוד: Lovable Cloud (מסד נתונים, כניסה ואחסון קבצים) ואירוח האתר; Google — אם בוחרים כניסה עם Google, וכן טעינת גופן האתר משרתי Google; שער ה-AI של Lovable וספק המודל — רק בשימוש צוות בעוזר ה-AI.', 'נתוני ביקורים שהאירוח רושם באתר המפורסם, ורשימת ספקים מלאה ומקומם: [[לאימות על ידי המפעיל]]. המידע אינו נמכר.'),
@@ -53,7 +53,7 @@ export const LEGAL_DRAFTS: Record<'he' | 'ru' | 'en', Record<LegalDoc, LegalText
   en: {
     terms: { title: 'Terms of use — draft', sections: [
       s('status', 'Status of this document', 'This is a draft for review only. It is not approved, not binding, and has no effective date: [[effective date — to be set by the operator]].'),
-      s('operator', 'Who runs the service', 'Liad runs this private beta for his players. [[full identifying details pending]]. Contact: Liad, by email at b.h.liad311@gmail.com.'),
+      s('operator', 'Who runs the service', 'Liad (ליעד בן הרוש) runs this private beta for his players. [[full identifying details pending]]. Contact: Liad, by email at b.h.liad311@gmail.com.'),
       s('accounts', 'Your account', 'You sign up with email and password, or through Google or Lovable. Keep your password safe and do not share an account.', 'The beta is private and by invitation only, for Liad’s own players. Minimum age: 10. Under 18 needs a parent or guardian whom Liad verified and linked to the child: the guardian accepts the documents on the child’s behalf, and the child separately confirms reading a short explanation.'),
       s('approval', 'Account approval', 'A new account waits for approval by the club owner. Until then no team information is shown. Approval is separate from accepting these terms and from guardian consents.'),
       s('conduct', 'Conduct', 'Use the service respectfully. Do not upload harmful content, impersonate anyone or try to reach other people\'s information. There is no private messaging between an adult and a minor.'),
@@ -65,7 +65,7 @@ export const LEGAL_DRAFTS: Record<'he' | 'ru' | 'en', Record<LegalDoc, LegalText
     ] },
     privacy: { title: 'Privacy notice — draft', sections: [
       s('status', 'Status of this document', 'This is a draft for review only, not approved and not binding. The legal basis for each use: [[to be determined by legal counsel]].'),
-      s('operator', 'Who is responsible for the information', 'Liad runs this private beta for his players. [[full identifying details pending]]. Privacy contact: Liad, by email at b.h.liad311@gmail.com.'),
+      s('operator', 'Who is responsible for the information', 'Liad (ליעד בן הרוש) runs this private beta for his players. [[full identifying details pending]]. Privacy contact: Liad, by email at b.h.liad311@gmail.com.'),
       s('collected', 'What is collected', 'Account: email, sign-in method, language and appearance, and account approval status.', 'Team: player name, age group (minor/adult) and grade if entered, practices and attendance, team updates.', 'Progress: assessments, goals and tasks recorded by staff; personal journal, strength workouts and habits — private to the user.', 'Guardians: the verified link between a guardian and a child, and the consent history per purpose.', 'Video: private clips that were uploaded. Date of birth, profile photo and body weight are not collected.'),
       s('why', 'Why it is collected', 'To run practices and attendance, to show a player the progress published to them, to let a guardian see and approve what concerns their child, and to keep access limited to those permitted.'),
       s('recipients', 'Who receives it', 'Team staff see the roster, attendance and assessments. A player sees only what was published to them. A linked guardian sees only what was published about their child.', 'Providers found in the code: Lovable Cloud (database, sign-in and file storage) and site hosting; Google — if you choose Google sign-in, and for loading the site font from Google servers; the Lovable AI gateway and its model provider — only when staff use the AI assistant.', 'Visit data recorded by hosting on the published site, and the full provider list with locations: [[to be verified by the operator]]. Information is not sold.'),
@@ -90,7 +90,7 @@ export const LEGAL_DRAFTS: Record<'he' | 'ru' | 'en', Record<LegalDoc, LegalText
   ru: {
     terms: { title: 'Условия использования — черновик', sections: [
       s('status', 'Статус документа', 'Это черновик только для ознакомления. Он не утверждён, не имеет юридической силы и даты вступления в силу: [[дата вступления — определяет оператор]].'),
-      s('operator', 'Кто управляет сервисом', 'Лиад проводит закрытое бета-тестирование для своих игроков. [[уточнить полные данные оператора]]. Контакт: Лиад, по электронной почте b.h.liad311@gmail.com.'),
+      s('operator', 'Кто управляет сервисом', 'Лиад (ליעד בן הרוש) проводит закрытое бета-тестирование для своих игроков. [[уточнить полные данные оператора]]. Контакт: Лиад, по электронной почте b.h.liad311@gmail.com.'),
       s('accounts', 'Аккаунт', 'Регистрация — по почте и паролю либо через Google или Lovable. Храни пароль в тайне и не передавай аккаунт другим.', 'Бета закрытая, только по приглашению, для игроков Лиада. Минимальный возраст: 10 лет. До 18 лет нужен родитель или опекун, которого Лиад проверил и связал с ребёнком: родитель принимает документы от имени ребёнка, а ребёнок отдельно подтверждает, что прочитал короткое объяснение.'),
       s('approval', 'Подтверждение аккаунта', 'Новый аккаунт ждёт подтверждения владельцем клуба. До этого данные команды не показываются. Подтверждение аккаунта отделено от принятия условий и от согласий родителей.'),
       s('conduct', 'Поведение', 'Пользуйся сервисом уважительно. Нельзя загружать оскорбительный контент, выдавать себя за другого и пытаться получить чужие данные. Личных сообщений между взрослым и несовершеннолетним в сервисе нет.'),
@@ -102,7 +102,7 @@ export const LEGAL_DRAFTS: Record<'he' | 'ru' | 'en', Record<LegalDoc, LegalText
     ] },
     privacy: { title: 'Уведомление о конфиденциальности — черновик', sections: [
       s('status', 'Статус документа', 'Это черновик только для ознакомления, не утверждён и не имеет силы. Правовое основание каждого использования: [[определяет юрист]].'),
-      s('operator', 'Кто отвечает за данные', 'Лиад проводит закрытое бета-тестирование для своих игроков. [[уточнить полные данные оператора]]. Контакт по вопросам конфиденциальности: Лиад, по электронной почте b.h.liad311@gmail.com.'),
+      s('operator', 'Кто отвечает за данные', 'Лиад (ליעד בן הרוש) проводит закрытое бета-тестирование для своих игроков. [[уточнить полные данные оператора]]. Контакт по вопросам конфиденциальности: Лиад, по электронной почте b.h.liad311@gmail.com.'),
       s('collected', 'Какие данные собираются', 'Аккаунт: почта, способ входа, язык и оформление, статус подтверждения.', 'Команда: имя игрока, возрастная группа (несовершеннолетний/взрослый) и класс, если указан, тренировки и посещаемость, сообщения команды.', 'Прогресс: оценки, цели и задания, записанные тренерами; личный дневник, силовые тренировки и привычки — только для самого пользователя.', 'Родители: подтверждённая связь родителя с ребёнком и история согласий по целям.', 'Видео: загруженные личные фрагменты. Дата рождения, фото профиля и вес тела не собираются.'),
       s('why', 'Зачем они собираются', 'Чтобы вести тренировки и посещаемость, показывать игроку опубликованный для него прогресс, дать родителю видеть и подтверждать то, что касается ребёнка, и ограничивать доступ только разрешённым.'),
       s('recipients', 'Кто получает данные', 'Тренеры команды видят состав, посещаемость и оценки. Игрок видит только опубликованное для него. Связанный родитель видит только опубликованное о ребёнке.', 'Поставщики, найденные в коде: Lovable Cloud (база данных, вход и хранение файлов) и хостинг сайта; Google — при входе через Google и при загрузке шрифта сайта с серверов Google; AI-шлюз Lovable и поставщик модели — только когда тренеры пользуются AI-помощником.', 'Данные о посещениях, которые хостинг записывает на опубликованном сайте, и полный список поставщиков с местоположением: [[проверяет оператор]]. Данные не продаются.'),

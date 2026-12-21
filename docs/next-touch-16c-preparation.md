@@ -19,7 +19,18 @@ The original 87+10 are not relabelled as a post-install pass. Their fixture boot
 
 ## Still required before real beta
 
-- Fresh revised-bundle install/restore evidence, Cloud backup/export and approved installation.
+- Cloud backup/export and approved installation; the successful local revised-bundle physical restore does not exercise the managed restore service.
 - Actual provider settings, invitation email and sole owner Google login/recovery verified.
 - Real approved trilingual documents, parent/match notices, operator details and reviewed training content.
 - Hosted role acceptance, real phone/PWA, then deliberate activation and small closed rollout.
+
+
+## Confirmed execution evidence
+
+Reviewed implementation commit 6ca2346b1acd0666ea25ce78e0c41f02e9fd90fd passed GitHub run
+https://github.com/bhliad311-debug/next-touch-trilingual/actions/runs/50909200070:
+- Code job: frozen dependency installation, typecheck, 556 offline passes (97 canonical DB cases classified as skipped there), production build, synthetic browser, three worker checks and integrated in-memory SQL chain all passed.
+- Disposable full-stack job: original 87 and separate 10 passed unchanged before draft installation. The installed-bundle journey then passed 155 checks using real local Auth passwords/tokens, REST and private Storage. Teardown confirmed success. Notices, reviewer and positive switches are synthetic; no hosted or physical-device evidence is implied.
+- Additional local native PostgreSQL 17.12 rehearsal: 38 checks passed for the current eleven-file bundle and real migrator/ledger, owner access, four approved account restrictions, and both pre-/post-install stopped-cluster physical backups. Restored catalog signatures (functions, grants, policies, constraints, triggers) and every original/new table's row count/digest exactly matched; pre-install restore reinstated old access. The temporary clusters were removed. Reproduce with `node scripts/next-touch-integration/native-restore.mjs /absolute/path/to/postgres-17.12/bin` as a non-root user. This uses local physical cluster copies, NOT the managed Cloud export/restore format, and does not prove the hosted restore service.
+
+The operator supplied the exact name ליעד בן הרוש. Draft contact and operator sections now include it, retaining the previously provided email. No approved wording, effective date, verified provider setting or release approval was inferred from supplying a name.
