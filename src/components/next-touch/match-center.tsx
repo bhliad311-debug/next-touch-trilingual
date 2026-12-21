@@ -1,3 +1,5 @@
+import { DemoAttempts } from './player-attempts';
+import type { Attempt } from '@/lib/next-touch/player-attempts';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ChevronLeft, ChevronRight, Plus, RotateCcw, Volleyball, BarChart3, ArrowUpRight, Check, AlertCircle } from 'lucide-react';
@@ -19,6 +21,7 @@ export type MatchUIProps = { port: MatchPort; scope: string; teamId: string; tea
 
 /** One interface for coaching and rehearsal. It has no account credentials, storage or score reducer. */
 export function MatchCenter({ port, scope, teamId, teamName, c, locale, synthetic = false, fault, matchId, onMatch }: MatchUIProps) {
+  const [samples, setSamples] = useState<Attempt[]>([]);
   const client = useQueryClient(); const prefix = ['matches-ui', scope, teamId];
   const [id, setId] = useState<string | null>(matchId ?? null); const open = (next: string | null) => { setId(next); onMatch?.(next); };
   useEffect(() => { if (onMatch) setId(matchId ?? null); }, [matchId]); const [creating, create] = useState(synthetic); const [stats, showStats] = useState(false);
@@ -56,6 +59,7 @@ export function MatchCenter({ port, scope, teamId, teamName, c, locale, syntheti
     {uncertain && <div role="alert" className="mc-problem"><AlertCircle /><p>{c.uncertain}</p><div className="mc-actions"><Button disabled={busy} onClick={() => { if (pending.current) void attempt(pending.current); }}>{c.retry}</Button><Button variant="outline" disabled={busy} onClick={() => void reconcile()}>{c.reconcile}</Button></div></div>}
     {busy && <p role="status" className="mc-save-state">{c.saving}</p>}{message && <p role="status">{message}</p>}
     {id || creating || stats ? toolbar : null}
+    {synthetic && d?.match && d.match.id === id && d.sets.length > 0 && detailInTeam(d, teamId) && <DemoAttempts key={id} d={d} locale={locale} log={samples} change={setSamples} disabled={block} />}
     {stats ? <Statistics key={id ?? 'all'} port={port} prefix={prefix} c={c} locale={locale} teamId={teamId} detail={d ?? null} matches={w.matches} /> : id ? match.isPending ? <p role="status">{c.loading}</p> : match.isError ? <Problem c={c} retry={() => void match.refetch()} /> : (!d?.match || !detailInTeam(d, teamId)) ? <p role="alert">{c.denied}</p> : <>
       {stage === 'draft' ? <><div className="mc-roster-card"><h2>{c.draft} · {d.match.kind === 'internal' ? c.internal : d.match.away_label}</h2>{d.participants.map(p => <p key={p.id}><bdi>{badge(p)}</bdi> · {sideName(p.side as Side, c)}</p>)}</div><Button className="mc-primary" disabled={block} onClick={() => run(op => port.command({ matchId: id, operationId: op, revision: d.match!.revision, command: { action: 'start' } }))}><Volleyball />{c.startMatch}</Button></> : stage === 'lineup' ? <LineupSetup key={id + d.sets.length} roster={w.roster} detail={d} previous={w.matches.find(m => m.id !== id && m.kind === d.match!.kind)?.id} port={port} c={c} synthetic={synthetic} disabled={block} onOpen={command => run(op => port.command({ matchId: id, operationId: op, revision: d.match!.revision, command }))} /> : stage === 'live' ? <LiveMatch key={id} detail={d} c={c} disabled={block} run={run} port={port} showStats={() => showStats(true)} /> : <><h2>{d.match.status === 'completed' ? c.completed : c.cancelled}</h2><SetScores sets={d.sets} c={c} /><Statistics port={port} prefix={prefix} c={c} locale={locale} teamId={teamId} detail={d} matches={w.matches} /><HistoricalCorrections detail={d} c={c} disabled={block} port={port} run={run}/></>}
       {stage === 'lineup' && <Button variant="outline" disabled={block} onClick={() => run(op => port.command({ matchId: id, operationId: op, revision: d.match!.revision, command: { action: 'complete' } }), () => showStats(true))}>{c.finishMatch}</Button>}

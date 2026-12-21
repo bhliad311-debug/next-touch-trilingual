@@ -1023,3 +1023,17 @@ html[lang=ru] .tb-roles span { font-size: 10px; overflow-wrap: normal; letter-sp
 html[lang=ru] .tb-roles button { padding-inline: 2px; }
 .cal { --strip-h: 89px; }
 .cal:not(:has(.cal-agenda[data-view=month])) .att-sticky { top: calc(env(safe-area-inset-top, 0px) + var(--strip-h)); }
+
+.nt-samples { margin-block: .6rem; padding: .65rem; background:var(--card); border:1px solid var(--border); border-radius:1rem; font-variant-numeric:tabular-nums }
+.nt-samples summary { cursor:pointer; display:flex; align-items:center; justify-content:space-between; font-weight:800 }
+.nt-samples button,.nt-samples select { cursor:pointer; flex:1; min-width:44px; padding:5px; font-weight:650; color:var(--foreground); background:var(--secondary); border-radius:.65rem; font-size:.86rem; overflow-wrap:anywhere }
+.nt-samples select { width:100%; flex:4; font-size:1rem }
+.nt-samples button[aria-pressed=true],.nt-samples [data-result]:first-child { background:var(--primary);color:var(--primary-foreground) }
+.nt-samples button:disabled { cursor:default }
+.nt-ratio { padding:.6rem 1rem; border-radius:.9rem; display:flex; align-items:center; justify-content:space-between; background:var(--primary); color:var(--primary-foreground); margin-bottom:.4rem }
+.nt-ratio bdi { font-size:1.45rem;font-weight:800 }
+.nt-ratio strong { font-size:2rem }
+.nt-zones { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;border-top:3px solid currentColor;padding-top:4px;margin-block:.3rem .65rem }
+.nt-zones button { display:grid;place-items:center;gap:.15rem }
+.nt-zones button:last-child { grid-column:1/-1; display:flex;justify-content:center;gap:1rem }
+.nt-zones span { font-size:.76rem }
