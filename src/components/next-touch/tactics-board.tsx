@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } fr
 import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useLocale } from './locale-provider';
-import type { TranslationKey } from '@/lib/next-touch/locales';
+import { messages, type TranslationKey } from '@/lib/next-touch/locales';
 import { TACTICS_UI } from '@/lib/next-touch/tactics-locales';
 import { PLAYERS, activeSix, afterRally, backMiddle, benchInfo, phaseKind, replaced, type Player, ATTACK_LINE, PHASES, ROLES, ROTATIONS, ZONES, ZONE_POINT, caption, clamp, nextRotation, positions, prevRotation, type Mode, type Point, type Role, type Rotation } from '@/lib/next-touch/tactics-model';
 
@@ -22,9 +22,9 @@ function useReducedMotion() {
 }
 
 /** 5–1 rotation lesson: anonymous role tokens, runs on the device only. The chosen role stays selected across every rotation and situation. */
-export function TacticsBoard() {
-  const { t, locale } = useLocale(); const reduced = useReducedMotion(); const u = TACTICS_UI[locale];
-  const [player, setPlayer] = useState<Player>('OH1'); const [rotation, setRotation] = useState<Rotation>(1); const [mode, setMode] = useState<Mode>('receive');
+export function TacticsBoard({ film = false }: { film?: boolean } = {}) {
+  const context = useLocale(); const locale = film ? 'he' : context.locale; const t = film ? (key: TranslationKey) => messages.he[key] : context.t; const reduced = useReducedMotion(); const u = TACTICS_UI[locale];
+  const [player, setPlayer] = useState<Player>(film ? 'S' : 'OH1'); const [rotation, setRotation] = useState<Rotation>(1); const [mode, setMode] = useState<Mode>('receive');
   const [step, setStep] = useState(0); const [playing, setPlaying] = useState(false); const [practice, setPractice] = useState<Record<Role, Point> | null>(null);
   const [exchange, setExchange] = useState<{ out: Player; into: Player } | null>(null); const [color, setColor] = useState<string>(COLORS[0]);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]); const svg = useRef<SVGSVGElement>(null); const drag = useRef<Role | null>(null);
@@ -48,8 +48,8 @@ export function TacticsBoard() {
   const fromPointer = (e: PointerEvent): Point | null => { const r = svg.current?.getBoundingClientRect(); if (!r || !r.width || !r.height) return null; return { x: ((e.clientX - r.left) / r.width * W - PAD) / SIZE, y: ((e.clientY - r.top) / r.height * H - TOP) / SIZE }; };
   const onKey = (role: Role) => (e: KeyboardEvent) => { if (!practice) return; const d = e.key === 'ArrowLeft' ? { x: -NUDGE, y: 0 } : e.key === 'ArrowRight' ? { x: NUDGE, y: 0 } : e.key === 'ArrowUp' ? { x: 0, y: -NUDGE } : e.key === 'ArrowDown' ? { x: 0, y: NUDGE } : null; if (!d) return; e.preventDefault(); const p = practice[role]; move(role, { x: p.x + d.x, y: p.y + d.y }); };
   const back = info.back; const backText = fill(back.how === 'front' ? u.backFront : back.how === 'serve' ? u.backServe : u.backReceive, { r: back.rotation, z: back.zone, mb: middle });
-  return <section className="tb" aria-labelledby="tb-title">
-    <header className="tb-head"><h2 id="tb-title">{t('tbTitle')}</h2><p>{t('tbIntro')}</p></header>
+  return <section className={film ? "tb tb-film" : "tb"} aria-labelledby="tb-title">
+    <header className="tb-head"><h2 id="tb-title">{film ? <><span>מערך </span><bdi dir="ltr">5–1</bdi></> : t('tbTitle')}</h2><p>{t('tbIntro')}</p></header>
     <div role="group" aria-label={t('tbPlayer')} className="tb-roles">{PLAYERS.map(r => <button key={r} type="button" data-role={r} aria-pressed={player === r} style={player === r ? { background: color } : undefined} onClick={() => { stop(); setPlayer(r); }}><b dir="ltr">{r}</b><span>{u.roles[r]}</span></button>)}</div>
     <div className="tb-setup">
       <div role="group" aria-label={t('tbMode')} className="seg seg-2">{(['receive', 'serve'] as const).map(m => <button key={m} type="button" aria-pressed={mode === m} onClick={() => go(() => setMode(m))}>{t(m === 'serve' ? 'tbServe' : 'tbReceive')}</button>)}</div>
