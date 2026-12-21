@@ -62,3 +62,8 @@
 
 - [x] Trilingual synthetic profile, six fictional matches, weighted sample counts, per-game selection, contact-zone map and temporary approach touch goal. Practice view uses only session observations in first-recorded order. No inferred attempts, no example measurements mixed with practice data.
 - [ ] Real authenticated profiles, chronological match history and persistent paired measurements and goals remain gated. No access or storage changes in this step.
+
+### 08A — family statistics, isolated proposal
+
+- [x] In-memory rehearsal with 02B eligibility and family checks, 07B journal, synthetic identity, minimal tables and simulated document helpers. Reproduce via `node scripts/next-touch-integration/family-stats-scratch.mjs` using external PGlite 0.6.3 and esbuild. Counts only, no identifiers or roster. Current verified links and separate versioned decisions are required. The draft defaults off and contains no approved notices. The test alone supplies mock notices and enables its temporary session.
+- [ ] Operator review of all-linked-guardian requirement, withdrawal, retention and prospective-only use. Approve texts in all three languages before activation. No changes to adult-only roster or scoring gates. Real family route, authenticated wrappers, permission UI, sign-out/revocation refresh and full-stack tests still pending. No release approval.

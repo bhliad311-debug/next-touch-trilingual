@@ -45,10 +45,11 @@ export function personalTotals(log: readonly Attempt[], teamId: string, athleteI
   return { ...aggregate(rows, skill), games: Array.from(groups, ([matchId, items]) => ({ matchId, ...aggregate(items, skill) })) };
 }
 
-function aggregate(rows: Attempt[], skill: Skill) {
-  function tally(items: Attempt[]) {
-    const count = (result: Outcome) => items.filter(x => x.result === result).length;
-    const n = items.length;
+type Bucket = Pick<Attempt,'area'|'result'>;
+export function aggregate<T extends Bucket>(rows: T[], skill: Skill, weight: (row:T)=>number = ()=>1) {
+  function tally(items: T[]) {
+    const count = (result: Outcome) => items.reduce((n,x)=>n+(x.result===result?weight(x):0),0);
+    const n = items.reduce((sum,row)=>sum+weight(row),0);
     const percent = (v: number) => n ? Math.round(100 * v / n) : null;
     const made = (result: Outcome) => ({ result, value: count(result), percent: percent(count(result)) });
     return {

@@ -1,3 +1,4 @@
+import { familySeries, type FamilyCounts } from '@/lib/next-touch/family-stat-counts';
 import { useState } from 'react';
 import { ArrowUpRight, Activity, X } from 'lucide-react';
 import type { Locale } from '@/lib/next-touch/locales';
@@ -18,24 +19,34 @@ function heat(n:number|null) {
 }
 type Practice={team:string;athlete:string;name:string;ids:string[];log:Attempt[]};
 export function PerformanceProfile({locale,practice,close}:{locale:Locale;practice?:Practice;close:()=>void}){
+  return <ProfileView locale={locale} close={close} mode={practice?'practice':'example'} data={practice??{log:samples,ids:exampleIds,team:'demo',athlete:'demo-7',name:labels[locale].name}}/>;
+}
+
+// Render only after an authorized response. Unmount on scope change, denial or sign-out.
+export function FamilyPerformanceProfile({locale,counts,close}:{locale:Locale;counts:FamilyCounts;close:()=>void}){
+  return <ProfileView locale={locale} close={close} mode="family" counts={counts}/>;
+}
+type ViewProps = {locale:Locale;close:()=>void} & ({mode:'family';counts:FamilyCounts}|{mode:'practice'|'example';data:Practice});
+function ProfileView(props:ViewProps){
+  const {locale,close}=props;
   const l=labels[locale];
   const [skill,pick]=useState<Skill>('attack');
   const [which,show]=useState<number|null>(null);
   const [zone,mark]=useState<number|null>(null);
   const [goal,setGoal]=useState(285);
-  const source=practice??{log:samples,ids:exampleIds,team:'demo',athlete:'demo-7',name:l.name};
-  const {summary,points}=profileSeries(source.log,source.team,source.athlete,skill,source.ids);
+  const {summary,points}=props.mode==='family'?familySeries(props.counts,skill):
+    profileSeries(props.data.log,props.data.team,props.data.athlete,skill,props.data.ids);
   const view=which===null?summary:points[which];
   const selected=zone===null?null:view?.zones[zone];
-  const jump=jumpReport(practice?[]:exampleMeasurements,source.athlete,goal);
+  const jump=jumpReport(props.mode==='example'?exampleMeasurements:[],props.mode==='family'?'':props.data.athlete,goal);
   const last=jump.pairs.at(-1);
   const errors=view?.breakdown.find(b=>b.result==='error');
   const metric=l.metric[skills.indexOf(skill)];
   const coords=points.map((p,i)=>p?{x:10+280*i/Math.max(1,points.length-1),y:92-0.82*(p.primary.percent??0)}:null);
   const selectGame=(i:number|null)=>{show(i);mark(null)};
   return <section className="ntp" data-profile>
-    <div className="ntp-head"><span><Activity size={18}/>{practice?l.practice:l.demo}</span><button aria-label={l.back} onClick={close}><X size={20}/></button></div>
-    <h2>{source.name} {!practice&&<small dir="ltr">#07</small>}</h2>
+    <div className="ntp-head"><span><Activity size={18}/>{props.mode==='family'?({he:'צפייה בלבד',en:'Read only',ru:'Только просмотр'}[locale]):props.mode==='practice'?l.practice:l.demo}</span><button aria-label={l.back} onClick={close}><X size={20}/></button></div>
+    <h2>{props.mode==='family'?({he:'ביצועי משחק',en:'Match performance',ru:'Результаты матчей'}[locale]):props.data.name} {props.mode==='example'&&<small dir="ltr">#07</small>}</h2>
     <div className="ntp-tabs">{skills.map((k,i)=><button key={k} data-skill={k} aria-pressed={k===skill} onClick={()=>{pick(k);mark(null)}}>{l.skills[i]}</button>)}</div>
     <div className="ntp-hero" key={skill}>
       <div className="ntp-space"><span>{metric}</span><button onClick={()=>selectGame(null)} aria-pressed={which===null}>{l.all}</button></div>
@@ -58,12 +69,12 @@ export function PerformanceProfile({locale,practice,close}:{locale:Locale;practi
       </button>)}</div>}
       <p aria-live="polite" data-zone-info>{selected?l.court+' '+selected.area+' · '+metric+' ':null}{selected&&<bdi>{selected.n?selected.primary.value+'/'+selected.n+' · '+percent(selected.primary.percent):l.none}</bdi>}</p>
       {!!view?.zones[6]?.n&&<small>{l.unknown} · <bdi>{view.zones[6].primary.value}/{view.zones[6].n}</bdi></small>}</>}
-    <h3>{l.jump} <ArrowUpRight size={20}/></h3>
+    {props.mode!=='family'&&<><h3>{l.jump} <ArrowUpRight size={20}/></h3>
     {last?<div className="ntp-jump">
       <div className="ntp-space">{[[l.touch,jump.best],[l.height,jump.jump],[l.left,jump.gap]].map(([k,v])=><span key={k}>{k}<strong>{v} <small>{l.unit}</small></strong></span>)}</div>
       <p>{l.data} · <bdi>{last.observedOn}</bdi><br/>{l.reach} · <bdi>{last.reach} {l.unit}</bdi><br/><bdi dir="ltr">{last.touch} − {last.reach} = {last.value}</bdi> {l.unit}</p>
       <label>{l.goal} · <bdi>{goal} {l.unit}</bdi><input data-target type="range" min={jump.best??0} max={320} value={goal} onChange={e=>setGoal(Number(e.target.value))}/></label>
       <small>{l.note}</small>
-    </div>:<p>{l.empty}</p>}
+    </div>:<p>{l.empty}</p>}</>}
   </section>
 }
