@@ -80,3 +80,5 @@
 8. Real device and account acceptance, privacy and operator review, restore drill, staged rollout after approval and monitoring.
 
 A step closes on verified evidence. No release flags or hosted settings changed here.
+
+- 08C · Step 2 partial. Personal family invitation UI, owner-only provider adapter, verified identity binding draft and isolated checks. Provider settings, full stack, existing owner recovery, legacy reconciliation, coach delegation and hosted delivery still open. See docs/next-touch-08c.md.

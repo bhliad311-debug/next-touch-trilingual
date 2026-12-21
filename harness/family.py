@@ -35,7 +35,11 @@ async def run():
             async def issue(role):
                 await invitations(); selects = box.get_by_role('combobox'); await selects.nth(0).select_option(index=1); await selects.nth(1).select_option(role)
                 pick = page.get_by_test_id('invite-athlete'); await expect(pick.locator('option', has_text=CHILD)).to_have_count(1); await pick.select_option(label=CHILD)
-                await box.get_by_role('button', name=t['create'], exact=True).click(); panel = page.get_by_test_id('issued-code'); await expect(panel).to_be_visible(); code = await panel.get_by_test_id('code').inner_text()
+                await box.locator('input[type=email]').fill(f'{role}@example.invalid')
+                submit = box.get_by_test_id('issue-personal')
+                await expect(submit).to_be_disabled()
+                await box.locator('form input[type=checkbox]').check()
+                await submit.click(); panel = page.get_by_test_id('issued-code'); await expect(panel).to_be_visible(); code = await panel.get_by_test_id('code').inner_text()
                 await panel.get_by_role('button', name=t['close'], exact=True).click(); await expect(panel).to_have_count(0); return code
             async def claim(key, code):
                 await sign(key); await expect(nav).to_have_count(0); await page.get_by_role('button', name=t['open'], exact=True).click(); await entry.get_by_role('textbox').fill(code)

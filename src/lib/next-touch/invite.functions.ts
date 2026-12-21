@@ -1,10 +1,11 @@
+import {deliver,personalIssue,type Outcome} from './private-entry';
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { INVITES_BACKEND_READY } from './invite-readiness';
 import { BANDS, accessStatus, acknowledgeSchema, childDocs, childDocumentsSchema, eligibilitySchema, myRequest, noticesSchema, parseBlockers, type AccessStatus, type Band, type Blocker, type ChildDocs, type MyRequest, type RosterOption } from './family-access-model';
 import { LEGAL_STATUS, LEGAL_VERSION } from './legal-model';
-import { approvalLocked, claimResult, claimSchema, decideSchema, invitationSchema, issueSchema, issuedSchema, normalizeCode, revokeSchema, type ClaimResult, type Invitation } from './invite-model';
+import { approvalLocked, claimResult, claimSchema, decideSchema, invitationSchema, normalizeCode, revokeSchema, type ClaimResult, type Invitation } from './invite-model';
 
 // Invitation-only entry. Every function runs as the signed-in caller; the database functions of
 // docs/drafts/beta-01-invitations.sql and beta-02a-family-access.sql are the authority and are not installed on the connected backend, so each
@@ -18,7 +19,7 @@ const legalReady = () => INVITES_BACKEND_READY && LEGAL_STATUS.wordingApproved &
 const COLUMNS = 'id,team_id,athlete_id,role,ref,expires_at,created_at,revoked_at,claimed_by,claimed_at,resolved_at,resolution';
 
 /** Owner only. `ready: false` means the invitation storage is not installed; nothing was read. */
-export const getInvitations = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({ context }): Promise<{ ready: false } | { ready: true; invitations: Invitation[]; blockers: Record<string, Blocker[]>; roster: RosterOption[]; serverNow: string }> => {
+export const getInvitations = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({ context }): Promise<{ ready: false } | { ready: true; canIssue?: boolean; invitations: Invitation[]; blockers: Record<string, Blocker[]>; roster: RosterOption[]; serverNow: string }> => {
   await requireOwner(context.supabase);
   if (!INVITES_BACKEND_READY) return { ready: false };
   const r = await untyped(context.supabase).from('access_invitations').select(COLUMNS).order('created_at', { ascending: false }).limit(200);
@@ -32,18 +33,36 @@ export const getInvitations = createServerFn({ method: 'POST' }).middleware([req
   const band = new Map<string, Band>(); for (const row of z.array(z.object({ athlete_id: z.string(), band: z.enum(BANDS) }).passthrough()).parse(bands.data ?? [])) band.set(row.athlete_id, row.band);
   const blockers: Record<string, Blocker[]> = {};
   for (const row of z.array(z.object({ invitation_id: z.string().uuid(), blockers: z.array(z.string()) })).parse(why.data ?? [])) { const parsed = parseBlockers(row.blockers); if (parsed) blockers[row.invitation_id] = parsed; }
-  return { ready: true, invitations: z.array(invitationSchema).parse(r.data ?? []), blockers, roster: (roster.data ?? []).map(a => ({ id: a.id, teamId: a.team_id, name: a.name, minor: a.age_group !== 'adult', bound: a.user_id !== null, band: band.get(a.id) ?? null })), serverNow: new Date().toISOString() };
+  return { ready: true, canIssue:deliveryReady(), invitations: z.array(invitationSchema).parse(r.data ?? []), blockers, roster: (roster.data ?? []).map(a => ({ id: a.id, teamId: a.team_id, name: a.name, minor: a.age_group !== 'adult', bound: a.user_id !== null, band: band.get(a.id) ?? null })), serverNow: new Date().toISOString() };
 });
 
 /** Owner only. The reply carries the plaintext code exactly once; it is stored nowhere and no later call returns it. */
-export const issueInvitation = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(issueSchema).handler(async ({ data, context }): Promise<{ ok: true; id: string; ref: string; code: string; expiresAt: string } | { ok: false; reason: 'notReady' | 'failed' }> => {
+function deliveryReady(){return INVITES_BACKEND_READY && !approvalLocked(LEGAL_STATUS);}
+export const issueInvitation = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(personalIssue).handler(async ({ data, context }):Promise<Outcome> => {
   await requireOwner(context.supabase);
-  if (!INVITES_BACKEND_READY) return { ok: false, reason: 'notReady' };
-  const r = await untyped(context.supabase).rpc('owner_issue_family_invitation', { _team_id: data.teamId, _role: data.role, _athlete_id: data.athleteId, _hours: data.hours });
-  const issued = r.error ? null : issuedSchema.safeParse(r.data);
-  if (!issued?.success) return { ok: false, reason: 'failed' };
-  const { setResponseHeader } = await import('@tanstack/react-start/server'); setResponseHeader('Cache-Control', 'no-store');
-  return { ok: true, id: issued.data.id, ref: issued.data.ref, code: issued.data.code, expiresAt: issued.data.expires_at };
+  const {setResponseHeader}=await import('@tanstack/react-start/server');
+  setResponseHeader('Cache-Control','no-store');
+  const db=untyped(context.supabase);
+  return deliver(data,deliveryReady(),{
+    issue:async()=>{
+      const check=await db.rpc('owner_personal_entry_ready');
+      if(check.error || check.data!==true)return null;
+      const r=await db.rpc('owner_issue_family_invitation',{_team_id:data.teamId,_role:data.role,_athlete_id:data.athleteId,_hours:data.hours});
+      return r.error?null:r.data;
+    },
+    send:async email=>{
+      await requireOwner(context.supabase);
+      const {supabaseAdmin}=await import('@/integrations/supabase/client.server');
+      // Provider's configured Site URL only. Never put child details or app codes in email.
+      const r=await supabaseAdmin.auth.admin.inviteUserByEmail(email);
+      return r.error?null:r.data.user?.id??null;
+    },
+    bind:async(id,email,expected)=>{
+      const r=await db.rpc('owner_bind_recipient',{_invite:id,_email:email,_expected:expected});
+      return !r.error && r.data===true;
+    },
+    revoke:async id=>!(await db.rpc('owner_revoke_access_invitation',{_id:id})).error
+  });
 });
 
 export const revokeInvitation = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(revokeSchema).handler(async ({ data, context }): Promise<{ ok: true } | { ok: false; reason: 'notReady' | 'stale' | 'failed' }> => {
@@ -55,11 +74,11 @@ export const revokeInvitation = createServerFn({ method: 'POST' }).middleware([r
 
 /** The caller's own pending account only: there is no user, team or role in the input, and nothing is granted. */
 export const claimInvitation = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(claimSchema).handler(async ({ data, context }): Promise<ClaimResult> => {
-  if (!INVITES_BACKEND_READY) return { ok: false, reason: 'unavailable' };
+  if (!deliveryReady()) return { ok: false, reason: 'unavailable' };
   const canonical = normalizeCode(data.code);
   if (!canonical) return { ok: false, reason: 'invalid' };
   const r = await untyped(context.supabase).rpc('claim_access_invitation', { _code: canonical });
-  return r.error ? { ok: false, reason: 'failed' } : claimResult(r.data);
+  return r.error ? { ok: false, reason: r.error.code==='42501'?'invalid':'failed' } : claimResult(r.data);
 });
 
 /** Whether the caller has a request waiting, the role it asked for and who acts next. No team, child or name is returned. */
