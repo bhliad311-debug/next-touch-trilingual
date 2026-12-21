@@ -17,6 +17,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { LocaleProvider, usePageLocale } from '@/components/next-touch/locale-provider';
 import { localeDirection, messages } from '@/lib/next-touch/locales';
 import { AppShell } from '@/components/next-touch/app-shell';
+import { PwaProvider } from '@/components/next-touch/pwa-provider';
 import { AuthProvider } from '@/components/next-touch/auth-provider';
 
 function NotFoundComponent() {
@@ -79,7 +80,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:description", content: "כדורעף, כוח והתפתחות אישית — NEXT TOUCH" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      // Home-screen metadata only: no service worker, no offline cache. The start URL carries no personal identifier.
+      // Network-only offline recovery; no private cache. The start URL carries no personal identifier.
       { name: "theme-color", content: themeColor(DEFAULT_PALETTE, true, true) },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-title", content: "NEXT TOUCH" },
@@ -94,7 +95,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "icon", href: "/icon-192.png", type: "image/png", sizes: "192x192" },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png", sizes: "180x180" },
       { rel: "manifest", href: "/manifest.webmanifest" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&display=swap" },
+      
     ],
   }),
   shellComponent: RootShell,
@@ -124,7 +125,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <ClientOnly fallback={<div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background text-foreground"><span className="wordmark" dir="ltr">NEXT TOUCH<i className="wordmark-dot">.</i></span><p role="status" className="text-sm text-muted-foreground">טוען…</p></div>}>
-        <AuthProvider><LocaleProvider><AppShell><Outlet /></AppShell></LocaleProvider></AuthProvider>
+        <AuthProvider><LocaleProvider><PwaProvider><AppShell><Outlet /></AppShell></PwaProvider></LocaleProvider></AuthProvider>
       </ClientOnly>
     </QueryClientProvider>
   );

@@ -4,7 +4,7 @@
  * An entry is added here only when its route and action are usable; unfinished or disabled actions are not listed.
  */
 import type { Locale } from './locales';
-import type { AccountState, ContextKind } from './today-model';
+import type { AccountState, ContextKind, TodayResult, TodayContext } from './today-model';
 import { GUIDE_TEXT } from './guide-locales';
 import { ASSIGNMENTS_BACKEND_READY } from './assignment-readiness';
 
@@ -51,4 +51,15 @@ export function guideFor(access: GuideAccess, locale: Locale, query = ''): { sec
   const items = GUIDE.filter(x => usable(x.id) && x.for.some(a => allowed(a, access))).map(x => ({ ...x, ...GUIDE_TEXT[locale][x.id] }))
     .filter(x => !q || [x.title, x.purpose, ...x.steps].some(t => t.toLocaleLowerCase(locale).includes(q)));
   return GUIDE_SECTIONS.map(section => ({ section, items: items.filter(i => i.section === section) })).filter(s => s.items.length > 0);
+}
+
+/** An explicit context is only used after the server confirms that exact request.
+ * Without a selection, show all authorized contexts but avoid assuming a team or child. */
+export function guideScope(signedIn:boolean,today:TodayResult|null,requested?:string):{access:GuideAccess;context:TodayContext|null;denied:boolean}{
+ const access=guideAccess(signedIn,today);
+ if(requested){
+   const context=signedIn&&today?.state==='approved'&&!today.denied&&today.requested===requested&&today.selectedKey===requested?today.contexts.find(c=>c.key===requested)??null:null;
+   return {access:{...access,kinds:context?[context.kind]:[]},context,denied:!context};
+ }
+ return {access,context:signedIn&&today?.state==='approved'&&today.contexts.length===1?today.contexts[0]??null:null,denied:false};
 }

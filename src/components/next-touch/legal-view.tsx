@@ -1,3 +1,4 @@
+import {usePwa} from './pwa-provider';
 import { useEffect, useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { FileText, Lock, Smartphone } from 'lucide-react';
@@ -54,17 +55,9 @@ export function SignupNotice({ ticks, onTicks, required, missing }: { ticks: { t
     {missing && <p role="alert" className="auth-error">{t('legalTickNeeded')}</p>}
     <p className="text-xs text-muted-foreground">{t('legalOptional')}</p></fieldset>;
 }
-type InstallEvent = Event & { prompt: () => Promise<unknown> };
-/** Install help that states only what the platform does. The native prompt is offered only when the browser has actually made it available. */
 export function InstallHelp() {
-  const { t } = useLocale(); const [prompt, setPrompt] = useState<InstallEvent | null>(null); const [standalone, setStandalone] = useState(false);
-  useEffect(() => {
-    const ready = (event: Event) => { event.preventDefault(); setPrompt(event as InstallEvent); }; const installed = () => setPrompt(null);
-    setStandalone(typeof window.matchMedia === 'function' && window.matchMedia('(display-mode: standalone)').matches);
-    window.addEventListener('beforeinstallprompt', ready); window.addEventListener('appinstalled', installed);
-    return () => { window.removeEventListener('beforeinstallprompt', ready); window.removeEventListener('appinstalled', installed); };
-  }, []);
+  const { t } = useLocale(); const {standalone,canInstall,install}=usePwa();
   return <section className="appearance-block" aria-labelledby="install-title"><div><h2 id="install-title"><Smartphone className="inline size-4" aria-hidden /> {t('installTitle')}</h2><p>{t('installHint')}</p></div>
     {standalone ? <p role="status">{t('installOpened')}</p> : <><ul className="grid list-disc gap-1 ps-5 text-sm"><li>{t('installIos')}</li><li>{t('installAndroid')}</li></ul>
-      {prompt && <Button className="min-h-11 justify-self-start" onClick={() => { void prompt.prompt().catch(() => undefined); setPrompt(null); }}>{t('installNow')}</Button>}</>}</section>;
+      {canInstall && <Button className="min-h-11 justify-self-start" onClick={() => void install()}>{t('installNow')}</Button>}</>}</section>;
 }

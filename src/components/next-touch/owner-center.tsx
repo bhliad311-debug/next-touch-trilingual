@@ -101,8 +101,8 @@ export function OwnerCenter() {
     </section>; };
   const isOpen = (id: string) => draft?.action.userId === id;
   const Account = ({ a }: { a: Admin['accounts'][number] }) => { const scopes = scopesOf(data, a.user_id);
-    return <article className="grid gap-2 border-b border-border py-3" aria-label={personLabel(a.user_id)}>
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2"><div className="min-w-0"><Ref id={a.user_id} /><p className="text-xs text-muted-foreground">{t('ocJoined')}: {date(a.created_at)}</p></div><span className="shrink-0 rounded-md border border-border px-2 py-1 text-xs">{t(a.state)}</span></div>
+    return <article className="nt-owner-account grid gap-2" aria-label={personLabel(a.user_id)}>
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2"><div className="min-w-0"><Ref id={a.user_id} /><p className="text-xs text-muted-foreground">{t('ocJoined')}: {date(a.created_at)}</p></div><span className="nt-owner-state shrink-0 rounded-full border border-border px-2 py-1 text-xs" data-state={a.state}>{t(a.state)}</span></div>
       <details className="text-xs"><summary className="cursor-pointer text-muted-foreground">{t('ocFullId')}</summary><bdi dir="ltr" className="break-all font-mono">{a.user_id}</bdi></details>
       <ul className="grid gap-1 text-sm" aria-label={t('ocAccess')}>{!scopes.length ? <li className="text-muted-foreground">{t('ocNoAccess')}</li> : scopes.map(s => <li key={`${s.role}${s.teamId}`} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2"><span className="min-w-0 break-words">{scopeText(s, t)}</span><Button size="sm" variant="ghost" className="min-h-11" disabled={busy} onClick={() => open({ kind: 'revoke', userId: a.user_id, role: s.role, teamId: s.teamId })}>{t('ocRemove')}</Button></li>)}</ul>
       <div className="flex flex-wrap gap-2">
@@ -115,11 +115,11 @@ export function OwnerCenter() {
       {isOpen(a.user_id) && Confirm()}
     </article>; };
   const list = tab === 'pending' ? pending : filterAccounts(data, { query, state });
-  return <section className="grid max-w-2xl grid-cols-[minmax(0,1fr)] gap-4" aria-labelledby="oc-title">
+  return <section className="nt-owner-center grid grid-cols-[minmax(0,1fr)] gap-4" aria-labelledby="oc-title">
     <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2"><h2 id="oc-title" className="truncate text-xl font-semibold">{t('ocTitle')}</h2><Button variant="ghost" size="icon" aria-label={t('refresh')} onClick={() => void refreshAll()}><RefreshCw /></Button></div>
     {owners.warn && <p role="alert" className="notice grid grid-cols-[auto_minmax(0,1fr)] gap-2 text-sm"><TriangleAlert className="size-5 shrink-0" aria-hidden /><span>{t('ocOwnersWarn').replace('{n}', String(owners.count))}</span></p>}
     <p className="text-xs text-muted-foreground">{words[15]}</p>
-    <div role="tablist" aria-label={t('ocTitle')} className="mode-tabs min-w-0 [&>button]:shrink-0">{(['roster','invites','accounts','coaches','pending','history'] as const).map(k => <Button key={k} role="tab" aria-selected={tab === k} className="min-h-11" variant={tab === k ? 'default' : 'outline'} onClick={() => { setTab(k); setDraft(null); setResult(null); }}>{k==='roster'?words[0]:k==='pending'?words[14]:t(({ pending: 'ocTabPending', invites: 'ocTabInvites', accounts: 'ocTabAccounts', coaches: 'ocTabCoaches', history: 'ocTabHistory' } as const)[k])}{k === 'pending' && <bdi dir="ltr" className="ms-1 tabular-nums">({pending.length})</bdi>}</Button>)}</div>
+    <div role="tablist" aria-label={t('ocTitle')} className="nt-owner-tabs min-w-0">{(['roster','invites','accounts','coaches','pending','history'] as const).map(k => <Button key={k} role="tab" aria-selected={tab === k} className="min-h-11" variant={tab === k ? 'default' : 'outline'} onClick={() => { setTab(k); setDraft(null); setResult(null); }}>{k==='roster'?words[0]:k==='pending'?words[14]:t(({ pending: 'ocTabPending', invites: 'ocTabInvites', accounts: 'ocTabAccounts', coaches: 'ocTabCoaches', history: 'ocTabHistory' } as const)[k])}{k === 'pending' && <bdi dir="ltr" className="ms-1 tabular-nums">({pending.length})</bdi>}</Button>)}</div>
     {result === 'saved' && <p role="status" className="auth-feedback">{t('ocSaved')}</p>}
     {result === 'failed' && !draft && <p role="alert" className="auth-error">{t('ocFailed')}</p>}
     {result === 'stale' && <p role="alert" className="auth-error">{t('ocStaleServer')}</p>}
