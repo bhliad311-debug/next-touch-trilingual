@@ -150,17 +150,18 @@ function ChildWorkouts({ athleteId, name }: { athleteId: string; name: string })
 }
 
 /** Team staff: pick a saved template, the recipients by roster id and the time rule, read the preview, confirm once. Then follow each athlete's state. */
-function CoachAssign({ teamId, teamName }: { teamId: string; teamName: string }) {
+function CoachAssign({ teamId, teamName, eventId }: { teamId: string; teamName: string; eventId?: string|undefined }) {
   const { c, when, day } = useText(); const { user } = useAuth(); const { t } = useLocale(); const client = useQueryClient(); const load = useServerFn(getTeamWorkouts); const assign = useServerFn(assignWorkout); const grant = useServerFn(setSelfBuild);
   const q = useQuery({ queryKey: ['team-workouts', user?.id, teamId], enabled: !!user, gcTime: 0, refetchOnMount: 'always', refetchInterval: 30000, queryFn: () => load({ data: { teamId } }) });
-  const today = venue(Date.now()).date; const [key, setKey] = useState(''); const [who, setWho] = useState<'one' | 'some' | 'team'>('one'); const [ids, setIds] = useState<string[]>([]); const [mode, setMode] = useState<'personal' | 'session'>('personal');
-  const [from, setFrom] = useState(today); const [to, setTo] = useState(addDays(today, 7)); const [session, setSession] = useState(''); const [staffNote, setStaffNote] = useState('');
+  const today = venue(Date.now()).date; const [key, setKey] = useState(''); const [who, setWho] = useState<'one' | 'some' | 'team'>('one'); const [ids, setIds] = useState<string[]>([]); const [mode, setMode] = useState<'personal' | 'session'>(eventId?'session':'personal');
+  const [from, setFrom] = useState(today); const [to, setTo] = useState(addDays(today, 7)); const [session, setSession] = useState(eventId??''); const [staffNote, setStaffNote] = useState('');
   const [busy, setBusy] = useState(false); const guard = useRef(false); const op = useRef<{ id: string; sig: string } | null>(null); const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
   if (q.isPending) return <Shell title={c.coachTitle}><p role="status">{t('loading')}</p></Shell>;
   if (q.isError || !q.data) return <Shell title={c.coachTitle}><Failed retry={() => void q.refetch()} /></Shell>;
   if (!q.data.ready) return <Shell title={c.coachTitle}><p className="notice" role="status">{c.notReady}</p></Shell>;
   const d = q.data; const template = d.templates.find(x => x.key === key); const targets = recipientsOf(d.roster, { whole: who === 'team', ids }); const name = (id: string) => d.roster.find(a => a.id === id)?.name ?? '—';
-  const valid = !!template && targets.length > 0 && (mode === 'personal' ? from <= to : !!session);
+  const exactEvent=d.sessions.find(s=>s.id===session);
+  const valid = !!template && targets.length > 0 && (eventId?mode==='session'&&session===eventId&&!!exactEvent:mode==='personal'?from<=to:!!exactEvent);
   async function submit(e: FormEvent) {
     e.preventDefault(); if (guard.current || !valid || !template) return; guard.current = true; setBusy(true); setNote(null);
     const sig = JSON.stringify([key, who, [...ids].sort(), mode, from, to, session, staffNote]); if (op.current?.sig !== sig) op.current = { id: crypto.randomUUID(), sig };
@@ -168,7 +169,8 @@ function CoachAssign({ teamId, teamName }: { teamId: string; teamName: string })
       if (r.ok) { await client.invalidateQueries({ queryKey: ['team-workouts'] }); setNote({ ok: true, text: r.replayed ? c.replayed : c.assigned.replace('{n}', String(r.recipients)) }); if (!r.replayed) { setIds([]); setStaffNote(''); } } else setNote({ ok: false, text: c.refusal[r.reason] }); }
     catch { setNote({ ok: false, text: c.refusal.failed }); } finally { guard.current = false; setBusy(false); }
   }
-  const radio = (group: string, value: string, current: string, set: () => void, label: string) => <label className="flex min-h-11 items-center gap-2"><input type="radio" className="size-5 shrink-0" name={group} checked={current === value} onChange={set} /><span>{label}</span></label>;
+  const radio = (group: string, value: string, current: string, set: () => void, label: string) => <label className="flex min-h-11 items-center gap-2"><input type="radio" className="size-5 shrink-0" name={group} checked={current === value} disabled={group==='when'&&!!eventId} onChange={set} /><span>{label}</span></label>;
+  if(eventId&&!d.sessions.some(s=>s.id===eventId))return <Shell title={c.coachTitle}><p role="alert">{c.noSessions}</p></Shell>;
   return <Shell title={`${c.coachTitle} · ${teamName}`}>
     <form className="grid grid-cols-[minmax(0,1fr)] gap-4" onSubmit={e => void submit(e)} data-testid="assign-form">
       <div className="grid gap-1"><label className="grid gap-1 text-sm font-semibold">{c.template}<select className={field} value={key} onChange={e => setKey(e.target.value)} data-testid="assign-template"><option value="">{c.chooseTemplate}</option>{d.templates.map(x => <option key={x.key} value={x.key}>{x.title} · {x.minutes} {c.minutes} · {c.kind[x.kind]}</option>)}</select></label>
@@ -179,7 +181,7 @@ function CoachAssign({ teamId, teamName }: { teamId: string; teamName: string })
         {who === 'some' && <div className="grid gap-0 sm:grid-cols-2">{d.roster.map(a => <label key={a.id} className="flex min-h-11 items-center gap-3"><input type="checkbox" className="size-6 shrink-0" checked={ids.includes(a.id)} onChange={e => setIds(x => (e.target.checked ? [...x, a.id] : x.filter(i => i !== a.id)))} /><bdi>{a.name}</bdi></label>)}</div>}</fieldset>
       <fieldset className="grid gap-1"><legend className="text-sm font-semibold">{c.when}</legend><div className="flex flex-wrap gap-x-4">{radio('when', 'personal', mode, () => setMode('personal'), c.flexible)}{radio('when', 'session', mode, () => setMode('session'), c.fixedSession)}</div>
         {mode === 'personal' ? <div className="grid grid-cols-2 gap-3"><label className="grid min-w-0 gap-1 text-sm">{c.from}<input type="date" className={field} min={today} value={from} onChange={e => setFrom(e.target.value)} required /></label><label className="grid min-w-0 gap-1 text-sm">{c.to}<input type="date" className={field} min={from} max={addDays(from, 60)} value={to} onChange={e => setTo(e.target.value)} required /></label></div>
-          : d.sessions.length ? <select className={field} aria-label={c.chooseSession} value={session} onChange={e => setSession(e.target.value)}><option value="">{c.chooseSession}</option>{d.sessions.map(s => <option key={s.id} value={s.id}>{s.title} · {when(s.startsAt)}</option>)}</select> : <p className="text-sm text-muted-foreground">{c.noSessions}</p>}</fieldset>
+          : d.sessions.length ? <select className={field} aria-label={c.chooseSession} disabled={!!eventId} value={session} onChange={e => setSession(e.target.value)}><option value="">{c.chooseSession}</option>{d.sessions.map(s => <option key={s.id} value={s.id}>{s.title} · {when(s.startsAt)}</option>)}</select> : <p className="text-sm text-muted-foreground">{c.noSessions}</p>}</fieldset>
       <label className="grid gap-1 text-sm font-semibold">{c.note}<textarea className="min-h-20 w-full rounded-md border border-input bg-background p-2 font-normal" maxLength={2000} value={staffNote} onChange={e => setStaffNote(e.target.value)} /><span className="text-xs font-normal text-muted-foreground">{c.noteHint}</span></label>
       <div className="notice mt-0 grid gap-1 text-sm" role="status" data-testid="assign-preview" data-count={targets.length}><p className="font-semibold">{c.preview}: <bdi dir="ltr">{targets.length}</bdi></p><p className="break-words">{targets.length ? targets.map(a => a.name).join(', ') : c.nobody}</p>
         {template && <p className="text-muted-foreground">{template.title} · <bdi dir="ltr">{template.minutes}</bdi> {c.minutes}{mode === 'personal' ? ` · ${c.window.replace('{from}', day(from)).replace('{to}', day(to))}` : ''}</p>}</div>
@@ -199,11 +201,12 @@ function CoachAssign({ teamId, teamName }: { teamId: string; teamName: string })
 }
 
 /** The workouts screen for the context chosen on Today. Offered only once the storage is installed; access is decided by the server on every read. */
-export function WorkoutsPage({ ctx }: { ctx: string | undefined }) {
+export function WorkoutsPage({ ctx,eventId }: { ctx: string | undefined;eventId?:string|undefined }) {
   const { c } = useText(); const { t } = useLocale(); const { user } = useAuth(); const { context, pending } = useContext(ctx);
   if (!ASSIGNMENTS_BACKEND_READY) return <p className="notice" role="status" data-testid="workouts-not-ready">{c.notReady}</p>;
   if (!user || pending) return <p role="status">{t('loading')}</p>;
-  if (context?.kind === 'staff' && context.teamId) return <CoachAssign key={context.teamId} teamId={context.teamId} teamName={context.teamName} />;
+  if (eventId&&(!ctx||context?.key!==ctx||context.kind!=='staff'))return <p className='notice' role='alert'>{c.none}</p>;
+  if (context?.kind === 'staff' && context.teamId) return <CoachAssign key={context.teamId+':'+(eventId??'')} teamId={context.teamId} teamName={context.teamName} eventId={eventId}/>;
   if (context?.kind === 'trainee') return <MyWorkouts />;
   if (context?.kind === 'guardian' && context.athleteId) return <ChildWorkouts key={context.athleteId} athleteId={context.athleteId} name={context.label} />;
   return <p className="notice" role="status">{context?.kind === 'adult' ? c.adult : c.none}</p>;

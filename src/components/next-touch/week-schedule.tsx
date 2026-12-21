@@ -3,6 +3,8 @@ import { Link } from '@tanstack/react-router';
 import { AlertTriangle, Ban, Check, ChevronLeft, ChevronRight, Loader2, MapPin, Minus, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useLocale } from './locale-provider';
+import {SessionTools} from './session-tools';
+import {SESSION_TOOLS_READY} from '@/lib/next-touch/session-tools';
 import type { TeamAction } from '@/lib/next-touch/team-validation';
 import type { TranslationKey } from '@/lib/next-touch/locales';
 import { addDays, attendanceCounts, groupingPreview, venue, venueRange, weekDays, weekStart, type GroupingMode, type Mark } from '@/lib/next-touch/session-flow';
@@ -91,6 +93,7 @@ export function WeekSchedule({ teamId, teamName, staff, sessions, athletes, atte
           <dt>{t('location')}</dt><dd><MapPin className="inline size-3.5" aria-hidden /> {session.location || t('npNoLocation')}</dd>
         </dl>
         {session.cancelled_at && <p role="status" className="auth-error"><Ban className="inline size-4" aria-hidden /> {t('wfCancelledNoStart')}</p>}
+        {SESSION_TOOLS_READY&&!failed&&!loading&&<SessionTools session={session.id} team={teamId} minutes={session.minutes} cancelled={!!session.cancelled_at}/>}
         {staff && <div className="att">
           <div className="att-sticky"><h5>{t('attendanceLabel')}</h5>
             <div className="att-totals" role="group" aria-label={t('attendanceLabel')}>{([['attended', counts.attended], ['absent', counts.absent], ['not_marked', counts.unmarked]] as const).map(([k, n]) => { const Icon = markIcon[k]; return <p key={k} className="att-total" data-mark={k}><b className="tnum">{n}</b><span><Icon aria-hidden /> {t(k)}</span></p>; })}</div>
@@ -109,7 +112,7 @@ export function WeekSchedule({ teamId, teamName, staff, sessions, athletes, atte
         {staff && !session.cancelled_at && <div className="cal-block"><h5>{t('grTitle')}</h5><p className="cal-note">{t('grNote')}</p>
           <div className="seg seg-2">{(['pairs', 'sides'] as const).map(m => <button key={m} type="button" aria-pressed={grouping === m} onClick={() => setGrouping(grouping === m ? null : m)}>{t(m === 'pairs' ? 'grPairs' : 'grSides')}</button>)}</div>
           {grouping && (groups.length ? <ol className="group-preview" aria-label={t('grTitle')}>{groups.map((g, i) => <li key={i}><b>{t('grGroup')} <bdi dir="ltr">{i + 1}</bdi> · <bdi dir="ltr">{g.length}</bdi></b>{g.map(a => a.name).join(' · ')}</li>)}</ol> : <p className="text-sm text-muted-foreground">{t('grNeed')}</p>)}</div>}
-        {staff && <div className="cal-block"><h5>{t('wfPlan')}</h5><p className="text-sm">{t('plNoLink')}</p>
+        {staff && !SESSION_TOOLS_READY && <div className="cal-block"><h5>{t('wfPlan')}</h5><p className="text-sm">{t('plNoLink')}</p>
           {session.cancelled_at ? <p className="text-xs text-muted-foreground">{t('plCancelledUi')}</p> : <><Button asChild variant="outline" className="min-h-11 justify-self-start"><Link to="/training" search={{ mode: 'court' }}>{t('plChoose')}</Link></Button><p className="text-xs text-muted-foreground">{t('plChooseNote')}</p></>}</div>}
       </section>; })()}
   </section>;
