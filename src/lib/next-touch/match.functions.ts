@@ -1,3 +1,4 @@
+import {YOUTH_MATCH_READY,eligibleRosterSchema} from './youth-match';
 import {attemptSchema} from './player-attempts';
 import {OBSERVATIONS_READY,observationSchema,observationsSchema} from './match-observations';
 import { createServerFn } from '@tanstack/react-start';
@@ -21,11 +22,11 @@ export const getMatchWorkspace = createServerFn({ method: 'POST' }).middleware([
   if (allowed.error) throw new Error('Matches unavailable');
   if (allowed.data !== true) return { canManage: false, roster: [], matches: [] };
   const [roster, matches] = await Promise.all([
-    db.from('athletes').select('id,name,active,jersey_number,primary_position,secondary_position').eq('team_id', data.teamId).eq('age_group', 'adult').order('name').order('id'),
+    YOUTH_MATCH_READY?observationRpc(db).rpc('match_roster',{_team:data.teamId}):db.from('athletes').select('id,name,active,jersey_number,primary_position,secondary_position').eq('team_id', data.teamId).eq('age_group', 'adult').order('name').order('id'),
     db.from('matches').select('id,kind,home_label,away_label,status,scheduled_at,started_at,finished_at,revision').eq('team_id', data.teamId).order('created_at', { ascending: false }).order('id').limit(100),
   ]);
   if (roster.error || matches.error) throw new Error('Matches unavailable');
-  return { canManage: true, roster: roster.data, matches: matches.data };
+  return { canManage: true, roster: eligibleRosterSchema.parse(YOUTH_MATCH_READY?roster.data:z.array(z.object({id,name:z.string(),active:z.boolean(),jersey_number:z.number().nullable(),primary_position:z.string().nullable(),secondary_position:z.string().nullable()})).parse(roster.data).map(r=>({...r,youth:false}))), matches: matches.data };
 });
 
 /** One match with its roster snapshot, sets (each with derived state), starting lineups and ordered event log. */
@@ -42,6 +43,10 @@ export const getMatch = createServerFn({ method: 'POST' }).middleware([requireSu
   if (!match.data) return { match: null, participants: [], sets: [], lineups: [], events: [] };
   const detail=OBSERVATIONS_READY&&match.data.status!=='cancelled'?await observationRpc(db).rpc('read_match_observations',{_match_id:data.matchId}):null;
   const samples=detail?await observationRpc(db).rpc('read_other_match_samples',{_match_id:data.matchId}):null;
+  if(YOUTH_MATCH_READY){
+    const current=await observationRpc(db).rpc('match_data_staff',{_match:data.matchId});
+    if(current.error||current.data!==true)return {match:null,participants:[],sets:[],lineups:[],events:[]};
+  }
   if(samples?.error)throw new Error('Samples unavailable');
   if(detail?.error)throw new Error('Observations unavailable');
   return { ...(detail?{observations:observationsSchema.parse(detail.data),samples:z.array(attemptSchema).parse(samples?.data)}:{}),match: match.data, participants: participants.data, sets: sets.data.map(s => ({ ...s, state: stateSchema.parse(s.state) })), lineups: lineups.data, events: events.data };

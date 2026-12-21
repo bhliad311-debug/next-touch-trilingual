@@ -1,3 +1,4 @@
+import {YOUTH_MATCH_READY} from '@/lib/next-touch/youth-match';
 import {MatchPlayerHistory} from './match-player-history';
 import {SystemPicker,courtCopy,Landings} from './rally-court';
 import {roleAt,six} from '@/lib/next-touch/guided-rally';
@@ -36,8 +37,8 @@ export function MatchCenter({ initialSetters,port, scope, teamId, teamName, c, l
   const [busy, setBusy] = useState(false); const [uncertain, setUncertain] = useState(false); const [message, say] = useState('');
   const lock = useRef(false); const alive = useRef(true); const pending = useRef<{ operationId: string; call: (op: string) => Promise<unknown>; done?: (() => void) | undefined } | null>(null);
   useEffect(() => { alive.current = true; return () => { alive.current = false; pending.current = null; client.removeQueries({ queryKey: prefix }); }; }, [client, scope, teamId]); // component is keyed by account + team
-  const workspace = useQuery({ queryKey: [...prefix, 'workspace'], queryFn: () => port.workspace(teamId), gcTime: 0, retry: false, refetchOnWindowFocus: 'always' });
-  const match = useQuery({ queryKey: [...prefix, id], queryFn: () => port.match(id as string), enabled: !!id, gcTime: 0, retry: false, refetchOnWindowFocus: 'always' });
+  const workspace = useQuery({ queryKey: [...prefix, 'workspace'], queryFn: () => port.workspace(teamId), gcTime: 0, retry: false, refetchOnWindowFocus: 'always', refetchInterval: YOUTH_MATCH_READY&&!synthetic?15000:false });
+  const match = useQuery({ queryKey: [...prefix, id], queryFn: () => port.match(id as string), enabled: !!id, gcTime: 0, retry: false, refetchOnWindowFocus: 'always', refetchInterval: YOUTH_MATCH_READY&&!synthetic?15000:false });
   const mutation = useMutation({ mutationFn: (p: { operationId: string; call: (op: string) => Promise<unknown> }) => p.call(p.operationId), retry: false });
   async function reload() { await Promise.all([client.invalidateQueries({ queryKey: prefix })]); }
   async function attempt(p: NonNullable<typeof pending.current>) {
@@ -64,7 +65,7 @@ export function MatchCenter({ initialSetters,port, scope, teamId, teamName, c, l
   if (workspace.isPending) return <p role="status">{c.loading}</p>;
   if (workspace.isError) return <Problem c={c} retry={() => void workspace.refetch()} />;
   if (!workspace.data.canManage) return <p role="alert" className="notice">{c.denied}</p>;
-  const w = workspace.data; const d = match.data; const stage = d ? matchStage(d) : null;
+  const w = workspace.data; const d = match.isError?undefined:match.data; const stage = d ? matchStage(d) : null;
   const block = busy || uncertain;
   const toolbar = <div className="mc-toolbar"><Button variant="ghost" disabled={block} onClick={() => { open(null); create(false); showStats(false); }}><ChevronRight />{c.back}</Button><Button variant="outline" disabled={block} onClick={() => showStats(!stats)}><BarChart3 />{c.summary}</Button></div>;
   return <section className="mc" aria-label={c.title} data-demo={synthetic}>
@@ -98,7 +99,7 @@ function MatchSetup({ roster, c, synthetic, disabled, save, profile }: { roster:
   const pool = eligible(roster); const count = (s: Side) => picks.filter(p => p.side === s).length; const valid = count(0) >= 6 && (kind === 'external' ? !!away.trim() : count(1) >= 6);
   return <div className="mc-setup"><h2>{c.newMatch}</h2><div className="seg seg-2">{(['internal', 'external'] as const).map(k => <button key={k} disabled={disabled} aria-pressed={kind === k} onClick={() => { setKind(k); select(proposeSides(roster, k)); confirm(false); }}>{c[k]}</button>)}</div>
     {kind === 'external' && <label>{c.opponent}<Input maxLength={80} value={away} onChange={e => setAway(e.target.value)} /></label>}
-    <div className="mc-split-label" dir="ltr"><b>A · {count(0)}</b><span>{c.activeAdults}</span><b>B · {count(1)}</b></div>
+    <div className="mc-split-label" dir="ltr"><b>A · {count(0)}</b><span>{YOUTH_MATCH_READY?c.roster:c.activeAdults}</span><b>B · {count(1)}</b></div>
     <p className="mc-muted">{c.suggested}</p><div className="mc-roster-card"><h3>{c.roster}</h3>{pool.map(r => <div className="mc-roster-row" key={r.id}><span><bdi>{badge(r)}</bdi><small><bdi>{r.primary_position ?? '—'}{r.secondary_position ? ' / ' + r.secondary_position : ''}</bdi></small></span><select aria-label={`${c.choose} · ${badge(r)}`} disabled={disabled} value={picks.find(p => p.athleteId === r.id)?.side ?? ''} onChange={e => { const s = asSide(Number(e.target.value)); select(prev => [...prev.filter(p => p.athleteId !== r.id), ...(e.target.value !== '' && s !== null ? [{ athleteId: r.id, side: s }] : [])]); confirm(false); }}><option value="">{c.exclude}</option><option value="0">{c.a}</option>{kind === 'internal' && <option value="1">{c.b}</option>}</select></div>)}</div>
     <details className="mc-profile"><summary>{c.profile}</summary>{pool.map(r => <ProfileRow key={r.id + (r.jersey_number ?? '') + (r.primary_position ?? '')} row={r} c={c} disabled={disabled} save={profile} />)}</details>
     {!valid && <p role="status">{c.missingSix}</p>}<label className="mc-confirm"><input type="checkbox" checked={confirmed} onChange={e => confirm(e.target.checked)} />{c.confirmSides}</label>
@@ -109,6 +110,7 @@ function ProfileRow({ row, c, disabled, save }: { row: RosterRow; c: MatchCopy; 
   const [n, num] = useState(row.jersey_number?.toString() ?? ''); const [pos, position] = useState(row.primary_position ?? ''); const [second, secondary] = useState(row.secondary_position ?? '');
   const cast = (s: string) => s ? s as 'S' | 'OH' | 'MB' | 'OPP' | 'L' : null;
   const ok = n === '' || /^[1-9][0-9]?$/.test(n);
+  if(row.youth)return <p className="text-sm p-2">{row.name} · <bdi>{row.jersey_number??'—'} / {row.primary_position??'—'}</bdi></p>;
   return <form className="mc-profile-row" onSubmit={e => { e.preventDefault(); if (ok) save({ athleteId: row.id, jerseyNumber: n ? Number(n) : null, primaryPosition: cast(pos), secondaryPosition: cast(second), reason: '' }); }}><h4><bdi>{row.name}</bdi></h4><label>{c.jersey}<Input inputMode="numeric" maxLength={2} value={n} onChange={e => num(e.target.value)} /></label>{[[c.position, pos, position], [c.secondary, second, secondary]].map(([label, value, change]) => <label key={label as string}>{label as string}<select value={value as string} onChange={e => (change as (s: string) => void)(e.target.value)}><option value="">{c.none}</option>{['S', 'OH', 'MB', 'OPP', 'L'].map(p => <option key={p}>{p}</option>)}</select></label>)}<Button type="submit" variant="outline" disabled={disabled || !ok || (!!second && (!pos || second === pos))}>{c.profileSave}</Button></form>;
 }
 
@@ -230,7 +232,7 @@ function Statistics({ port, prefix, c, locale, teamId, detail: d, matches }: { p
   // Venue dates, bounded by half-open timestamps. The database applies these filters over every row, not a paged event list.
   function dates() { const f = from ? new Date(from + 'T00:00:00Z') : null; const t = to ? new Date(to + 'T00:00:00Z') : null; if (t) t.setUTCDate(t.getUTCDate() + 1); apply({ ...(f ? { from: venueMidnight(f.toISOString().slice(0, 10)) } : {}), ...(t ? { to: venueMidnight(t.toISOString().slice(0, 10)) } : {}) }); }
   const q = { teamId, ...(mode === 'match' && d?.match ? { matchId: d.match.id } : range), ...(mode === 'match' && setId ? { setId } : {}) };
-  const stats = useQuery({ queryKey: [...prefix, 'stats', q], queryFn: () => port.statistics(q), gcTime: 0, retry: false });
+  const stats = useQuery({ queryKey: [...prefix, 'stats', q], queryFn: () => port.statistics(q), gcTime: 0, retry: false, refetchInterval: YOUTH_MATCH_READY?15000:false });
   const trend = useQuery({ queryKey: [...prefix, 'trend', range, kind], queryFn: async () => {
     const list = matches.filter(m => m.kind === kind && ['live', 'completed'].includes(m.status) && m.started_at && (!range.from || m.started_at >= range.from) && (!range.to || m.started_at < range.to)).slice(0, 20).reverse();
     const rows: { id: string; at: string; a: number; b: number }[] = []; // serial, at most 20 bounded summary calls; no raw youth records

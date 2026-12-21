@@ -30,9 +30,25 @@ try{
    step=draft; await db.exec(draft.startsWith('beta-08c')?read('docs/drafts/'+draft).split('-- Rollback only')[0]:py('print(lib.forward('+JSON.stringify(draft)+'))'));console.log(step,'OK');
  }
  // Install all active proposals together. 07B and 08A are alternative, inactive prototypes; 09 supersedes 07B.
- for(const draft of ['beta-09-match-observations.sql','beta-10-jump-tests.sql','beta-11-session-tools.sql','beta-12-athlete-card.sql']){
+ for(const draft of ['beta-09-match-observations.sql','beta-10-jump-tests.sql','beta-11-session-tools.sql','beta-12-athlete-card.sql','beta-15-youth-match.sql']){
    step=draft;await db.exec(read('docs/drafts/'+draft).split('-- Rollback only')[0]);console.log(step,'OK');
  }
+ step='empty youth draft rollback';
+ const youthDraft=read('docs/drafts/beta-15-youth-match.sql');
+ const youthRollback=youthDraft.split('-- Rollback only on empty rehearsal\n')[1].split('\n').filter(l=>l.startsWith('-- ')).map(l=>l.slice(3)).join('\n');
+ await db.exec(youthRollback);
+ assert.equal(await val("select to_regclass('public.match_stat_decisions') is null as v"),true);
+  await db.exec(read('docs/drafts/beta-12-athlete-card.sql').split('-- Rollback only')[1].split('\n').filter(l=>l.startsWith('-- DROP')).map(l=>l.slice(3)).join('\n'));
+ assert.equal(await val("select to_regclass('public.athlete_cards') is null as v"),true);
+ await db.exec(read('docs/drafts/beta-10-jump-tests.sql').split('-- Rollback only')[1].split('\n').filter(l=>l.startsWith('-- DROP')).map(l=>l.slice(3)).join('\n'));
+ assert.equal(await val("select to_regclass('public.jump_tests') is null as v"),true);
+ await db.exec(read('docs/drafts/beta-11-session-tools.sql').split('-- Rollback only')[1].split('\n').filter(l=>l.startsWith('-- DROP')).map(l=>l.slice(3)).join('\n'));
+ assert.equal(await val("select to_regclass('public.session_rsvps') is null as v"),true);
+ await db.exec(read('docs/drafts/beta-09-match-observations.sql').split('-- Rollback only')[1].split('\n').filter(l=>l.startsWith('-- DROP')).map(l=>l.slice(3)).join('\n'));
+ assert.equal(await val("select to_regclass('public.match_observations') is null as v"),true);
+ console.log('New draft rollbacks passed on throwaway full chain');
+ for(const draft of ['beta-09-match-observations.sql','beta-10-jump-tests.sql','beta-11-session-tools.sql','beta-12-athlete-card.sql'])await db.exec(read('docs/drafts/'+draft).split('-- Rollback only')[0]);
+ await db.exec(youthDraft.split('-- Rollback only')[0]);
  step='personal family path';
  await db.exec(read('scripts/next-touch-integration/synthetic-prerequisites.sql'));
  const account=async name=>val("insert into auth.users(email,email_confirmed_at) values ($1,now()) returning id as v",[name+'@example.invalid']);
@@ -223,6 +239,56 @@ try{
  await db.query("insert into public.team_memberships(team_id,organization_id,user_id,role,assigned_by) select $1,organization_id,$2,'coach',$2 from public.teams where id=$1",[team,owner]);
  await as(owner);
  await assert.rejects(val("select public.save_match(gen_random_uuid(),$1,gen_random_uuid(),0,$2::jsonb) as v",[team,JSON.stringify({kind:'internal',participants:[{athlete_id:child,side:0}]})]),/adult|participant/i);
+ step='youth-specific consent, actual scoring and private aggregates';
+ // Default false blocks even a current family; trusted synthetic notice/switch only in this scratch database.
+ await db.exec('reset role');
+ await db.query("insert into public.match_stat_notices select organization_id,1,'Synthetic HE','Synthetic EN','Synthetic RU' from public.teams where id=$1",[team]);
+ await as(parent);
+ const notice=()=>val("select public.my_match_stat_notice($1,'he') as v",[child]);
+ assert.equal((await notice()).accepting,false);
+ const consentOp=await val('select gen_random_uuid() as v');
+ const agree=(op=consentOp,rev=0,grant=true)=>val("select public.decide_match_stats($1,$2,$3,1,'he',$4) as v",[child,op,rev,grant]);
+ await assert.rejects(agree(),/unavailable/);
+ await db.exec("reset role; CREATE OR REPLACE FUNCTION public.match_stat_enabled() RETURNS boolean LANGUAGE sql STABLE SET search_path='' AS $$ SELECT true $$");
+ await as(parent);assert.equal(await agree(),1);assert.equal(await agree(),1);await assert.rejects(agree(consentOp,0,false),/conflict/);
+ await as(other);await assert.rejects(notice(),/unavailable/);await assert.rejects(agree(),/unavailable/);
+ await as(kid);await assert.rejects(agree(),/unavailable/);
+ await as(owner);
+ const youthRoster=await val("select public.match_roster($1) as v",[team]);assert.ok(youthRoster.some(p=>p.id===child&&p.youth));
+ const youthIds=[];
+ for(let i=0;i<5;i++){await db.exec('reset role');const a=await val("insert into public.athletes(team_id,organization_id,name,age_group) select $1,organization_id,$2,'adult' from public.teams where id=$1 returning id as v",[team,'Synthetic adult '+i]);await as(owner);await val("select public.owner_verify_eligibility($1,'adult') as v",[a]);youthIds.push(a);}
+ const ym=await val("select gen_random_uuid() as v");
+ const yplayers=[child,...youthIds].map(athlete_id=>({athlete_id,side:0}));
+ const ysave=await val("select public.save_match($1,$2,gen_random_uuid(),0,$3::jsonb) as v",[ym,team,JSON.stringify({kind:'external',away_label:'Synthetic opponent',participants:yplayers})]);
+ const ystart=await val("select public.command_match($1,gen_random_uuid(),$2,'start','{}') as v",[ym,ysave.revision]);
+ const yp=(await db.query("select id,athlete_id from public.match_participants where match_id=$1",[ym])).rows;
+ await assert.rejects(val('select youth_subject as v from public.match_participants where match_id=$1',[ym]),/permission denied/);
+ const lineup=yplayers.map(p=>yp.find(q=>q.athlete_id===p.athlete_id).id);
+ const yopen=await val("select public.command_match($1,gen_random_uuid(),$2,'open_set',$3::jsonb) as v",[ym,ystart.revision,JSON.stringify({first_serving_side:1,lineups:{0:{slots:lineup}}})]);
+ const ys=yopen.set_id, yid=lineup[0];
+ const yr=await val("select revision as v from public.match_sets where id=$1",[ys]);
+ const yrally=await val("select public.record_match_event($1,gen_random_uuid(),$2,$3::jsonb) as v",[ys,yr,JSON.stringify({kind:'rally',winner_side:0,action:'attack_kill',participant_id:yid,contact_area:'zone',contact_zone:4})]);
+ const ypatch={action:'attack_kill',participant_id:yid,contact_area:'zone',contact_zone:4};
+ await val("select public.correct_match_with_observation($1,gen_random_uuid(),1,$2::jsonb,'Synthetic target',$3::jsonb) as v",[yrally.event_id,JSON.stringify(ypatch),JSON.stringify({finish:'attack_kill',target:1})]);
+ const smp=await val("select gen_random_uuid() as v");assert.equal(await val("select public.record_other_match_sample($1,$2,$3,'attack','defended','4') as v",[smp,ys,yid]),true);
+ const counts=()=>val("select public.my_match_stat_counts($1) as v",[child]);
+ await as(kid);assert.deepEqual(await counts(),[]);assert.equal(await val("select count(*)::int as v from public.match_participants where match_id=$1",[ym]),0);
+ // The score engine already supports explicit completion. Complete a synthetic set with the existing command.
+ await as(owner);const finish=await val("select public.command_match($1,gen_random_uuid(),$2,'finish_set',$3::jsonb) as v",[ym,yopen.revision,JSON.stringify({set_id:ys})]);
+ await val("select public.command_match($1,gen_random_uuid(),$2,'complete','{}') as v",[ym,finish.revision]);
+ await as(parent);assert.deepEqual(await val('select public.my_match_stat_landings($1) as v',[child]),[{area:1,attempts:1}]);const expectedCounts=[{game:1,skill:'attack',result:'defended',area:4,attempts:1},{game:1,skill:'attack',result:'kill',area:4,attempts:1}];
+ assert.deepEqual(await counts(),expectedCounts);await as(kid);assert.deepEqual(await counts(),expectedCounts);await as(other);await assert.rejects(counts(),/Forbidden/);
+ await as(parent);assert.equal(await agree(await val('select gen_random_uuid() as v'),1,false),2);await assert.rejects(counts(),/Forbidden/);
+ await as(owner);assert.equal(await val('select count(*)::int as v from public.matches where id=$1',[ym]),0);
+ for(const table of ['match_participants','match_sets','match_lineup_slots','match_events','match_event_history','match_operations'])assert.equal(await val('select count(*)::int as v from public.'+table+' where match_id=$1',[ym]),0);
+ await assert.rejects(val('select public.read_match_observations($1) as v',[ym]),/Forbidden/);
+ await assert.rejects(val('select public.read_other_match_samples($1) as v',[ym]),/Forbidden/);
+ await assert.rejects(val("select public.undo_match_event($1,gen_random_uuid(),1,'Synthetic undo') as v",[ys]),/Forbidden/);
+ await assert.rejects(val('select public.void_other_match_sample($1) as v',[smp]),/Forbidden/);
+ assert.equal((await val('select public.match_statistics($1) as v',[team])).matches,0);
+ await as(parent);assert.equal(await agree(await val('select gen_random_uuid() as v'),2,true),3);assert.deepEqual(await counts(),[]);
+ await as(owner);assert.equal(await val('select count(*)::int as v from public.matches where id=$1',[ym]),0);
+ console.log('Youth match: explicit notice, scoring, scoped aggregates, withdrawal and no historical reopening passed');
  step="withdrawal of data and workout read";
  await as(parent);await val("select public.withdraw_athlete_consent(_athlete_id=>$1,_purpose=>'data') as v",[child]);
  await assert.rejects(readJumps(),/Forbidden/);await assert.rejects(card(),/Forbidden/);await assert.rejects(childWorkouts(),/Forbidden/);
@@ -240,6 +306,7 @@ try{
  const players=[];
  for(let i=0;i<12;i++)players.push({athlete_id:await val("insert into public.athletes(team_id,organization_id,name,age_group) select $1,organization_id,$2,'adult' from public.teams where id=$1 returning id as v",[team,'Demo '+i]),side:i<6?0:1});
  await as(owner);
+ for(const player of players)await val("select public.owner_verify_eligibility($1,'adult') as v",[player.athlete_id]);
  const match=await val("select gen_random_uuid() as v");
  const made=await val("select public.save_match($1,$2,gen_random_uuid(),0,$3::jsonb) as v",[match,team,JSON.stringify({kind:'internal',participants:players})]);
  const started=await val("select public.command_match($1,gen_random_uuid(),$2,'start','{}') as v",[match,made.revision]);
@@ -282,13 +349,7 @@ try{
  console.log('Other attempts, duplicate prevention, no scoring, permission and undo passed');
  step='rollback new drafts';
  await db.exec('reset role');
- await db.exec(read('docs/drafts/beta-12-athlete-card.sql').split('-- Rollback only')[1].split('\n').filter(l=>l.startsWith('-- DROP')).map(l=>l.slice(3)).join('\n'));
- assert.equal(await val("select to_regclass('public.athlete_cards') is null as v"),true);
- await db.exec(read('docs/drafts/beta-10-jump-tests.sql').split('-- Rollback only')[1].split('\n').filter(l=>l.startsWith('-- DROP')).map(l=>l.slice(3)).join('\n'));
- assert.equal(await val("select to_regclass('public.jump_tests') is null as v"),true);
- await db.exec(read('docs/drafts/beta-11-session-tools.sql').split('-- Rollback only')[1].split('\n').filter(l=>l.startsWith('-- DROP')).map(l=>l.slice(3)).join('\n'));
- assert.equal(await val("select to_regclass('public.session_rsvps') is null as v"),true);
- await db.exec(read('docs/drafts/beta-09-match-observations.sql').split('-- Rollback only')[1].split('\n').filter(l=>l.startsWith('-- DROP')).map(l=>l.slice(3)).join('\n'));
- assert.equal(await val("select to_regclass('public.match_observations') is null as v"),true);
- console.log('New draft rollbacks passed on throwaway full chain');
+ await assert.rejects(db.exec(youthRollback),/Preserve match history/);await db.exec('ROLLBACK;');
+ console.log('Empty rollback of stage 15 and earlier drafts passed before fixture; nonempty stage-15 rollback correctly refused');
+
 }catch(e){console.error(step,e.message,e.detail??'',e.position);process.exitCode=1}finally{await db.close()}

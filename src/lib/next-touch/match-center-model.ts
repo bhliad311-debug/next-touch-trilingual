@@ -7,7 +7,7 @@ import type { Action, MatchCommand, MatchCorrection, MatchEventInput, MatchInput
  * The screens never score: every number shown comes back from the port (the database for a signed-in coach, the
  * labelled synthetic stand-in for the demonstration). This file only shapes input and reads replies.
  */
-export type RosterRow = { id: string; name: string; active: boolean; jersey_number: number | null; primary_position: string | null; secondary_position: string | null };
+export type RosterRow = { youth?:boolean; id: string; name: string; active: boolean; jersey_number: number | null; primary_position: string | null; secondary_position: string | null };
 export type MatchSummary = { id: string; kind: string; home_label: string; away_label: string; status: string; scheduled_at: string | null; started_at: string | null; finished_at: string | null; revision: number };
 export type Workspace = { canManage: boolean; roster: RosterRow[]; matches: MatchSummary[] };
 export type Participant = { id: string; athlete_id: string; side: number; name: string; jersey_number: number | null; primary_position: string | null; secondary_position: string | null };

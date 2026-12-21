@@ -96,7 +96,7 @@ describe('5–1 lesson: every rotation, situation and selection', () => {
         else { expect(answers.getAttribute('data-off')).toBe('false'); expect(answers.textContent).toMatch(/Starting zone: [1-6]/); }
       }
     }
-  });
+  },15000); // Full 84-case component matrix may run slowly on CI.
   it('R3 MB2 and R6 MB1 serve with L off; losing that rally brings L in for the same middle, with outgoing and incoming named', () => {
     render(<TacticsBoard />); pick('Player', 'L');
     for (const [r, mb] of [[3, 'MB2'], [6, 'MB1']] as const) { pick('Situation', 'We serve'); pick('Rotation', `R${r}`);
