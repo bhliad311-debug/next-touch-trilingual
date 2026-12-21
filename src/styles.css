@@ -1094,3 +1094,24 @@ html[lang=ru] .tb-roles button { padding-inline: 2px; }
 .ntg-toggle{font-size:.88rem;margin-block:8px}
 .ntg-toggle input{width:20px;height:20px}
 @media(prefers-reduced-motion:reduce){.ntg button:active{transform:none}}
+
+/* Two courts, one physical net. The near team attacks towards the top. */
+.rc-field{background:#081a37;color:white;padding:8px;border-radius:18px;display:grid;gap:5px;text-align:center}
+.rc-six,.rc-filters,.rc-picker>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.rc-picker>div,.rc-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+.rc-six span,.ntg .rc-six button{background:#244db1;color:white;min-height:46px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:800;gap:12px}
+.rc-six b{font-size:1.4rem}
+.rc-near span{min-height:28px;background:#142f54;color:#b0c6ec;font-size:.8rem}
+.rc-near span[data-origin=true],.rc-picker button[aria-pressed=true]{background:#e3ff46;color:#0b1932}
+.rc-net{display:flex;align-items:center;gap:8px;font-size:.75rem}
+.rc-net::before,.rc-net::after{content:'';flex:1;border-top:3px double #99baff}
+.rc-map,.rc-picker{margin:10px 0;padding:12px;background:color-mix(in srgb,currentColor 5%,transparent);border-radius:18px}
+.rc-map summary{cursor:pointer;font-weight:700;min-height:44px;line-height:1.5;padding:10px 0}
+.rc-filters select,.rc-picker button,.rc-setter{border:1px solid color-mix(in srgb,currentColor 22%,transparent);min-height:44px;min-width:0;border-radius:12px;padding:6px;font-size:1rem}
+.rc-picker button{font-weight:700}
+.rc-map p,.rc-picker small{display:block;margin-block:8px}
+.rc-filters select,.rc-setter{background:var(--background);color:inherit}
+.rc-map select option,.rc-setter option{background:Canvas;color:CanvasText}
+.rc-now{display:grid;gap:6px;margin:10px 0}
+.rc-now .rc-six span{display:grid;gap:2px;font-size:.8rem;overflow-wrap:anywhere;text-align:center;padding:5px}
+.rc-now .rc-six b{color:#e3ff46;font-size:.95rem}

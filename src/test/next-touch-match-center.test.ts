@@ -122,3 +122,21 @@ it('detail options respect serving context and contact-area validations, and sha
 });
 
 it('rapid same-side repeat taps are one gesture, but another side or a later tap is another point', () => { expect(repeatPointTap(null, 0, 1000)).toBe(false); expect(repeatPointTap({side:0,at:1000}, 0, 1120)).toBe(true); expect(repeatPointTap({side:0,at:1000}, 1, 1120)).toBe(false); expect(repeatPointTap({side:0,at:1000}, 0, 1350)).toBe(false); });
+
+it('only the receiving winner rotates, clockwise, and both sides return to their starting six',async()=>{
+ const f=await fresh();
+ const state=async()=>(await f.port.match(f.id)).sets[0]!.state;
+ const order=(s:Awaited<ReturnType<typeof state>>,i:Side)=>[...s.court[i]].sort((a,b)=>a.position-b.position).map(a=>a.participant_id);
+ const initial=await state();
+ for(let i=0;i<6;i++)for(const winner of [0,1] as const){
+   const before=await state(),other=winner===0?1:0;
+   await f.rally(winner,'point');
+   const after=await state(),previous=order(before,winner);
+   expect(order(after,winner)).toEqual([...previous.slice(1),previous[0]]);
+   expect(order(after,other)).toEqual(order(before,other));
+   expect(after.server).toEqual(previous[1]);
+   await f.rally(winner,'point');
+   expect(order(await state(),winner)).toEqual(order(after,winner));
+ }
+ for(const side of [0,1] as const)expect(order(await state(),side)).toEqual(order(initial,side));
+});

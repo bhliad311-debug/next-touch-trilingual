@@ -1,3 +1,5 @@
+import {SystemPicker} from './rally-court';
+import type {System} from '@/lib/next-touch/guided-rally';
 import { PerformanceProfile } from './performance-profile';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, RotateCcw, Zap } from 'lucide-react';
@@ -36,18 +38,20 @@ function CourtMark() {
 /** A user-controlled synthetic demo, usable without an account. Never calls a server, never reads a real roster. Refresh resets it. */
 export function MatchDemo({ locale }: { locale: Locale }) {
   const [run, setRun] = useState<null | 'manual' | 'quick'>(null); const [generation, reset] = useState(0); const c = MATCH_COPY[locale]; const top = useRef<HTMLElement>(null);
+  const [mode,choose]=useState<System>("classic");
   const [profile, openProfile] = useState(false);
   if (profile) return <PerformanceProfile locale={locale} close={()=>openProfile(false)} />;
   return <section className="mc-demo-launch" ref={top}><div className="mc-demo-intro" data-running={!!run}><CourtMark /><span>{c.demo}</span><h2>{c.title}</h2>
     {!run ? <><p>{c.demoNote}</p><div className="mc-demo-choices">
       <Button variant="outline" data-open-profile onClick={()=>openProfile(true)}>{{he:'פרופיל ביצועים לדוגמה',en:'Sample player profile',ru:'Пример профиля игрока'}[locale]}<ArrowUpRight /></Button>
       <Button className="mc-primary" onClick={() => setRun('manual')}>{c.startDemo}<ArrowUpRight /></Button><small>{c.demoManual}</small>
+      <SystemPicker mode={mode} locale={locale} choose={choose}/>
       <Button className="mc-demo-quick" variant="outline" data-quick-demo onClick={() => setRun('quick')}><Zap aria-hidden />{c.quickDemo}</Button><small>{c.quickNote}</small>
     </div></> : <div className="mc-demo-running"><Button variant="outline" onClick={() => reset(n => n + 1)}><RotateCcw aria-hidden />{c.demoReset}</Button><Button variant="ghost" onClick={() => { setRun(null); top.current?.scrollIntoView?.({ block: 'start' }); }}>{c.demoBack}</Button></div>}
-  </div>{run && <DemoRun key={run + generation} locale={locale} quick={run === 'quick'} />}</section>;
+  </div>{run && <DemoRun mode={mode} key={run + generation} locale={locale} quick={run === 'quick'} />}</section>;
 }
 type Runtime = { port: MatchPort; fault: () => void; matchId?: string };
-function DemoRun({ locale, quick }: { locale: Locale; quick: boolean }) {
+function DemoRun({ locale, quick,mode }: { mode:System;locale: Locale; quick: boolean }) {
   const [runtime, setRuntime] = useState<Runtime | null>(null); const [failed, fail] = useState(false); const c = MATCH_COPY[locale];
   useEffect(() => { let live = true; void (async () => {
     const engine = createMatchEngine(await demoMatchData()); let broken = false;
@@ -60,5 +64,5 @@ function DemoRun({ locale, quick }: { locale: Locale; quick: boolean }) {
     const matchId = quick ? await prepareReadySet(port) : undefined;
     if (live) setRuntime({ port, fault: () => { broken = true; }, ...(matchId ? { matchId } : {}) });
   })().catch(() => { if (live) fail(true); }); return () => { live = false; }; }, [quick]);
-  return runtime ? <MatchCenter port={runtime.port} scope="synthetic-demo" teamId={DEMO_TEAM} teamName={c.demoTeam} c={c} locale={locale} synthetic fault={runtime.fault} matchId={runtime.matchId} /> : <p role={failed ? 'alert' : 'status'} className="mc-muted">{failed ? c.unavailable : quick ? c.demoPreparing : c.loading}</p>;
+  return runtime ? <MatchCenter initialSetters={quick&&mode==='51'?[1,4]:[0,0]} port={runtime.port} scope="synthetic-demo" teamId={DEMO_TEAM} teamName={c.demoTeam} c={c} locale={locale} synthetic fault={runtime.fault} matchId={runtime.matchId} /> : <p role={failed ? 'alert' : 'status'} className="mc-muted">{failed ? c.unavailable : quick ? c.demoPreparing : c.loading}</p>;
 }

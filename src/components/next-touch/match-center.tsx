@@ -1,3 +1,5 @@
+import {SystemPicker,courtCopy,Landings} from './rally-court';
+import {roleAt,six} from '@/lib/next-touch/guided-rally';
 import {Guide,guideLabels,type Snapshot} from './guided-rally';
 import {rallySamples,type Touch} from '@/lib/next-touch/guided-rally';
 import { DemoAttempts } from './player-attempts';
@@ -19,10 +21,11 @@ const SIDES = [0, 1] as const;
 const badge = (p: { name: string; jersey_number: number | null }) => `${p.jersey_number === null ? '—' : '#' + p.jersey_number} · ${p.name}`;
 const sideName = (s: Side, c: MatchCopy) => s === 0 ? c.a : c.b;
 const actionName = (a: string | null, c: MatchCopy) => a === 'point' ? c.unassigned : a && a in c ? c[a as keyof MatchCopy] : c.unknown;
-export type MatchUIProps = { port: MatchPort; scope: string; teamId: string; teamName: string; c: MatchCopy; locale: Locale; synthetic?: boolean; fault?: () => void; matchId?: string | undefined; onMatch?: ((id: string | null) => void) | undefined };
+export type MatchUIProps = { initialSetters?:[number,number]; port: MatchPort; scope: string; teamId: string; teamName: string; c: MatchCopy; locale: Locale; synthetic?: boolean; fault?: () => void; matchId?: string | undefined; onMatch?: ((id: string | null) => void) | undefined };
 
 /** One interface for coaching and rehearsal. It has no account credentials, storage or score reducer. */
-export function MatchCenter({ port, scope, teamId, teamName, c, locale, synthetic = false, fault, matchId, onMatch }: MatchUIProps) {
+export function MatchCenter({ initialSetters,port, scope, teamId, teamName, c, locale, synthetic = false, fault, matchId, onMatch }: MatchUIProps) {
+  const [plans,plan]=useState<Record<string,[number,number]>>({});
   const [extras,annotate]=useState<Record<string,Touch>>({});
   const [linked,setLinked]=useState<Record<string,Attempt[]>>({});
   const [samples, setSamples] = useState<Attempt[]>([]);
@@ -68,9 +71,10 @@ export function MatchCenter({ port, scope, teamId, teamName, c, locale, syntheti
     {uncertain && <div role="alert" className="mc-problem"><AlertCircle /><p>{c.uncertain}</p><div className="mc-actions"><Button disabled={busy} onClick={() => { if (pending.current) void attempt(pending.current); }}>{c.retry}</Button><Button variant="outline" disabled={busy} onClick={() => void reconcile()}>{c.reconcile}</Button></div></div>}
     {busy && <p role="status" className="mc-save-state">{c.saving}</p>}{message && <p role="status">{message}</p>}
     {id || creating || stats ? toolbar : null}
-    {synthetic && d?.match && d.match.id === id && d.sets.length > 0 && detailInTeam(d, teamId) && <DemoAttempts key={id} d={d} eligible={new Set(w.matches.filter(m => m.status !== 'cancelled' && m.id !== id).map(m=>m.id).concat(d.match.status === 'cancelled' ? [] : [id]))} locale={locale} log={[...samples,...Object.values(linked).flat()]} change={setSamples} disabled={block} />}
+    {synthetic && d?.match && d.match.id === id && d.sets.length > 0 && detailInTeam(d, teamId) && <DemoAttempts key={"samples-"+id} d={d} eligible={new Set(w.matches.filter(m => m.status !== 'cancelled' && m.id !== id).map(m=>m.id).concat(d.match.status === 'cancelled' ? [] : [id]))} locale={locale} log={[...samples,...Object.values(linked).flat()]} change={setSamples} disabled={block} />}
+    {d?.match && d.match.id===id && detailInTeam(d,teamId) && d.sets.length>0 && d.match.status!=="cancelled" && <Landings key={"zones-"+id} d={d} extra={extras} locale={locale}/>}
     {stats ? <Statistics key={id ?? 'all'} port={port} prefix={prefix} c={c} locale={locale} teamId={teamId} detail={d ?? null} matches={w.matches} /> : id ? match.isPending ? <p role="status">{c.loading}</p> : match.isError ? <Problem c={c} retry={() => void match.refetch()} /> : (!d?.match || !detailInTeam(d, teamId)) ? <p role="alert">{c.denied}</p> : <>
-      {stage === 'draft' ? <><div className="mc-roster-card"><h2>{c.draft} · {d.match.kind === 'internal' ? c.internal : d.match.away_label}</h2>{d.participants.map(p => <p key={p.id}><bdi>{badge(p)}</bdi> · {sideName(p.side as Side, c)}</p>)}</div><Button className="mc-primary" disabled={block} onClick={() => run(op => port.command({ matchId: id, operationId: op, revision: d.match!.revision, command: { action: 'start' } }))}><Volleyball />{c.startMatch}</Button></> : stage === 'lineup' ? <LineupSetup key={id + d.sets.length} roster={w.roster} detail={d} previous={w.matches.find(m => m.id !== id && m.kind === d.match!.kind)?.id} port={port} c={c} synthetic={synthetic} disabled={block} onOpen={command => run(op => port.command({ matchId: id, operationId: op, revision: d.match!.revision, command }))} /> : stage === 'live' ? <LiveMatch locale={locale} demo={synthetic} onTouch={info=>annotate(x=>({...x,[info.id]:info}))} key={id+d.sets.length} detail={d} c={c} disabled={block} run={run} port={port} showStats={() => showStats(true)} /> : <><h2>{d.match.status === 'completed' ? c.completed : c.cancelled}</h2><SetScores sets={d.sets} c={c} /><Statistics port={port} prefix={prefix} c={c} locale={locale} teamId={teamId} detail={d} matches={w.matches} /><HistoricalCorrections detail={d} c={c} disabled={block} port={port} run={run}/></>}
+      {stage === 'draft' ? <><div className="mc-roster-card"><h2>{c.draft} · {d.match.kind === 'internal' ? c.internal : d.match.away_label}</h2>{d.participants.map(p => <p key={p.id}><bdi>{badge(p)}</bdi> · {sideName(p.side as Side, c)}</p>)}</div><Button className="mc-primary" disabled={block} onClick={() => run(op => port.command({ matchId: id, operationId: op, revision: d.match!.revision, command: { action: 'start' } }))}><Volleyball />{c.startMatch}</Button></> : stage === 'lineup' ? <LineupSetup locale={locale} key={id + d.sets.length} roster={w.roster} detail={d} previous={w.matches.find(m => m.id !== id && m.kind === d.match!.kind)?.id} port={port} c={c} synthetic={synthetic} disabled={block} onOpen={(command,starts) => run(op => port.command({ matchId: id, operationId: op, revision: d.match!.revision, command }),()=>plan(prev=>({...prev,[id+':'+(d.sets.length+1)]:starts})))} /> : stage === 'live' ? <LiveMatch setters={plans[id+':'+d.sets.length]??(id===matchId&&d.sets.length===1?initialSetters:undefined)??[0,0]} locale={locale} demo={synthetic} onTouch={info=>annotate(x=>({...x,[info.id]:info}))} key={id+d.sets.length} detail={d} c={c} disabled={block} run={run} port={port} showStats={() => showStats(true)} /> : <><h2>{d.match.status === 'completed' ? c.completed : c.cancelled}</h2><SetScores sets={d.sets} c={c} /><Statistics port={port} prefix={prefix} c={c} locale={locale} teamId={teamId} detail={d} matches={w.matches} /><HistoricalCorrections detail={d} c={c} disabled={block} port={port} run={run}/></>}
       {stage === 'lineup' && <Button variant="outline" disabled={block} onClick={() => run(op => port.command({ matchId: id, operationId: op, revision: d.match!.revision, command: { action: 'complete' } }), () => showStats(true))}>{c.finishMatch}</Button>}
       {stage !== 'done' && <CancelMatch c={c} disabled={block} cancel={reason => run(op => port.command({ matchId: id, operationId: op, revision: d.match!.revision, command: { action: 'cancel', reason } }))} />}
     </> : creating ? <MatchSetup key={teamId} roster={w.roster} c={c} synthetic={synthetic} disabled={block} profile={(input) => run(async () => { const r = await port.setProfile(input); if (!r.ok) throw new Error('Profile refused'); })} save={input => { const next = crypto.randomUUID(); open(next); run(op => port.save({ id: next, teamId, operationId: op, revision: 0, match: input }), () => { create(false); }); }} /> : <>
@@ -104,25 +108,39 @@ function ProfileRow({ row, c, disabled, save }: { row: RosterRow; c: MatchCopy; 
   return <form className="mc-profile-row" onSubmit={e => { e.preventDefault(); if (ok) save({ athleteId: row.id, jerseyNumber: n ? Number(n) : null, primaryPosition: cast(pos), secondaryPosition: cast(second), reason: '' }); }}><h4><bdi>{row.name}</bdi></h4><label>{c.jersey}<Input inputMode="numeric" maxLength={2} value={n} onChange={e => num(e.target.value)} /></label>{[[c.position, pos, position], [c.secondary, second, secondary]].map(([label, value, change]) => <label key={label as string}>{label as string}<select value={value as string} onChange={e => (change as (s: string) => void)(e.target.value)}><option value="">{c.none}</option>{['S', 'OH', 'MB', 'OPP', 'L'].map(p => <option key={p}>{p}</option>)}</select></label>)}<Button type="submit" variant="outline" disabled={disabled || !ok || (!!second && (!pos || second === pos))}>{c.profileSave}</Button></form>;
 }
 
-function LineupSetup({ detail: d, roster, previous, port, c, synthetic, disabled, onOpen }: { detail: MatchDetail; roster: RosterRow[]; previous?: string | undefined; port: MatchPort; c: MatchCopy; synthetic: boolean; disabled: boolean; onOpen: (command: MatchCommand) => void }) {
+function LineupSetup({ locale,detail: d, roster, previous, port, c, synthetic, disabled, onOpen }: { detail: MatchDetail; roster: RosterRow[]; previous?: string | undefined; port: MatchPort; c: MatchCopy; synthetic: boolean; disabled: boolean; locale:Locale; onOpen: (command: MatchCommand,starts:[number,number]) => void }) {
   const active = new Set(eligible(roster).map(r => r.id)); const pool = (s: Side) => d.participants.filter(p => p.side === s && active.has(p.athlete_id)); const make = (s: Side): LineupDraft => {
-    if (!synthetic) return proposeLineup(pool(s)); const find = (n: number) => pool(s).find(p => p.jersey_number === n)?.id ?? null;
+    if (!synthetic) return {slots:Array.from({length:6},(_,i)=>pool(s)[i]?.id??null),libero:null}; const find = (n: number) => pool(s).find(p => p.jersey_number === n)?.id ?? null;
     return { slots: (DEMO_ORDER[s] as number[]).map(find), libero: find(DEMO_LIBERO[s] as number) };
   };
+  const [starts,setStart]=useState<[number,number]>([0,0]);
+  const words=courtCopy[locale];
+  function setSystem(side:Side,start:number){
+    const next=proposeLineup(pool(side));
+    const slots=next.slots.map((_,i)=>next.slots[(i+7-start)%6]??null);
+    const line=start?{...next,slots}:make(side);
+    setStart(old=>side===0?[start,old[1]]:[old[0],start]);
+    setLines(old=>side===0?[line,old[1]]:[old[0],line]);confirm(false);
+  }
   const [lines, setLines] = useState<[LineupDraft, LineupDraft]>(() => [make(0), make(1)]); const [first, serve] = useState<Side>(synthetic ? 1 : 0); const [confirmed, confirm] = useState(false); const [reuseError, say] = useState(''); const [loading, wait] = useState(false);
   const present: Side[] = d.match?.kind === 'external' ? [0] : [0, 1]; const ok = present.every(s => lineupIssue(lines[s], pool(s)) === null);
-  const reuse = (source: MatchDetail) => { let any = false; const next = [...lines] as [LineupDraft, LineupDraft]; for (const s of present) { const result = reuseLineup(lastLineup(source, s), pool(s)); if (!result.ok) { say(c.reuseMissing); return; } next[s] = result.lineup; any = true; } if (any) { setLines(next); confirm(false); say(''); } };
+  const reuse = (source: MatchDetail) => { let any = false; const next = [...lines] as [LineupDraft, LineupDraft]; for (const s of present) { const result = reuseLineup(lastLineup(source, s), pool(s)); if (!result.ok) { say(c.reuseMissing); return; } next[s] = result.lineup; any = true; } if (any) { setLines(next); setStart([0,0]); confirm(false); say(''); } };
   async function reusePrevious() { if (!previous) return; wait(true); try { const source = await port.match(previous); if (!source.match) throw new Error('Unavailable'); reuse(source); } catch { say(c.reuseMissing); } finally { wait(false); } }
   return <div className="mc-setup"><h2>{c.starting} · {c.set} {d.sets.length + 1}</h2><p>{c.lineupNote}</p><div className="mc-actions">{d.sets.length > 0 && <Button variant="outline" disabled={disabled || loading} onClick={() => reuse(d)}>{c.reuse}</Button>}{previous && <Button variant="outline" disabled={disabled || loading} onClick={() => void reusePrevious()}>{c.reuseMatch}</Button>}</div>{reuseError && <p role="alert">{reuseError}</p>}
-    {present.map(s => <section className="mc-lineup" key={s}><h3>{sideName(s, c)}</h3><div className="mc-half" dir="ltr"><span className="mc-net">{c.net}</span>{COURT_ORDER.map(z => <label key={z}>{c.slot} {z}<select aria-label={`${sideName(s, c)} · ${c.slot} ${z}`} disabled={disabled} value={lines[s].slots[z - 1] ?? ''} onChange={e => { const next = { ...lines[s], slots: [...lines[s].slots] }; const old = next.slots.indexOf(e.target.value); if (old !== -1) next.slots[old] = next.slots[z - 1] ?? null; next.slots[z - 1] = e.target.value || null; setLines(prev => s === 0 ? [next, prev[1]] : [prev[0], next]); confirm(false); }}><option value="">{c.choose}</option>{pool(s).map(p => <option key={p.id} value={p.id}>{badge(p)}</option>)}</select></label>)}</div><label>{c.libero}<select aria-label={`${sideName(s, c)} · ${c.libero}`} disabled={disabled} value={lines[s].libero ?? ''} onChange={e => { setLines(prev => { const next = { ...prev[s], libero: e.target.value || null }; return s === 0 ? [next, prev[1]] : [prev[0], next]; }); confirm(false); }}><option value="">{c.none}</option>{pool(s).map(p => <option key={p.id} value={p.id}>{badge(p)}</option>)}</select></label></section>)}
+    {present.map(s => <section className="mc-lineup" key={s}><h3>{sideName(s, c)}</h3>
+    <SystemPicker locale={locale} disabled={disabled} mode={starts[s]?'51':'classic'} choose={m=>{if(!!starts[s]!== (m==='51'))setSystem(s,m==='51'?1:0)}}/>
+    {!!starts[s]&&<label>{words[2]}<select className="rc-setter" disabled={disabled} value={starts[s]} onChange={e=>setSystem(s,+e.target.value)}>{[1,2,3,4,5,6].map(n=><option key={n}>{n}</option>)}</select></label>}
+    <div className="mc-half"  dir="ltr"><span className="mc-net">{c.net}</span>{COURT_ORDER.map(z => <label key={z}>{c.slot} {z} {starts[s]?roleAt(starts[s],1,z):null}<select aria-label={`${sideName(s, c)} · ${c.slot} ${z}`} disabled={disabled} value={lines[s].slots[z - 1] ?? ''} onChange={e => { const next = { ...lines[s], slots: [...lines[s].slots] }; const old = next.slots.indexOf(e.target.value); if (old !== -1) next.slots[old] = next.slots[z - 1] ?? null; next.slots[z - 1] = e.target.value || null; setLines(prev => s === 0 ? [next, prev[1]] : [prev[0], next]); confirm(false); }}><option value="">{c.choose}</option>{pool(s).map(p => <option key={p.id} value={p.id}>{badge(p)}</option>)}</select></label>)}</div><label>{c.libero}<select aria-label={`${sideName(s, c)} · ${c.libero}`} disabled={disabled} value={lines[s].libero ?? ''} onChange={e => { setLines(prev => { const next = { ...prev[s], libero: e.target.value || null }; return s === 0 ? [next, prev[1]] : [prev[0], next]; }); confirm(false); }}><option value="">{c.none}</option>{pool(s).map(p => <option key={p.id} value={p.id}>{badge(p)}</option>)}</select></label></section>)}
     <label>{c.firstServe}<select value={first} onChange={e => serve(Number(e.target.value) as Side)}>{SIDES.map(s => <option value={s} key={s}>{sideName(s, c)}</option>)}</select></label><label className="mc-confirm"><input type="checkbox" checked={confirmed} onChange={e => confirm(e.target.checked)} />{c.confirmLine}</label>
-    <Button className="mc-primary" disabled={disabled || !ok || !confirmed || d.sets.length >= 5} onClick={() => { const home = toLineup(lines[0], pool(0)); const away = d.match?.kind === 'internal' ? toLineup(lines[1], pool(1)) : undefined; onOpen({ action: 'open_set', firstServingSide: first, lineups: { ...(home ? { home } : {}), ...(away ? { away } : {}) } }); }}><Volleyball />{c.openSet}</Button>
+    <Button className="mc-primary" disabled={disabled || !ok || !confirmed || d.sets.length >= 5} onClick={() => { const home = toLineup(lines[0], pool(0)); const away = d.match?.kind === 'internal' ? toLineup(lines[1], pool(1)) : undefined; onOpen({ action: 'open_set', firstServingSide: first, lineups: { ...(home ? { home } : {}), ...(away ? { away } : {}) } },starts); }}><Volleyball />{c.openSet}</Button>
   </div>;
 }
 
 type Run = (call: (op: string) => Promise<unknown>, done?: () => void) => void;
-function LiveMatch({ locale,demo,onTouch,detail: d, c, disabled, run, port, showStats }: { locale:Locale;demo:boolean;onTouch:(info:Touch)=>void; detail: MatchDetail; c: MatchCopy; disabled: boolean; run: Run; port: MatchPort; showStats: () => void }) {
+function LiveMatch({ setters,locale,demo,onTouch,detail: d, c, disabled, run, port, showStats }: { setters:[number,number];locale:Locale;demo:boolean;onTouch:(info:Touch)=>void; detail: MatchDetail; c: MatchCopy; disabled: boolean; run: Run; port: MatchPort; showStats: () => void }) {
   const m = d.match!; const s = d.sets.find(x => x.status === 'live')!; const events = d.events.filter(e => e.set_id === s.id && !e.voided_at); const last = [...events].sort((a, b) => b.sequence - a.sequence).find(e => e.kind === 'rally'); const wins = setsWon(d.sets);
+  const [team,view]=useState<Side>(0);
+  const words=courtCopy[locale];
   const [auto,toggle]=useState(true);
   const [snap,prompt]=useState<Snapshot|null>(null);
   const copy=guideLabels[locale];
@@ -133,7 +151,7 @@ function LiveMatch({ locale,demo,onTouch,detail: d, c, disabled, run, port, show
       const receipt=await port.record({setId:s.id,operationId:op,revision:s.revision,event:{kind:'rally',winnerSide:winner,...attribution('point',null,null)}});
       saved=receipt.event_id;
       return receipt;
-    },()=>{if(auto&&saved)prompt({id:saved,before:s.state,winner,pool:d.participants})});
+    },()=>{if(auto&&saved)prompt({id:saved,before:s.state,winner,pool:d.participants,setters})});
   }
   const lastPoint = useRef<{ side: Side; at: number } | null>(null);
   const [editing, edit] = useState<EventRow | null>(null); const [quick, quickMode] = useState(false); const [finishing, finish] = useState(false);
@@ -146,13 +164,18 @@ function LiveMatch({ locale,demo,onTouch,detail: d, c, disabled, run, port, show
     <div className="mc-point-buttons" dir="ltr">{SIDES.map(side => <Button key={side} disabled={disabled} aria-label={side === 0 ? c.addA : c.addB} onClick={() => { const at = Date.now(); if (repeatPointTap(lastPoint.current, side, at)) return; lastPoint.current = { side, at }; point(side); }}><span>＋</span>{c.point} · {side === 0 ? 'A' : 'B'}</Button>)}</div>
     <div className="mc-score-tools"><Button variant="outline" disabled={disabled || !events.length} onClick={() => run(op => port.undo({ setId: s.id, operationId: op, revision: s.revision, reason: '' }))}><RotateCcw />{c.undo}</Button><Button variant="ghost" disabled={disabled || !last} onClick={() => { if (last) edit(last); }}>{c.details}</Button></div></div>
     <div className="mc-actions"><Button variant="outline" disabled={disabled} onClick={() => quickMode(true)}>{c.quick}</Button><Button variant="outline" onClick={showStats}><BarChart3 />{c.showStats}</Button></div>
+    <details className="rc-now"><summary>{words[24]} · {sideName(team,c)}</summary>
+      <div className="rc-picker"><div>{SIDES.map(i=><button key={i} data-view-side={i} aria-pressed={team===i} onClick={()=>view(i)}>{names[i]}</button>)}</div></div>
+      <div className="rc-field"><small>{c.net}</small><div dir="ltr" className="rc-six">{six(s.state,d.participants,team).map(({zone,player})=>
+        <span key={zone} data-next-slot={zone}><b>{zone} {player&&s.state.libero[team]?.participant_id===player.id?'L':setters[team]?roleAt(setters[team],s.state.rotations[team],zone):''}</b><bdi>{player?badge(player):'—'}</bdi></span>)}</div></div>
+      <small>{words[30]}</small></details>
     <label className="ntg-toggle"><input type="checkbox" checked={auto} onChange={e=>toggle(e.target.checked)} />{copy[0]}</label>
     <Drawer open={!!snap&&!!row&&!disabled} onOpenChange={v=>{if(!v&&!disabled)prompt(null)}}><DrawerContent className="mc-drawer">
       <DrawerHeader><DrawerTitle>{copy[1]}</DrawerTitle><DrawerDescription>{c.scoreUnchanged}</DrawerDescription></DrawerHeader>
       {snap&&row&&<Guide key={row.id} c={c} locale={locale} snap={snap} demo={demo} skip={()=>prompt(null)} save={(correction,extra)=>{
         prompt(null);
         run(op=>port.correct({eventId:row.id,operationId:op,revision:row.revision,correction,reason:c.detailReason}),()=>{
-          if(demo)onTouch({...extra,id:row.id,revision:row.revision+1});
+          onTouch({...extra,id:row.id,revision:row.revision+1});
         });
       }}/>}
     </DrawerContent></Drawer>
