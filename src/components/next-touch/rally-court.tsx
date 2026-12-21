@@ -21,7 +21,7 @@ export function Target({locale,origin,choose}:{locale:Locale;origin:number|null;
  <div className="rc-six rc-near" dir="ltr">{COURT_ORDER.map(z=><span key={z} data-origin={origin===z}>{z}</span>)}</div><small>{l[6]}</small></div>
  <button onClick={()=>choose(null)}>{l[8]}</button></>
 }
-export function Landings({d,extra,locale}:{d:MatchDetail;extra:Record<string,Touch>;locale:Locale}){
+export function Landings({d,extra,locale,persisted=false}:{persisted?:boolean;d:MatchDetail;extra:Record<string,Touch>;locale:Locale}){
  const [side,s]=useState<Side>(0),[player,p]=useState(''),[kind,k]=useState(''),[set,t]=useState('');
  const l=courtCopy[locale],counts=destinations(d,extra,side,player,kind,set),max=Math.max(...counts,1);
  const out=d.events.filter(e=>!e.voided_at&&e.acting_side===side&&extra[e.id]?.revision===e.revision&&extra[e.id]?.finish==='blockOut'&&(!player||player===e.participant_id)&&(!set||set===e.set_id)).length;
@@ -35,5 +35,5 @@ export function Landings({d,extra,locale}:{d:MatchDetail;extra:Record<string,Tou
  <p>{l[19]} · <b data-total>{counts.reduce((a,b)=>a+b,0)}</b></p>
  <div className="rc-field"><small>{l[5]}</small><div className="rc-six" dir="ltr">{farCourt.map(z=><span key={z} data-hit={z} style={{background:'rgba(242,92,38,'+(.08+.78*counts[z]!/max)+')'}}>{z}<b>{counts[z]}</b></span>)}</div><div className="rc-net">{l[7]}</div></div>
  {!kind&&<p>{({he:'בלוק אאוט',en:'Block out',ru:'Блок-аут'})[locale]} · {out}</p>}
- <small>{l[26]} {l[20]}</small></details>
+ <small>{l[26]} {!persisted&&l[20]}</small></details>
 }

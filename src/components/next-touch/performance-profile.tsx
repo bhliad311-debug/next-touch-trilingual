@@ -17,7 +17,7 @@ function heat(n:number|null) {
   // Fixed success scale across games, with a text label on every cell.
   return n>=75?'#006045':n>=55?'#00776e':n>=50?'#1358ba':n>=40?'#263f87':'#202d53';
 }
-type Practice={team:string;athlete:string;name:string;ids:string[];log:Attempt[]};
+type Practice={recorded?:boolean;team:string;athlete:string;name:string;ids:string[];log:Attempt[]};
 export function PerformanceProfile({locale,practice,close}:{locale:Locale;practice?:Practice;close:()=>void}){
   return <ProfileView locale={locale} close={close} mode={practice?'practice':'example'} data={practice??{log:samples,ids:exampleIds,team:'demo',athlete:'demo-7',name:labels[locale].name}}/>;
 }
@@ -45,7 +45,7 @@ function ProfileView(props:ViewProps){
   const coords=points.map((p,i)=>p?{x:10+280*i/Math.max(1,points.length-1),y:92-0.82*(p.primary.percent??0)}:null);
   const selectGame=(i:number|null)=>{show(i);mark(null)};
   return <section className="ntp" data-profile>
-    <div className="ntp-head"><span><Activity size={18}/>{props.mode==='family'?({he:'צפייה בלבד',en:'Read only',ru:'Только просмотр'}[locale]):props.mode==='practice'?l.practice:l.demo}</span><button aria-label={l.back} onClick={close}><X size={20}/></button></div>
+    <div className="ntp-head"><span><Activity size={18}/>{props.mode==='family'?({he:'צפייה בלבד',en:'Read only',ru:'Только просмотр'}[locale]):props.mode==='practice'?(props.data.recorded?({he:'נתוני משחק מתועדים',en:'Recorded match samples',ru:'Записанные данные матчей'})[locale]:l.practice):l.demo}</span><button aria-label={l.back} onClick={close}><X size={20}/></button></div>
     <h2>{props.mode==='family'?({he:'ביצועי משחק',en:'Match performance',ru:'Результаты матчей'}[locale]):props.data.name} {props.mode==='example'&&<small dir="ltr">#07</small>}</h2>
     <div className="ntp-tabs">{skills.map((k,i)=><button key={k} data-skill={k} aria-pressed={k===skill} onClick={()=>{pick(k);mark(null)}}>{l.skills[i]}</button>)}</div>
     <div className="ntp-hero" key={skill}>

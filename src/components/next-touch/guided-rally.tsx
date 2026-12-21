@@ -12,7 +12,7 @@ export const guideLabels={
  ru:['Авторазбор','Очко записано','Кто завершил розыгрыш?','Ошибка соперника','Действие','Зона касания','Блок-аут','Ошибка атаки','Добавить приём','Кто принимал подачу?','Зона приёма','Качество приёма','Позитивный','В игре','Ошибка','Сохранить детали','Пропустить','Заново','Сетка','Без игрока','Только счёт','Нет расстановки · выбор из состава','Дополнительные данные только в демо']
 } as const;
 export type Snapshot={before:MatchSetState;winner:Side;id:string;pool:Participant[]; setters:[number,number]};
-export function Guide({snap,c,locale,demo,save,skip}:{snap:Snapshot;c:MatchCopy;locale:Locale;demo:boolean;save:(correction:MatchCorrection,extra:Omit<Touch,'id'|'revision'>)=>void;skip:()=>void}){
+export function Guide({snap,c,locale,demo,save,skip,persisted=false}:{persisted?:boolean;snap:Snapshot;c:MatchCopy;locale:Locale;demo:boolean;save:(correction:MatchCorrection,extra:Omit<Touch,'id'|'revision'>)=>void;skip:()=>void}){
  const l=guideLabels[locale],{before,winner,pool}=snap;
  const [error,flip]=useState(false),[player,pick]=useState<string|null|undefined>(),[action,act]=useState<Action>(),[finish,label]=useState(''),[zone,mark]=useState<number|null|undefined>();
  const [pass,add]=useState(false),[receiver,who]=useState<string>(),[spot,place]=useState<number|null|undefined>(),[quality,rate]=useState<'positive'|'playable'|'error'>();
@@ -52,7 +52,7 @@ export function Guide({snap,c,locale,demo,save,skip}:{snap:Snapshot;c:MatchCopy;
    {!pass&&action!=='serve_error'&&pool.some(p=>p.side!==before.serving_side)&&<button data-add-pass onClick={()=>{add(true);if(action==='ace')rate('error')}}>{l[8]}</button>}
    {pass&&quality&&<button onClick={()=>{add(false);who(undefined);place(undefined);rate(undefined)}}>{name(receiver)} · {spot??c.unknown} · {l[quality==='positive'?12:quality==='playable'?13:14]} · {h[27]}</button>}
    <button data-finish onClick={()=>save(attribution(action,player,zone),{finish,...(target!==undefined?{target}:{}),...(blocking&&blocker&&blockZone&&result?{block:{player:blocker,zone:blockZone,result}}:{}),...(pass&&receiver&&quality?{receive:{player:receiver,zone:spot??null,result:quality}}:{})})}>{l[15]}</button></>}
-   <small>{demo?l[22]:h[20]}</small>
+   {!persisted&&<small>{demo?l[22]:h[20]}</small>}
    <div className="ntg-actions"><button onClick={()=>{startBlock(false);selectBlock(undefined);bz(undefined);grade(undefined);aim(undefined);pick(undefined);flip(false);act(undefined);mark(undefined);add(false);who(undefined);place(undefined);rate(undefined);label('')}}>{l[17]}</button><button data-skip onClick={skip}>{l[16]}</button></div>
  </div>
 }

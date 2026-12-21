@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useServerFn } from '@tanstack/react-start';
 import { useQuery } from '@tanstack/react-query';
-import { getMatchWorkspace, getMatch, setAthleteMatchProfile, saveMatch, commandMatch, recordMatchEvent, undoMatchEvent, correctMatchEvent, getMatchStatistics } from '@/lib/next-touch/match.functions';
+import { getMatchWorkspace, getMatch, setAthleteMatchProfile, saveMatch, commandMatch, recordMatchEvent, undoMatchEvent, correctMatchEvent, getMatchStatistics,recordOtherSample,voidOtherSample } from '@/lib/next-touch/match.functions';
 import { getToday } from '@/lib/next-touch/today.functions';
 import { MATCH_COPY } from '@/lib/next-touch/match-center-locales';
 import type { MatchPort } from '@/lib/next-touch/match-center-model';
@@ -15,7 +15,8 @@ import { MatchDemo } from './match-demo-view';
 /** Authenticated adapter. No admin key, local storage or demo switch: every call runs as the signed-in caller. */
 function useMatchPort(): MatchPort {
   const workspace = useServerFn(getMatchWorkspace); const match = useServerFn(getMatch); const profile = useServerFn(setAthleteMatchProfile); const save = useServerFn(saveMatch); const command = useServerFn(commandMatch); const record = useServerFn(recordMatchEvent); const undo = useServerFn(undoMatchEvent); const correct = useServerFn(correctMatchEvent); const stats = useServerFn(getMatchStatistics);
-  return useMemo(() => ({ workspace: teamId => workspace({ data: { teamId } }), match: matchId => match({ data: { matchId } }), setProfile: input => profile({ data: input }), save: input => save({ data: input }), command: input => command({ data: input }), record: input => record({ data: input }), undo: input => undo({ data: input }), correct: input => correct({ data: input }), statistics: input => stats({ data: input }) }), [workspace, match, profile, save, command, record, undo, correct, stats]);
+  const sample=useServerFn(recordOtherSample),voidSample=useServerFn(voidOtherSample);
+  return useMemo(() => ({ otherSample:input=>sample({data:input}),voidSample:id=>voidSample({data:{id}}),workspace: teamId => workspace({ data: { teamId } }), match: matchId => match({ data: { matchId } }), setProfile: input => profile({ data: input }), save: input => save({ data: input }), command: input => command({ data: input }), record: input => record({ data: input }), undo: input => undo({ data: input }), correct: input => correct({ data: input }), statistics: input => stats({ data: input }) }), [workspace, match, profile, save, command, record, undo, correct, stats,sample,voidSample]);
 }
 /** Team selection is not a saved lineup. A requested inaccessible team never falls back. Remounting clears the previous scope. */
 type Selection = { teamId?: string | undefined; matchId?: string | undefined; onTeam?: ((id: string) => void) | undefined; onMatch?: ((id: string | null) => void) | undefined };

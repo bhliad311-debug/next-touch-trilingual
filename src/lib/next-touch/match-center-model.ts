@@ -1,3 +1,5 @@
+import type {Attempt} from './player-attempts';
+import type {Touch} from './guided-rally';
 import type { Action, MatchCommand, MatchCorrection, MatchEventInput, MatchInput, MatchSetState, MatchStatistics, Side } from './match-model';
 
 /**
@@ -12,7 +14,7 @@ export type Participant = { id: string; athlete_id: string; side: number; name: 
 export type SetRow = { id: string; number: number; status: string; first_serving_side: number; serving_side: number; home_points: number; away_points: number; state: MatchSetState; revision: number; started_at: string; finished_at: string | null };
 export type LineupSlot = { set_id: string; side: number; slot: number; participant_id: string };
 export type EventRow = { id: string; set_id: string; sequence: number; kind: string; acting_side: number | null; winner_side: number | null; action: string | null; participant_id: string | null; participant_out_id: string | null; contact_area: string | null; contact_zone: number | null; serving_side: number; server_participant_id: string | null; revision: number; voided_at: string | null };
-export type MatchDetail = { match: (MatchSummary & { team_id: string; cancel_reason: string }) | null; participants: Participant[]; sets: SetRow[]; lineups: LineupSlot[]; events: EventRow[] };
+export type MatchDetail = { match: (MatchSummary & { team_id: string; cancel_reason: string }) | null; participants: Participant[]; sets: SetRow[]; lineups: LineupSlot[]; events: EventRow[]; observations?:Record<string,Touch>; samples?:Attempt[] };
 export type Receipt = { id: string; status: string; revision: number; set_id?: string | null | undefined };
 export type EventReceipt = { event_id: string; sequence: number; revision: number; state: MatchSetState };
 export type ProfileInput = { athleteId: string; jerseyNumber: number | null; primaryPosition: 'S' | 'OH' | 'MB' | 'OPP' | 'L' | null; secondaryPosition: 'S' | 'OH' | 'MB' | 'OPP' | 'L' | null; reason: string };
@@ -27,7 +29,9 @@ export interface MatchPort {
   command(input: { matchId: string; operationId: string; revision: number; command: MatchCommand }): Promise<Receipt>;
   record(input: { setId: string; operationId: string; revision: number; event: MatchEventInput }): Promise<EventReceipt>;
   undo(input: { setId: string; operationId: string; revision: number; reason: string }): Promise<EventReceipt>;
-  correct(input: { eventId: string; operationId: string; revision: number; correction: MatchCorrection; reason: string }): Promise<{ event_id: string; revision: number }>;
+  correct(input: { eventId: string; operationId: string; revision: number; correction: MatchCorrection; reason: string; observation?:Omit<Touch,'id'|'revision'> }): Promise<{ event_id: string; revision: number }>;
+  otherSample?(input:{id:string;setId:string;participantId:string;skill:string;result:string;area:string}):Promise<boolean>;
+  voidSample?(id:string):Promise<boolean>;
   statistics(input: StatsQuery): Promise<MatchStatistics>;
 }
 

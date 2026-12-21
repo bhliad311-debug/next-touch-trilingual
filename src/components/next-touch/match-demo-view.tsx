@@ -56,9 +56,9 @@ function DemoRun({ locale, quick,mode }: { mode:System;locale: Locale; quick: bo
   useEffect(() => { let live = true; void (async () => {
     const engine = createMatchEngine(await demoMatchData()); let broken = false;
     // A failed request and retry exercise the same UI path and the same operation id. No request actually leaves the page.
-    const decorate = <K extends keyof MatchPort>(key: K) => (...args: Parameters<MatchPort[K]>) => {
+    const decorate = <K extends keyof MatchPort>(key: K) => (...args: Parameters<NonNullable<MatchPort[K]>>) => {
       if (broken && !['workspace', 'match', 'statistics'].includes(key)) { broken = false; return Promise.reject(new Error('Synthetic save failed')); }
-      return (engine[key] as (...a: Parameters<MatchPort[K]>) => ReturnType<MatchPort[K]>)(...args);
+      return (engine[key] as (...a: Parameters<NonNullable<MatchPort[K]>>) => ReturnType<NonNullable<MatchPort[K]>>)(...args);
     };
     const port = Object.fromEntries((Object.keys(engine) as (keyof MatchPort)[]).map(k => [k, decorate(k)])) as unknown as MatchPort;
     const matchId = quick ? await prepareReadySet(port) : undefined;

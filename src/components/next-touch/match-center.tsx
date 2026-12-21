@@ -1,3 +1,4 @@
+import {MatchPlayerHistory} from './match-player-history';
 import {SystemPicker,courtCopy,Landings} from './rally-court';
 import {roleAt,six} from '@/lib/next-touch/guided-rally';
 import {Guide,guideLabels,type Snapshot} from './guided-rally';
@@ -57,8 +58,8 @@ export function MatchCenter({ initialSetters,port, scope, teamId, teamName, c, l
   }
   useEffect(()=>{
     const d=match.data;
-    if(!synthetic||!id||!d?.match||d.match.id!==id||!detailInTeam(d,teamId))return;
-    setLinked(old=>({...old,[id]:rallySamples(d,extras)}));
+    if((!synthetic&&!d?.observations)||!id||!d?.match||d.match.id!==id||!detailInTeam(d,teamId))return;
+    setLinked(old=>({...old,[id]:rallySamples(d,d.observations??extras)}));
   },[match.data,extras,id,synthetic,teamId]);
   if (workspace.isPending) return <p role="status">{c.loading}</p>;
   if (workspace.isError) return <Problem c={c} retry={() => void workspace.refetch()} />;
@@ -71,8 +72,11 @@ export function MatchCenter({ initialSetters,port, scope, teamId, teamName, c, l
     {uncertain && <div role="alert" className="mc-problem"><AlertCircle /><p>{c.uncertain}</p><div className="mc-actions"><Button disabled={busy} onClick={() => { if (pending.current) void attempt(pending.current); }}>{c.retry}</Button><Button variant="outline" disabled={busy} onClick={() => void reconcile()}>{c.reconcile}</Button></div></div>}
     {busy && <p role="status" className="mc-save-state">{c.saving}</p>}{message && <p role="status">{message}</p>}
     {id || creating || stats ? toolbar : null}
-    {synthetic && d?.match && d.match.id === id && d.sets.length > 0 && detailInTeam(d, teamId) && <DemoAttempts key={"samples-"+id} d={d} eligible={new Set(w.matches.filter(m => m.status !== 'cancelled' && m.id !== id).map(m=>m.id).concat(d.match.status === 'cancelled' ? [] : [id]))} locale={locale} log={[...samples,...Object.values(linked).flat()]} change={setSamples} disabled={block} />}
-    {d?.match && d.match.id===id && detailInTeam(d,teamId) && d.sets.length>0 && d.match.status!=="cancelled" && <Landings key={"zones-"+id} d={d} extra={extras} locale={locale}/>}
+    {(synthetic||d?.observations) && d?.match && d.match.id === id && d.sets.length > 0 && detailInTeam(d, teamId) && <DemoAttempts readOnly={!synthetic&&!port.otherSample}
+      {...(!synthetic&&port.otherSample?{persist:(item:Attempt,participantId:string)=>run(()=>port.otherSample!({id:item.id,setId:item.setId,participantId,skill:item.skill,result:item.result,area:String(item.area)}))}:{})}
+      {...(!synthetic&&port.voidSample?{remove:(sampleId:string)=>run(()=>port.voidSample!(sampleId))}:{})} key={"samples-"+id} d={d} eligible={new Set(w.matches.filter(m => m.status !== 'cancelled' && m.id !== id).map(m=>m.id).concat(d.match.status === 'cancelled' ? [] : [id]))} locale={locale} log={synthetic?[...samples,...Object.values(linked).flat()]:[...(d.samples??[]),...rallySamples(d,d.observations??{})]} change={setSamples} disabled={block} />}
+    {d?.match && d.match.id===id && detailInTeam(d,teamId) && d.sets.length>0 && d.match.status!=="cancelled" && <Landings key={"zones-"+id} d={d} extra={d.observations??extras} persisted={!!d.observations} locale={locale}/>}
+    {!synthetic&&d?.match&&d.observations&&d.match.id===id&&detailInTeam(d,teamId)&&d.match.status!=='cancelled'&&<MatchPlayerHistory key={'history-'+id} d={d} port={port} ids={w.matches.filter(m=>m.status!=='cancelled').map(m=>m.id)} locale={locale} scope={scope}/>}
     {stats ? <Statistics key={id ?? 'all'} port={port} prefix={prefix} c={c} locale={locale} teamId={teamId} detail={d ?? null} matches={w.matches} /> : id ? match.isPending ? <p role="status">{c.loading}</p> : match.isError ? <Problem c={c} retry={() => void match.refetch()} /> : (!d?.match || !detailInTeam(d, teamId)) ? <p role="alert">{c.denied}</p> : <>
       {stage === 'draft' ? <><div className="mc-roster-card"><h2>{c.draft} · {d.match.kind === 'internal' ? c.internal : d.match.away_label}</h2>{d.participants.map(p => <p key={p.id}><bdi>{badge(p)}</bdi> · {sideName(p.side as Side, c)}</p>)}</div><Button className="mc-primary" disabled={block} onClick={() => run(op => port.command({ matchId: id, operationId: op, revision: d.match!.revision, command: { action: 'start' } }))}><Volleyball />{c.startMatch}</Button></> : stage === 'lineup' ? <LineupSetup locale={locale} key={id + d.sets.length} roster={w.roster} detail={d} previous={w.matches.find(m => m.id !== id && m.kind === d.match!.kind)?.id} port={port} c={c} synthetic={synthetic} disabled={block} onOpen={(command,starts) => run(op => port.command({ matchId: id, operationId: op, revision: d.match!.revision, command }),()=>plan(prev=>({...prev,[id+':'+(d.sets.length+1)]:starts})))} /> : stage === 'live' ? <LiveMatch setters={plans[id+':'+d.sets.length]??(id===matchId&&d.sets.length===1?initialSetters:undefined)??[0,0]} locale={locale} demo={synthetic} onTouch={info=>annotate(x=>({...x,[info.id]:info}))} key={id+d.sets.length} detail={d} c={c} disabled={block} run={run} port={port} showStats={() => showStats(true)} /> : <><h2>{d.match.status === 'completed' ? c.completed : c.cancelled}</h2><SetScores sets={d.sets} c={c} /><Statistics port={port} prefix={prefix} c={c} locale={locale} teamId={teamId} detail={d} matches={w.matches} /><HistoricalCorrections detail={d} c={c} disabled={block} port={port} run={run}/></>}
       {stage === 'lineup' && <Button variant="outline" disabled={block} onClick={() => run(op => port.command({ matchId: id, operationId: op, revision: d.match!.revision, command: { action: 'complete' } }), () => showStats(true))}>{c.finishMatch}</Button>}
@@ -172,9 +176,9 @@ function LiveMatch({ setters,locale,demo,onTouch,detail: d, c, disabled, run, po
     <label className="ntg-toggle"><input type="checkbox" checked={auto} onChange={e=>toggle(e.target.checked)} />{copy[0]}</label>
     <Drawer open={!!snap&&!!row&&!disabled} onOpenChange={v=>{if(!v&&!disabled)prompt(null)}}><DrawerContent className="mc-drawer">
       <DrawerHeader><DrawerTitle>{copy[1]}</DrawerTitle><DrawerDescription>{c.scoreUnchanged}</DrawerDescription></DrawerHeader>
-      {snap&&row&&<Guide key={row.id} c={c} locale={locale} snap={snap} demo={demo} skip={()=>prompt(null)} save={(correction,extra)=>{
+      {snap&&row&&<Guide persisted={!!d.observations} key={row.id} c={c} locale={locale} snap={snap} demo={demo} skip={()=>prompt(null)} save={(correction,extra)=>{
         prompt(null);
-        run(op=>port.correct({eventId:row.id,operationId:op,revision:row.revision,correction,reason:c.detailReason}),()=>{
+        run(op=>port.correct({eventId:row.id,operationId:op,revision:row.revision,correction,reason:c.detailReason,...(d.observations?{observation:extra}:{})}),()=>{
           onTouch({...extra,id:row.id,revision:row.revision+1});
         });
       }}/>}

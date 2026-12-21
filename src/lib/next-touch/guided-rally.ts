@@ -1,7 +1,7 @@
 import type { MatchDetail,Participant } from './match-center-model';
 import type { MatchSetState,Side } from './match-model';
 import type { Attempt } from './player-attempts';
-export type Touch = {id:string;revision:number;finish:string;target?:number|null;block?:{player:string;zone:number;result:'touch'|'missed'};receive?:{player:string;zone:number|null;result:'positive'|'playable'|'error'}};
+export type Touch = {id:string;revision:number;finish:string;target?:number|null|undefined;block?:{player:string;zone:number;result:'touch'|'missed'}|undefined;receive?:{player:string;zone:number|null;result:'positive'|'playable'|'error'}|undefined};
 export function six(state:MatchSetState,pool:Participant[],side:Side){
   return [4,3,2,5,6,1].map(zone=>{
     const id=state.court[side].find(x=>x.position===zone)?.participant_id;

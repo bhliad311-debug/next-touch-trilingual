@@ -1,3 +1,5 @@
+import {attemptSchema} from './player-attempts';
+import {OBSERVATIONS_READY,observationSchema,observationsSchema} from './match-observations';
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
@@ -10,6 +12,7 @@ const id = z.string().uuid();
 const write = { operationId: id, revision: z.number().int().min(0) };
 const receipt = z.object({ id, status: z.enum(['draft', 'live', 'completed', 'cancelled']), revision: z.number(), set_id: id.nullable().optional() });
 const eventReceipt = z.object({ event_id: id, sequence: z.number(), revision: z.number(), state: stateSchema });
+const observationRpc=(db:unknown)=>db as {rpc:(name:string,args:Record<string,unknown>)=>PromiseLike<{data:unknown;error:unknown}>};
 const json = (v: unknown) => v as Json;
 
 /** Roster with match fields (adults only) and the team's matches, newest first. `canManage` false returns empty lists. */
@@ -37,7 +40,11 @@ export const getMatch = createServerFn({ method: 'POST' }).middleware([requireSu
   ]);
   if (match.error || participants.error || sets.error || lineups.error || events.error) throw new Error('Match unavailable');
   if (!match.data) return { match: null, participants: [], sets: [], lineups: [], events: [] };
-  return { match: match.data, participants: participants.data, sets: sets.data.map(s => ({ ...s, state: stateSchema.parse(s.state) })), lineups: lineups.data, events: events.data };
+  const detail=OBSERVATIONS_READY&&match.data.status!=='cancelled'?await observationRpc(db).rpc('read_match_observations',{_match_id:data.matchId}):null;
+  const samples=detail?await observationRpc(db).rpc('read_other_match_samples',{_match_id:data.matchId}):null;
+  if(samples?.error)throw new Error('Samples unavailable');
+  if(detail?.error)throw new Error('Observations unavailable');
+  return { ...(detail?{observations:observationsSchema.parse(detail.data),samples:z.array(attemptSchema).parse(samples?.data)}:{}),match: match.data, participants: participants.data, sets: sets.data.map(s => ({ ...s, state: stateSchema.parse(s.state) })), lineups: lineups.data, events: events.data };
 });
 
 export const setAthleteMatchProfile = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(profileSchema).handler(async ({ data, context }) => {
@@ -75,7 +82,12 @@ export const undoMatchEvent = createServerFn({ method: 'POST' }).middleware([req
 });
 
 /** Changes who made a recorded rally play and where; never who won it. `revision` is the event revision. */
-export const correctMatchEvent = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(z.object({ eventId: id, ...write, correction: correctionSchema, reason: z.string().trim().min(3).max(500) })).handler(async ({ data, context }) => {
+export const correctMatchEvent = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(z.object({ eventId: id, ...write, correction: correctionSchema, observation:z.unknown().optional(), reason: z.string().trim().min(3).max(500) })).handler(async ({ data, context }) => {
+  if(data.observation&&OBSERVATIONS_READY){
+    const r=await observationRpc(context.supabase).rpc('correct_match_with_observation',{_event_id:data.eventId,_operation_id:data.operationId,_revision:data.revision,_patch:toDbCorrection(data.correction),_reason:data.reason,_detail:observationSchema.parse(data.observation)});
+    if(r.error)throw new Error('Correction not saved');
+    return z.object({event_id:id,revision:z.number()}).parse(r.data);
+  }
   const r = await context.supabase.rpc('correct_match_event', { _event_id: data.eventId, _operation_id: data.operationId, _revision: data.revision, _patch: json(toDbCorrection(data.correction)), _reason: data.reason });
   if (r.error) throw new Error('Correction refused');
   return z.object({ event_id: id, revision: z.number() }).parse(r.data);
@@ -89,3 +101,16 @@ export const getMatchStatistics = createServerFn({ method: 'POST' }).middleware(
     if (r.error) throw new Error('Statistics unavailable');
     return statisticsSchema.parse(r.data);
   });
+
+export const recordOtherSample=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(z.object({id,setId:id,participantId:id,skill:z.string().max(16),result:z.string().max(16),area:z.string().max(8)}).strict()).handler(async({data,context})=>{
+ if(!OBSERVATIONS_READY)throw new Error('Samples unavailable');
+ const r=await observationRpc(context.supabase).rpc('record_other_match_sample',{_id:data.id,_set_id:data.setId,_player:data.participantId,_skill:data.skill,_result:data.result,_area:data.area});
+ if(r.error||r.data!==true)throw new Error('Sample refused');
+ return true;
+});
+export const voidOtherSample=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(z.object({id})).handler(async({data,context})=>{
+ if(!OBSERVATIONS_READY)throw new Error('Samples unavailable');
+ const r=await observationRpc(context.supabase).rpc('void_other_match_sample',{_id:data.id});
+ if(r.error||r.data!==true)throw new Error('Sample cancellation refused');
+ return true;
+});

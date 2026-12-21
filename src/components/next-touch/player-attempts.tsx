@@ -27,8 +27,9 @@ const copy = {
 const pct = (n: number | null) => n === null ? '—' : n + '%';
 
 // This component receives only synthetic participants. Samples never enter MatchPort.
-export function DemoAttempts({d, eligible, locale, log, change, disabled}: {
-  d: MatchDetail; eligible: ReadonlySet<string>; locale: Locale; log: Attempt[]; change: (fn: (rows: Attempt[]) => Attempt[]) => void; disabled: boolean;
+export function DemoAttempts({persist,remove,readOnly=false,d, eligible, locale, log, change, disabled}: {
+  persist?:(item:Attempt,participantId:string)=>void;remove?:(id:string)=>void;
+  readOnly?:boolean;d: MatchDetail; eligible: ReadonlySet<string>; locale: Locale; log: Attempt[]; change: (fn: (rows: Attempt[]) => Attempt[]) => void; disabled: boolean;
 }) {
   const c = copy[locale];
   const live = d.sets.find(s => s.status === 'live');
@@ -53,19 +54,19 @@ export function DemoAttempts({d, eligible, locale, log, change, disabled}: {
   const scope = { teamId, matchId, side, skill, athleteId: person?.athlete_id, setId: setId || undefined };
   const cumulative = history && person ? personalTotals(log, teamId, person.athlete_id, skill, eligible) : null;
   const stats = cumulative ?? summarize(log, scope);
-  const last = log.filter(x => !x.id.startsWith("rally-") && !x.id.startsWith("pass-") && x.matchId === matchId && x.side === side && x.athleteId === who && x.skill === skill && (!setId || x.setId === setId)).at(-1);
-  const edit = !cumulative && d.match.status !== 'cancelled' && !!person && !!live && (!setId || setId === live.id) && !disabled;
+  const last = log.filter(x => !x.id.startsWith("rally-") && !x.id.startsWith("pass-") && !x.id.startsWith("block-") && x.matchId === matchId && x.side === side && x.athleteId === who && x.skill === skill && (!setId || x.setId === setId)).at(-1);
+  const edit = !readOnly && (!persist||!!live?.state.court[side].some(x=>x.participant_id===person?.id)) && !cumulative && d.match.status !== 'cancelled' && !!person && !!live && (!setId || setId === live.id) && !disabled;
   function record(result: Outcome) {
     if (!edit || !live || !person) return;
     const now = performance.now();
     if (now - lastTap.current < 350) return;
     lastTap.current = now;
     const item = { id: crypto.randomUUID(), teamId, matchId, setId: live.id, side, athleteId: person.athlete_id, skill, result, area: skill === 'serve' ? 'service' : zone };
-    change(rows => addAttempt(rows, item));
+    if(persist)persist(item,person.id);else change(rows => addAttempt(rows, item));
   }
   return <details className="nt-samples" data-attempts>
     <summary>{c.title} <bdi>{stats.n ? stats.primary.value + '/' + stats.n : '＋'}</bdi></summary>
-    <p className="mc-muted">{c.note}</p>
+    <p className="mc-muted">{(readOnly||persist)?({he:'ניסיונות מתועדים בלבד. כאן מוסיפים נגיעות שלא נכללו בפירוט הנקודה.',en:'Recorded attempts only. Add other contacts that were not included in rally details.',ru:'Добавляйте только касания, не учтённые в деталях розыгрыша.'})[locale]:c.note}</p>
     <div className="flex gap-2 my-2">
       {([0,1] as const).map(n => <button key={n} disabled={!d.participants.some(p=>p.side===n)} aria-pressed={side===n} onClick={()=>{showHistory(false);chooseSide(n); choose('');mark('unknown')}}>{n?'B':'A'}</button>)}
       <select disabled={!!cumulative} aria-label={c.set} value={setId} onChange={e=>showSet(e.target.value)}><option value="">{c.all}</option>{d.sets.map(s=><option key={s.id} value={s.id}>{c.set} {s.number}</option>)}</select>
@@ -74,13 +75,13 @@ export function DemoAttempts({d, eligible, locale, log, change, disabled}: {
       <option value="">{c.team}</option>{pool.map(p=><option key={p.id} value={p.athlete_id}>{p.jersey_number!=null?'#'+p.jersey_number+' · ':''}{p.name}</option>)}
     </select>
     <div className="flex flex-wrap my-2 gap-1">{skills.map(k=><button key={k} aria-pressed={skill===k} onClick={()=>{select(k);mark('unknown')}}>{c[k]}</button>)}</div>
-    {person && <div className="flex flex-wrap gap-2 my-2">
+    {person && !readOnly && !persist && <div className="flex flex-wrap gap-2 my-2">
       <button data-current aria-pressed={!history} onClick={()=>showHistory(false)}>{labels[0]}</button>
       <button data-history aria-pressed={history} onClick={()=>{showSet('');showHistory(true)}}>{labels[1]}</button>
     </div>}
     {cumulative && <p data-game-count>{labels[2]} · {cumulative.games.length}</p>}
     {stats.servesIn && <div>{labels[3]} <bdi>{stats.servesIn.value}/{stats.n} · {pct(stats.servesIn.percent)}</bdi></div>}
-    {person&&<button data-player-profile aria-expanded={profile} onClick={()=>openProfile(!profile)}>{{he:'פרופיל ביצועים',en:'Player profile',ru:'Профиль игрока'}[locale]}</button>}
+    {person&&!readOnly&&!persist&&<button data-player-profile aria-expanded={profile} onClick={()=>openProfile(!profile)}>{{he:'פרופיל ביצועים',en:'Player profile',ru:'Профиль игрока'}[locale]}</button>}
     {profile && person && <PerformanceProfile key={person.athlete_id} locale={locale} close={()=>openProfile(false)}
       practice={{team:teamId,athlete:person.athlete_id,name:person.name,ids:Array.from(new Set(log.filter(a=>a.teamId===teamId&&eligible.has(a.matchId)&&a.athleteId===person.athlete_id).map(a=>a.matchId))),log}}/>}
     <div className="nt-ratio" aria-live="polite"><span>{c[stats.primary.result]}<br/><bdi>{stats.primary.value} / {stats.n}</bdi></span><strong dir="ltr">{pct(stats.primary.percent)}</strong></div>
@@ -94,9 +95,9 @@ export function DemoAttempts({d, eligible, locale, log, change, disabled}: {
         </button>;
       })}</div></>}
     {edit ? <><b>{c.record} · <bdi>{person?.name}</bdi></b>
-      <div className="flex gap-1 mt-1">{outcomes[skill].map(result=><button key={result} data-result={result} onClick={()=>record(result)}>{c[result]}</button>)}</div>
+      <div className="flex gap-1 mt-1">{outcomes[skill].filter(result=>!persist || !(["kill","ace","error","stuff"] as string[]).includes(result)).map(result=><button key={result} data-result={result} onClick={()=>record(result)}>{c[result]}</button>)}</div>
       {last && <div className="flex flex-wrap gap-2 items-center mt-2"><small>{c.last} · {c[last.result]} {typeof last.area==='number'?last.area:''}</small>
-        <button data-undo-attempt onClick={()=>change(rows=>rows.filter(x=>x.id!==last.id))}>{c.undo}</button></div>}</>
+        <button data-undo-attempt onClick={()=>remove?remove(last.id):change(rows=>rows.filter(x=>x.id!==last.id))}>{c.undo}</button></div>}</>
       : <p className="mc-muted">{!who ? c.player : c.viewing}</p>}
   </details>;
 }
