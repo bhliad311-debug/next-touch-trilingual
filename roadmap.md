@@ -57,3 +57,8 @@
 
 - [x] Proposed observation journal and transport-independent session. Only synthetic PGlite evidence. Simulated auth, minimal match tables and mocked staff decision, real 02B age-band helper. Verified disk reopen, actor checks, lost response and same-operation retry, revision conflicts, correction, undo and recalculation. No new app dependency. Reproduce from the repository root with locally provisioned @electric-sql/pglite 0.6.3, esbuild and project dependencies via `node scripts/next-touch-integration/attempts-scratch.mjs`.
 - [ ] Full stack. Run the draft after 02B on a disposable stack with the actual match tables, staff policies, concurrent connections and authenticated server wrappers. Validate correction attribution, match lifecycle, terminal-action linking and revoked access. No live integration, youth access, browser persistence or release flag changes. The public rehearsal still resets on reload.
+
+### 07C — performance preview
+
+- [x] Trilingual synthetic profile, six fictional matches, weighted sample counts, per-game selection, contact-zone map and temporary approach touch goal. Practice view uses only session observations in first-recorded order. No inferred attempts, no example measurements mixed with practice data.
+- [ ] Real authenticated profiles, chronological match history and persistent paired measurements and goals remain gated. No access or storage changes in this step.

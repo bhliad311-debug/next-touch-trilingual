@@ -1,3 +1,4 @@
+import { PerformanceProfile } from './performance-profile';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, RotateCcw, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -35,8 +36,11 @@ function CourtMark() {
 /** A user-controlled synthetic demo, usable without an account. Never calls a server, never reads a real roster. Refresh resets it. */
 export function MatchDemo({ locale }: { locale: Locale }) {
   const [run, setRun] = useState<null | 'manual' | 'quick'>(null); const [generation, reset] = useState(0); const c = MATCH_COPY[locale]; const top = useRef<HTMLElement>(null);
+  const [profile, openProfile] = useState(false);
+  if (profile) return <PerformanceProfile locale={locale} close={()=>openProfile(false)} />;
   return <section className="mc-demo-launch" ref={top}><div className="mc-demo-intro" data-running={!!run}><CourtMark /><span>{c.demo}</span><h2>{c.title}</h2>
     {!run ? <><p>{c.demoNote}</p><div className="mc-demo-choices">
+      <Button variant="outline" data-open-profile onClick={()=>openProfile(true)}>{{he:'פרופיל ביצועים לדוגמה',en:'Sample player profile',ru:'Пример профиля игрока'}[locale]}<ArrowUpRight /></Button>
       <Button className="mc-primary" onClick={() => setRun('manual')}>{c.startDemo}<ArrowUpRight /></Button><small>{c.demoManual}</small>
       <Button className="mc-demo-quick" variant="outline" data-quick-demo onClick={() => setRun('quick')}><Zap aria-hidden />{c.quickDemo}</Button><small>{c.quickNote}</small>
     </div></> : <div className="mc-demo-running"><Button variant="outline" onClick={() => reset(n => n + 1)}><RotateCcw aria-hidden />{c.demoReset}</Button><Button variant="ghost" onClick={() => { setRun(null); top.current?.scrollIntoView?.({ block: 'start' }); }}>{c.demoBack}</Button></div>}

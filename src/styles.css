@@ -1037,3 +1037,43 @@ html[lang=ru] .tb-roles button { padding-inline: 2px; }
 .nt-zones button { display:grid;place-items:center;gap:.15rem }
 .nt-zones button:last-child { grid-column:1/-1; display:flex;justify-content:center;gap:1rem }
 .nt-zones span { font-size:.76rem }
+
+/* Performance profile, synthetic demo only */
+.ntp{font-variant-numeric:tabular-nums;text-align:start;max-width:580px;margin:1rem auto;line-height:1.4;--ntp-tint:color-mix(in srgb,currentColor 7%,transparent)}
+.ntp .ntp-head,.ntp .ntp-head span,.ntp .ntp-space,.ntp .ntp-rows p,.ntp h3,.ntp .ntp-value{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.ntp .ntp-head{font-size:.85rem;font-weight:600}
+.ntp h2{font-size:clamp(1.8rem,6vw,2.65rem);font-weight:850;line-height:1.12;margin:0 0 16px}
+.ntp h2 small{font-size: .68em;opacity:.48}
+.ntp h3{font-size:1.25rem;font-weight:800;margin:24px 0 8px}
+.ntp button{min-width:0;min-height:44px;cursor:pointer;background:transparent;color:inherit;font:inherit;border:0;border-radius:14px;padding:6px 10px;display:inline-flex;align-items:center;justify-content:center;line-height:1.25}
+.ntp button:focus-visible{outline:3px solid #f49b1e;outline-offset:2px}
+.ntp .ntp-head button{width:44px;background:var(--ntp-tint);border-radius:50%}
+.ntp .ntp-tabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px;font-size:.87rem}
+.ntp .ntp-tabs button{flex:auto;padding:4px 7px;font-weight:700;background:var(--ntp-tint)}
+.ntp .ntp-tabs [aria-pressed=true]{background:#1943d0;color:white}
+.ntp .ntp-hero{background:radial-gradient(ellipse at 100% 0%,#2755db 0%,transparent 70%),#101d49;color:white;padding:14px 14px 8px;border-radius:24px;font-size:.85rem}
+.ntp .ntp-space button{background:#ffffff1a;border:1px solid #ffffff42;flex-shrink:0}
+.ntp .ntp-value{justify-content:flex-start;flex-wrap:wrap;gap:12px;margin:4px 0 20px}
+.ntp .ntp-value bdi:first-child{font-size:clamp(2.75rem,13vw,4rem);line-height:1;font-weight:850;letter-spacing:-.04em;color:#dfff62}
+.ntp .ntp-value bdi+bdi{font-size:1rem}
+.ntp .ntp-games{display:flex;gap:2px;justify-content:space-between;overflow-x:auto}
+.ntp .ntp-games button{padding:4px 1px;flex:1 0 35px;max-width:70px;flex-direction:column;gap:2px;color:white}
+.ntp .ntp-games [aria-pressed=true]{background:#dfff62;color:#101d49;font-weight:bold}
+.ntp .ntp-rows p{border-bottom:1px solid var(--border);padding:12px 0;margin:0;font-size:.94rem}
+.ntp .ntp-rows bdi{font-weight:750;white-space:nowrap}
+.ntp .ntp-court{margin:8px 0;border-top:5px double currentColor;padding-top:4px;display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+.ntp .ntp-court button{border-radius:6px;flex-direction:column;gap:2px;padding:6px;color:white;min-height:78px}
+.ntp .ntp-court strong{font-size:1.25rem}
+.ntp .ntp-court button[aria-pressed=true]{box-shadow:inset 0 0 0 3px #dfff62;color:#dfff62}
+.ntp .ntp-court span{font-size:.79rem}
+.ntp .ntp-jump{background:var(--ntp-tint);border-radius:20px;padding:16px;font-size:.87rem}
+.ntp .ntp-jump .ntp-space{align-items:start;flex-wrap:wrap}
+.ntp .ntp-jump strong{display:block;font-size:1.3rem}
+.ntp .ntp-jump strong small{font-size:.76rem}
+.ntp .ntp-jump p{margin:14px 0}
+.ntp .ntp-jump input{display:block;width:100%;height:44px;accent-color:#315ad3}
+@media(prefers-reduced-motion:no-preference){
+.ntp .ntp-hero{animation:ntp-in .24s ease-out}
+.ntp button{transition:background-color .18s,transform .15s}
+.ntp button:active{transform:scale(.96)}
+@keyframes ntp-in{from{opacity:.6;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}}

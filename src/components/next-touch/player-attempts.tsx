@@ -1,3 +1,4 @@
+import { PerformanceProfile } from './performance-profile';
 import { useRef, useState } from 'react';
 import type { MatchDetail } from '@/lib/next-touch/match-center-model';
 import type { Locale } from '@/lib/next-touch/locales';
@@ -42,6 +43,7 @@ export function DemoAttempts({d, eligible, locale, log, change, disabled}: {
     ru: ['Этот матч', 'Все учебные матчи', 'Матчи с попытками', 'Удачные подачи'],
     en: ['This match', 'All practice matches', 'Matches with samples', 'Serves in'],
   }[locale];
+  const [profile, openProfile] = useState(false);
   const lastTap = useRef(-Infinity);
   if (!d.match) return null;
   const matchId = d.match.id;
@@ -78,6 +80,9 @@ export function DemoAttempts({d, eligible, locale, log, change, disabled}: {
     </div>}
     {cumulative && <p data-game-count>{labels[2]} · {cumulative.games.length}</p>}
     {stats.servesIn && <div>{labels[3]} <bdi>{stats.servesIn.value}/{stats.n} · {pct(stats.servesIn.percent)}</bdi></div>}
+    {person&&<button data-player-profile aria-expanded={profile} onClick={()=>openProfile(!profile)}>{{he:'פרופיל ביצועים',en:'Player profile',ru:'Профиль игрока'}[locale]}</button>}
+    {profile && person && <PerformanceProfile key={person.athlete_id} locale={locale} close={()=>openProfile(false)}
+      practice={{team:teamId,athlete:person.athlete_id,name:person.name,ids:Array.from(new Set(log.filter(a=>a.teamId===teamId&&eligible.has(a.matchId)&&a.athleteId===person.athlete_id).map(a=>a.matchId))),log}}/>}
     <div className="nt-ratio" aria-live="polite"><span>{c[stats.primary.result]}<br/><bdi>{stats.primary.value} / {stats.n}</bdi></span><strong dir="ltr">{pct(stats.primary.percent)}</strong></div>
     {stats.breakdown.slice(1).map(b=><div className="flex justify-between" key={b.result}><span>{c[b.result]}</span><bdi>{b.value} / {stats.n} · {pct(b.percent)}</bdi></div>)}
     {skill==='attack' && <p>{c.efficiency} <bdi>{pct(stats.efficiency)}</bdi><small className="block mc-muted">{c.formula}</small></p>}
