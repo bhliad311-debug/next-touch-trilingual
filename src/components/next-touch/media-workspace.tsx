@@ -10,7 +10,7 @@ import { useLocale } from './locale-provider';
 import type { TranslationKey } from '@/lib/next-touch/locales';
 import { formatClipTime } from '@/lib/next-touch/media-model';
 import { addClipNote, cleanupMyStaleUploads, correctClipNote, finishClipUpload, getMediaWorkspace, grantClipViewer, removeClip, revokeClipViewer, setClipSharing, startClipUpload } from '@/lib/next-touch/media.functions';
-import { loadClip } from '@/lib/next-touch/media-playback';
+import { loadClip, sendClip } from '@/lib/next-touch/media-playback';
 
 type Phase = 'idle' | 'uploading' | 'validating' | 'done' | 'duplicate' | 'rejected' | 'failed' | 'cancelled';
 const errKey = (e: unknown): TranslationKey => { const m = e instanceof Error ? e.message : ''; return m === 'permission' ? 'clipPermissionDenied' : m === 'quota' ? 'clipQuota' : m === 'too_large' ? 'clip_reason_too_large' : 'clipDenied'; };
@@ -53,7 +53,7 @@ function Uploader({ data, onDone }: { data: WS; onDone: () => void }) {
     if (!file) return; setMsg(null); setPct(0); setPhase('uploading');
     try {
       const s = await start({ data: { requestId: req.current, context: ctx, teamId: ctx === 'team' ? team : null, subjects: ctx === 'team' ? subjects : [], unknownSubjects: ctx === 'team' && !allIdentified, title, size: file.size } });
-      await new Promise<void>((resolve, reject) => { const x = new XMLHttpRequest(); xhr.current = x; x.open('PUT', s.uploadUrl); x.setRequestHeader('content-type', file.type || 'video/mp4'); x.setRequestHeader('x-upsert', 'true'); x.upload.onprogress = e => e.lengthComputable && setPct(Math.round((e.loaded / e.total) * 100)); x.onload = () => (x.status < 300 ? resolve() : reject(new Error('upload'))); x.onerror = () => reject(new Error('upload')); x.onabort = () => reject(new Error('cancelled')); x.send(file); });
+      await sendClip(s.id, file, setPct, x => { xhr.current = x; });
       setPhase('validating'); const r = await finish({ data: { id: s.id } });
       if (r.status === 'not_uploaded') throw new Error('upload');
       if (r.status === 'available') { setPhase('done'); setMsg('clipDone'); }

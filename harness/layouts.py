@@ -46,14 +46,14 @@ async def layouts(br, B, OUT):
     assert before and after and abs(before['y'] - after['y']) < 1, 'a roster row moved while saving'
     print('attendance: the next row did not move while a mark was saved')
     # Dark mode and signed-out entrance.
-    await page.goto(B + '/more'); await page.locator('.mode-row button').nth(1).click(); await expect(page.locator('html')).to_have_class(re.compile('dark'))
+    await page.goto(B + '/more'); await page.locator('.nt-settings-panel summary').click(); await page.locator('.mode-row button').nth(1).click(); await expect(page.locator('html')).to_have_class(re.compile('dark'))
     # In-app navigation only: a reload would return the harness to its default account and appearance.
     await page.locator('.mobile-nav .nav-item').first.click(); await expect(page.locator('.practice-card')).to_be_visible(); await expect(page.locator('html')).to_have_class(re.compile('dark')); await page.screenshot(path=f'{OUT}/today-player-dark-390.png')
     await page.locator('.practice-card .stage-action').click(); await expect(page.locator('.cal-detail')).to_be_visible(); await expect(page.locator('html')).to_have_class(re.compile('dark')); await page.evaluate('window.scrollTo(0, 0)'); await page.screenshot(path=f'{OUT}/calendar-player-dark-390.png')
-    await page.goto(B + '/more'); await page.locator('.mode-row button').nth(0).click(); await expect(page.locator('html')).not_to_have_class(re.compile('dark'))
-    await page.goto(B + '/'); await page.evaluate('window.__harness.signOut()'); await expect(page.locator('.entrance')).to_be_visible(); await expect(page.locator('.main-content a[href^="/auth"]')).to_have_count(1)
+    await page.goto(B + '/more'); await page.locator('.nt-settings-panel summary').click(); await page.locator('.mode-row button').nth(0).click(); await expect(page.locator('html')).not_to_have_class(re.compile('dark'))
+    await page.goto(B + '/'); await page.evaluate('window.__harness.signOut()'); entry = page.get_by_role('link', name='כבר יש לי חשבון'); await expect(entry).to_be_visible(); await expect(page.locator('main a[href^="/auth"]')).to_have_count(1); await expect(page.locator('.mobile-nav')).to_have_count(0)
     await page.screenshot(path=f'{OUT}/entrance-390.png')
-    await page.locator('.entrance .stage-action').click(); await expect(page).to_have_url(re.compile('/auth')); await expect(page.locator('.auth-layout')).to_be_visible(); await page.screenshot(path=f'{OUT}/auth-390.png')
+    await entry.click(); await expect(page).to_have_url(re.compile('/auth')); await expect(page.locator('.auth-layout')).to_be_visible(); await page.screenshot(path=f'{OUT}/auth-390.png')
     if await page.evaluate(OVERFLOW) != 0: problems.append('auth 390: overflow')
     await ctx.close()
     print('dark mode, signed-out entrance (one sign-in link) and sign-in screen captured')

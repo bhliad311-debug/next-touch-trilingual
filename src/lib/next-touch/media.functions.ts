@@ -34,15 +34,14 @@ export const getMediaWorkspace = createServerFn({ method: 'POST' }).middleware([
   };
 });
 
-/** Creates (or reuses for the same retry request id) a pending clip and a short-lived upload URL for its generated key. */
+/** Creates (or reuses for the same retry request id) a pending clip; it grants nothing that outlives the caller's approval. */
 export const startClipUpload = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(z.object({ requestId: z.string().uuid(), context: z.enum(['adult_private', 'team']), teamId: z.string().uuid().nullable(), subjects: z.array(z.string().uuid()).max(12), unknownSubjects: z.boolean(), title: z.string().max(120), size: z.number().int().positive() })).handler(async ({ data, context }) => {
   if (data.size > MEDIA_POLICY.maxBytes) fail('too_large');
   const r = await context.supabase.rpc('create_media_clip', { _request_id: data.requestId, _context: data.context, _team_id: data.teamId as string, _subjects: data.subjects, _unknown_subjects: data.unknownSubjects, _title: data.title });
   if (r.error) fail(r.error.message.includes('permission') || r.error.message.includes('identified') ? 'permission' : r.error.message.includes('quota') ? 'quota' : 'denied');
-  const row = r.data as { id: string; object_key: string };
-  const up = await (await admin()).storage.from(BUCKET).createSignedUploadUrl(row.object_key, { upsert: true });
-  if (up.error || !up.data) fail('storage');
-  return { id: row.id, uploadUrl: up.data!.signedUrl };
+  const row = r.data as { id: string };
+  // No upload link is issued: the bytes go to /api/media/$clipId with the caller's session, checked again on arrival.
+  return { id: row.id };
 });
 
 /** Server-side validation of the uploaded bytes; until it succeeds the clip is unavailable to every viewer. */

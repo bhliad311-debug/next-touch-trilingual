@@ -3987,6 +3987,10 @@ export type Database = {
       is_approved_owner: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_athlete_self: { Args: { _athlete_id: string }; Returns: boolean }
       is_catalog_author: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_dev_plan_version_athlete: {
+        Args: { _version_id: string }
+        Returns: boolean
+      }
       is_linked_guardian: { Args: { _athlete_id: string }; Returns: boolean }
       is_staff_user: {
         Args: { _team_id: string; _user_id: string }

@@ -12,8 +12,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
  const client = useQueryClient(); const router = useRouter();
  useEffect(() => {
   let active = true;
+  let receivedEvent = false;
   const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
    if (!active) return;
+   receivedEvent = true;
    setUser(session?.user ?? null); setReady(true);
    if (event === 'PASSWORD_RECOVERY') setRecovery(true);
    if (event === 'SIGNED_OUT') { setRecovery(false); client.clear(); }
@@ -22,7 +24,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (event !== 'SIGNED_OUT') void client.invalidateQueries();
    }
   });
-  void supabase.auth.getUser().then(({ data }) => { if (active) { setUser(data.user); setReady(true); } });
+  void supabase.auth.getUser().then(({ data }) => { if (active && !receivedEvent) { setUser(data.user); setReady(true); } }).catch(() => { if (active && !receivedEvent) { setUser(null); setReady(true); } });
   if (new URLSearchParams(window.location.hash.slice(1)).get('type') === 'recovery') setRecovery(true);
   return () => { active = false; listener.subscription.unsubscribe(); };
  }, [client, router]);

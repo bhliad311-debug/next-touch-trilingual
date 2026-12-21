@@ -53,11 +53,11 @@ const attributionIssue = (a: Attribution): string | null => {
   if (serve ? a.contactArea === 'zone' : a.contactArea === 'service') return 'Only a serve comes from the service area';
   return null;
 };
-const checked = <T extends Attribution>(schema: z.ZodType<T, z.ZodTypeDef, unknown>) => schema.superRefine((a, ctx) => { const issue = attributionIssue(a); if (issue) ctx.addIssue({ code: 'custom', message: issue }); });
+const checkAttribution = (a: Attribution, ctx: z.RefinementCtx) => { const issue = attributionIssue(a); if (issue) ctx.addIssue({ code: 'custom', message: issue }); };
 
-export const correctionSchema = checked(z.object(attribution));
+export const correctionSchema = z.object(attribution).superRefine(checkAttribution);
 export const eventSchema = z.union([
-  checked(z.object({ kind: z.literal('rally'), winnerSide: side, ...attribution })),
+  z.object({ kind: z.literal('rally'), winnerSide: side, ...attribution }).superRefine(checkAttribution),
   z.object({ kind: z.literal('timeout'), side }),
   z.object({ kind: z.enum(['substitution', 'libero_in', 'libero_out']), side, participantId: id, participantOutId: id }).refine(e => e.participantId !== e.participantOutId, { message: 'Two different players' }),
 ]);

@@ -10,6 +10,7 @@ import { COACH_GRANT_ENFORCED, coachesByTeam, filterAccounts, historyLines, owne
 import type { TranslationKey } from '@/lib/next-touch/locales';
 import { useAuth } from './auth-provider';
 import { useLocale } from './locale-provider';
+import { OwnerInvites } from './owner-invites';
 
 /** Owner check first; administration data is requested only for a verified owner, and is keyed by the signed-in account. */
 export function useOwnerAdmin() {
@@ -28,7 +29,7 @@ export function OwnerEntry() {
   return <section className="setting-row"><div><h2>{t('ocTitle')}</h2><p>{t('ocEntryHint')}{pending !== null && <> · <strong data-testid="owner-pending-count"><bdi dir="ltr">{pending}</bdi> {t('ocPendingCount')}</strong></>}</p></div><Button asChild variant="outline"><Link to="/owner"><ShieldCheck />{t('ocOpen')}</Link></Button></section>;
 }
 
-type Tab = 'pending' | 'accounts' | 'coaches' | 'history';
+type Tab = 'pending' | 'invites' | 'accounts' | 'coaches' | 'history';
 type Draft = { action: OwnerAction; seenState: AccountState };
 const scopeText = (s: Scope, t: (k: TranslationKey) => string) => (s.teamId ? `${t(s.role)} · ${s.teamName ?? '—'}` : `${t('adult_player')}`);
 
@@ -106,11 +107,11 @@ export function OwnerCenter() {
       {isOpen(a.user_id) && Confirm()}
     </article>; };
   const list = tab === 'pending' ? pending : filterAccounts(data, { query, state });
-  return <section className="grid max-w-2xl gap-4" aria-labelledby="oc-title">
+  return <section className="grid max-w-2xl grid-cols-[minmax(0,1fr)] gap-4" aria-labelledby="oc-title">
     <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2"><h2 id="oc-title" className="truncate text-xl font-semibold">{t('ocTitle')}</h2><Button variant="ghost" size="icon" aria-label={t('refresh')} onClick={() => void refreshAll()}><RefreshCw /></Button></div>
     {owners.warn && <p role="alert" className="notice grid grid-cols-[auto_minmax(0,1fr)] gap-2 text-sm"><TriangleAlert className="size-5 shrink-0" aria-hidden /><span>{t('ocOwnersWarn').replace('{n}', String(owners.count))}</span></p>}
     <p className="text-xs text-muted-foreground">{t('ocRefNote')} {t('separateGates')}</p>
-    <div role="tablist" aria-label={t('ocTitle')} className="mode-tabs">{(['pending', 'accounts', 'coaches', 'history'] as const).map(k => <Button key={k} role="tab" aria-selected={tab === k} className="min-h-11" variant={tab === k ? 'default' : 'outline'} onClick={() => { setTab(k); setDraft(null); setResult(null); }}>{t(({ pending: 'ocTabPending', accounts: 'ocTabAccounts', coaches: 'ocTabCoaches', history: 'ocTabHistory' } as const)[k])}{k === 'pending' && <bdi dir="ltr" className="ms-1 tabular-nums">({pending.length})</bdi>}</Button>)}</div>
+    <div role="tablist" aria-label={t('ocTitle')} className="mode-tabs min-w-0 [&>button]:shrink-0">{(['pending', 'invites', 'accounts', 'coaches', 'history'] as const).map(k => <Button key={k} role="tab" aria-selected={tab === k} className="min-h-11" variant={tab === k ? 'default' : 'outline'} onClick={() => { setTab(k); setDraft(null); setResult(null); }}>{t(({ pending: 'ocTabPending', invites: 'ocTabInvites', accounts: 'ocTabAccounts', coaches: 'ocTabCoaches', history: 'ocTabHistory' } as const)[k])}{k === 'pending' && <bdi dir="ltr" className="ms-1 tabular-nums">({pending.length})</bdi>}</Button>)}</div>
     {result === 'saved' && <p role="status" className="auth-feedback">{t('ocSaved')}</p>}
     {result === 'failed' && !draft && <p role="alert" className="auth-error">{t('ocFailed')}</p>}
     {result === 'stale' && <p role="alert" className="auth-error">{t('ocStaleServer')}</p>}
@@ -123,6 +124,7 @@ export function OwnerCenter() {
       {!data.teams.length ? <p className="text-sm text-muted-foreground">{t('ocNoTeams')}</p> : coachesByTeam(data).map(({ team: tm, coaches }) => <section key={tm.id} className="grid gap-1 border-b border-border pb-3" aria-label={tm.name}><h3 className="break-words font-semibold">{tm.name}</h3>
         {!coaches.length ? <p className="text-sm text-muted-foreground">{t('ocNoCoaches')}</p> : <ul className="grid gap-1">{coaches.map(id => <li key={id} className="grid gap-2"><div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 text-sm"><span><Ref id={id} /> · {t(data.accounts.find(x => x.user_id === id)?.state ?? 'pending')}</span><Button size="sm" variant="ghost" className="min-h-11" disabled={busy} onClick={() => open({ kind: 'revoke', userId: id, role: 'coach', teamId: tm.id })}>{t('ocRemove')}</Button></div>{isOpen(id) && draft?.action.kind === 'revoke' && draft.action.teamId === tm.id && Confirm()}</li>)}</ul>}</section>)}
     </div>}
+    {tab === 'invites' && <OwnerInvites data={data} />}
     {tab === 'history' && (!data.events.length ? <p className="text-sm text-muted-foreground">{t('ocNoHistory')}</p> : <ul className="grid gap-2">{historyLines(data).map(h => <li key={h.id} className="border-b border-border pb-2 text-sm"><span className="text-muted-foreground">{new Intl.DateTimeFormat(locale, { dateStyle: 'short', timeStyle: 'short' }).format(new Date(h.at))}</span> · <bdi dir="ltr" className="font-mono">{h.ref}</bdi> · {h.kind === 'team' ? t('ocHistTeam') : h.kind === 'revoke' ? t('ocHistRevoke') : h.kind === 'state' && h.state ? t(h.state) : t('ocHistOther')}{h.role ? ` · ${t(h.role)}` : ''}{h.teamName ? ` · ${h.teamName}` : ''}</li>)}</ul>)}
   </section>;
 }

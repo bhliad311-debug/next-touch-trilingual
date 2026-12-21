@@ -3,10 +3,11 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { messages } from '@/lib/next-touch/locales';
 vi.mock('@/components/next-touch/locale-provider', () => ({ useLocale: () => ({ locale: 'he', t: (k: keyof typeof messages.en) => messages.en[k] ?? k }) }));
 import { TacticsBoard } from '@/components/next-touch/tactics-board';
-import { EXAMPLES } from '@/lib/next-touch/tactics-model';
+import { EXAMPLES, PLAYERS, ROTATIONS, activeSix, benchInfo } from '@/lib/next-touch/tactics-model';
 
 const cap = () => screen.getByTestId('tb-caption').textContent ?? '';
-const pick = (group: string, name: string) => fireEvent.click(within(screen.getByRole('group', { name: group })).getByRole('button', { name }));
+// A role button reads as its abbreviation followed by the plain-language role name.
+const pick = (group: string, name: string) => fireEvent.click(within(screen.getByRole('group', { name: group })).getByRole('button', { name: group === 'Player' ? new RegExp(`^${name}\\b`) : name }));
 const at = (el: Element) => { const m = /translate\(([\d.]+)(?:px,)? ([\d.]+)/.exec(el.getAttribute('transform') ?? (el as HTMLElement).style.transform); return [Number(m?.[1]), Number(m?.[2])]; };
 const token = (r: string) => document.querySelector(`[data-token="${r}"]`) as Element;
 afterEach(() => { vi.useRealTimers(); document.documentElement.removeAttribute('dir'); });
@@ -71,5 +72,57 @@ describe('tactics board on screen', () => {
     pick('Phase', 'Reception responsibility'); expect(document.querySelector('[data-arrow="OH1"]')).toBeTruthy();
     pick('Phase', 'Attack transition'); expect(document.querySelector('[data-arrow]')).toBeNull();
     vi.unstubAllGlobals();
+  });
+});
+
+describe('5–1 lesson: every rotation, situation and selection', () => {
+  const zoneRow = [4, 3, 2, 5, 6, 1];
+  it('6 rotations × serve/receive × 7 selections: six active slots, one bench, the right labels and one highlight that stays selected', () => {
+    render(<TacticsBoard />);
+    for (const who of PLAYERS) { pick('Player', who);
+      for (const [mode, name] of [['receive', 'We receive'], ['serve', 'We serve']] as const) for (const r of ROTATIONS) { pick('Situation', name); pick('Rotation', `R${r}`);
+        const info = benchInfo(r, mode); const six = activeSix(r, mode);
+        // The choice survives every rotation and situation change.
+        expect(within(screen.getByRole('group', { name: 'Player' })).getByRole('button', { pressed: true }).getAttribute('data-role')).toBe(who);
+        expect(document.querySelectorAll('[data-selected="true"]')).toHaveLength(1); expect(document.querySelector('[data-selected="true"]')?.getAttribute('data-display')).toBe(who);
+        // Always six on court and exactly one waiting player, drawn on the bench and never in a zone.
+        expect(document.querySelectorAll('[data-token]')).toHaveLength(6); expect(document.querySelectorAll('[data-bench]')).toHaveLength(1);
+        expect(document.querySelector('[data-bench]')?.getAttribute('data-display')).toBe(info.off);
+        expect([...document.querySelectorAll('[data-token]')].map(e => e.getAttribute('data-display')).sort()).toEqual(Object.values(six).sort());
+        expect(zoneRow.map(z => document.querySelector(`[data-slot="${z}"] b`)?.textContent)).toEqual(zoneRow.map(z => six[z as 1]));
+        expect(Object.values(six).filter(x => x === 'L')).toHaveLength(info.off === 'L' ? 0 : 1); expect(Object.values(six)).not.toContain(info.off);
+        const answers = screen.getByTestId('tb-caption');
+        if (who === info.off) { expect(answers.getAttribute('data-off')).toBe('true'); expect(answers.textContent).not.toMatch(/Starting zone/); expect(answers.textContent).toMatch(/R\d|L/); }
+        else { expect(answers.getAttribute('data-off')).toBe('false'); expect(answers.textContent).toMatch(/Starting zone: [1-6]/); }
+      }
+    }
+  });
+  it('R3 MB2 and R6 MB1 serve with L off; losing that rally brings L in for the same middle, with outgoing and incoming named', () => {
+    render(<TacticsBoard />); pick('Player', 'L');
+    for (const [r, mb] of [[3, 'MB2'], [6, 'MB1']] as const) { pick('Situation', 'We serve'); pick('Rotation', `R${r}`);
+      expect(document.querySelector('[data-bench]')?.getAttribute('data-display')).toBe('L'); expect(document.querySelector('[data-slot="1"] b')?.textContent).toBe(mb);
+      fireEvent.click(document.querySelector('[data-rally="lost"]') as Element);
+      expect(document.querySelector('[data-bench]')?.getAttribute('data-display')).toBe(mb); expect(document.querySelector('[data-slot="1"] b')?.textContent).toBe('L');
+      expect(screen.getByTestId('tb-exchange').textContent).toMatch(new RegExp(`${mb}.*L`));
+      expect(document.querySelector('[data-exchange="out"]')?.parentElement?.getAttribute('data-display')).toBe(mb); expect(document.querySelector('[data-exchange="in"]')?.parentElement?.getAttribute('data-display')).toBe('L');
+      expect(document.querySelector('[data-selected="true"]')?.getAttribute('data-display')).toBe('L'); }
+  });
+  it('the four rally outcomes and a full cycle: only a rally won while receiving rotates, and six of them return to R1', () => {
+    render(<TacticsBoard />); const cap2 = () => screen.getByTestId('tb-caption').textContent ?? ''; const rally = (k: string) => fireEvent.click(document.querySelector(`[data-rally="${k}"]`) as Element);
+    const mode = () => within(screen.getByRole('group', { name: 'Situation' })).getByRole('button', { pressed: true }).textContent;
+    rally('lost'); expect(cap2()).toMatch(/R1/); expect(mode()).toBe('We receive');
+    rally('won'); expect(cap2()).toMatch(/R2/); expect(mode()).toBe('We serve');
+    rally('won'); expect(cap2()).toMatch(/R2/); expect(mode()).toBe('We serve');
+    rally('lost'); expect(cap2()).toMatch(/R2/); expect(mode()).toBe('We receive');
+    for (const r of [3, 4, 5, 6, 1]) { rally('won'); expect(cap2()).toMatch(new RegExp(`R${r}`)); rally('lost'); }
+    expect(document.querySelectorAll('[data-token]')).toHaveLength(6);
+  });
+  it('steps forward and back by hand, and Pause keeps the reached step', () => {
+    vi.useFakeTimers(); render(<TacticsBoard />);
+    const pressed = () => within(screen.getByRole('group', { name: 'Phase' })).getByRole('button', { pressed: true }).textContent;
+    fireEvent.click(screen.getByRole('button', { name: /השלב הבא/ })); expect(pressed()).toBe('Reception responsibility');
+    fireEvent.click(screen.getByRole('button', { name: /השלב הקודם/ })); expect(pressed()).toBe('Starting alignment');
+    fireEvent.click(screen.getByRole('button', { name: 'Play' })); act(() => { vi.advanceTimersByTime(1500); });
+    fireEvent.click(screen.getByRole('button', { name: /השהיה/ })); act(() => { vi.advanceTimersByTime(5000); }); expect(pressed()).toBe('Reception responsibility');
   });
 });

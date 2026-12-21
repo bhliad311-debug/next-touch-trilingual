@@ -53,3 +53,9 @@ use the editor.
 - Habits/wellness: habit logs are own-row and absence means "not recorded"; wellness education follows the immutable version + per-locale scoped-reviewer pattern (`wellness` domain); adult plans are owner-only and source-labelled; talk-to-coach requests need explicit sharing and notify staff generically.
 - Coach AI: gateway only via `coach-ai.functions.ts` (staff check, `ai_reserve` quotas); `coach-ai-model.ts` validates; model never saves.
 <!-- AGENT-MEMORY:END -->
+
+- Match screens share one `MatchPort`: the authenticated adapter calls the existing nine caller-scoped operations; the labelled synthetic adapter never calls a service. UI code never scores or persists a real roster, so rehearsal cannot impersonate production.
+
+- 06A integration tooling stays under `scripts/next-touch-integration`: scratch HTTP and socket-only SQL evidence are separate, use only local synthetic callers, never alter canonical suites or release flags, and reverse drafts only on a throwaway target — release conclusions must keep failed and unrun cases visible.
+
+- Film scenes match an explicit existing route plus film search value and render synthetic-only components before the entry gate; they never render protected workspaces, write preferences or call services, so capture access cannot grant account access.

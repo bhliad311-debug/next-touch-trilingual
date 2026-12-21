@@ -39,7 +39,7 @@ async def main():
             await page.get_by_role('link', name='מדריך').click(); await expect(page.get_by_role('heading', level=1, name='מדריך')).to_be_visible()
             await expect(page.get_by_role('heading', name='לוח האימונים')).to_be_visible(); await expect(page.get_by_role('heading', name='רישום נוכחות')).to_have_count(0); await expect(page.get_by_role('heading', name='מרכז הבעלים')).to_have_count(0)
             await page.screenshot(path=f'{OUT}/guide-player-390.png')
-            await page.get_by_role('link', name='פתיחה: לוח האימונים').click(); await expect(page).to_have_url(re.compile(r'/team\?tab=calendar&team='))
+            await page.get_by_role('heading', name='לוח האימונים', exact=True).get_by_role('link').click(); await expect(page).to_have_url(re.compile(r'/team\?tab=calendar&team='))
             await expect(page.get_by_role('button', name=re.compile('17:30–18:30'))).to_be_visible()
             await page.get_by_role('button', name='חודש', exact=True).click(); await expect(page).to_have_url(re.compile('view=month'))
             await expect(page.get_by_role('button', name=re.compile(r'יום ראשון, 3 בינואר.*1 אימונים'))).to_be_visible()
