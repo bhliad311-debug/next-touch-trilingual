@@ -40,7 +40,7 @@ describe('blockers and who acts next', () => {
   });
   it('a status reply carries only waiting, the requested role and the next actor', () => {
     expect(myRequest({ status: 'waiting', role: 'parent', next: 'you' })).toEqual({ status: 'waiting', role: 'parent', next: 'you', step: 'terms' }); expect(myRequest({ status: 'waiting', role: 'trainee', next: 'you', step: 'acknowledge' })).toEqual({ status: 'waiting', role: 'trainee', next: 'you', step: 'acknowledge' }); expect(myRequest({ status: 'waiting', role: 'trainee', next: 'guardian', step: 'terms' })).toEqual({ status: 'waiting', role: 'trainee', next: 'guardian' });
-    expect(myRequest({ status: 'waiting', role: 'coach', next: 'approved', team: 'x' })).toEqual({ status: 'waiting', role: null, next: 'owner' });
+    expect(myRequest({ status: 'waiting', role: 'coach', next: 'approved', team: 'x' })).toEqual({ status: 'waiting', role: 'coach', next: 'owner' });
     for (const none of [null, {}, { status: 'approved' }, 'waiting']) expect(myRequest(none)).toEqual({ status: 'none' });
   });
 });

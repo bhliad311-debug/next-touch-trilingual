@@ -1,10 +1,10 @@
 import { z } from 'zod';
-import { issueSchema,issuedSchema } from './invite-model';
+import { issueFields,issuedSchema,validateInviteBinding } from './invite-model';
 
 export const recipientEmail=z.string().trim().max(254).email().toLowerCase();
-export const personalIssue=issueSchema.extend({
+export const personalIssue=issueFields.extend({
   email:recipientEmail, delivery:z.enum(['new','pending']), confirmed:z.literal(true)
-}).strict();
+}).strict().superRefine(validateInviteBinding);
 type Request=z.infer<typeof personalIssue>;
 type Issued=z.infer<typeof issuedSchema>;
 export type Delivery={

@@ -13,7 +13,7 @@ export const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 export const CODE_LENGTH = 12;
 export const EXPIRY_HOURS = [24, 48, 72, 168] as const;
 export const DEFAULT_EXPIRY_HOURS = 48;
-export const INVITE_ROLES = ['trainee', 'parent'] as const;
+export const INVITE_ROLES = ['trainee', 'parent', 'coach'] as const;
 export type InviteRole = (typeof INVITE_ROLES)[number];
 
 /** The canonical 12 characters, or null when the text cannot be a code. Case, spaces and dashes are ignored. */
@@ -41,11 +41,15 @@ export function inviteStatus(i: Pick<Invitation, 'expires_at' | 'revoked_at' | '
 export const openRequests = (list: Invitation[]) => list.filter(i => i.claimed_by && !i.resolved_at && !i.revoked_at).sort((a, b) => (a.claimed_at ?? '').localeCompare(b.claimed_at ?? ''));
 export const canRevoke = (i: Invitation) => !i.revoked_at && !i.resolved_at;
 
-/** A family invitation always names the roster athlete it is about: the child for a parent, the player for a trainee. */
-export const issueSchema = z.object({ teamId: z.string().uuid(), athleteId: z.string().uuid(), role: z.enum(INVITE_ROLES), hours: z.union([z.literal(24), z.literal(48), z.literal(72), z.literal(168)]) }).strict();
+/** Family invitations name a roster athlete; a coach invitation names a team and carries a null athlete. */
+export const issueFields = z.object({ teamId: z.string().uuid(), athleteId: z.string().uuid().nullable(), role: z.enum(INVITE_ROLES), hours: z.union([z.literal(24), z.literal(48), z.literal(72), z.literal(168)]) }).strict();
+export const validateInviteBinding = (v: {role: InviteRole; athleteId: string | null}, ctx: z.RefinementCtx) => {
+  if ((v.role === 'coach') !== (v.athleteId === null)) ctx.addIssue({ code: 'custom', path: ['athleteId'], message: 'Coaches name a team; families name an athlete' });
+};
+export const issueSchema = issueFields.superRefine(validateInviteBinding);
 export const claimSchema = z.object({ code: z.string().max(64) }).strict();
 export const revokeSchema = z.object({ invitationId: z.string().uuid() }).strict();
-export const decideSchema = z.object({ invitationId: z.string().uuid(), decision: z.enum(['approve', 'decline']), expectedUser: z.string().uuid(), expectedTeam: z.string().uuid(), expectedRole: z.enum(INVITE_ROLES), expectedScopes: z.array(z.string().max(80)).max(60), expectedAthlete: z.string().uuid(), verificationNote: z.string().trim().min(5).max(EVIDENCE_MAX).optional(), identityConfirmed: z.literal(true) }).strict();
+export const decideSchema = z.object({ invitationId: z.string().uuid(), decision: z.enum(['approve', 'decline']), expectedUser: z.string().uuid(), expectedTeam: z.string().uuid(), expectedRole: z.enum(INVITE_ROLES), expectedScopes: z.array(z.string().max(80)).max(60), expectedAthlete: z.string().uuid().nullable(), verificationNote: z.string().trim().min(5).max(EVIDENCE_MAX).optional(), identityConfirmed: z.literal(true) }).strict().superRefine((v, ctx) => validateInviteBinding({role: v.expectedRole, athleteId: v.expectedAthlete}, ctx));
 export type DecideInput = z.infer<typeof decideSchema>;
 export const issuedSchema = z.object({ id: z.string().uuid(), ref: z.string(), code: z.string().regex(/^[A-HJKMNP-Z2-9]{4}(-[A-HJKMNP-Z2-9]{4}){2}$/), expires_at: z.string() });
 
@@ -90,15 +94,16 @@ export function planInviteDecision(input: { admin: Admin; invitation: Invitation
   const user = inv.claimed_by; if (!user) return no('notClaimed');
   const account = admin.accounts.find(a => a.user_id === user); if (!account) return no('notFound');
   if (admin.roles.some(r => r.user_id === user && r.role === 'owner')) return no('ownerTarget');
-  if (!inv.athlete_id) return no('unbound');
+  if ((inv.role === 'coach') !== (inv.athlete_id === null)) return no('unbound');
   if (decision === 'approve') {
     if (account.state !== 'pending') return no('wrongState');
     if (inviteStatus(inv, input.now) !== 'claimed') return no('expired');
     if (!admin.teams.some(t => t.id === inv.team_id)) return no('teamMissing');
     if (approvalLocked(input.legal)) return no('locked');
     if (!input.blockers || input.blockers.length) return no('blocked');
-    if (inv.role === 'parent' && !evidenceOk(input.evidence)) return no('evidence');
+    if (inv.role === 'coach' && scopeKeys(scopesOf(admin, user)).length) return no('blocked');
+    if ((inv.role === 'parent' || inv.role === 'coach') && !evidenceOk(input.evidence)) return no('evidence');
   }
   if (!input.identityConfirmed) return no('confirmIdentity');
-  return { ok: true, request: { invitationId: inv.id, decision, expectedUser: user, expectedTeam: inv.team_id, expectedRole: inv.role, expectedScopes: scopeKeys(scopesOf(admin, user)), expectedAthlete: inv.athlete_id, ...(decision === 'approve' && inv.role === 'parent' ? { verificationNote: input.evidence.trim() } : {}), identityConfirmed: true } };
+  return { ok: true, request: { invitationId: inv.id, decision, expectedUser: user, expectedTeam: inv.team_id, expectedRole: inv.role, expectedScopes: scopeKeys(scopesOf(admin, user)), expectedAthlete: inv.athlete_id, ...(decision === 'approve' && (inv.role === 'parent' || inv.role === 'coach') ? { verificationNote: input.evidence.trim() } : {}), identityConfirmed: true } };
 }

@@ -157,3 +157,36 @@ export async function baseline(d: RunnerDeps): Promise<Outcome & { report?: Base
   d.log(summary); if (d.summaryPath) d.fs.append(d.summaryPath, `${summary}\n`);
   return report.ok ? { ok: true, note: 'Baseline PASS: all 87 expected database cases passed.', report } : { ok: false, code: 1, note: `Baseline FAIL: ${report.problems.length} problem(s). See the summary above.`, report };
 }
+
+/** Full bundle rehearsal on the same proven disposable stack, AFTER the unchanged baseline.
+ * Re-read CLI state and unfiltered container identities before passing any local SQL credential.
+ * The child gets its configuration over stdin; neither its config nor raw errors are logged. */
+export async function installedJourney(d: RunnerDeps): Promise<Outcome> {
+  const checked = await verify(d); if (!checked.ok) return checked;
+  const scope = teardownDecision({tmpRoot:d.tmpRoot, marker:d.fs.read(paths(d).marker), readManifest:d.fs.read});
+  if (!scope.ok || !d.cli) return fail('Installed journey refused: stack ownership missing.');
+  const env = testEnv(d); if (!env) return fail('Installed journey refused: test configuration missing.');
+  const config = d.fs.read(`${scope.value.workdir}/supabase/config.toml`) ?? '';
+  const dbPort = Number(/^\[db\]\s*\nport = ([0-9]+)$/m.exec(config)?.[1]);
+  if (!Number.isInteger(dbPort) || dbPort < 1024 || dbPort > 65535) return fail('Installed journey refused: planned database port missing.');
+  const origin = env[DB_TEST_ENV.url]; if (!origin) return fail('Installed journey refused: origin missing.');
+  let info: Record<string,unknown>;
+  try {
+    const reported=d.exec(d.cli,['status','--workdir',scope.value.workdir,'-o','json'],stackProcess(scope.value));
+    if (!good(reported)) return fail('Installed journey refused: stack status failed.');
+    info=JSON.parse(reported.stdout) as Record<string,unknown>;
+  } catch { return fail('Installed journey refused: unreadable stack status.'); }
+  if (!acceptReportedApi({origin},info['API_URL']).ok || !acceptReportedDb({dbPort},info['DB_URL']).ok ||
+      info['ANON_KEY']!==env[DB_TEST_ENV.publishableKey] || info['SERVICE_ROLE_KEY']!==env[DB_TEST_ENV.secretKey])
+    return fail('Installed journey refused: target changed.');
+  const seen=containers(d); if (seen===null) return fail('Installed journey refused: container report missing.');
+  const bound=inspectStack(seen,{...scope.value,apiPort:Number(new URL(origin).port),dbPort});
+  d.log(evidenceLine('before bundle',bound));
+  if (!bound.ok) return fail('Installed journey refused: local services do not match.');
+  const r=d.exec('bun',['scripts/next-touch-integration/full-stack.mjs'],{input:JSON.stringify({env,db:info['DB_URL']})});
+  // Only allow the intentionally sanitized result line out of the child.
+  const lines=r.stdout.split('\n').filter(x=>/^FULL STACK: (PASS|FAIL) [a-zA-Z0-9 ;:=()._-]+$/.test(x));
+  for (const line of lines) d.log(line);
+  if(d.summaryPath) d.fs.append(d.summaryPath,lines.join('\n')+'\n');
+  return good(r) && lines.some(x=>x.startsWith('FULL STACK: PASS ')) ? {ok:true,note:'Installed bundle journey PASS on disposable Auth, REST, Storage and PostgreSQL.'} : fail('Installed bundle journey FAIL; see sanitized step summary.');
+}

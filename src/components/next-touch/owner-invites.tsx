@@ -14,6 +14,12 @@ import { useAuth } from './auth-provider';
 import { familyCopy } from './family-next';
 import { useLocale } from './locale-provider';
 
+const coachCopy = {
+  he: {player:'שחקן · נוער או בוגר', title:'הזמנה לעוזר מאמן', effect:'האישור יפתח את החשבון ויעניק הרשאת מאמן בקבוצה שנבחרה בלבד. הוא לא מעניק הרשאת בעלים או הזמנת משתמשים.', evidence:'איך אימתת את הזהות, הבגירות והשיוך לצוות', confirm:'בדקתי את כתובת המייל ואת הקבוצה. האדם בגיר ומצטרף לצוות כמאמן.'},
+  en: {player:'Player · youth or adult', title:'Assistant coach invitation', effect:'Approval opens the account and grants coaching for the named team only. It grants no ownership or permission to invite users.', evidence:'How you verified identity, adulthood and staff assignment', confirm:'I checked the email and team. This adult is joining the coaching staff.'},
+  ru: {player:'Игрок · юный или взрослый', title:'Приглашение помощника тренера', effect:'Одобрение откроет аккаунт и даст права тренера только в выбранной команде. Прав владельца и приглашения пользователей не будет.', evidence:'Как проверены личность, совершеннолетие и назначение', confirm:'Почта и команда проверены. Совершеннолетний человек входит в тренерский штаб.'},
+} as const;
+
 /** The owner's own statement about one roster athlete's age band. Verified outside the app; no birth date is entered or kept. */
 const bandCopy = {
   he: { title: 'טווח גיל שאימתת בעצמך, מחוץ לאפליקציה', hint: 'לא נשמר תאריך לידה. בלי טווח מאומת שתואם את הסגל, אי אפשר לאשר.', minor_10_17: 'אימתתי: גיל 10–17', adult: 'אימתתי: 18 ומעלה', not_eligible: 'לא עומד/ת בתנאים', current: 'נרשם כעת' },
@@ -28,7 +34,7 @@ const copy = {
 
 /** The Invitations tab of the Owner center. Rendered only inside the owner-verified Owner center, and every action is checked again on the server. */
 export function OwnerInvites({ data }: { data: Admin }) {
-  const { locale, t } = useLocale(); const c = copy[locale]; const f = familyCopy[locale]; const { user } = useAuth(); const client = useQueryClient();
+  const { locale, t } = useLocale(); const c = copy[locale]; const cc = coachCopy[locale]; const f = familyCopy[locale]; const { user } = useAuth(); const client = useQueryClient();
   const load = useServerFn(getInvitations); const issue = useServerFn(issueInvitation); const revoke = useServerFn(revokeInvitation); const decide = useServerFn(decideInvitation); const verify = useServerFn(verifyEligibility); const bc = bandCopy[locale];
   const q = useQuery({ queryKey: ['owner-invitations', user?.id], enabled: Boolean(user), queryFn: () => load(), refetchInterval: 15000 });
   const [team, setTeam] = useState(''); const [role, setRole] = useState<InviteRole>('trainee'); const [athlete, setAthlete] = useState(''); const [evidence, setEvidence] = useState<Record<string, string>>({}); const [hours, setHours] = useState<number>(DEFAULT_EXPIRY_HOURS);
@@ -53,8 +59,8 @@ export function OwnerInvites({ data }: { data: Admin }) {
     try { const r = await run(); await refresh(); setNote(r.ok ? 'saved' : r.reason === 'stale' ? 'stale' : 'failed'); } catch { setNote('failed'); } finally { guard.current = false; setBusy(false); }
   }
   async function create(e: FormEvent) {
-    e.preventDefault(); if (guard.current || !canIssue || !accepted || !recipientEmail.safeParse(email).success || !team || !options.some(a => a.id === athlete)) return; guard.current = true; setBusy(true); setNote(null); setIssued(null); setCopied(null);
-    warn(''); accept(false); try { const r = await issue({ data: { email,delivery,confirmed:true,teamId: team, athleteId: athlete, role, hours: hours as 24 | 48 | 72 | 168 } }); if (r.ok) { setIssued({ code: r.code, ref: r.ref }); setEmail(''); setAthlete(''); } else if(r.reason==='checkDelivery'||r.reason==='checkRevoke')warn(text[r.reason==='checkDelivery'?7:8]); else setNote('failed'); await client.invalidateQueries({ queryKey: ['owner-invitations'] }); } catch { warn(text[8]); } finally { guard.current = false; setBusy(false); }
+    e.preventDefault(); if (guard.current || !canIssue || !accepted || !recipientEmail.safeParse(email).success || !team || (role !== 'coach' && !options.some(a => a.id === athlete))) return; guard.current = true; setBusy(true); setNote(null); setIssued(null); setCopied(null);
+    warn(''); accept(false); try { const r = await issue({ data: { email,delivery,confirmed:true,teamId: team, athleteId: role === 'coach' ? null : athlete, role, hours: hours as 24 | 48 | 72 | 168 } }); if (r.ok) { setIssued({ code: r.code, ref: r.ref }); setEmail(''); setAthlete(''); } else if(r.reason==='checkDelivery'||r.reason==='checkRevoke')warn(text[r.reason==='checkDelivery'?7:8]); else setNote('failed'); await client.invalidateQueries({ queryKey: ['owner-invitations'] }); } catch { warn(text[8]); } finally { guard.current = false; setBusy(false); }
   }
   async function copyCode() { if (!issued) return; try { await navigator.clipboard.writeText(issued.code); setCopied('yes'); } catch { setCopied('failed'); } }
   const Ref = ({ value }: { value: string }) => <bdi dir="ltr" className="font-mono font-semibold">{value}</bdi>;
@@ -64,20 +70,21 @@ export function OwnerInvites({ data }: { data: Admin }) {
     <p className="text-sm text-muted-foreground">{text[6]}</p>
     <form className="grid gap-3 sm:grid-cols-2" onChange={()=>{accept(false);setIssued(null)}} onSubmit={e => void create(e)} aria-label={c.create}>
       <label className="grid min-w-0 gap-1 text-sm sm:col-span-2">{c.team}<select className="admin-select min-h-11" disabled={!canIssue || busy} value={team} onChange={e => { setTeam(e.target.value); setAthlete(''); }}><option value="">{t('chooseTeam')}</option>{data.teams.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
-      <label className="grid min-w-0 gap-1 text-sm">{c.role}<select className="admin-select min-h-11" disabled={!canIssue || busy} value={role} onChange={e => { setRole(e.target.value as InviteRole); setAthlete(''); }}>{INVITE_ROLES.map(r => <option key={r} value={r}>{t(r)}</option>)}</select></label>
+      <label className="grid min-w-0 gap-1 text-sm">{c.role}<select className="admin-select min-h-11" disabled={!canIssue || busy} value={role} onChange={e => { setRole(e.target.value as InviteRole); setAthlete(''); }}>{INVITE_ROLES.map(r => <option key={r} value={r}>{r === 'trainee' ? cc.player : t(r)}</option>)}</select></label>
       <label className="grid min-w-0 gap-1 text-sm">{c.expiry}<select className="admin-select min-h-11" disabled={!canIssue || busy} value={hours} onChange={e => setHours(Number(e.target.value))}>{EXPIRY_HOURS.map(h => <option key={h} value={h}>{h === 168 ? c.week : c.hours.replace('{n}', String(h))}</option>)}</select></label>
-      <label className="grid min-w-0 gap-1 text-sm sm:col-span-2">{c.child}<select className="admin-select min-h-11" disabled={!canIssue || busy || !team} value={athlete} onChange={e => setAthlete(e.target.value)} data-testid="invite-athlete"><option value="">{c.chooseChild}</option>{options.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}</select>
-        <span className="text-xs text-muted-foreground">{team && ready && !options.length ? c.noRoster : c.childHint[role]}</span></label>
+      {role === 'coach' && <p className="notice text-sm sm:col-span-2">{cc.effect}</p>}
+      {role !== 'coach' && <>      <label className="grid min-w-0 gap-1 text-sm sm:col-span-2">{c.child}<select className="admin-select min-h-11" disabled={!canIssue || busy || !team} value={athlete} onChange={e => setAthlete(e.target.value)} data-testid="invite-athlete"><option value="">{c.chooseChild}</option>{options.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}</select>
+        <span className="text-xs text-muted-foreground">{team && ready && !options.length ? c.noRoster : c.childHint[role === 'parent' ? 'parent' : 'trainee']}</span></label></>}
       <label className="grid min-w-0 gap-1 text-sm">{text[0]}
         <input required type="email" inputMode="email" autoComplete="off" className="admin-select min-h-11" dir="ltr" disabled={!canIssue||busy} value={email} onChange={e=>setEmail(e.target.value)}/></label>
       <label className="grid min-w-0 gap-1 text-sm">{c.invitation}
         <select className="admin-select min-h-11" disabled={!canIssue||busy} value={delivery} onChange={e=>method(e.target.value==='pending'?'pending':'new')}>
           <option value="new">{text[1]}</option><option value="pending">{text[2]}</option>
         </select></label>
-      <label className="text-sm sm:col-span-2"><input className="size-11 align-middle" type="checkbox" checked={accepted} disabled={!canIssue||busy||!team||!athlete||!recipientEmail.safeParse(email).success}
-        onChange={e=>{e.stopPropagation();accept(e.target.checked)}}/> {text[3]}</label>
+      <label className="text-sm sm:col-span-2"><input className="size-11 align-middle" type="checkbox" checked={accepted} disabled={!canIssue||busy||!team||(role !== 'coach' && !athlete)||!recipientEmail.safeParse(email).success}
+        onChange={e=>{e.stopPropagation();accept(e.target.checked)}}/> {role === 'coach' ? cc.confirm : text[3]}</label>
       {warning&&<p role="alert" className="sm:col-span-2">{warning}</p>}
-      <Button data-testid="issue-personal" type="submit" className="h-auto min-h-11 max-w-full whitespace-normal justify-self-start sm:col-span-2" disabled={!canIssue || busy || !team || !athlete||!accepted}>{text[delivery==='new'?4:5]}</Button>
+      <Button data-testid="issue-personal" type="submit" className="h-auto min-h-11 max-w-full whitespace-normal justify-self-start sm:col-span-2" disabled={!canIssue || busy || !team || (role !== 'coach' && !athlete)||!accepted}>{text[delivery==='new'?4:5]}</Button>
     </form>
     {issued && <section className="notice grid gap-3" aria-label={c.created} data-testid="issued-code">
       <h3 className="font-semibold">{c.created} · <Ref value={issued.ref} /></h3>
@@ -99,16 +106,17 @@ export function OwnerInvites({ data }: { data: Admin }) {
             <dt className="text-muted-foreground">{c.account}</dt><dd><bdi>{displayName(data.roster,user)??directory[locale][1]}</bdi> · {t(data.accounts.find(a => a.user_id === user)?.state ?? 'pending')}</dd>
             <dt className="text-muted-foreground">{c.team}</dt><dd className="break-words">{teamName(inv.team_id)}</dd>
             <dt className="text-muted-foreground">{c.role}</dt><dd>{t(inv.role)}</dd>
-            <dt className="text-muted-foreground">{c.child}</dt><dd className="break-words"><bdi>{athleteName(inv.athlete_id)}</bdi></dd>
+            {inv.role !== 'coach' && <><dt className="text-muted-foreground">{c.child}</dt><dd className="break-words"><bdi>{athleteName(inv.athlete_id)}</bdi></dd></>}
             <dt className="text-muted-foreground">{c.expires}</dt><dd>{date(inv.expires_at)}</dd>
           </dl>
+          {inv.role === 'coach' && <p className="notice text-sm">{cc.effect}</p>}
           {inv.role === 'parent' && <p className="text-sm text-muted-foreground">{c.parentNote}</p>}
           <div className="grid gap-1 text-sm" data-testid="request-blockers" data-next={nextActor(blockers)}><p className="font-semibold">{f.who[nextActor(blockers)]}</p>
             {!blockers ? <p role="alert">{f.unknown}</p> : !blockers.length ? <p>{f.clear}</p> : <><p className="text-muted-foreground">{c.missing}:</p><ul className="list-disc ps-5">{blockers.map(b => <li key={b}>{f.blockers[b]}</li>)}</ul></>}</div>
           {blockers?.includes('eligibility') && inv.athlete_id && <div className="grid gap-2 text-sm" role="group" aria-label={bc.title} data-testid="eligibility"><p className="font-semibold">{bc.title}</p><p className="text-xs text-muted-foreground">{bc.hint}</p>
             <div className="flex flex-wrap gap-2">{BANDS.map(b => <Button key={b} size="sm" variant="outline" className="min-h-11" disabled={busy} aria-pressed={roster.find(a => a.id === inv.athlete_id)?.band === b} onClick={() => { const athleteId = inv.athlete_id; if (athleteId) void act(() => verify({ data: { athleteId, band: b, verified: true } })); }}>{bc[b]}</Button>)}</div></div>}
           {lapsed ? <p className="text-sm" role="status">{c.lapsed}</p> : locked ? <p className="text-sm" data-testid="approval-locked">{c.locked}</p> : (!blockers || blockers.length > 0) && <p className="text-sm" data-testid="approval-blocked">{c.blocked}</p>}
-          {inv.role === 'parent' && !lapsed && <label className="grid gap-1 text-sm">{c.evidence}<textarea className="min-h-20 w-full rounded-md border border-input bg-background p-2" maxLength={EVIDENCE_MAX} value={note} onChange={e => setEvidence(x => ({ ...x, [inv.id]: e.target.value }))} /><span className="text-xs text-muted-foreground">{c.evidenceHint}</span></label>}
+          {(inv.role === 'parent' || inv.role === 'coach') && !lapsed && <label className="grid gap-1 text-sm">{inv.role === 'coach' ? cc.evidence : c.evidence}<textarea className="min-h-20 w-full rounded-md border border-input bg-background p-2" maxLength={EVIDENCE_MAX} value={note} onChange={e => setEvidence(x => ({ ...x, [inv.id]: e.target.value }))} /><span className="text-xs text-muted-foreground">{inv.role === 'coach' ? cc.effect : c.evidenceHint}</span></label>}
           <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1 size-5 shrink-0" checked={ticked} onChange={e => setConfirmed(x => (e.target.checked ? [...x, inv.id] : x.filter(id => id !== inv.id)))} /><span>{c.identity}</span></label>
           <div className="flex flex-wrap gap-2">
             <Button className="min-h-11" disabled={busy || !approve.ok} onClick={() => { if (approve.ok) void act(() => decide({ data: approve.request })); }}>{c.approve}</Button>
@@ -119,7 +127,7 @@ export function OwnerInvites({ data }: { data: Admin }) {
     <section className="grid gap-2" aria-label={c.all}><h3 className="font-semibold">{c.all}</h3>
       {!list.length ? <p className="text-sm text-muted-foreground">{c.none}</p> : <ul className="grid gap-2">{list.map(inv => { const status = inviteStatus(inv, now);
         return <li key={inv.id} className="grid gap-2 border-b border-border pb-2 text-sm">
-          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2"><span className="min-w-0 break-words"><bdi>{athleteName(inv.athlete_id)}</bdi> · {teamName(inv.team_id)} · {t(inv.role)} · <Ref value={inv.ref} /></span><span className="shrink-0 rounded-md border border-border px-2 py-1 text-xs" data-status={status}>{status === 'resolved' && inv.resolution ? c.resolution[inv.resolution] : c.status[status]}</span></div>
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2"><span className="min-w-0 break-words"><bdi>{inv.role === 'coach' ? (inv.claimed_by ? displayName(data.roster,inv.claimed_by) : null) ?? cc.title : athleteName(inv.athlete_id)}</bdi> · {teamName(inv.team_id)} · {t(inv.role)} · <Ref value={inv.ref} /></span><span className="shrink-0 rounded-md border border-border px-2 py-1 text-xs" data-status={status}>{status === 'resolved' && inv.resolution ? c.resolution[inv.resolution] : c.status[status]}</span></div>
           <span className="text-xs text-muted-foreground">{c.expires}: {date(inv.expires_at)}</span>
           {canRevoke(inv) && (revoking === inv.id ? <div className="flex flex-wrap items-center gap-2" role="group" aria-label={c.confirmRevoke}><span>{c.confirmRevoke}</span><Button size="sm" className="min-h-11" disabled={busy} onClick={() => { setRevoking(null); void act(() => revoke({ data: { invitationId: inv.id } })); }}>{c.yes}</Button><Button size="sm" variant="ghost" className="min-h-11" disabled={busy} onClick={() => setRevoking(null)}>{c.no}</Button></div>
             : <Button size="sm" variant="ghost" className="min-h-11 justify-self-start" disabled={busy || !ready} onClick={() => setRevoking(inv.id)}>{c.revoke}</Button>)}

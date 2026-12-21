@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { DB_ADDITIONS, DB_ADDITIONS_TOTAL, DB_BASELINE, DB_BASELINE_TOTAL, baselineSummary, evaluateBaseline, sanitize, type VitestJson } from './support/db-baseline';
-import { baseline, preflight, setup, teardown, verify, type ExecResult, type RunnerDeps } from './support/stack-runner';
+import { baseline, installedJourney, preflight, setup, teardown, verify, type ExecResult, type RunnerDeps } from './support/stack-runner';
 
 // OFFLINE ORCHESTRATION TESTS: fake processes, fake files, fake loopback read. No container, database or network is used.
 const REPO = '/repo'; const TMP = '/tmp/next-touch-test-stacks'; const ANON = 'fake-local-anon-key-000000000000000000000000'; const SERVICE = 'fake-local-service-key-11111111111111111111111';
@@ -287,5 +287,23 @@ describe('baseline fails closed when a process or report is unsuccessful, whatev
       const summary = w.files.get('/gh/summary.md') ?? ''; expect(summary).toContain('database baseline — FAIL'); expect(summary).not.toContain('— PASS'); expect(summary).toContain('| **Total** | **87** | **87** |');
       for (const secret of [ANON, SERVICE, 'localpw', '127.0.0.1']) expect(summary + w.said(o)).not.toContain(secret);
     }
+  });
+});
+
+
+describe('installed bundle target isolation (offline fakes)', () => {
+  it('refuses a missing marker before starting any child', async () => {
+    const w=world(); expect((await installedJourney(w.d)).ok).toBe(false);
+    expect(w.calls.some(c=>c.args.includes('scripts/next-touch-integration/full-stack.mjs'))).toBe(false);
+  });
+  it('requires positive sanitized child evidence, not merely exit zero', async () => {
+    const w=world(); expect((await setup(w.d)).ok).toBe(true);
+    expect((await installedJourney(w.d)).ok).toBe(false);
+  });
+  it('runs only after container identity is confirmed and never puts local keys in command arguments or summary', async () => {
+    const w=world({step:(cmd,args,input)=>cmd==='bun'&&args[0]==='scripts/next-touch-integration/full-stack.mjs'?{status:0,stdout:'FULL STACK: PASS checks=1; synthetic-only'}:undefined});
+    expect((await setup(w.d)).ok).toBe(true);expect((await installedJourney(w.d)).ok).toBe(true);
+    expect(JSON.stringify(w.calls.map(c=>c.args))).not.toContain(SERVICE);
+    expect(w.logs.join(' ')).not.toContain(SERVICE);
   });
 });

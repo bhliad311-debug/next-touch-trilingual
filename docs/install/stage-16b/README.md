@@ -1,3 +1,5 @@
+> **Revision after Stage 16B:** this bundle now includes explicit owner-issued coach invitations in 0037. The 16B ZIP and its 31-case restore evidence describe the previous bytes. Re-run bundle verification and installation rehearsal for this revision; do not install from the older ZIP. Gates remain false. Adult athletes use the verified adult roster + trainee invitation path; the label in the owner UI explicitly says youth or adult. New coaching approvals require no pre-existing scopes, current personal notices, and a verification note for adult identity/staff assignment. No additional-owner path is introduced.
+
 # NEXT TOUCH · Stage 16B · installation bundle (for review — nothing here is installed)
 
 Lovable's migration tool applies a change to the connected database the moment it is called, so it was **not** used.
@@ -42,8 +44,7 @@ From `0035` on, access is decided by one rule on every request, so:
 - **The owner stays fully operational.**
 - **From `0037`, a pending or rejected account can become approved only through a personal family invitation**
   (parent or trainee), and that path is locked while the invitation switch reads false. A trusted direct edit is
-  refused too. So after installation no new coach, adult player or additional owner can be approved until a separate
-  reviewed change. The 18 pending accounts stay pending.
+  refused too. The revised 0037 adds owner-issued team-coach invitations; verified adult players use the trainee roster path. Both remain locked until activation. Additional ownership is not offered. The 18 pending accounts stay pending.
 - All release switches stay off: the app's code constants are untouched, the invitation switch and the youth-match
   switch in the database both read false, no notice is published, no self-build grant exists.
 

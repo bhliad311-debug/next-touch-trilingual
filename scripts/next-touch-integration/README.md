@@ -49,3 +49,14 @@ the beta commit, these drafts or these scratch fixtures. No passing scratch resu
   with the bundle (`real_pg.mjs` is the loopback-only bridge). `suites.py --bundle`: pinned suites after the bundle.
 - The stand-in sign-in now records a confirmed e-mail when asked, as the real service does; `0037` reads that field.
 - None of this is the disposable full stack: no real sign-in, storage or API. Report it as database rehearsal evidence.
+
+
+## Current full-stack journey
+
+After `bun scripts/next-touch-test-db.ts setup` and a successful unchanged `test:db:isolated`, run
+`bun scripts/next-touch-test-db.ts journey`. Only the verified disposable stack is accepted. It installs the current
+bundle there (not Cloud), authenticates synthetic accounts through the real local Auth service, and exercises REST,
+private Storage, family/coaching invitations, reviewed workouts and own youth-match counts/landings with withdrawal.
+The new installed-stack checks are reported separately from the unchanged original 87+10. Teardown is still mandatory.
+Do not call `full-stack.mjs` with app credentials; it has no app fallback and independently requires matching local
+REST and SQL sentinels. `NEXT TOUCH beta gate` runs these steps automatically on the beta branch.

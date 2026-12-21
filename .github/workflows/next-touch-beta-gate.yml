@@ -114,6 +114,9 @@ jobs:
       - name: Baseline (87 original plus 10 match cases, unchanged)
         run: bun run test:db:isolated
 
+      - name: Installed bundle through real local Auth and REST
+        run: bun scripts/next-touch-test-db.ts journey
+
       - name: Remove the disposable stack
         if: always()
         run: bun run test:db:teardown

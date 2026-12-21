@@ -48,11 +48,11 @@ export function nextActor(blockers: Blocker[] | null): Actor {
   return blockers.some(b => b === 'guardian_link' || b === 'guardian_terms' || b === 'guardian_documents' || b === 'permission_participation' || b === 'permission_data') ? 'guardian' : 'owner';
 }
 /** `step` is the waiting account's own form: adult notices, or a child's acknowledgement of the short explanation. */
-export type MyRequest = { status: 'none' | 'unavailable' } | { status: 'waiting'; role: 'trainee' | 'parent' | null; next: Actor; step?: 'terms' | 'acknowledge' };
+export type MyRequest = { status: 'none' | 'unavailable' } | { status: 'waiting'; role: 'trainee' | 'parent' | 'coach' | null; next: Actor; step?: 'terms' | 'acknowledge' };
 export function myRequest(raw: unknown): MyRequest {
   const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
   if (r['status'] !== 'waiting') return { status: 'none' };
-  const role = r['role'] === 'trainee' || r['role'] === 'parent' ? r['role'] : null; const next = r['next'];
+  const role = r['role'] === 'trainee' || r['role'] === 'parent' || r['role'] === 'coach' ? r['role'] : null; const next = r['next'];
   const actor: Actor = next === 'you' || next === 'guardian' ? next : 'owner'; const step = r['step'] === 'acknowledge' ? 'acknowledge' : r['step'] === 'terms' || (actor === 'you' && r['step'] == null) ? 'terms' : null;
   return { status: 'waiting', role, next: actor, ...(actor === 'you' && step ? { step } : {}) };
 }
@@ -75,7 +75,7 @@ export const MINIMUM_AGE = 10;
 export const bandOk = (minor: boolean, band: Band | null | undefined) => (minor ? band === 'minor_10_17' : band === 'adult');
 export type RosterOption = { id: string; teamId: string; name: string; minor: boolean; bound: boolean; band?: Band | null };
 /** Athletes an invitation of this role may name: a parent code needs a minor, a player code an athlete with no account yet. */
-export const rosterFor = (list: RosterOption[], teamId: string, role: 'trainee' | 'parent') => list.filter(a => a.teamId === teamId && (role === 'parent' ? a.minor : !a.bound));
+export const rosterFor = (list: RosterOption[], teamId: string, role: 'trainee' | 'parent' | 'coach') => list.filter(a => role !== 'coach' && a.teamId === teamId && (role === 'parent' ? a.minor : !a.bound));
 export const EVIDENCE_MIN = 5; export const EVIDENCE_MAX = 500;
 export const evidenceOk = (text: string) => { const n = text.trim().length; return n >= EVIDENCE_MIN && n <= EVIDENCE_MAX; };
 export const noticesSchema = z.object({ terms: z.literal(true), privacy: z.literal(true), locale: z.enum(['he', 'ru', 'en']) }).strict();

@@ -12,7 +12,7 @@ import { randomBytes } from 'node:crypto';
 import { appendFileSync, chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { baseline, preflight, setup, teardown, verify, type Outcome, type RunnerDeps } from '../src/test/support/stack-runner';
+import { baseline, installedJourney, preflight, setup, teardown, verify, type Outcome, type RunnerDeps } from '../src/test/support/stack-runner';
 
 const repo = path.resolve(import.meta.dirname, '..');
 const dockerHost = process.env['DOCKER_HOST'];
@@ -32,7 +32,7 @@ const deps: RunnerDeps = {
   freePort: () => { const s = Bun.listen({ hostname: '127.0.0.1', port: 0, socket: { data() {} } }); const p = s.port; s.stop(true); return p; },
   fs: { exists: existsSync, read: p => (existsSync(p) ? readFileSync(p, 'utf8') : null), write: (p, text, mode) => { writeFileSync(p, text); if (mode) chmodSync(p, mode); }, append: (p, text) => appendFileSync(p, text), mkdir: p => mkdirSync(p, { recursive: true }), copy: copyFileSync, remove: p => rmSync(p, { recursive: true, force: true }), list: dir => readdirSync(dir) },
 };
-const commands: Record<string, () => Outcome | Promise<Outcome>> = { check: () => preflight(deps), setup: () => setup(deps), verify: () => verify(deps), test: () => baseline(deps), teardown: () => teardown(deps) };
+const commands: Record<string, () => Outcome | Promise<Outcome>> = { check: () => preflight(deps), setup: () => setup(deps), verify: () => verify(deps), test: () => baseline(deps), journey: () => installedJourney(deps), teardown: () => teardown(deps) };
 const run = commands[process.argv[2] ?? ''];
 if (!run) { console.error('Usage: bun scripts/next-touch-test-db.ts check | setup | verify | test | teardown'); process.exit(64); }
 const outcome = await run();

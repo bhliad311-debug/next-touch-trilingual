@@ -96,10 +96,25 @@ describe('Owner center invitations (mocked UI)', () => {
     expect(await screen.findByTestId('invites-not-ready')).toBeTruthy(); for (const el of screen.getAllByRole('combobox')) expect((el as HTMLSelectElement).disabled).toBe(true);
     expect((screen.getByTestId('issue-personal') as HTMLButtonElement).disabled).toBe(true); fireEvent.submit(screen.getByRole('form', { name: 'יצירת קוד' })); expect(h.issue).not.toHaveBeenCalled();
   });
+  it('offers coaching for the selected team without a child selector and sends the explicit coach role once', async () => {
+    h.list.mockResolvedValue({...listed([]),roster:[]});
+    h.issue.mockResolvedValue({ok:true,id:U(900),ref:'ABC234',code:CODE,expiresAt:'2027-01-12T12:00:00Z'});
+    mount(<OwnerInvites data={data}/>);
+    const [team,role]=await screen.findAllByRole('combobox');
+    fireEvent.change(team!,{target:{value:TA}});fireEvent.change(role!,{target:{value:'coach'}});
+    expect(screen.queryByTestId('invite-athlete')).toBeNull();
+    expect(screen.getByText(/האישור יפתח את החשבון/)).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('כתובת המייל של מקבל ההזמנה'),{target:{value:'coach@example.test'}});
+    fireEvent.click(screen.getByRole('checkbox'));
+    const send=screen.getByTestId('issue-personal');fireEvent.click(send);fireEvent.click(send);
+    await screen.findByTestId('issued-code');
+    expect(h.issue).toHaveBeenCalledTimes(1);
+    expect(h.issue).toHaveBeenCalledWith({data:{teamId:TA,athleteId:null,role:'coach',hours:48,email:'coach@example.test',delivery:'new',confirmed:true}});
+  });
   it('issues one personal code after email and identity confirmation for one team and role with 48 hours suggested, shows it once left-to-right, copies it, and forgets it on close', async () => {
     h.list.mockResolvedValue(listed([])); h.issue.mockResolvedValue({ ok: true, id: U(900), ref: 'ABC234', code: CODE, expiresAt: '2027-01-12T12:00:00Z' }); const writeText = vi.fn().mockResolvedValue(undefined); Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
     mount(<OwnerInvites data={data} />); const [team, role, expiry] = await screen.findAllByRole('combobox') as HTMLSelectElement[];
-    expect([...(role as HTMLSelectElement).options].map(o => o.value)).toEqual(['trainee', 'parent']); expect((expiry as HTMLSelectElement).value).toBe('48'); expect([...(expiry as HTMLSelectElement).options].map(o => o.value)).toEqual(['24', '48', '72', '168']);
+    expect([...(role as HTMLSelectElement).options].map(o => o.value)).toEqual(['trainee', 'parent', 'coach']); expect((expiry as HTMLSelectElement).value).toBe('48'); expect([...(expiry as HTMLSelectElement).options].map(o => o.value)).toEqual(['24', '48', '72', '168']);
     const create = screen.getByTestId('issue-personal') as HTMLButtonElement; expect(create.disabled).toBe(true);
     fireEvent.change(team as HTMLSelectElement, { target: { value: TA } }); expect(create.disabled).toBe(true); fireEvent.change(screen.getByTestId('invite-athlete'), { target: { value: ATH } }); expect(create.disabled).toBe(true); fireEvent.change(screen.getByLabelText('כתובת המייל של מקבל ההזמנה'), {target:{value:'parent@example.test'}}); expect(create.disabled).toBe(true); fireEvent.click(screen.getByLabelText('בדקתי את הכתובת, התפקיד והשיוך בסגל')); expect(create.disabled).toBe(false); fireEvent.click(create); fireEvent.click(create);
     const panel = await screen.findByTestId('issued-code'); expect(h.issue).toHaveBeenCalledTimes(1); expect(h.issue).toHaveBeenCalledWith({ data: { teamId: TA, athleteId: ATH, role: 'trainee', hours: 48, email:'parent@example.test',delivery:'new',confirmed:true } });

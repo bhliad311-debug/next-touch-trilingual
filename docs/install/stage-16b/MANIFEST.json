@@ -60,8 +60,8 @@
    "file": "0037_beta_personal_entry.sql",
    "migration_name": "beta_personal_entry",
    "draft": "beta-08c-personal-entry.sql",
-   "draft_sha256": "4ac3cc2a23b9e2575b9b3b8d8eae1338baf9ec0b71250b629c08c012227c279b",
-   "file_sha256": "1e75f753bd77ae70786094e952fe336be01034b1975186d8d0aec81447c0afe8",
+   "draft_sha256": "7f9abdad258a591a599df673ec63f4b69c3320dae54247b3f8fe5836d53f42c9",
+   "file_sha256": "0b08de272ddaaf812c01e8db6212b0106f232072e13fb78758de3bf532b9963e",
    "requires": [
     "0033",
     "0034",

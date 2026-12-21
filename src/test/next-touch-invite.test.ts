@@ -139,3 +139,19 @@ describe('source checks', () => {
   });
   it('no legal prerequisite was marked satisfied by this work', () => { expect(Object.values(LEGAL_STATUS).every(v => v === false)).toBe(true); });
 });
+
+
+describe('explicit coaching invitations', () => {
+  it('names a team without an athlete and requires owner verification evidence before approval', () => {
+    const invitation=inv({role:'coach',athlete_id:null});
+    expect(issueSchema.safeParse({teamId:TA,athleteId:null,role:'coach',hours:48}).success).toBe(true);
+    expect(issueSchema.safeParse({teamId:TA,athleteId:ATH,role:'coach',hours:48}).success).toBe(false);
+    expect(issueSchema.safeParse({teamId:TA,athleteId:null,role:'trainee',hours:48}).success).toBe(false);
+    expect(plan({invitation})).toEqual({ok:false,reason:'evidence'});
+    const approved=plan({invitation,evidence:'Verified adult assistant in person'});
+    expect(approved.ok&&approved.request).toMatchObject({expectedRole:'coach',expectedTeam:TA,expectedAthlete:null,verificationNote:'Verified adult assistant in person'});
+    expect(plan({invitation:inv({role:'coach'}),evidence:'Verified adult assistant'})).toEqual({ok:false,reason:'unbound'});
+    expect(plan({invitation,blockers:['terms'],evidence:'Verified adult assistant'})).toEqual({ok:false,reason:'blocked'});
+    expect(plan({invitation,admin:admin({memberships:[{id:'old',user_id:KID,role:'coach',team_id:TB}]}),evidence:'Verified adult assistant'})).toEqual({ok:false,reason:'blocked'});
+  });
+});
