@@ -29,6 +29,10 @@ try{
  for(const draft of drafts){
    step=draft; await db.exec(draft.startsWith('beta-08c')?read('docs/drafts/'+draft).split('-- Rollback only')[0]:py('print(lib.forward('+JSON.stringify(draft)+'))'));console.log(step,'OK');
  }
+ // Install all active proposals together. 07B and 08A are alternative, inactive prototypes; 09 supersedes 07B.
+ for(const draft of ['beta-09-match-observations.sql','beta-10-jump-tests.sql','beta-11-session-tools.sql','beta-12-athlete-card.sql']){
+   step=draft;await db.exec(read('docs/drafts/'+draft).split('-- Rollback only')[0]);console.log(step,'OK');
+ }
  step='personal family path';
  await db.exec(read('scripts/next-touch-integration/synthetic-prerequisites.sql'));
  const account=async name=>val("insert into auth.users(email,email_confirmed_at) values ($1,now()) returning id as v",[name+'@example.invalid']);
@@ -78,7 +82,6 @@ try{
  await as(other);assert.equal(await val('select count(*)::int as v from public.athletes where id=$1',[child]),0);
  step='session tools';
  await db.exec('reset role');
- await db.exec(read('docs/drafts/beta-11-session-tools.sql').split('-- Rollback only')[0]);
  const session=async title=>val("insert into public.team_sessions(team_id,organization_id,title,starts_at,minutes,created_by) select $1,organization_id,$2,now()+interval '2 days',60,$3 from public.teams where id=$1 returning id as v",[team,title,owner]);
  const event=await session('Synthetic Tuesday'), twin=await session('Synthetic other practice');
  const timings=new Map();for(const ev of [event,twin])timings.set(ev,await val('select starts_at::text as v from public.team_sessions where id=$1',[ev]));
@@ -142,8 +145,6 @@ try{
  console.log('RSVP scope, approved foreign coach denied, exact link, reschedule, positive start, stale/cancelled start, replay and separate attendance passed');
  step='jump tests';
  await db.exec('reset role');
- await db.exec(read('docs/drafts/beta-10-jump-tests.sql').split('-- Rollback only')[0]);
- await db.exec(read('docs/drafts/beta-12-athlete-card.sql').split('-- Rollback only')[0]);
  const testId=await val('select gen_random_uuid() as v'), operation=await val('select gen_random_uuid() as v');
  const saveJump=(op=operation,rev=0,pub=false,reach=234,values=[306,310])=>val("select public.save_jump_test($1,$2,$3,$4,current_date,'shoes','wall',$5,$6::integer[],ARRAY[300],$7,'Synthetic test') as v",[child,testId,op,rev,reach,values,pub]);
  const readJumps=()=>val('select public.read_jump_tests($1) as v',[child]);
@@ -175,39 +176,67 @@ try{
  assert.equal((await setCard(coachOp,1,'outside',7)).revision,2);
  const goalResult=await setGoal();assert.deepEqual(await setGoal(),goalResult);
  const fresh=await val('select gen_random_uuid() as v');await assert.rejects(setGoal(fresh),/Conflict/);
- // Trusted synthetic fixture for counting completed assignments; attendance uses its existing RPC.
+ // Trusted synthetic reviewed content only. Exercise assignment, attendance, scheduling and completion use the real RPCs.
  await db.exec('reset role');
  const past=await val("insert into public.team_sessions(team_id,organization_id,title,starts_at,minutes,created_by) select id,organization_id,'Synthetic card practice',date_trunc('day',now() AT TIME ZONE 'Asia/Jerusalem') AT TIME ZONE 'Asia/Jerusalem',60,$2 from public.teams where id=$1 returning id as v",[team,owner]);
- const assignment=await val("insert into public.workout_assignments(operation_id,payload_hash,organization_id,team_id,kind,source_kind,source_id,title,minutes,snapshot,mode,window_from,window_to,created_by) select gen_random_uuid(),'synthetic',organization_id,id,'volleyball','court_plan',$2,'Synthetic card workout',20,$4::jsonb,'personal',current_date,current_date,$3 from public.teams where id=$1 returning id as v",[team,plan,owner,JSON.stringify({items:[{name:"Synthetic drill",exerciseVersionId:null,sets:1,reps:5,seconds:null,restSec:10}]})]);
- await db.query("insert into public.workout_assignment_recipients(assignment_id,athlete_id,team_id,organization_id,state,completed_at) select $1,$2,id,organization_id,'completed',now() from public.teams where id=$3",[assignment,child,team]);
- await as(owner);await val("select public.mark_attendance($1,$2,'attended','Synthetic card test') as v",[past,child]);
+ const reviewer=await account('synthetic-reviewer');
+ const exercise=await val("insert into public.exercises(organization_id,domain,created_by) select organization_id,'strength',$2 from public.teams where id=$1 returning id as v",[team,owner]);
+ const version=await val("insert into public.exercise_versions(exercise_id,version,attributes,texts,created_by) values ($1,1,'{}','{}',$2) returning id as v",[exercise,owner]);
+ const scope=await val("insert into public.content_reviewer_scopes(user_id,domain,locale,basis,granted_by) values ($1,'strength','he','Synthetic only',$2) returning id as v",[reviewer,owner]);
+ await db.query("insert into public.exercise_reviews(version_id,locale,reviewer_id,scope_id,decision) values ($1,'he',$2,$3,'approved')",[version,reviewer,scope]);
+ const snapshot=v=>JSON.stringify({items:[{name:"Synthetic drill",exerciseVersionId:v,sets:1,reps:5,seconds:null,restSec:10}]});
+ const assignmentOp=await val('select gen_random_uuid() as v');
+ const assign=(op=assignmentOp,v=version)=>val("select public.assign_workout($1,$2,'volleyball','court_plan',$3,'Synthetic card workout',20,$4::jsonb,ARRAY[$5]::uuid[],false,'personal',null,(now() AT TIME ZONE 'Asia/Jerusalem')::date,(now() AT TIME ZONE 'Asia/Jerusalem')::date+5,'Synthetic confidential note') as v",[op,team,plan,snapshot(v),child]);
+ await as(parent);await assert.rejects(assign(),/Forbidden/);
+ await as(foreignCoach);await assert.rejects(assign(),/Forbidden/);
+ await as(owner);await assert.rejects(assign(await val('select gen_random_uuid() as v'),null),/Unreviewed content/);
+ const assignment=await assign();assert.equal(assignment.recipients,1);assert.equal((await assign()).id,assignment.id);
+ await val("select public.mark_attendance($1,$2,'attended','Synthetic card test') as v",[past,child]);
+ await as(kid);
+ const my=()=>val('select public.my_workouts() as v');const firstWorkout=(await my()).workouts[0];
+ assert.equal(firstWorkout.state,'assigned');assert.ok(!JSON.stringify(firstWorkout).includes('confidential'));
+ const recipient=firstWorkout.recipientId;
+ const sched=(rev,op)=>val("select public.schedule_my_workout($1,$2,(now() AT TIME ZONE 'Asia/Jerusalem')::date+1,'18:00'::time,$3) as v",[op,recipient,rev]);
+ const scheduleOp=await val('select gen_random_uuid() as v');
+ assert.equal(await sched(1,scheduleOp),2);assert.equal(await sched(1,scheduleOp),2);
+ await assert.rejects(sched(1,await val('select gen_random_uuid() as v')),/Conflict/);
+ const progress=(action,rev,op,done='null')=>val('select public.progress_my_workout($1,$2,$3,$4::jsonb,$5) as v',[op,recipient,action,done,rev]);
+ assert.equal(await progress('start',2,await val('select gen_random_uuid() as v')),3);
+ const completeOp=await val('select gen_random_uuid() as v');
+ assert.equal(await progress('complete',3,completeOp,'[0]'),4);assert.equal(await progress('complete',3,completeOp,'[0]'),4);
+ assert.equal((await my()).workouts[0].state,'completed');
+ const childWorkouts=()=>val('select public.child_workouts($1) as v',[child]);
+ await as(parent);assert.equal((await childWorkouts())[0].state,'completed');assert.ok(!JSON.stringify(await childWorkouts()).includes('confidential'));
+ await assert.rejects(sched(4,await val('select gen_random_uuid() as v')),/Forbidden/);
+ await as(other);await assert.rejects(childWorkouts(),/Forbidden/);
+ await as(owner);assert.ok(JSON.stringify(await val('select public.team_workouts($1) as v',[team])).includes('Synthetic confidential note'));
+ console.log('Reviewed assignment, schedule/replay, completion, privacy and actual card aggregation passed');
  await as(parent);const pc=await card();assert.equal(pc.profile.jersey,7);assert.equal(pc.goal.best,310);assert.equal(pc.goal.baseline,310);assert.equal(pc.goal.target,322);assert.equal(pc.updates.length,3);assert.equal(pc.history.length,1);assert.equal(pc.week.attended,1);assert.equal(pc.week.marked,1);assert.equal(pc.week.workouts,1);assert.equal(pc.week.tests,1);
  const uid=pc.updates[0].id;assert.equal(await val('select public.mark_card_update_read($1) as v',[uid]),true);
  assert.equal((await card()).updates.find(x=>x.id===uid).read,true);
  await as(kid);assert.equal((await card()).updates.find(x=>x.id===uid).read,false);
  await as(other);await assert.rejects(card(),/Forbidden/);await assert.rejects(val('select public.mark_card_update_read($1) as v',[uid]),/Forbidden/);
  console.log('Athlete card, coach goal, published best, independent notification receipts, scope and replay passed');
+ // Youth match denial must hold even for an otherwise eligible child. No invented match permission.
+ step='eligible youth match denial';
+ await db.exec('reset role');
+ await db.query("insert into public.team_memberships(team_id,organization_id,user_id,role,assigned_by) select $1,organization_id,$2,'coach',$2 from public.teams where id=$1",[team,owner]);
+ await as(owner);
+ await assert.rejects(val("select public.save_match(gen_random_uuid(),$1,gen_random_uuid(),0,$2::jsonb) as v",[team,JSON.stringify({kind:'internal',participants:[{athlete_id:child,side:0}]})]),/adult|participant/i);
+ step="withdrawal of data and workout read";
  await as(parent);await val("select public.withdraw_athlete_consent(_athlete_id=>$1,_purpose=>'data') as v",[child]);
- await assert.rejects(readJumps(),/Forbidden/);await assert.rejects(card(),/Forbidden/);
+ await assert.rejects(readJumps(),/Forbidden/);await assert.rejects(card(),/Forbidden/);await assert.rejects(childWorkouts(),/Forbidden/);
  assert.deepEqual((await tools()).rows,[]);
- await as(kid);await assert.rejects(card(),/Forbidden/);
- await as(owner);await assert.rejects(readJumps(),/Forbidden/);await assert.rejects(card(),/Forbidden/);
+ await as(kid);await assert.rejects(card(),/Forbidden/);await assert.rejects(my(),/Forbidden/);
+ await as(owner);await assert.rejects(readJumps(),/Forbidden/);await assert.rejects(card(),/Forbidden/);assert.deepEqual(await val('select public.team_workouts($1) as v',[team]),[]);await assert.rejects(assign(await val('select gen_random_uuid() as v')),/Recipient not eligible/);await assert.rejects(assign(),/Recipient not eligible/);
  await db.exec('reset role');
  assert.equal(await val('select count(*)::int as v from public.jump_test_receipts'),2);
  assert.equal(await val("select (previous->>'revision')::int as v from public.jump_test_receipts where previous is not null"),1);
- await db.exec(read('docs/drafts/beta-12-athlete-card.sql').split('-- Rollback only')[1].split('\n').filter(l=>l.startsWith('-- DROP')).map(l=>l.slice(3)).join('\n'));
- assert.equal(await val("select to_regclass('public.athlete_cards') is null as v"),true);
- await db.exec(read('docs/drafts/beta-10-jump-tests.sql').split('-- Rollback only')[1].split('\n').filter(l=>l.startsWith('-- DROP')).map(l=>l.slice(3)).join('\n'));
- assert.equal(await val("select to_regclass('public.jump_tests') is null as v"),true);
  console.log('Paired measurements, revision, retry, publication, linked family and withdrawal passed');
  await as(kid);assert.equal(await allowed(),false);await assert.rejects(tools(),/Forbidden/);
  console.log('Child blocked until verified consent, activated, isolated and closed after withdrawal');
- await db.exec('reset role');await db.exec(read('docs/drafts/beta-11-session-tools.sql').split('-- Rollback only')[1].split('\n').filter(l=>l.startsWith('-- DROP')).map(l=>l.slice(3)).join('\n'));
- assert.equal(await val("select to_regclass('public.session_rsvps') is null as v"),true);
  step='observations';
  await db.exec('reset role');
- await db.exec(read('docs/drafts/beta-09-match-observations.sql'));
- await db.query("insert into public.team_memberships(team_id,organization_id,user_id,role,assigned_by) select $1,organization_id,$2,'coach',$2 from public.teams where id=$1",[team,owner]);
  const players=[];
  for(let i=0;i<12;i++)players.push({athlete_id:await val("insert into public.athletes(team_id,organization_id,name,age_group) select $1,organization_id,$2,'adult' from public.teams where id=$1 returning id as v",[team,'Demo '+i]),side:i<6?0:1});
  await as(owner);
@@ -251,4 +280,15 @@ try{
  assert.deepEqual(await val('select public.read_other_match_samples($1) as v',[match]),[]);
  assert.equal(await val('select home_points as v from public.match_sets where id=$1',[set]),0);
  console.log('Other attempts, duplicate prevention, no scoring, permission and undo passed');
+ step='rollback new drafts';
+ await db.exec('reset role');
+ await db.exec(read('docs/drafts/beta-12-athlete-card.sql').split('-- Rollback only')[1].split('\n').filter(l=>l.startsWith('-- DROP')).map(l=>l.slice(3)).join('\n'));
+ assert.equal(await val("select to_regclass('public.athlete_cards') is null as v"),true);
+ await db.exec(read('docs/drafts/beta-10-jump-tests.sql').split('-- Rollback only')[1].split('\n').filter(l=>l.startsWith('-- DROP')).map(l=>l.slice(3)).join('\n'));
+ assert.equal(await val("select to_regclass('public.jump_tests') is null as v"),true);
+ await db.exec(read('docs/drafts/beta-11-session-tools.sql').split('-- Rollback only')[1].split('\n').filter(l=>l.startsWith('-- DROP')).map(l=>l.slice(3)).join('\n'));
+ assert.equal(await val("select to_regclass('public.session_rsvps') is null as v"),true);
+ await db.exec(read('docs/drafts/beta-09-match-observations.sql').split('-- Rollback only')[1].split('\n').filter(l=>l.startsWith('-- DROP')).map(l=>l.slice(3)).join('\n'));
+ assert.equal(await val("select to_regclass('public.match_observations') is null as v"),true);
+ console.log('New draft rollbacks passed on throwaway full chain');
 }catch(e){console.error(step,e.message,e.detail??'',e.position);process.exitCode=1}finally{await db.close()}

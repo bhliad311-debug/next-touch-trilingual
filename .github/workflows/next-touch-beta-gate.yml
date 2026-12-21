@@ -1,0 +1,119 @@
+# Closed beta evidence only. No deployment, credentials, release flags, or hosted writes.
+name: NEXT TOUCH beta gate
+on:
+  push:
+    branches: [beta/player-attempts-06b]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: next-touch-beta-gate-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  code:
+    if: github.ref == 'refs/heads/beta/player-attempts-06b'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      DO_NOT_TRACK: "1"
+      NEXT_TOUCH_QUIET: "1"
+      # No app endpoint in test/build bundle. These are intentionally unusable synthetic values.
+      VITE_SUPABASE_URL: "http://127.0.0.1:1"
+      VITE_SUPABASE_PUBLISHABLE_KEY: "synthetic-noncredential"
+      SUPABASE_URL: "http://127.0.0.1:1"
+      SUPABASE_PUBLISHABLE_KEY: "synthetic-noncredential"
+      SUPABASE_SERVICE_ROLE_KEY: "synthetic-noncredential"
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@735343b667d3e6f658f44d0eca948eb6282f2b76
+        with:
+          bun-version: "1.4.5"
+      - name: Dependencies
+        id: deps
+        run: bun install --frozen-lockfile
+      - name: Full typecheck
+        run: bun run tsc --noEmit
+      - name: Full offline suite
+        if: "!cancelled() && steps.deps.outcome == 'success'"
+        run: bun run test --maxWorkers=2
+      - name: Production build without deployment
+        if: "!cancelled() && steps.deps.outcome == 'success'"
+        id: build
+        run: bun run build
+      - name: Synthetic browser scoring and rotations
+        if: "!cancelled() && steps.build.outcome == 'success'"
+        run: bun scripts/preview-match.mjs
+      - name: Network-only PWA worker
+        if: "!cancelled() && steps.deps.outcome == 'success'"
+        run: node --test scripts/next-touch-integration/verify-pwa-worker.mjs
+      - name: All compatible draft SQL on a fresh in-memory database
+        if: "!cancelled() && steps.deps.outcome == 'success'"
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/nt-pglite" --no-audit --no-fund --ignore-scripts @electric-sql/pglite@0.6.3
+          mkdir -p node_modules/@electric-sql
+          ln -s "$RUNNER_TEMP/nt-pglite/node_modules/@electric-sql/pglite" node_modules/@electric-sql/pglite
+          node scripts/next-touch-integration/chain.mjs
+  canonical-database:
+    if: github.ref == 'refs/heads/beta/player-attempts-06b'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      NEXT_TOUCH_QUIET: "1"
+      DO_NOT_TRACK: "1"
+    steps:
+      - name: Check out (no stored credentials)
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Install Bun (pinned)
+        uses: oven-sh/setup-bun@735343b667d3e6f658f44d0eca948eb6282f2b76 # v2.0.2
+        with:
+          bun-version: "1.4.5"
+
+      - name: Install the local stack CLI (pinned)
+        uses: supabase/setup-cli@b60b5899c73b63a2d2d651b1e90db8d4c9392f51 # v1.6.0
+        with:
+          version: "2.121.0"
+
+      - name: Install dependencies (frozen lockfile)
+        run: bun install --frozen-lockfile
+
+      - name: Bind container ports to loopback only
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp)"
+          # "ip" covers Docker's default bridge. Supabase creates a separate bridge.
+          bind_local='
+            .ip = "127.0.0.1" |
+            ."default-network-opts".bridge."com.docker.network.bridge.host_binding_ipv4" = "127.0.0.1"
+          '
+          if [ -s /etc/docker/daemon.json ]; then
+            jq -e "$bind_local" /etc/docker/daemon.json > "$tmp"
+          else
+            echo '{}' | jq -e "$bind_local" > "$tmp"
+          fi
+          sudo dockerd --validate --config-file="$tmp" >/dev/null
+          sudo install -m 0644 "$tmp" /etc/docker/daemon.json
+          rm -f "$tmp"
+          sudo systemctl restart docker
+          docker info --format '{{.ServerVersion}}' > /dev/null
+
+      - name: Check runtime
+        run: bun run test:db:check
+
+      - name: Create and verify the disposable stack
+        run: bun run test:db:setup
+
+      - name: Verify the target again
+        run: bun run test:db:verify
+
+      - name: Baseline (87 original plus 10 match cases, unchanged)
+        run: bun run test:db:isolated
+
+      - name: Remove the disposable stack
+        if: always()
+        run: bun run test:db:teardown

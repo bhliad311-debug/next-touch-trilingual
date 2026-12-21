@@ -100,6 +100,15 @@ CREATE FUNCTION public.workout_snapshot_reviewed(_s jsonb) RETURNS boolean LANGU
   SELECT NOT EXISTS(SELECT 1 FROM jsonb_array_elements(_s->'items') x WHERE jsonb_typeof(x->'exerciseVersionId')<>'string' OR NOT public.exercise_version_reviewed((x->>'exerciseVersionId')::uuid)) $$;
 CREATE FUNCTION public.venue_today() RETURNS date LANGUAGE sql STABLE SET search_path=public AS $$ SELECT (now() AT TIME ZONE 'Asia/Jerusalem')::date $$;
 
+-- Caller eligibility and subject eligibility are separate. A linked parent can stay approved after
+-- the child's data consent is withdrawn; neither the parent nor staff may read that child's workout records.
+CREATE FUNCTION public.workout_subject_ok(_athlete_id uuid) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path=public AS $$
+  SELECT EXISTS(SELECT 1 FROM public.athletes a WHERE a.id=_athlete_id AND a.active
+    AND public.athlete_band_ok(a.id) AND (a.age_group='adult' OR
+    (public.athlete_permission_state(a.id,'data')='granted' AND public.athlete_permission_state(a.id,'participation')='granted'
+     AND public.child_documents_state(a.id)='current'))) $$;
+REVOKE ALL ON FUNCTION public.workout_subject_ok(uuid) FROM PUBLIC,anon,authenticated;
+
 -- Coach → athletes. Returns the same assignment for a repeated operation id with the same content.
 CREATE FUNCTION public.assign_workout(_operation_id uuid, _team_id uuid, _kind text, _source_kind text, _source_id uuid, _title text, _minutes integer, _snapshot jsonb,
   _athlete_ids uuid[], _whole_team boolean, _mode text, _session_id uuid, _window_from date, _window_to date, _staff_note text) RETURNS jsonb
@@ -112,6 +121,7 @@ BEGIN
   SELECT * INTO prev FROM public.workout_assignments WHERE operation_id=_operation_id;
   IF FOUND THEN
     IF prev.created_by<>auth.uid() OR prev.payload_hash<>hash THEN RAISE EXCEPTION 'Operation mismatch'; END IF;
+    IF EXISTS(SELECT 1 FROM public.workout_assignment_recipients r WHERE r.assignment_id=prev.id AND NOT public.workout_subject_ok(r.athlete_id)) THEN RAISE EXCEPTION 'Recipient not eligible' USING ERRCODE='42501'; END IF;
     RETURN jsonb_build_object('id', prev.id, 'recipients', (SELECT count(*) FROM public.workout_assignment_recipients WHERE assignment_id=prev.id), 'replayed', true);
   END IF;
   SELECT organization_id INTO org FROM public.teams WHERE id=_team_id;
@@ -130,6 +140,7 @@ BEGIN
     IF ids IS NULL OR (SELECT count(*) FROM public.athletes WHERE id=ANY(ids) AND team_id=_team_id AND active)<>cardinality(ids) THEN RAISE EXCEPTION 'Wrong team' USING ERRCODE='42501'; END IF;
   END IF;
   IF ids IS NULL OR cardinality(ids) NOT BETWEEN 1 AND 60 THEN RAISE EXCEPTION 'Invalid assignment'; END IF;
+  IF EXISTS(SELECT 1 FROM unnest(ids) x WHERE NOT public.workout_subject_ok(x)) THEN RAISE EXCEPTION 'Recipient not eligible' USING ERRCODE='42501'; END IF;
   -- Youth: reviewed content only, for every exercise.
   IF EXISTS(SELECT 1 FROM public.athletes WHERE id=ANY(ids) AND age_group='minor') AND NOT public.workout_snapshot_reviewed(_snapshot) THEN RAISE EXCEPTION 'Unreviewed content'; END IF;
   IF _mode='session' THEN
@@ -165,15 +176,15 @@ BEGIN
   IF NOT public.has_approved_access() THEN RAISE EXCEPTION 'Forbidden' USING ERRCODE='42501'; END IF;
   RETURN jsonb_build_object(
     'workouts', COALESCE((SELECT jsonb_agg(public.workout_row(r, a) ORDER BY r.updated_at DESC) FROM public.workout_assignment_recipients r JOIN public.workout_assignments a ON a.id=r.assignment_id
-      JOIN public.athletes x ON x.id=r.athlete_id WHERE x.user_id=auth.uid() AND x.active), '[]'),
+      JOIN public.athletes x ON x.id=r.athlete_id WHERE x.user_id=auth.uid() AND public.workout_subject_ok(x.id)), '[]'),
     'sessions', COALESCE((SELECT jsonb_agg(jsonb_build_object('startsAt', s.starts_at, 'minutes', s.minutes)) FROM public.team_sessions s JOIN public.athletes x ON x.team_id=s.team_id
-      WHERE x.user_id=auth.uid() AND x.active AND s.cancelled_at IS NULL AND s.starts_at>now()-interval '1 day' AND s.starts_at<now()+interval '62 days'), '[]'),
-    'selfBuild', EXISTS(SELECT 1 FROM public.athlete_self_build g JOIN public.athletes x ON x.id=g.athlete_id WHERE x.user_id=auth.uid() AND x.active AND g.revoked_at IS NULL));
+      WHERE x.user_id=auth.uid() AND public.workout_subject_ok(x.id) AND s.cancelled_at IS NULL AND s.starts_at>now()-interval '1 day' AND s.starts_at<now()+interval '62 days'), '[]'),
+    'selfBuild', EXISTS(SELECT 1 FROM public.athlete_self_build g JOIN public.athletes x ON x.id=g.athlete_id WHERE x.user_id=auth.uid() AND public.workout_subject_ok(x.id) AND g.revoked_at IS NULL));
 END $$;
 -- A linked parent: the child's player-visible workouts, time and completion. Read-only by construction.
 CREATE FUNCTION public.child_workouts(_athlete_id uuid) RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path=public AS $$
 BEGIN
-  IF NOT public.is_linked_guardian(_athlete_id) THEN RAISE EXCEPTION 'Forbidden' USING ERRCODE='42501'; END IF;
+  IF NOT public.is_linked_guardian(_athlete_id) OR NOT public.workout_subject_ok(_athlete_id) THEN RAISE EXCEPTION 'Forbidden' USING ERRCODE='42501'; END IF;
   RETURN COALESCE((SELECT jsonb_agg(public.workout_row(r, a) ORDER BY r.updated_at DESC) FROM public.workout_assignment_recipients r JOIN public.workout_assignments a ON a.id=r.assignment_id WHERE r.athlete_id=_athlete_id AND a.source_kind<>'self'), '[]');
 END $$;
 -- Team staff: every assignment of the team with each athlete's state, plus the confidential note.
@@ -182,9 +193,9 @@ BEGIN
   IF NOT public.is_team_staff(_team_id) THEN RAISE EXCEPTION 'Forbidden' USING ERRCODE='42501'; END IF;
   RETURN COALESCE((SELECT jsonb_agg(jsonb_build_object('id', a.id, 'title', a.title, 'kind', a.kind, 'minutes', a.minutes, 'mode', a.mode, 'windowFrom', a.window_from, 'windowTo', a.window_to, 'sessionId', a.session_id,
       'sourceKind', a.source_kind, 'sourceId', a.source_id, 'sourceRevision', a.source_revision, 'createdAt', a.created_at, 'cancelled', a.cancelled_at IS NOT NULL,
-      'note', (SELECT n.body FROM public.workout_assignment_notes n WHERE n.assignment_id=a.id),
-      'recipients', (SELECT jsonb_agg(jsonb_build_object('athleteId', r.athlete_id, 'state', r.state, 'scheduledAt', r.scheduled_at, 'completedAt', r.completed_at) ORDER BY r.athlete_id) FROM public.workout_assignment_recipients r WHERE r.assignment_id=a.id))
-    ORDER BY a.created_at DESC) FROM public.workout_assignments a WHERE a.team_id=_team_id AND a.source_kind<>'self'), '[]');
+      'note', CASE WHEN NOT EXISTS(SELECT 1 FROM public.workout_assignment_recipients r WHERE r.assignment_id=a.id AND NOT public.workout_subject_ok(r.athlete_id)) THEN (SELECT n.body FROM public.workout_assignment_notes n WHERE n.assignment_id=a.id) ELSE NULL END,
+      'recipients', (SELECT jsonb_agg(jsonb_build_object('athleteId', r.athlete_id, 'state', r.state, 'scheduledAt', r.scheduled_at, 'completedAt', r.completed_at) ORDER BY r.athlete_id) FROM public.workout_assignment_recipients r WHERE r.assignment_id=a.id AND public.workout_subject_ok(r.athlete_id)))
+    ORDER BY a.created_at DESC) FROM public.workout_assignments a WHERE a.team_id=_team_id AND a.source_kind<>'self' AND EXISTS(SELECT 1 FROM public.workout_assignment_recipients r WHERE r.assignment_id=a.id AND public.workout_subject_ok(r.athlete_id))), '[]');
 END $$;
 
 -- Locks the caller's own recipient row and re-checks access. Shared by the two athlete writes.
@@ -192,7 +203,7 @@ CREATE FUNCTION public.my_workout_for_update(_recipient_id uuid) RETURNS public.
 DECLARE r public.workout_assignment_recipients;
 BEGIN
   IF NOT public.has_approved_access() THEN RAISE EXCEPTION 'Forbidden' USING ERRCODE='42501'; END IF;
-  SELECT r0.* INTO r FROM public.workout_assignment_recipients r0 JOIN public.athletes x ON x.id=r0.athlete_id WHERE r0.id=_recipient_id AND x.user_id=auth.uid() AND x.active FOR UPDATE OF r0;
+  SELECT r0.* INTO r FROM public.workout_assignment_recipients r0 JOIN public.athletes x ON x.id=r0.athlete_id WHERE r0.id=_recipient_id AND x.user_id=auth.uid() AND public.workout_subject_ok(x.id) FOR UPDATE OF r0;
   IF r.id IS NULL THEN RAISE EXCEPTION 'Forbidden' USING ERRCODE='42501'; END IF;
   RETURN r;
 END $$;
@@ -255,7 +266,7 @@ BEGIN
   SELECT * INTO a FROM public.athletes WHERE id=_athlete_id FOR UPDATE;
   IF a.id IS NULL OR _allowed IS NULL THEN RAISE EXCEPTION 'Invalid athlete'; END IF;
   IF _allowed THEN
-    IF NOT a.active OR a.user_id IS NULL OR NOT public.athlete_band_ok(a.id) THEN RAISE EXCEPTION 'Not eligible'; END IF;
+    IF a.user_id IS NULL OR NOT public.workout_subject_ok(a.id) THEN RAISE EXCEPTION 'Not eligible'; END IF;
     INSERT INTO public.athlete_self_build(athlete_id, team_id, organization_id, granted_by) VALUES (a.id, a.team_id, a.organization_id, auth.uid()) ON CONFLICT (athlete_id) WHERE revoked_at IS NULL DO NOTHING;
   ELSE UPDATE public.athlete_self_build SET revoked_at=now(), revoked_by=auth.uid() WHERE athlete_id=a.id AND revoked_at IS NULL; END IF;
   INSERT INTO public.account_review_events(actor_id, user_id, action, details) VALUES (auth.uid(), auth.uid(), 'set_self_build', jsonb_build_object('athlete_id', a.id, 'allowed', _allowed));
@@ -267,7 +278,7 @@ CREATE FUNCTION public.self_build_workout(_operation_id uuid, _title text, _minu
 DECLARE x public.athletes; prev public.workout_assignments; hash text; result uuid;
 BEGIN
   IF auth.uid() IS NULL OR _operation_id IS NULL OR NOT public.has_approved_access() THEN RAISE EXCEPTION 'Forbidden' USING ERRCODE='42501'; END IF;
-  SELECT a.* INTO x FROM public.athletes a JOIN public.athlete_self_build g ON g.athlete_id=a.id AND g.revoked_at IS NULL WHERE a.user_id=auth.uid() AND a.active ORDER BY a.id LIMIT 1;
+  SELECT a.* INTO x FROM public.athletes a JOIN public.athlete_self_build g ON g.athlete_id=a.id AND g.revoked_at IS NULL WHERE a.user_id=auth.uid() AND public.workout_subject_ok(a.id) ORDER BY a.id LIMIT 1;
   IF x.id IS NULL THEN RAISE EXCEPTION 'Forbidden' USING ERRCODE='42501'; END IF;
   hash = md5(jsonb_build_array(_title, _minutes, _snapshot, _window_from, _window_to)::text);
   PERFORM pg_advisory_xact_lock(705, hashtext(_operation_id::text));
@@ -313,4 +324,5 @@ COMMIT;
 -- DROP FUNCTION public.valid_workout_snapshot(jsonb);
 -- DROP FUNCTION public.exercise_version_reviewed(uuid);
 -- DROP FUNCTION public.workout_assignment_frozen();
+-- DROP FUNCTION public.workout_subject_ok(uuid);
 -- COMMIT;
