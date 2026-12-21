@@ -1,3 +1,4 @@
+import {directory,displayName} from '@/lib/next-touch/owner-directory';
 import { useRef, useState, type FormEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
@@ -7,7 +8,7 @@ import { decideInvitation, getInvitations, issueInvitation, revokeInvitation, ve
 import { DEFAULT_EXPIRY_HOURS, EXPIRY_HOURS, INVITE_ROLES, approvalLocked, canRevoke, inviteStatus, openRequests, planInviteDecision, type Invitation, type InviteRole } from '@/lib/next-touch/invite-model';
 import { BANDS, EVIDENCE_MAX, nextActor, rosterFor } from '@/lib/next-touch/family-access-model';
 import { LEGAL_STATUS } from '@/lib/next-touch/legal-model';
-import { shortRef, type Admin } from '@/lib/next-touch/owner-model';
+import { type Admin } from '@/lib/next-touch/owner-model';
 import { useAuth } from './auth-provider';
 import { familyCopy } from './family-next';
 import { useLocale } from './locale-provider';
@@ -80,7 +81,7 @@ export function OwnerInvites({ data }: { data: Admin }) {
         return <article key={inv.id} className="grid gap-2 border-b border-border py-3" aria-label={`${c.invitation} ${inv.ref}`}>
           <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-sm">
             <dt className="text-muted-foreground">{c.invitation}</dt><dd><Ref value={inv.ref} /></dd>
-            <dt className="text-muted-foreground">{c.account}</dt><dd><Ref value={shortRef(user)} /> · {t(data.accounts.find(a => a.user_id === user)?.state ?? 'pending')}</dd>
+            <dt className="text-muted-foreground">{c.account}</dt><dd><bdi>{displayName(data.roster,user)??directory[locale][1]}</bdi> · {t(data.accounts.find(a => a.user_id === user)?.state ?? 'pending')}</dd>
             <dt className="text-muted-foreground">{c.team}</dt><dd className="break-words">{teamName(inv.team_id)}</dd>
             <dt className="text-muted-foreground">{c.role}</dt><dd>{t(inv.role)}</dd>
             <dt className="text-muted-foreground">{c.child}</dt><dd className="break-words"><bdi>{athleteName(inv.athlete_id)}</bdi></dd>
@@ -103,7 +104,7 @@ export function OwnerInvites({ data }: { data: Admin }) {
     <section className="grid gap-2" aria-label={c.all}><h3 className="font-semibold">{c.all}</h3>
       {!list.length ? <p className="text-sm text-muted-foreground">{c.none}</p> : <ul className="grid gap-2">{list.map(inv => { const status = inviteStatus(inv, now);
         return <li key={inv.id} className="grid gap-2 border-b border-border pb-2 text-sm">
-          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2"><span className="min-w-0 break-words"><Ref value={inv.ref} /> · {teamName(inv.team_id)} · {t(inv.role)} · <bdi>{athleteName(inv.athlete_id)}</bdi></span><span className="shrink-0 rounded-md border border-border px-2 py-1 text-xs" data-status={status}>{status === 'resolved' && inv.resolution ? c.resolution[inv.resolution] : c.status[status]}</span></div>
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2"><span className="min-w-0 break-words"><bdi>{athleteName(inv.athlete_id)}</bdi> · {teamName(inv.team_id)} · {t(inv.role)} · <bdi>{athleteName(inv.athlete_id)}</bdi></span><span className="shrink-0 rounded-md border border-border px-2 py-1 text-xs" data-status={status}>{status === 'resolved' && inv.resolution ? c.resolution[inv.resolution] : c.status[status]}</span></div>
           <span className="text-xs text-muted-foreground">{c.expires}: {date(inv.expires_at)}</span>
           {canRevoke(inv) && (revoking === inv.id ? <div className="flex flex-wrap items-center gap-2" role="group" aria-label={c.confirmRevoke}><span>{c.confirmRevoke}</span><Button size="sm" className="min-h-11" disabled={busy} onClick={() => { setRevoking(null); void act(() => revoke({ data: { invitationId: inv.id } })); }}>{c.yes}</Button><Button size="sm" variant="ghost" className="min-h-11" disabled={busy} onClick={() => setRevoking(null)}>{c.no}</Button></div>
             : <Button size="sm" variant="ghost" className="min-h-11 justify-self-start" disabled={busy || !ready} onClick={() => setRevoking(inv.id)}>{c.revoke}</Button>)}

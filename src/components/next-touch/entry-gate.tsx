@@ -1,3 +1,4 @@
+import {contact,coachMail} from '@/lib/next-touch/owner-directory';
 import { Link } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState, type MouseEvent, type ReactNode } from 'react';
@@ -95,6 +96,7 @@ export function EntryGate({ path, language, outlet, children }: {
         <p className="pv-note">{p.note}</p>
         <div className="pv-access" role="group" aria-label={p.access}>
           <Link className="pv-link" to="/auth" search={{ login: true, from: "today" }}>{c[5]}</Link>
+          <a className="pv-link" href={coachMail(locale)}>{contact[locale][0]}</a>
           <button type="button" className="pv-link" onClick={() => setInviteOpen(true)}>{inviteCopy[locale].open}</button>
         </div>
         <p className="pv-status">{c[6]}</p>

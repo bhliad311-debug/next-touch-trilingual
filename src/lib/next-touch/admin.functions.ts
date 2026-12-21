@@ -11,15 +11,16 @@ export const getOwnerAccess = createServerFn({ method: 'POST' }).middleware([req
 export const getAdministration = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
  const { data: owner, error } = await context.supabase.rpc('is_approved_owner');
  if (error || !owner) throw new Error('Forbidden');
- const [accounts, teams, memberships, roles, events] = await Promise.all([
+ const [accounts, teams, memberships, roles, roster, events] = await Promise.all([
   context.supabase.from('account_access').select('user_id,state,created_at').order('created_at'),
   context.supabase.from('teams').select('id,name').order('name'),
   context.supabase.from('team_memberships').select('id,user_id,role,team_id'),
   context.supabase.from('user_roles').select('id,user_id,role'),
+  context.supabase.from('athletes').select('id,name,user_id,team_id,active').eq('active',true).order('name'),
   context.supabase.from('account_review_events').select('id,user_id,action,details,created_at').order('created_at',{ascending:false}).limit(30),
  ]);
- if ([accounts,teams,memberships,roles,events].some(result => result.error)) throw new Error('Administration unavailable');
- return {accounts:accounts.data ?? [],teams:teams.data ?? [],memberships:memberships.data ?? [],roles:roles.data ?? [],events:events.data ?? []};
+ if ([accounts,teams,memberships,roles,events,roster].some(result => result.error)) throw new Error('Administration unavailable');
+ return {roster:roster.data ?? [],accounts:accounts.data ?? [],teams:teams.data ?? [],memberships:memberships.data ?? [],roles:roles.data ?? [],events:events.data ?? []};
 });
 /**
  * One owner decision on one account. The account's state, owner role and access are read again here, as the
@@ -34,6 +35,8 @@ export const decideAccount = createServerFn({method:'POST'}).middleware([require
  const [account,memberships,roles]=await Promise.all([db.from('account_access').select('state').eq('user_id',data.userId).maybeSingle(),db.from('team_memberships').select('role,team_id').eq('user_id',data.userId),db.from('user_roles').select('role').eq('user_id',data.userId)]);
  if(account.error||memberships.error||roles.error)throw new Error('Review denied');
  const current=account.data?{state:account.data.state,owner:(roles.data??[]).some(r=>r.role==='owner'),scopes:[...(memberships.data??[]).filter(m=>['coach','trainee','parent'].includes(m.role)).map(m=>({role:m.role as ScopeRole,teamId:m.team_id})),...((roles.data??[]).some(r=>r.role==='adult_player')?[{role:'adult_player' as const,teamId:null}]:[])]}:null;
+ // Invitation decisions have their own endpoint. Do not approve unknown accounts from the legacy list.
+ if((data.kind==='approveCoach')||(data.kind==='approve'&&(current?.state!=='suspended'||data.grant!==null)))return {ok:false,reason:'invalid'};
  const decision=authorizeDecision(current,data);
  if(!decision.ok)return {ok:false,reason:decision.reason};
  const r=await db.rpc('owner_review_account',decision.rpc);

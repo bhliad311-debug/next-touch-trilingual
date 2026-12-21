@@ -1,3 +1,4 @@
+import {displayName,type Person} from './owner-directory';
 /**
  * Owner center rules. Pure and deterministic. `planDecision` shapes what the screen offers and the exact
  * request it sends; `authorizeDecision` is the server's check of that request against the account's
@@ -9,6 +10,7 @@ import { z } from 'zod';
 export type AccountState = 'pending' | 'approved' | 'rejected' | 'suspended';
 export type ScopeRole = 'coach' | 'adult_player' | 'trainee' | 'parent';
 export type Admin = {
+  roster?: Person[];
   accounts: { user_id: string; state: AccountState; created_at: string }[];
   teams: { id: string; name: string }[];
   memberships: { id: string; user_id: string; role: string; team_id: string }[];
@@ -55,7 +57,7 @@ export const scopeKey = (s: Pick<Scope, 'role' | 'teamId'>) => `${s.role}:${s.te
 export const scopeKeys = (scopes: Pick<Scope, 'role' | 'teamId'>[]) => [...new Set(scopes.map(scopeKey))].sort();
 export function filterAccounts(a: Admin, f: { query: string; state: AccountState | '' }) {
   const q = f.query.trim().toLocaleLowerCase().replace(/-/g, '');
-  return reviewable(a).filter(x => (!f.state || x.state === f.state) && (!q || x.user_id.replace(/-/g, '').toLocaleLowerCase().includes(q) || scopesOf(a, x.user_id).some(s => s.teamName?.toLocaleLowerCase().includes(q))));
+  return reviewable(a).filter(x => (!f.state || x.state === f.state) && (!q || displayName(a.roster,x.user_id)?.toLocaleLowerCase().replace(/-/g, '').includes(q) || x.user_id.replace(/-/g, '').toLocaleLowerCase().includes(q) || scopesOf(a, x.user_id).some(s => s.teamName?.toLocaleLowerCase().includes(q))));
 }
 export function coachesByTeam(a: Admin) { return a.teams.map(team => ({ team, coaches: a.memberships.filter(m => m.team_id === team.id && m.role === 'coach').map(m => m.user_id) })); }
 

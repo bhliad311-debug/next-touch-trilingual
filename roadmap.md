@@ -67,3 +67,16 @@
 
 - [x] In-memory rehearsal with 02B eligibility and family checks, 07B journal, synthetic identity, minimal tables and simulated document helpers. Reproduce via `node scripts/next-touch-integration/family-stats-scratch.mjs` using external PGlite 0.6.3 and esbuild. Counts only, no identifiers or roster. Current verified links and separate versioned decisions are required. The draft defaults off and contains no approved notices. The test alone supplies mock notices and enables its temporary session.
 - [ ] Operator review of all-linked-guardian requirement, withdrawal, retention and prospective-only use. Approve texts in all three languages before activation. No changes to adult-only roster or scoring gates. Real family route, authenticated wrappers, permission UI, sign-out/revocation refresh and full-stack tests still pending. No release approval.
+
+## Closed beta delivery plan (branch work, not a deployment)
+
+1. In progress. Pre-point lineup picker and score-first attribution. Demo-only secondary contacts. Owner roster, identity search, email enquiry and login-only UI. Recheck owner access before promotion, especially accounts relying on OAuth.
+2. Invite-only enrollment at the identity provider. Prove existing login and recovery first. Named legacy reconciliation, single-use invitation, guardian linkage and withdrawals. Verify denial outside the UI.
+3. Restore storage and reference data on a disposable full stack. Exercise 87 baseline and 10 match cases before and after drafts. Test family access, backup restore, and content review.
+4. Persist rally contacts with revisions, separate source and destination zones, tagged outcomes and coverage. Single recorder delegated by team, conflict handling, child-specific permissions, individual and aggregate maps with explicit denominators.
+5. Coach workout and calendar integration, RSVP, attendance, timers, reviewed content and per-athlete creation permission.
+6. Progress measurements with units and history, goals, player cards, avatars, jersey colors and achievements.
+7. Weekly summaries, streaks and optional reminders. Accessibility, language, 5–1 teaching, motion and installed experience.
+8. Real device and account acceptance, privacy and operator review, restore drill, staged rollout after approval and monitoring.
+
+A step closes on verified evidence. No release flags or hosted settings changed here.
