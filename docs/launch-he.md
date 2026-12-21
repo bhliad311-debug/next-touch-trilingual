@@ -9,7 +9,16 @@
 1. בהגדרות Git לוודא שהענף beta/player-attempts-06b מסונכרן עם הגרסה שנבדקה. אם מוצג preview-before-access לעצור. אין צורך למזג ל־main.
 2. ב־Users → Settings → Sign in methods לרשום אילו ספקים פעילים והאם Disable sign-up מופעל. לשמור את הכניסה הנוכחית פתוחה ולבדוק בחלון פרטי את כפתור הקישור במייל לחשבון הקיים. יש לוודא שחוזרים לאותו חשבון בעלים ולבדוק אמצעי שחזור. הכפתור אינו יוצר משתמש. אין לכבות את ספק Google. כפתור Google בגרסת הבטא יופיע רק אחרי אימות חסימת הרשמה עצמאית ועדכון signupEnforcedByProvider בקוד. אז יש לבדוק גם חזרה דרך Google. אין צורך לשלוח סיסמה, מפתח או צילום של רשימת המשתמשים.
 3. אחרי שהכניסה החוזרת הצליחה, להפעיל Disable sign-up ולהשאיר Enable anonymous users כבוי. לפני התקנה להוכיח עם כתובות בדיקה בשליטת המפעיל שהזמנה מנהלית מתקבלת, הרשמה עצמית חסומה בכל ספק פעיל והבעלים ממשיך להיכנס. מייל אימות מובנה ומייל הודעות אפליקציה הם מסלולים שונים. אם חסימת הרשמה משבשת הזמנות, לעצור ולתקן לפני שממשיכים.
-4. להודיע מראש לארבעת החשבונות שיושפעו לפי הבדיקה האחרונה. ב־0035 הגישה שלהם תוגבל גם בגרסה הציבורית. שני המאמנים יידרשו לקבל מסמכים עדכניים. הורה צריך גם קשר מאומת. יש לבדוק בנפרד את החשבון ללא שיוך ולא לתת לו נתוני קבוצה. 18 הממתינים אינם מקבלים אישור אוטומטי.
+4. ליעד דיווח על השעיית ארבעת החשבונות הלא מזוהים אחרי הגיבוי. לפני הזמנת בדיקה יש לאמת 24 חשבונות, בעלים מאושר יחיד עם אימייל מאומת, אפס מאושרים אחרים, 5 מושעים, 18 ממתינים ואפס דחויים. לבדוק שגם לחשבון הבעלים נשאר שיוך מאמן. אין לאשר או למחוק אוטומטית. הודעה נדרשת אם מזוהה משתמש אמיתי מושפע.
+5. בדיקת הזמנה מנהלית לכתובת בדיקה חדשה בשליטת ליעד עשויה להוסיף ממתין. יש לתעד את ההפרש במדויק ולבדוק שהחשבון אינו מקבל גישה. אין לאשר אותו. אין לפרסם פרטים מזהים. לצורך בדיקת הספירות אפשר להריץ ב־SQL Editor את השאילתה לקריאה בלבד.
+
+```sql
+SELECT a.state, count(*) AS accounts,
+ count(*) FILTER (WHERE EXISTS (SELECT 1 FROM public.user_roles r WHERE r.user_id=a.user_id AND r.role='owner')) AS owners
+FROM public.account_access a GROUP BY a.state ORDER BY a.state;
+```
+
+**שחזור** — עותק שנלקח לפני ההשעיות עלול להחזיר גישה לארבעה חשבונות. יש לשמור עותק מאומת אחרי ההשעיות ובדיקת ההזמנה ולפני ההתקנה. אם הייצוא מוגבל זמנית, ממתינים לייצוא העדכני. בכל שחזור משאירים את השירות סגור עד לאימות ההרשאות וההשעיות מחדש.
 
 נוסח אפשרי להודעה אישית — ״אנחנו מעדכנים את הגישה ל־NEXT TOUCH. במהלך העדכון הגישה לחשבון שלך עשויה להיעצר עד לאישור המסמכים ולהשלמת האימות. אין צורך ליצור חשבון חדש. אעדכן אותך אישית כשהגישה תיפתח. ליעד״
 
@@ -35,7 +44,7 @@ Preview והאתר חולקים מסד לפי דוח המפעיל. לעצור ש
 ### הודעה 1 ל־Lovable · רק כשכל התנאים לעיל אומתו
 
 ```text
-Stage 16C installation only. Stop unless I explicitly confirmed the maintenance window, owner access, provider checks, account notice, current backup, storage coverage and fresh export. Confirm synced reviewed beta/player-attempts-06b and green reviewed revision before first change. Run python3 -B scripts/next-touch-integration/bundle.py and check docs/install/stage-16b/MANIFEST.json SHA256 54f70471f50454825204bdb30b90351ad392af814cdb83d68293adcd5e10b2bf. Stop on drift. Run docs/install/stage-16b/preflight-readonly.sql. Require NOT INSTALLED, no STOP, 32 matching originals, one confirmed owner and unchanged impact. Apply only the 11 manifest SQL files 0032–0042 in order via the managed migration tool by exact source_path, one transaction per file. Recheck preflight after each and before proceeding. Require exact sequential count, ledger and matching source, ending INSTALLED 11 OF 11. Stop on first mismatch, approval pause or uncertain result. Never retry blindly, restore, run rollback, seed, alter roles, publish, send mail or enable any gates. Report counts only, both SQL gates false, owner access and pending restrictions. No secrets.
+Stage 16C installation only. Stop unless I explicitly confirmed the maintenance window, owner access, provider checks, review of affected accounts, current backup, storage coverage and fresh export. Confirm synced reviewed beta/player-attempts-06b and green reviewed revision before first change. Run python3 -B scripts/next-touch-integration/bundle.py and check docs/install/stage-16b/MANIFEST.json SHA256 54f70471f50454825204bdb30b90351ad392af814cdb83d68293adcd5e10b2bf. Stop on drift. Run docs/install/stage-16b/preflight-readonly.sql. Require NOT INSTALLED, no STOP, 32 matching originals, one confirmed approved owner with coach membership, zero approved non-owners, five suspended, zero rejected and 18 pending (plus only operator-confirmed pending test account delta). The 4 approved non-owners in the historical README are no longer expected. Verify the same counts throughout. Stop on any unexpected difference. Apply only the 11 manifest SQL files 0032–0042 in order via the managed migration tool by exact source_path, one transaction per file. Recheck preflight after each and before proceeding. Require exact sequential count, ledger and matching source, ending INSTALLED 11 OF 11. Stop on first mismatch, approval pause or uncertain result. Never retry blindly, restore, run rollback, seed, alter roles, publish, send mail or enable any gates. Report counts only, both SQL gates false, owner access and pending restrictions. No secrets.
 ```
 
 אם נעצר באמצע, לא להריץ שוב את ההודעה. לבדוק את היומן ואת הקובץ האחרון שהושלם. כל חידוש מתחיל מהקובץ הבא שאומת ובאישור נפרד. אם יש נזק, לעצור כתיבות ולבחון שחזור עם הבעלים. אין להפעיל אוטומטית סקריפט מחיקה.
