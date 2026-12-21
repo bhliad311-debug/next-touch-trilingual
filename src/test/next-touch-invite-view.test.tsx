@@ -89,20 +89,20 @@ describe('Owner center invitations (mocked UI)', () => {
   const data: Admin = { accounts: [{ user_id: OWNER, state: 'approved', created_at: '' }, { user_id: KID, state: 'pending', created_at: '' }], teams: [{ id: TA, name: 'קבוצת הדגמה' }], memberships: [], roles: [{ id: 'r', user_id: OWNER, role: 'owner' }], events: [] };
   const row = (over: Partial<Invitation> = {}): Invitation => ({ id: U(900), team_id: TA, athlete_id: ATH, role: 'trainee', ref: 'ABC234', expires_at: '2027-01-12T12:00:00Z', created_at: '2027-01-10T10:00:00Z', revoked_at: null, claimed_by: null, claimed_at: null, resolved_at: null, resolution: null, ...over });
   const roster = [{ id: ATH, teamId: TA, name: 'שחקנית סינתטית', minor: true, bound: false }];
-  const listed = (invitations: Invitation[], blockers: Record<string, string[]> = {}) => ({ ready: true as const, invitations, blockers, roster, serverNow: '2027-01-10T12:00:00Z' });
+  const listed = (invitations: Invitation[], blockers: Record<string, string[]> = {}) => ({ ready: true as const, canIssue: true, invitations, blockers, roster, serverNow: '2027-01-10T12:00:00Z' });
   beforeEach(() => { h.user = { id: OWNER }; });
   it('while the backend is not installed the form is read-only and nothing is requested', async () => {
     h.list.mockResolvedValue({ ready: false }); mount(<OwnerInvites data={data} />);
     expect(await screen.findByTestId('invites-not-ready')).toBeTruthy(); for (const el of screen.getAllByRole('combobox')) expect((el as HTMLSelectElement).disabled).toBe(true);
-    expect((screen.getByRole('button', { name: 'יצירת קוד' }) as HTMLButtonElement).disabled).toBe(true); fireEvent.submit(screen.getByRole('form', { name: 'יצירת קוד' })); expect(h.issue).not.toHaveBeenCalled();
+    expect((screen.getByTestId('issue-personal') as HTMLButtonElement).disabled).toBe(true); fireEvent.submit(screen.getByRole('form', { name: 'יצירת קוד' })); expect(h.issue).not.toHaveBeenCalled();
   });
-  it('issues one code for one team and role with 48 hours suggested, shows it once left-to-right, copies it, and forgets it on close', async () => {
+  it('issues one personal code after email and identity confirmation for one team and role with 48 hours suggested, shows it once left-to-right, copies it, and forgets it on close', async () => {
     h.list.mockResolvedValue(listed([])); h.issue.mockResolvedValue({ ok: true, id: U(900), ref: 'ABC234', code: CODE, expiresAt: '2027-01-12T12:00:00Z' }); const writeText = vi.fn().mockResolvedValue(undefined); Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
     mount(<OwnerInvites data={data} />); const [team, role, expiry] = await screen.findAllByRole('combobox') as HTMLSelectElement[];
     expect([...(role as HTMLSelectElement).options].map(o => o.value)).toEqual(['trainee', 'parent']); expect((expiry as HTMLSelectElement).value).toBe('48'); expect([...(expiry as HTMLSelectElement).options].map(o => o.value)).toEqual(['24', '48', '72', '168']);
-    const create = screen.getByRole('button', { name: 'יצירת קוד' }) as HTMLButtonElement; expect(create.disabled).toBe(true);
-    fireEvent.change(team as HTMLSelectElement, { target: { value: TA } }); expect(create.disabled).toBe(true); fireEvent.change(screen.getByTestId('invite-athlete'), { target: { value: ATH } }); fireEvent.click(create); fireEvent.click(create);
-    const panel = await screen.findByTestId('issued-code'); expect(h.issue).toHaveBeenCalledTimes(1); expect(h.issue).toHaveBeenCalledWith({ data: { teamId: TA, athleteId: ATH, role: 'trainee', hours: 48 } });
+    const create = screen.getByTestId('issue-personal') as HTMLButtonElement; expect(create.disabled).toBe(true);
+    fireEvent.change(team as HTMLSelectElement, { target: { value: TA } }); expect(create.disabled).toBe(true); fireEvent.change(screen.getByTestId('invite-athlete'), { target: { value: ATH } }); expect(create.disabled).toBe(true); fireEvent.change(screen.getByLabelText('כתובת המייל של מקבל ההזמנה'), {target:{value:'parent@example.test'}}); expect(create.disabled).toBe(true); fireEvent.click(screen.getByLabelText('בדקתי את הכתובת, התפקיד והשיוך בסגל')); expect(create.disabled).toBe(false); fireEvent.click(create); fireEvent.click(create);
+    const panel = await screen.findByTestId('issued-code'); expect(h.issue).toHaveBeenCalledTimes(1); expect(h.issue).toHaveBeenCalledWith({ data: { teamId: TA, athleteId: ATH, role: 'trainee', hours: 48, email:'parent@example.test',delivery:'new',confirmed:true } });
     const shown = within(panel).getByTestId('code'); expect(shown.textContent).toBe(CODE); expect(shown.getAttribute('dir')).toBe('ltr'); expect(panel.textContent).toContain('פעם אחת בלבד');
     fireEvent.click(within(panel).getByRole('button', { name: 'העתקת הקוד' })); await waitFor(() => expect(writeText).toHaveBeenCalledWith(CODE)); expect(await within(panel).findByText('הועתק')).toBeTruthy();
     fireEvent.click(within(panel).getByRole('button', { name: 'סגירה' })); expect(screen.queryByTestId('issued-code')).toBeNull(); expect(document.body.textContent).not.toContain(CODE);
@@ -118,7 +118,7 @@ describe('Owner center invitations (mocked UI)', () => {
   });
   it('a request names the exact invitation, account reference, team and role; approval stays locked and declining needs the identity tick', async () => {
     const req = row({ id: U(4), ref: 'DDDDDD', role: 'parent', claimed_by: KID, claimed_at: '2027-01-10T11:00:00Z' }); h.list.mockResolvedValue(listed([req])); h.decide.mockResolvedValue({ ok: true }); mount(<OwnerInvites data={data} />);
-    const card = await screen.findByRole('article', { name: /DDDDDD/ }); expect(card.textContent).toContain('AAAAAAAA'); expect(card.textContent).toContain('קבוצת הדגמה'); expect(card.textContent).toContain(messages.he.parent); expect(card.textContent).not.toContain(KID);
+    const card = await screen.findByRole('article', { name: /DDDDDD/ }); expect(card.textContent).toContain('נדרש זיהוי'); expect(card.textContent).not.toContain('AAAAAAAA'); expect(card.textContent).toContain('קבוצת הדגמה'); expect(card.textContent).toContain(messages.he.parent); expect(card.textContent).not.toContain(KID);
     expect(within(card).getByTestId('approval-locked')).toBeTruthy(); expect(card.textContent).toContain('קוד הזמנה אינו הוכחה לקשר משפחתי'); expect(card.textContent).toContain('שחקנית סינתטית');
     const approve = within(card).getByRole('button', { name: 'אישור הבקשה' }) as HTMLButtonElement; const decline = within(card).getByRole('button', { name: 'דחיית הבקשה' }) as HTMLButtonElement; expect(approve.disabled).toBe(true); expect(decline.disabled).toBe(true);
     fireEvent.click(within(card).getByRole('checkbox')); expect(approve.disabled).toBe(true); expect(decline.disabled).toBe(false); fireEvent.click(approve);

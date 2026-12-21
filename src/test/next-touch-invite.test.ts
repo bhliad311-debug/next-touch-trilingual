@@ -119,7 +119,14 @@ describe('source checks', () => {
     const src = read('src/lib/next-touch/invite.functions.ts'); const fns = [...src.matchAll(/export const (\w+) = createServerFn\(\{ method: 'POST' \}\)(\.middleware\(\[requireSupabaseAuth\]\))?/g)];
     expect(fns.map(m => m[1])).toEqual(['getInvitations', 'issueInvitation', 'revokeInvitation', 'claimInvitation', 'getMyInvitation', 'acceptNotices', 'decideInvitation', 'getMyAccess', 'acceptChildDocuments', 'getChildDocuments', 'acknowledgeExplanation', 'verifyEligibility']); for (const m of fns) expect(m[2], m[1]).toBeTruthy();
     for (const name of ['getInvitations', 'issueInvitation', 'revokeInvitation', 'decideInvitation', 'verifyEligibility']) { const body = src.slice(src.indexOf(`export const ${name} `)); expect(body.indexOf('await requireOwner(context.supabase);'), name).toBeGreaterThan(0); expect(body.indexOf('await requireOwner(context.supabase);')).toBeLessThan(body.indexOf('INVITES_BACKEND_READY')); }
-    expect(src).not.toMatch(/console\.|client\.server|supabaseAdmin|SERVICE_ROLE/); expect(src).not.toMatch(/userId|_user_id/);
+    // The new personal invitation delivery is the only privileged provider operation.
+    const start=src.indexOf('export const issueInvitation '), end=src.indexOf('export const revokeInvitation ');
+    const issue=src.slice(start,end), others=src.slice(0,start)+src.slice(end);
+    expect(others).not.toMatch(/client\.server|supabaseAdmin|SERVICE_ROLE/);
+    expect(src).not.toMatch(/console\.|SERVICE_ROLE/);
+    expect(issue).toMatch(/send:async email=>\{\s*await requireOwner\(context\.supabase\);\s*const \{supabaseAdmin\}=await import/);
+    expect(issue).toContain('supabaseAdmin.auth.admin.inviteUserByEmail(email)');
+    expect(issue.match(/supabaseAdmin\.auth\.admin\./g)).toHaveLength(1); expect(src).not.toMatch(/userId|_user_id/);
   });
   it('the code is kept out of the address, query keys and browser storage on both screens', () => {
     for (const file of ['src/components/next-touch/invite-entry.tsx', 'src/components/next-touch/owner-invites.tsx', 'src/components/next-touch/entry-gate.tsx']) { const src = read(file); expect(src, file).not.toMatch(/localStorage|sessionStorage|document\.cookie|console\.|history\.|URLSearchParams/); expect(src, file).not.toMatch(/queryKey: \[[^\]]*code/i); }

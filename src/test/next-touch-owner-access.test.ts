@@ -157,7 +157,7 @@ describe('server check at write time (server layer, pure function and source; no
   });
   it('the owner screen asks for administration data only after the owner check, keyed by account; More asks only for the count; no owner management or generic coach grant exists', () => {
     const ui = readFileSync('src/components/next-touch/owner-center.tsx', 'utf8');
-    expect(ui).toContain("queryKey: ['owner-administration', user?.id], enabled: Boolean(user) && owner.data === true");
+    expect(ui).toContain("queryKey: ['owner-administration', user?.id], gcTime:0, enabled: Boolean(user) && owner.data === true");
     expect(ui).toContain("queryKey: ['owner-pending', user?.id], enabled: Boolean(user)");
     const entry = ui.slice(ui.indexOf('export function OwnerEntry'), ui.indexOf('type Tab ='));
     expect(entry).not.toMatch(/getAdministration|useOwnerAdmin|refetchInterval/);

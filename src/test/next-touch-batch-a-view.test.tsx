@@ -8,7 +8,7 @@ import type { TodayContext, TodayResult } from '@/lib/next-touch/today-model';
 // MOCKED AUTHENTICATED COMPONENT TESTS: real components, synthetic fixtures, no network, no backend.
 const state = vi.hoisted(() => ({ locale: 'en' as 'he' | 'ru' | 'en', user: { id: 'user-a' } as { id: string } | null, load: (() => Promise.reject(new Error('unset'))) as (input: unknown) => Promise<unknown> }));
 vi.mock('@/lib/next-touch/today.functions', () => ({ getToday: 'getToday' }));
-vi.mock('@tanstack/react-start', () => ({ useServerFn: () => (input: unknown) => state.load(input) }));
+vi.mock('@tanstack/react-start', async orig => ({ ...(await orig<typeof import('@tanstack/react-start')>()), useServerFn: () => (input: unknown) => state.load(input) }));
 vi.mock('@tanstack/react-router', () => ({ Link: ({ to, search, children, ...rest }: { to: string; search?: unknown; children?: ReactNode }) => <a href={to} data-search={JSON.stringify(search ?? null)} {...rest}>{children}</a> }));
 vi.mock('@/components/next-touch/auth-provider', () => ({ useAuth: () => ({ user: state.user, ready: true }) }));
 vi.mock('@/components/next-touch/locale-provider', () => ({ useLocale: () => ({ locale: state.locale, t: (key: TranslationKey) => messages[state.locale as Locale][key] }) }));
