@@ -4,9 +4,10 @@
 # evidence: accounts and tokens are stand-ins. Usage: run.sh <postgres bin dir> <postgrest binary> [draft.sql]
 set -euo pipefail
 PG=$1; PGREST=$2; DRAFT=${3:-}; D=/tmp/ntpg; REPO=$(cd "$(dirname "$0")/../.." && pwd)
-pkill -f "$D/postgrest.conf" 2>/dev/null || true; pkill -f "next-touch-scratch-db/gateway.ts" 2>/dev/null || true
-[ -d $D/data ] && runuser -u nobody -- $PG/pg_ctl -D $D/data -m immediate stop >/dev/null 2>&1 || true
-rm -rf $D; mkdir -p $D; chown nobody $D; chmod 755 $D
+# Never take over an existing scratch directory or kill a process by name.
+mkdir -m 700 "$D" || { echo 'scratch directory already exists; refusing takeover' >&2; exit 1; }
+printf '%s' "${NT_REHEARSAL_ID:-manual}" > "$D/run-id"
+chown nobody "$D"
 runuser -u nobody -- $PG/initdb -D $D/data -U postgres -A trust >/dev/null
 runuser -u nobody -- $PG/pg_ctl -D $D/data -o "-c listen_addresses=127.0.0.1 -p 55439 -k $D" -l $D/log -w start >/dev/null
 P="env -i PATH=$PATH PGSSLMODE=disable $PG/psql -h 127.0.0.1 -p 55439 -U postgres -d postgres -v ON_ERROR_STOP=1 -q"; echo "$P" > $D/psql.cmd
@@ -27,8 +28,13 @@ $P -c "INSERT INTO public.organizations(name) VALUES ('scratch fixture');"
 head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' > $D/secret
 printf 'db-uri = "postgres://authenticator@127.0.0.1:55439/postgres?sslmode=disable"\ndb-schemas = "public"\ndb-anon-role = "anon"\njwt-secret = "%s"\nserver-host = "127.0.0.1"\nserver-port = 55440\n' "$(cat $D/secret)" > $D/postgrest.conf
 nohup env -i PATH=$PATH $PGREST $D/postgrest.conf > $D/postgrest.log 2>&1 &
+echo $! > "$D/postgrest.pid"
 nohup env -i PATH=$PATH HOME=/root NT_SCRATCH=$D bun $REPO/scripts/next-touch-scratch-db/gateway.ts > $D/gateway.log 2>&1 &
+echo $! > "$D/gateway.pid"
 for i in $(seq 1 40); do curl -sf http://127.0.0.1:55440/ -o /dev/null && test -s $D/keys.json && break; sleep 0.5; done
+test -s "$D/keys.json"
+kill -0 "$(cat "$D/postgrest.pid")" "$(cat "$D/gateway.pid")"
+curl -sf http://127.0.0.1:55440/ -o /dev/null
 cat > $D/setup.ts <<'TS'
 import { readFileSync } from 'node:fs';
 export default function setup(project: { provide: (k: string, v: unknown) => void }) { project.provide('nextTouchDbTarget', JSON.parse(readFileSync('/tmp/ntpg/keys.json', 'utf8'))); }

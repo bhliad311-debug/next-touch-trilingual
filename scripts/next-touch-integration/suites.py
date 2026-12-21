@@ -7,8 +7,12 @@ A scratch run is NOT the canonical disposable-stack baseline. Usage:
   python3 scripts/next-touch-integration/suites.py --pg-bin <dir> --postgrest <binary> [--only chain|drafts]"""
 import argparse, json, os, re, subprocess, sys
 sys.path.insert(0, os.path.dirname(__file__)); import lib
-p = argparse.ArgumentParser(); p.add_argument('--pg-bin', required=True); p.add_argument('--postgrest', required=True); p.add_argument('--only'); p.add_argument('--out', default='/tmp/nt06a'); a = p.parse_args()
-os.makedirs(a.out, exist_ok=True); here = os.path.dirname(os.path.abspath(__file__))
+p = argparse.ArgumentParser(); p.add_argument('--pg-bin', required=True); p.add_argument('--postgrest', required=True); p.add_argument('--only', choices=['chain','drafts']); p.add_argument('--out', default='/tmp/nt06a'); a = p.parse_args()
+import tempfile
+os.makedirs(a.out, exist_ok=True)
+a.out = tempfile.mkdtemp(prefix="run-", dir=os.path.abspath(a.out))
+print("Fresh reports:", a.out)
+here = os.path.dirname(os.path.abspath(__file__))
 FILES = ','.join(re.findall(r'src/test/next-touch-[a-z-]+\.test\.ts', (lib.REPO / 'vitest.integration.config.ts').read_text()))
 def vitest(tag, target=True, setup=None, family=False):
     cfg = f"{a.out}/{tag}.config.ts"; extra = f", setupFiles: ['{setup}']" if setup else ''; gs = "globalSetup: ['/tmp/ntpg/setup.ts']," if target else ''

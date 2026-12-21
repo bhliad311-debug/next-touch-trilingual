@@ -11,17 +11,58 @@ DRAFTS = ['sprint-17-legal-receipts.sql', 'beta-01-invitations.sql', 'beta-02a-f
 CLEAN_ENV = {'PATH': os.environ.get('PATH', '/usr/bin:/bin'), 'HOME': os.environ.get('HOME', '/root'), 'PGSSLMODE': 'disable'}
 U = lambda: str(uuid.uuid4())
 
+_owner = None
+
 def start(pg_bin, postgrest):
     """Fresh scratch target with every tracked migration, unmodified. Returns the number of migrations applied."""
     if not Path(postgrest).is_file() or not os.access(postgrest, os.X_OK): raise SystemExit('PostgREST unavailable: use impact.py --sql-only; HTTP integration cases NOT RUN')
-    r = subprocess.run(['bash', str(REPO / 'scripts/next-touch-scratch-db/run.sh'), pg_bin, postgrest], env=CLEAN_ENV, capture_output=True, text=True)
+    global _owner
+    if _owner is not None: stop(pg_bin)
+    if os.path.lexists(SCRATCH): raise SystemExit('scratch directory already exists; refusing takeover')
+    _owner = U()
+    r = subprocess.run(['bash', str(REPO / 'scripts/next-touch-scratch-db/run.sh'), pg_bin, postgrest], env={**CLEAN_ENV, "NT_REHEARSAL_ID": _owner}, capture_output=True, text=True)
     if r.returncode != 0 or 'scratch database ready' not in r.stdout: raise SystemExit('scratch target failed: ' + (r.stdout + r.stderr)[-600:])
     return int(r.stdout.split('ready: ')[1].split()[0])
 
+def _stop_service(name, argument):
+    import signal, select
+    marker = SCRATCH / (name + '.pid')
+    if not marker.is_file(): raise RuntimeError('missing service receipt; retained scratch')
+    pid = int(marker.read_text())
+    if pid <= 1: raise RuntimeError('invalid service receipt')
+    try:
+        fd = os.pidfd_open(pid)
+    except ProcessLookupError:
+        return
+    try:
+        poller = select.poll()
+        poller.register(fd, select.POLLIN)
+        if poller.poll(0): return
+        args = Path(f'/proc/{pid}/cmdline').read_bytes().split(b'\0')
+        if os.fsencode(argument) not in args: raise RuntimeError('service identity mismatch; retained scratch')
+        signal.pidfd_send_signal(fd, signal.SIGTERM)
+        if not poller.poll(5000): raise RuntimeError('stop not confirmed; retained scratch')
+    except (ProcessLookupError, FileNotFoundError):
+        if not poller.poll(1000): raise
+    finally:
+        os.close(fd)
+
 def stop(pg_bin):
-    subprocess.run(['pkill', '-f', str(SCRATCH / 'postgrest.conf')]); subprocess.run(['pkill', '-f', 'next-touch-scratch-db/gateway.ts'])
-    subprocess.run(['runuser', '-u', 'nobody', '--', f'{pg_bin}/pg_ctl', '-D', str(SCRATCH / 'data'), '-m', 'immediate', 'stop'], capture_output=True)
-    subprocess.run(['rm', '-rf', str(SCRATCH)])
+    import shutil
+    global _owner
+    if _owner is None: return
+    if not os.path.lexists(SCRATCH):
+        _owner = None
+        return
+    marker = SCRATCH / 'run-id'
+    if SCRATCH.is_symlink() or not marker.is_file() or marker.read_text() != _owner:
+        raise RuntimeError('not this run; retained scratch')
+    _stop_service('gateway', REPO / 'scripts/next-touch-scratch-db/gateway.ts')
+    _stop_service('postgrest', SCRATCH / 'postgrest.conf')
+    subprocess.run(['runuser', '-u', 'nobody', '--', f'{pg_bin}/pg_ctl', '-D', str(SCRATCH / 'data'), '-m', 'immediate', '-w', 'stop'], capture_output=True, check=True)
+    if marker.read_text() != _owner: raise RuntimeError('receipt changed; retained scratch')
+    shutil.rmtree(SCRATCH)
+    _owner = None
 
 def sql(text, check=True, single=False):
     """Trusted SQL on the throwaway target only (the command line comes from run.sh: loopback, port 55439)."""
