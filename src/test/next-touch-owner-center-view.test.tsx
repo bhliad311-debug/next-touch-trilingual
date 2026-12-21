@@ -20,10 +20,10 @@ const U = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}
 const OWNER = U(1), OWNER2 = U(2), PEND = 'aaaaaaaa-0000-4000-8000-000000000003', COACH = 'bbbbbbbb-0000-4000-8000-000000000004', SUSP = 'cccccccc-0000-4000-8000-000000000005', REJ = 'dddddddd-0000-4000-8000-000000000006'; const TA = U(101), TB = U(102);
 const LONG = 'קבוצת נערות ותיקה עם שם ארוך במיוחד לבדיקת גלישה במסך צר מאוד מאוד';
 let db: Admin;
-const fresh = (): Admin => ({ accounts: [{ user_id: OWNER, state: 'approved', created_at: '2027-01-01T00:00:00Z' }, { user_id: PEND, state: 'pending', created_at: '2027-01-02T00:00:00Z' }, { user_id: COACH, state: 'approved', created_at: '2027-01-03T00:00:00Z' }, { user_id: SUSP, state: 'suspended', created_at: '2027-01-04T00:00:00Z' }, { user_id: REJ, state: 'rejected', created_at: '2027-01-05T00:00:00Z' }], teams: [{ id: TA, name: 'Team A' }, { id: TB, name: LONG }], memberships: [{ id: 'm1', user_id: COACH, role: 'coach', team_id: TA }, { id: 'm2', user_id: SUSP, role: 'coach', team_id: TB }], roles: [{ id: 'r1', user_id: OWNER, role: 'owner' }, { id: 'r2', user_id: REJ, role: 'adult_player' }], events: [], roster: [[PEND,'Alex Example'],[COACH,'Chris Example'],[SUSP,'Sam Example'],[REJ,'Dana Example']].map(([user_id,name],i)=>({id:U(300+i),user_id,name,team_id:TA,active:true})) });
+const fresh = (): Admin => ({ accounts: [{ user_id: OWNER, state: 'approved', created_at: '2027-01-01T00:00:00Z' }, { user_id: PEND, state: 'pending', created_at: '2027-01-02T00:00:00Z' }, { user_id: COACH, state: 'approved', created_at: '2027-01-03T00:00:00Z' }, { user_id: SUSP, state: 'suspended', created_at: '2027-01-04T00:00:00Z' }, { user_id: REJ, state: 'rejected', created_at: '2027-01-05T00:00:00Z' }], teams: [{ id: TA, name: 'Team A' }, { id: TB, name: LONG }], memberships: [{ id: 'm1', user_id: COACH, role: 'coach', team_id: TA }, { id: 'm2', user_id: SUSP, role: 'coach', team_id: TB }], roles: [{ id: 'r1', user_id: OWNER, role: 'owner' }, { id: 'r2', user_id: REJ, role: 'adult_player' }], events: [], roster: ([[PEND,'Alex Example'],[COACH,'Chris Example'],[SUSP,'Sam Example'],[REJ,'Dana Example']] as const).map(([user_id,name],i)=>({id:U(300+i),user_id,name,team_id:TA,active:true})) });
 const scopes = (id: string) => [...db.memberships.filter(m => m.user_id === id).map(m => ({ role: m.role as ScopeRole, teamId: m.team_id as string | null })), ...(db.roles.some(r => r.user_id === id && r.role === 'adult_player') ? [{ role: 'adult_player' as const, teamId: null }] : [])];
 function rpc(a: RpcArgs) { const acc = db.accounts.find(x => x.user_id === a._user_id)!; if (a._role === 'adult_player') db.roles.push({ id: `r${db.roles.length + 9}`, user_id: a._user_id, role: 'adult_player' }); else if (a._role) db.memberships.push({ id: `m${db.memberships.length + 9}`, user_id: a._user_id, role: a._role, team_id: a._team_id as string }); acc.state = a._state; }
-async function serverDecide({ data }: { data: DecisionInput }) { const acc = db.accounts.find(x => x.user_id === data.userId); const d = authorizeDecision(acc ? { state: acc.state, owner: db.roles.some(r => r.user_id === data.userId && r.role === 'owner'), scopes: scopes(data.userId) } : null, data); if (!d.ok) return { ok: false as const, reason: d.reason }; rpc(d.rpc); return { ok: true as const }; }
+async function serverDecide({ data }: { data: DecisionInput }) { const acc = db.accounts.find(x => x.user_id === data.userId); const d = authorizeDecision(acc ? { state: acc.state, owner: db.roles.some(r => r.user_id === data.userId && r.role === 'owner'), scopes: scopes(data.userId) } : null, data); if (!d.ok) return { ok: false as const, reason: d.reason }; if(data.kind==='approveCoach'||(data.kind==='approve'&&(acc?.state!=='suspended'||data.grant!==null)))return {ok:false as const,reason:'invalid'}; rpc(d.rpc); return { ok: true as const }; }
 async function serverRevoke({ data }: { data: { userId: string; role: string; teamId?: string } }) { db.memberships = db.memberships.filter(m => !(m.user_id === data.userId && m.role === data.role && m.team_id === data.teamId)); if (data.role === 'adult_player') db.roles = db.roles.filter(r => !(r.user_id === data.userId && r.role === 'adult_player')); const acc = db.accounts.find(a => a.user_id === data.userId); if (acc && acc.state === 'approved' && !scopes(data.userId).length) acc.state = 'pending'; return { ok: true }; }
 const mount = (ui: ReactNode) => { const client = new QueryClient({ defaultOptions: { queries: { retry: false } } }); const view = render(<QueryClientProvider client={client}>{ui}</QueryClientProvider>); return { client, ...view, again: (next: ReactNode) => view.rerender(<QueryClientProvider client={client}>{next}</QueryClientProvider>) }; };
 const row = (ref: string) => screen.getByRole('article', { name: new RegExp(ref) });
@@ -62,30 +62,25 @@ describe('Owner center (mocked UI, network blocked)', () => {
     mount(<OwnerCenter />); await openAccounts();
     expect(screen.getByRole('alert').textContent).toMatch(/^2 accounts carry the owner permission/);
     expect(screen.getByTestId('owner-counts').textContent).toBe('Awaiting approval: 1 · Approved: 1 · Request rejected: 1 · Account suspended: 1');
-    expect(screen.queryByRole('article', { name: /00000000/ })).toBeNull(); expect(screen.getAllByRole('article')).toHaveLength(4); expect(row('Alex Example')).toBeTruthy(); expect(screen.queryByText(PEND)).toBeNull();
+    expect(screen.queryByRole('article', { name: /00000000/ })).toBeNull(); expect(screen.getAllByRole('article')).toHaveLength(4); expect(row('Alex Example')).toBeTruthy(); expect(within(row('Alex Example')).getByText(PEND).closest('details')?.open).toBe(false);
   });
-  it('ordinary approval: names what becomes active, states that no coaching does, and sends exactly that', async () => {
+  it('pending users cannot be approved or granted coaching from the legacy list', async () => {
     mount(<OwnerCenter />); await openAccounts();
-    fireEvent.click(within(await waitFor(() => row('Alex Example'))).getByRole('button', { name: 'Approve account' }));
-    expect(confirm().disabled).toBe(true); expect(why()).toMatch(/refuses to approve an account with no access/);
-    expect(within(panel()).queryByRole('option', { name: 'Coach' })).toBeNull();
-    fireEvent.change(within(panel()).getByLabelText(/Initial access/), { target: { value: 'trainee' } }); expect(why()).toBe('Choose a team.');
-    fireEvent.change(within(panel()).getByLabelText('Team'), { target: { value: TA } });
-    expect(screen.getByTestId('owner-effect').textContent).toBe('What becomes active when you confirmTrainee · Team ANo coaching access becomes active.This decision approves the account.');
-    expect(confirm().disabled).toBe(true); expect(why()).toMatch(/Tick the box/);
-    tick(messages.en.ocIdentity);
-    await act(async () => { fireEvent.click(confirm()); });
-    expect(h.decide.mock.calls[0]?.[0]).toEqual({ data: { kind: 'approve', userId: PEND, expectedState: 'pending', expectedScopes: [], grant: { role: 'trainee', teamId: TA }, acknowledgedCoachTeamIds: [], identityConfirmed: true } });
-    expect(state(PEND)).toBe('approved'); expect(coachOf(PEND)).toEqual([]); expect(await screen.findByText('Saved.')).toBeTruthy();
+    const account=within(row('Alex Example'));
+    expect(account.queryByRole('button',{name:'Approve account'})).toBeNull();
+    expect(account.queryByRole('button',{name:'Approve as coach of a team'})).toBeNull();
+    expect(account.getByRole('button',{name:'Reject'})).toBeTruthy();
+    expect(h.decide).not.toHaveBeenCalled();
   });
   it.each(['he', 'ru', 'en'] as const)('pre-existing coaching is shown by team and must be confirmed team by team before approval (%s wording)', async l => {
     h.locale = l; const m = messages[l];
+    db.accounts.find(a=>a.user_id===PEND)!.state='suspended';
     db.memberships.push({ id: 'm7', user_id: PEND, role: 'coach', team_id: TA }, { id: 'm8', user_id: PEND, role: 'coach', team_id: TB });
     mount(<OwnerCenter />); await openAccounts();
     fireEvent.click(within(await waitFor(() => row('Alex Example'))).getByRole('button', { name: m.ocApprove }));
     const effect = screen.getByTestId('owner-effect').textContent ?? '';
     expect(effect).toContain(`${m.coach} · Team A — ${m.ocCoachExisting}`); expect(effect).toContain(`${m.coach} · ${LONG} — ${m.ocCoachExisting}`);
-    expect(effect).not.toContain(m.ocNoCoaching); expect(effect).toContain(m.ocSumApprove);
+    expect(effect).not.toContain(m.ocNoCoaching); expect(effect).toContain(m.ocSumReactivate);
     tick(m.ocIdentity); expect(confirm().disabled).toBe(true); expect(why()).toBe(m.ocWhy_confirmCoaching);
     tick(m.ocAckCoach.replace('{team}', 'Team A')); expect(confirm().disabled).toBe(true);
     tick(m.ocAckCoach.replace('{team}', LONG)); expect(confirm().disabled).toBe(false);
@@ -93,20 +88,11 @@ describe('Owner center (mocked UI, network blocked)', () => {
     expect(h.decide.mock.calls[0]?.[0].data).toMatchObject({ kind: 'approve', grant: null, expectedScopes: [`coach:${TA}`, `coach:${TB}`], acknowledgedCoachTeamIds: [TA, TB] });
     expect(state(PEND)).toBe('approved'); expect(await screen.findByText(m.ocSaved)).toBeTruthy();
   });
-  it.each(['he', 'ru', 'en'] as const)('coach-only onboarding approves the account and one named team in a single confirmed decision, with no other role (%s wording)', async l => {
-    h.locale = l; const m = messages[l];
-    mount(<OwnerCenter />); await openAccounts();
-    fireEvent.click(within(await waitFor(() => row('Alex Example'))).getByRole('button', { name: m.ocApproveCoach }));
-    expect(why()).toBe(m.ocWhy_teamRequired);
-    fireEvent.change(within(panel()).getByLabelText(m.ocTeam), { target: { value: TA } });
-    const effect = screen.getByTestId('owner-effect').textContent ?? '';
-    expect(effect).toContain(`${m.coach} · Team A — ${m.ocCoachNew}`); expect(effect).toContain(m.ocSumApproveCoach.replace('{team}', 'Team A')); expect(effect).not.toContain(m.ocNoCoaching);
-    tick(m.ocAckCoach.replace('{team}', 'Team A')); expect(why()).toBe(m.ocWhy_confirmIdentity); tick(m.ocIdentity);
-    await act(async () => { fireEvent.click(confirm()); });
-    expect(h.decide.mock.calls[0]?.[0]).toEqual({ data: { kind: 'approveCoach', userId: PEND, expectedState: 'pending', expectedScopes: [], teamId: TA, acknowledgedCoachTeamIds: [TA], identityConfirmed: true } });
-    expect(state(PEND)).toBe('approved'); expect(coachOf(PEND)).toEqual([TA]); expect(db.roles.some(r => r.user_id === PEND)).toBe(false);
-    fireEvent.click(screen.getByRole('tab', { name: m.ocTabCoaches }));
-    expect(within(screen.getByRole('region', { name: 'Team A' })).getByText('Alex Example')).toBeTruthy(); expect(within(screen.getByRole('region', { name: LONG })).queryByText('Alex Example')).toBeNull();
+  it.each(['he','ru','en'] as const)('legacy coach onboarding cannot be reached for uninvited accounts (%s wording)',async l=>{
+    h.locale=l; const m=messages[l]; mount(<OwnerCenter/>); await openAccounts();
+    expect(within(row('Alex Example')).queryByRole('button',{name:m.ocApproveCoach})).toBeNull();
+    expect(within(row('Alex Example')).queryByRole('button',{name:m.ocApprove})).toBeNull();
+    expect(h.decide).not.toHaveBeenCalled();
   });
   it('reactivating a suspended coach names the team and needs it confirmed; a rejected account without coaching says so', async () => {
     mount(<OwnerCenter />); await openAccounts();
@@ -115,8 +101,7 @@ describe('Owner center (mocked UI, network blocked)', () => {
     tick(messages.en.ocIdentity); expect(confirm().disabled).toBe(true); tick(`I confirm coaching access to team: ${LONG}`);
     await act(async () => { fireEvent.click(confirm()); });
     expect(state(SUSP)).toBe('approved'); expect(h.decide.mock.calls[0]?.[0].data).toMatchObject({ expectedState: 'suspended', acknowledgedCoachTeamIds: [TB] });
-    fireEvent.click(within(row('Dana Example')).getByRole('button', { name: 'Approve account' }));
-    expect(screen.getByTestId('owner-effect').textContent).toBe('What becomes active when you confirmAdult player · privateNo coaching access becomes active.This decision reactivates the account.');
+    expect(within(row('Dana Example')).queryByRole('button', { name: 'Approve account' })).toBeNull();
   });
   it('no generic coach grant: absent for pending, suspended and rejected accounts, disabled with the reason for approved ones', async () => {
     mount(<OwnerCenter />); await openAccounts();
@@ -127,20 +112,20 @@ describe('Owner center (mocked UI, network blocked)', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Coaches by team' })); expect(screen.getByText(messages.en.ocGrantDisabled)).toBeTruthy();
     expect(h.decide).not.toHaveBeenCalled();
   });
-  it('a concurrent change is refused at write time: an unseen coach team is not activated and a suspension is not undone', async () => {
+  it('a concurrent change is refused at write time: an unseen coach team is not activated and changed state is not undone', async () => {
     mount(<OwnerCenter />); await openAccounts();
-    fireEvent.click(within(await waitFor(() => row('Alex Example'))).getByRole('button', { name: 'Approve account' }));
-    fireEvent.change(within(panel()).getByLabelText(/Initial access/), { target: { value: 'adult_player' } }); tick(messages.en.ocIdentity);
-    db.memberships.push({ id: 'm9', user_id: PEND, role: 'coach', team_id: TB }); // another decision lands after this screen was loaded
-    await act(async () => { fireEvent.click(confirm()); });
-    expect((await screen.findByRole('alert')).textContent).toBe(messages.en.ocStaleServer); expect(screen.queryByText('Saved.')).toBeNull();
-    expect(state(PEND)).toBe('pending'); expect(db.roles.some(r => r.user_id === PEND)).toBe(false);
-    fireEvent.click(screen.getByRole('tab', { name: 'Accounts' }));
-    fireEvent.click(within(row('Dana Example')).getByRole('button', { name: 'Approve account' })); tick(messages.en.ocIdentity);
-    db.accounts.find(a => a.user_id === REJ)!.state = 'suspended'; // suspended elsewhere meanwhile
-    await act(async () => { fireEvent.click(confirm()); });
-    expect((await screen.findByRole('alert')).textContent).toBe(messages.en.ocStaleServer); expect(state(REJ)).toBe('suspended');
-    expect(within(row('Dana Example')).getByText('Account suspended')).toBeTruthy();
+    fireEvent.click(within(row('Sam Example')).getByRole('button',{name:'Approve account'}));
+    tick(messages.en.ocIdentity); tick(`I confirm coaching access to team: ${LONG}`);
+    db.memberships.push({id:'m9',user_id:SUSP,role:'coach',team_id:TA});
+    await act(async()=>{fireEvent.click(confirm());});
+    expect((await screen.findByRole('alert')).textContent).toBe(messages.en.ocStaleServer);
+    expect(state(SUSP)).toBe('suspended'); expect(screen.queryByText('Saved.')).toBeNull();
+    fireEvent.click(within(row('Sam Example')).getByRole('button',{name:'Approve account'}));
+    tick(messages.en.ocIdentity); tick(`I confirm coaching access to team: ${LONG}`); tick('I confirm coaching access to team: Team A');
+    db.accounts.find(a=>a.user_id===SUSP)!.state='rejected';
+    await act(async()=>{fireEvent.click(confirm());});
+    expect((await screen.findByRole('alert')).textContent).toBe(messages.en.ocStaleServer);
+    expect(state(SUSP)).toBe('rejected');
   });
   it('revocation removes one named team; removing the last access is announced and returns the account to pending', async () => {
     mount(<OwnerCenter />); await openAccounts();

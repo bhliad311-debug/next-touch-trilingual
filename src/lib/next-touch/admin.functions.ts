@@ -35,10 +35,10 @@ export const decideAccount = createServerFn({method:'POST'}).middleware([require
  const [account,memberships,roles]=await Promise.all([db.from('account_access').select('state').eq('user_id',data.userId).maybeSingle(),db.from('team_memberships').select('role,team_id').eq('user_id',data.userId),db.from('user_roles').select('role').eq('user_id',data.userId)]);
  if(account.error||memberships.error||roles.error)throw new Error('Review denied');
  const current=account.data?{state:account.data.state,owner:(roles.data??[]).some(r=>r.role==='owner'),scopes:[...(memberships.data??[]).filter(m=>['coach','trainee','parent'].includes(m.role)).map(m=>({role:m.role as ScopeRole,teamId:m.team_id})),...((roles.data??[]).some(r=>r.role==='adult_player')?[{role:'adult_player' as const,teamId:null}]:[])]}:null;
- // Invitation decisions have their own endpoint. Do not approve unknown accounts from the legacy list.
- if((data.kind==='approveCoach')||(data.kind==='approve'&&(current?.state!=='suspended'||data.grant!==null)))return {ok:false,reason:'invalid'};
  const decision=authorizeDecision(current,data);
  if(!decision.ok)return {ok:false,reason:decision.reason};
+ // Invitation decisions have their own endpoint. Do not approve unknown accounts from the legacy list.
+ if((data.kind==='approveCoach')||(data.kind==='approve'&&(current?.state!=='suspended'||data.grant!==null)))return {ok:false,reason:'invalid'};
  const r=await db.rpc('owner_review_account',decision.rpc);
  if(r.error)throw new Error('Review denied');
  return {ok:true};
