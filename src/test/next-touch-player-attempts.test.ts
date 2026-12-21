@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
-import { addAttempt, attemptSchema, court, outcomes, skills, summarize, type Attempt } from '@/lib/next-touch/player-attempts';
-const a: Attempt = { id:'1', matchId:'m', setId:'first', athleteId:'7', side:0, area:4, result:'kill', skill:'attack' };
+import { addAttempt, attemptSchema, court, personalTotals, outcomes, skills, summarize, type Attempt } from '@/lib/next-touch/player-attempts';
+const a: Attempt = { id:'1', teamId:'home', matchId:'m', setId:'first', athleteId:'7', side:0, area:4, result:'kill', skill:'attack' };
 const sample = [a, {...a, id:'2'}, {...a,id:'3',area:2,result:'defended'}, {...a,id:'4',area:'unknown',result:'error'}] as const;
 it('keeps kills, errors, continuations and efficiency distinct', () => {
   const s=summarize(sample,a);
@@ -36,4 +36,25 @@ it.each(skills)('checks every valid %s outcome and its denominator',skill=>{
   expect(stats.n).toBe(outcomes[skill].length);
   expect(stats.breakdown.every(b=>b.value===1)).toBe(true);
   if(skill!=='attack') expect(stats.efficiency).toBeNull();
+});
+
+it('weights attempts across matches, even after changing sides',()=>{
+  const more = {...a, matchId:'next', side:1 as const, id:'5'};
+  const s = personalTotals([...sample, more, {...more,athleteId:'8'}, {...more,teamId:'other'}, {...more,matchId:'cancelled'}], 'home','7','attack',new Set(['m','next']));
+  expect(s.games.map(g=>g.n)).toEqual([4,1]);
+  expect(s.primary.percent).toBe(60);
+  expect(s.efficiency).toBe(40);
+  expect(s.zones[0]?.n).toBe(3);
+  expect(s.zones[6]?.n).toBe(1);
+});
+it('counts aces once in serves in and separately as aces',()=>{
+  const log = outcomes.serve.map((result,i)=>attemptSchema.parse({...a,id:String(i),area:'service',skill:'serve',result}));
+  const s=personalTotals(log,'home','7','serve',new Set(['m']));
+  expect(s.servesIn).toEqual({value:2,percent:67});
+  expect(s.primary.percent).toBe(33);
+});
+it('does not invent a percentage or a match without recorded attempts',()=>{
+  const s=personalTotals(sample,'home','7','receive',new Set(['m']));
+  expect(s.games).toHaveLength(0);
+  expect(s.primary.percent).toBeNull();
 });

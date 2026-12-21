@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import type { MatchDetail } from '@/lib/next-touch/match-center-model';
 import type { Locale } from '@/lib/next-touch/locales';
-import { addAttempt, court, outcomes, skills, summarize, type Area, type Attempt, type Outcome, type Skill } from '@/lib/next-touch/player-attempts';
+import { addAttempt, court, personalTotals, outcomes, skills, summarize, type Area, type Attempt, type Outcome, type Skill } from '@/lib/next-touch/player-attempts';
 
 const copy = {
   he: {
@@ -26,8 +26,8 @@ const copy = {
 const pct = (n: number | null) => n === null ? '—' : n + '%';
 
 // This component receives only synthetic participants. Samples never enter MatchPort.
-export function DemoAttempts({d, locale, log, change, disabled}: {
-  d: MatchDetail; locale: Locale; log: Attempt[]; change: (fn: (rows: Attempt[]) => Attempt[]) => void; disabled: boolean;
+export function DemoAttempts({d, eligible, locale, log, change, disabled}: {
+  d: MatchDetail; eligible: ReadonlySet<string>; locale: Locale; log: Attempt[]; change: (fn: (rows: Attempt[]) => Attempt[]) => void; disabled: boolean;
 }) {
   const c = copy[locale];
   const live = d.sets.find(s => s.status === 'live');
@@ -36,34 +36,48 @@ export function DemoAttempts({d, locale, log, change, disabled}: {
   const [skill, select] = useState<Skill>('attack');
   const [zone, mark] = useState<Area>('unknown');
   const [setId, showSet] = useState('');
+  const [history, showHistory] = useState(false);
+  const labels = {
+    he: ['המשחק הזה', 'כל משחקי התרגול', 'משחקים עם ניסיונות', 'הגשות שעברו בהצלחה'],
+    ru: ['Этот матч', 'Все учебные матчи', 'Матчи с попытками', 'Удачные подачи'],
+    en: ['This match', 'All practice matches', 'Matches with samples', 'Serves in'],
+  }[locale];
   const lastTap = useRef(-Infinity);
   if (!d.match) return null;
   const matchId = d.match.id;
   const pool = d.participants.filter(p => p.side === side);
   const person = pool.find(p => p.athlete_id === who);
-  const scope = { matchId, side, skill, athleteId: person?.athlete_id, setId: setId || undefined };
-  const stats = summarize(log, scope);
+  const teamId = d.match.team_id;
+  const scope = { teamId, matchId, side, skill, athleteId: person?.athlete_id, setId: setId || undefined };
+  const cumulative = history && person ? personalTotals(log, teamId, person.athlete_id, skill, eligible) : null;
+  const stats = cumulative ?? summarize(log, scope);
   const last = log.filter(x => x.matchId === matchId && x.side === side && x.athleteId === who && x.skill === skill && (!setId || x.setId === setId)).at(-1);
-  const edit = !!person && !!live && (!setId || setId === live.id) && !disabled;
+  const edit = !cumulative && d.match.status !== 'cancelled' && !!person && !!live && (!setId || setId === live.id) && !disabled;
   function record(result: Outcome) {
     if (!edit || !live || !person) return;
     const now = performance.now();
     if (now - lastTap.current < 350) return;
     lastTap.current = now;
-    const item = { id: crypto.randomUUID(), matchId, setId: live.id, side, athleteId: person.athlete_id, skill, result, area: skill === 'serve' ? 'service' : zone };
+    const item = { id: crypto.randomUUID(), teamId, matchId, setId: live.id, side, athleteId: person.athlete_id, skill, result, area: skill === 'serve' ? 'service' : zone };
     change(rows => addAttempt(rows, item));
   }
   return <details className="nt-samples" data-attempts>
     <summary>{c.title} <bdi>{stats.n ? stats.primary.value + '/' + stats.n : '＋'}</bdi></summary>
     <p className="mc-muted">{c.note}</p>
     <div className="flex gap-2 my-2">
-      {([0,1] as const).map(n => <button key={n} disabled={!d.participants.some(p=>p.side===n)} aria-pressed={side===n} onClick={()=>{chooseSide(n); choose('');mark('unknown')}}>{n?'B':'A'}</button>)}
-      <select aria-label={c.set} value={setId} onChange={e=>showSet(e.target.value)}><option value="">{c.all}</option>{d.sets.map(s=><option key={s.id} value={s.id}>{c.set} {s.number}</option>)}</select>
+      {([0,1] as const).map(n => <button key={n} disabled={!d.participants.some(p=>p.side===n)} aria-pressed={side===n} onClick={()=>{showHistory(false);chooseSide(n); choose('');mark('unknown')}}>{n?'B':'A'}</button>)}
+      <select disabled={!!cumulative} aria-label={c.set} value={setId} onChange={e=>showSet(e.target.value)}><option value="">{c.all}</option>{d.sets.map(s=><option key={s.id} value={s.id}>{c.set} {s.number}</option>)}</select>
     </div>
-    <select aria-label={c.player} data-player value={who} onChange={e=>{choose(e.target.value);mark('unknown')}}>
+    <select aria-label={c.player} data-player value={who} onChange={e=>{showHistory(false);choose(e.target.value);mark('unknown')}}>
       <option value="">{c.team}</option>{pool.map(p=><option key={p.id} value={p.athlete_id}>{p.jersey_number!=null?'#'+p.jersey_number+' · ':''}{p.name}</option>)}
     </select>
     <div className="flex flex-wrap my-2 gap-1">{skills.map(k=><button key={k} aria-pressed={skill===k} onClick={()=>{select(k);mark('unknown')}}>{c[k]}</button>)}</div>
+    {person && <div className="flex flex-wrap gap-2 my-2">
+      <button data-current aria-pressed={!history} onClick={()=>showHistory(false)}>{labels[0]}</button>
+      <button data-history aria-pressed={history} onClick={()=>{showSet('');showHistory(true)}}>{labels[1]}</button>
+    </div>}
+    {cumulative && <p data-game-count>{labels[2]} · {cumulative.games.length}</p>}
+    {stats.servesIn && <div>{labels[3]} <bdi>{stats.servesIn.value}/{stats.n} · {pct(stats.servesIn.percent)}</bdi></div>}
     <div className="nt-ratio" aria-live="polite"><span>{c[stats.primary.result]}<br/><bdi>{stats.primary.value} / {stats.n}</bdi></span><strong dir="ltr">{pct(stats.primary.percent)}</strong></div>
     {stats.breakdown.slice(1).map(b=><div className="flex justify-between" key={b.result}><span>{c[b.result]}</span><bdi>{b.value} / {stats.n} · {pct(b.percent)}</bdi></div>)}
     {skill==='attack' && <p>{c.efficiency} <bdi>{pct(stats.efficiency)}</bdi><small className="block mc-muted">{c.formula}</small></p>}
