@@ -1077,3 +1077,20 @@ html[lang=ru] .tb-roles button { padding-inline: 2px; }
 .ntp button{transition:background-color .18s,transform .15s}
 .ntp button:active{transform:scale(.96)}
 @keyframes ntp-in{from{opacity:.6;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}}
+
+.ntg{max-height:66dvh;overflow-y:auto;overscroll-behavior:contain;padding:0 1rem max(1rem,env(safe-area-inset-bottom));display:grid;gap:.55rem}
+.ntg h3{font-weight:800;font-size:1.2rem}
+.ntg button,.ntg-toggle{border-radius:14px;background:color-mix(in srgb,currentColor 7%,transparent);min-height:46px;padding:8px;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:650}
+.ntg button:active{transform:scale(.98)}
+.ntg button[data-finish],.ntg button[aria-pressed=true]{background:#1943d0;color:white}
+.ntg-grid,.ntg-actions{display:grid;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.ntg-grid{border-top:4px double;padding-top:6px}
+.ntg-grid button{flex-direction:column;gap:1px;position:relative;overflow-wrap:anywhere;background:#173991;color:#fff}
+.ntg-grid button:disabled{opacity:.45}
+.ntg-grid small{align-self:flex-start;font-size:.7rem}
+.ntg-grid b{font-size:1.15rem;color:#e3ff46}
+.ntg-grid bdi{font-size:.82rem;max-width:100%}
+.ntg-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ntg-toggle{font-size:.88rem;margin-block:8px}
+.ntg-toggle input{width:20px;height:20px}
+@media(prefers-reduced-motion:reduce){.ntg button:active{transform:none}}

@@ -1,3 +1,5 @@
+import {Guide,guideLabels,type Snapshot} from './guided-rally';
+import {rallySamples,type Touch} from '@/lib/next-touch/guided-rally';
 import { DemoAttempts } from './player-attempts';
 import type { Attempt } from '@/lib/next-touch/player-attempts';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
@@ -21,6 +23,8 @@ export type MatchUIProps = { port: MatchPort; scope: string; teamId: string; tea
 
 /** One interface for coaching and rehearsal. It has no account credentials, storage or score reducer. */
 export function MatchCenter({ port, scope, teamId, teamName, c, locale, synthetic = false, fault, matchId, onMatch }: MatchUIProps) {
+  const [extras,annotate]=useState<Record<string,Touch>>({});
+  const [linked,setLinked]=useState<Record<string,Attempt[]>>({});
   const [samples, setSamples] = useState<Attempt[]>([]);
   const client = useQueryClient(); const prefix = ['matches-ui', scope, teamId];
   const [id, setId] = useState<string | null>(matchId ?? null); const open = (next: string | null) => { setId(next); onMatch?.(next); };
@@ -48,6 +52,11 @@ export function MatchCenter({ port, scope, teamId, teamName, c, locale, syntheti
       pending.current = null; setUncertain(false); say(c.reconciled);
     } catch { say(c.unavailable); } finally { setBusy(false); lock.current = false; }
   }
+  useEffect(()=>{
+    const d=match.data;
+    if(!synthetic||!id||!d?.match||d.match.id!==id||!detailInTeam(d,teamId))return;
+    setLinked(old=>({...old,[id]:rallySamples(d,extras)}));
+  },[match.data,extras,id,synthetic,teamId]);
   if (workspace.isPending) return <p role="status">{c.loading}</p>;
   if (workspace.isError) return <Problem c={c} retry={() => void workspace.refetch()} />;
   if (!workspace.data.canManage) return <p role="alert" className="notice">{c.denied}</p>;
@@ -59,9 +68,9 @@ export function MatchCenter({ port, scope, teamId, teamName, c, locale, syntheti
     {uncertain && <div role="alert" className="mc-problem"><AlertCircle /><p>{c.uncertain}</p><div className="mc-actions"><Button disabled={busy} onClick={() => { if (pending.current) void attempt(pending.current); }}>{c.retry}</Button><Button variant="outline" disabled={busy} onClick={() => void reconcile()}>{c.reconcile}</Button></div></div>}
     {busy && <p role="status" className="mc-save-state">{c.saving}</p>}{message && <p role="status">{message}</p>}
     {id || creating || stats ? toolbar : null}
-    {synthetic && d?.match && d.match.id === id && d.sets.length > 0 && detailInTeam(d, teamId) && <DemoAttempts key={id} d={d} eligible={new Set(w.matches.filter(m => m.status !== 'cancelled' && m.id !== id).map(m=>m.id).concat(d.match.status === 'cancelled' ? [] : [id]))} locale={locale} log={samples} change={setSamples} disabled={block} />}
+    {synthetic && d?.match && d.match.id === id && d.sets.length > 0 && detailInTeam(d, teamId) && <DemoAttempts key={id} d={d} eligible={new Set(w.matches.filter(m => m.status !== 'cancelled' && m.id !== id).map(m=>m.id).concat(d.match.status === 'cancelled' ? [] : [id]))} locale={locale} log={[...samples,...Object.values(linked).flat()]} change={setSamples} disabled={block} />}
     {stats ? <Statistics key={id ?? 'all'} port={port} prefix={prefix} c={c} locale={locale} teamId={teamId} detail={d ?? null} matches={w.matches} /> : id ? match.isPending ? <p role="status">{c.loading}</p> : match.isError ? <Problem c={c} retry={() => void match.refetch()} /> : (!d?.match || !detailInTeam(d, teamId)) ? <p role="alert">{c.denied}</p> : <>
-      {stage === 'draft' ? <><div className="mc-roster-card"><h2>{c.draft} · {d.match.kind === 'internal' ? c.internal : d.match.away_label}</h2>{d.participants.map(p => <p key={p.id}><bdi>{badge(p)}</bdi> · {sideName(p.side as Side, c)}</p>)}</div><Button className="mc-primary" disabled={block} onClick={() => run(op => port.command({ matchId: id, operationId: op, revision: d.match!.revision, command: { action: 'start' } }))}><Volleyball />{c.startMatch}</Button></> : stage === 'lineup' ? <LineupSetup key={id + d.sets.length} roster={w.roster} detail={d} previous={w.matches.find(m => m.id !== id && m.kind === d.match!.kind)?.id} port={port} c={c} synthetic={synthetic} disabled={block} onOpen={command => run(op => port.command({ matchId: id, operationId: op, revision: d.match!.revision, command }))} /> : stage === 'live' ? <LiveMatch key={id} detail={d} c={c} disabled={block} run={run} port={port} showStats={() => showStats(true)} /> : <><h2>{d.match.status === 'completed' ? c.completed : c.cancelled}</h2><SetScores sets={d.sets} c={c} /><Statistics port={port} prefix={prefix} c={c} locale={locale} teamId={teamId} detail={d} matches={w.matches} /><HistoricalCorrections detail={d} c={c} disabled={block} port={port} run={run}/></>}
+      {stage === 'draft' ? <><div className="mc-roster-card"><h2>{c.draft} · {d.match.kind === 'internal' ? c.internal : d.match.away_label}</h2>{d.participants.map(p => <p key={p.id}><bdi>{badge(p)}</bdi> · {sideName(p.side as Side, c)}</p>)}</div><Button className="mc-primary" disabled={block} onClick={() => run(op => port.command({ matchId: id, operationId: op, revision: d.match!.revision, command: { action: 'start' } }))}><Volleyball />{c.startMatch}</Button></> : stage === 'lineup' ? <LineupSetup key={id + d.sets.length} roster={w.roster} detail={d} previous={w.matches.find(m => m.id !== id && m.kind === d.match!.kind)?.id} port={port} c={c} synthetic={synthetic} disabled={block} onOpen={command => run(op => port.command({ matchId: id, operationId: op, revision: d.match!.revision, command }))} /> : stage === 'live' ? <LiveMatch locale={locale} demo={synthetic} onTouch={info=>annotate(x=>({...x,[info.id]:info}))} key={id+d.sets.length} detail={d} c={c} disabled={block} run={run} port={port} showStats={() => showStats(true)} /> : <><h2>{d.match.status === 'completed' ? c.completed : c.cancelled}</h2><SetScores sets={d.sets} c={c} /><Statistics port={port} prefix={prefix} c={c} locale={locale} teamId={teamId} detail={d} matches={w.matches} /><HistoricalCorrections detail={d} c={c} disabled={block} port={port} run={run}/></>}
       {stage === 'lineup' && <Button variant="outline" disabled={block} onClick={() => run(op => port.command({ matchId: id, operationId: op, revision: d.match!.revision, command: { action: 'complete' } }), () => showStats(true))}>{c.finishMatch}</Button>}
       {stage !== 'done' && <CancelMatch c={c} disabled={block} cancel={reason => run(op => port.command({ matchId: id, operationId: op, revision: d.match!.revision, command: { action: 'cancel', reason } }))} />}
     </> : creating ? <MatchSetup key={teamId} roster={w.roster} c={c} synthetic={synthetic} disabled={block} profile={(input) => run(async () => { const r = await port.setProfile(input); if (!r.ok) throw new Error('Profile refused'); })} save={input => { const next = crypto.randomUUID(); open(next); run(op => port.save({ id: next, teamId, operationId: op, revision: 0, match: input }), () => { create(false); }); }} /> : <>
@@ -112,8 +121,20 @@ function LineupSetup({ detail: d, roster, previous, port, c, synthetic, disabled
 }
 
 type Run = (call: (op: string) => Promise<unknown>, done?: () => void) => void;
-function LiveMatch({ detail: d, c, disabled, run, port, showStats }: { detail: MatchDetail; c: MatchCopy; disabled: boolean; run: Run; port: MatchPort; showStats: () => void }) {
+function LiveMatch({ locale,demo,onTouch,detail: d, c, disabled, run, port, showStats }: { locale:Locale;demo:boolean;onTouch:(info:Touch)=>void; detail: MatchDetail; c: MatchCopy; disabled: boolean; run: Run; port: MatchPort; showStats: () => void }) {
   const m = d.match!; const s = d.sets.find(x => x.status === 'live')!; const events = d.events.filter(e => e.set_id === s.id && !e.voided_at); const last = [...events].sort((a, b) => b.sequence - a.sequence).find(e => e.kind === 'rally'); const wins = setsWon(d.sets);
+  const [auto,toggle]=useState(true);
+  const [snap,prompt]=useState<Snapshot|null>(null);
+  const copy=guideLabels[locale];
+  const row=snap?events.find(e=>e.id===snap.id && e.kind==='rally' && e.action==='point' && e.revision===1):null;
+  function point(winner:Side){
+    let saved='';
+    run(async op=>{
+      const receipt=await port.record({setId:s.id,operationId:op,revision:s.revision,event:{kind:'rally',winnerSide:winner,...attribution('point',null,null)}});
+      saved=receipt.event_id;
+      return receipt;
+    },()=>{if(auto&&saved)prompt({id:saved,before:s.state,winner,pool:d.participants})});
+  }
   const lastPoint = useRef<{ side: Side; at: number } | null>(null);
   const [editing, edit] = useState<EventRow | null>(null); const [quick, quickMode] = useState(false); const [finishing, finish] = useState(false);
   const submit = (event: MatchEventInput) => run(op => port.record({ setId: s.id, operationId: op, revision: s.revision, event }));
@@ -122,9 +143,19 @@ function LiveMatch({ detail: d, c, disabled, run, port, showStats }: { detail: M
   return <><div className="mc-live-sticky"><div className="mc-score-meta"><b>{c.set} {s.number}</b><span>{c.sets} <bdi>{wins[0]} : {wins[1]}</bdi></span><span className="mc-live-dot">{c.live}</span></div>
     <div className="mc-scoreboard" dir="ltr" role="group" aria-label={c.points}>{SIDES.map(side => <div key={side} data-serving={s.state.serving_side === side}><span>{names[side]}</span><strong data-testid={side === 0 ? 'score-a' : 'score-b'} aria-live="polite">{s.state.points[side]}</strong><small>{sideName(side, c)} {s.state.serving_side === side ? '●' : ''}</small></div>)}</div>
     <p className="mc-service"><Volleyball size={16} />{c.serving} · {sideName(side, c)} · <bdi>{server ? badge(server) : c.unknown}</bdi></p>
-    <div className="mc-point-buttons" dir="ltr">{SIDES.map(side => <Button key={side} disabled={disabled} aria-label={side === 0 ? c.addA : c.addB} onClick={() => { const at = Date.now(); if (repeatPointTap(lastPoint.current, side, at)) return; lastPoint.current = { side, at }; submit({ kind: 'rally', winnerSide: side, ...attribution('point', null, null) }); }}><span>＋</span>{c.point} · {side === 0 ? 'A' : 'B'}</Button>)}</div>
+    <div className="mc-point-buttons" dir="ltr">{SIDES.map(side => <Button key={side} disabled={disabled} aria-label={side === 0 ? c.addA : c.addB} onClick={() => { const at = Date.now(); if (repeatPointTap(lastPoint.current, side, at)) return; lastPoint.current = { side, at }; point(side); }}><span>＋</span>{c.point} · {side === 0 ? 'A' : 'B'}</Button>)}</div>
     <div className="mc-score-tools"><Button variant="outline" disabled={disabled || !events.length} onClick={() => run(op => port.undo({ setId: s.id, operationId: op, revision: s.revision, reason: '' }))}><RotateCcw />{c.undo}</Button><Button variant="ghost" disabled={disabled || !last} onClick={() => { if (last) edit(last); }}>{c.details}</Button></div></div>
     <div className="mc-actions"><Button variant="outline" disabled={disabled} onClick={() => quickMode(true)}>{c.quick}</Button><Button variant="outline" onClick={showStats}><BarChart3 />{c.showStats}</Button></div>
+    <label className="ntg-toggle"><input type="checkbox" checked={auto} onChange={e=>toggle(e.target.checked)} />{copy[0]}</label>
+    <Drawer open={!!snap&&!!row&&!disabled} onOpenChange={v=>{if(!v&&!disabled)prompt(null)}}><DrawerContent className="mc-drawer">
+      <DrawerHeader><DrawerTitle>{copy[1]}</DrawerTitle><DrawerDescription>{c.scoreUnchanged}</DrawerDescription></DrawerHeader>
+      {snap&&row&&<Guide key={row.id} c={c} locale={locale} snap={snap} demo={demo} skip={()=>prompt(null)} save={(correction,extra)=>{
+        prompt(null);
+        run(op=>port.correct({eventId:row.id,operationId:op,revision:row.revision,correction,reason:c.detailReason}),()=>{
+          if(demo)onTouch({...extra,id:row.id,revision:row.revision+1});
+        });
+      }}/>}
+    </DrawerContent></Drawer>
     <Bench d={d} s={s} c={c} disabled={disabled} submit={submit} />
     <details className="mc-event-log"><summary>{c.eventLog} · {events.length}</summary>{[...d.events].filter(e => e.set_id === s.id).sort((a, b) => b.sequence - a.sequence).map(e => <div className="mc-log-row" key={e.id}><span><bdi>#{e.sequence} · {e.winner_side === 0 ? 'A' : e.winner_side === 1 ? 'B' : ''}</bdi> · {e.kind === 'rally' ? actionName(e.action, c) : e.kind === 'timeout' ? c.timeout : c.substitute}<small>{d.participants.find(p => p.id === e.participant_id) ? badge(d.participants.find(p => p.id === e.participant_id)!) : c.unassigned}{e.contact_zone ? ' · ' + c.zone + ' ' + e.contact_zone : ''}{e.voided_at ? ' · ' + c.voided : ''}</small></span>{e.kind === 'rally' && !e.voided_at && <Button variant="ghost" disabled={disabled} onClick={() => edit(e)}>{c.edit}</Button>}</div>)}</details>
     <Button variant="outline" disabled={disabled} onClick={() => finish(true)}>{c.finishSet}</Button>{finishing && <div className="mc-confirm-panel"><p>{c.noAuto}</p><Button disabled={disabled} onClick={() => run(op => port.command({ matchId: m.id, operationId: op, revision: m.revision, command: { action: 'finish_set' } }), () => finish(false))}>{c.confirmFinish}</Button><Button variant="ghost" onClick={() => finish(false)}>{c.close}</Button></div>}

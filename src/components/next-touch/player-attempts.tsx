@@ -6,19 +6,19 @@ import { addAttempt, court, personalTotals, outcomes, skills, summarize, type Ar
 
 const copy = {
   he: {
-    title:'ביצועים אישיים', note:'תרגול נפרד מהניקוד. כאן רושמים כל ניסיון פעם אחת, גם כשהכדור נשאר במשחק. רק מה שנרשם כאן נספר. רענון מאפס.',
+    title:'ביצועים אישיים', note:'פירוט הנקודה נספר אוטומטית. כאן מוסיפים רק ניסיונות אחרים. רענון מאפס את התרגול.',
     team:'כל הצד', set:'מערכה', all:'כל המערכות', area:'אזור המגע', unknown:'לא ידוע', net:'רשת', player:'בחירת שחקן או שחקנית', undo:'ביטול ניסיון אחרון', total:'ניסיונות', efficiency:'יעילות התקפה', formula:'(מנצחות פחות שגיאות) חלקי כל ניסיונות ההתקפה', record:'רישום ניסיון', viewing:'סיכום בלבד', last:'נרשם',
     attack:'התקפה', serve:'הגשה', receive:'קבלה', dig:'הגנה', block:'חסימה',
     kill:'מנצחת', defended:'המשך משחק', error:'שגיאה', ace:'אייס', inPlay:'נכנסה למגרש', positive:'קבלה חיובית', playable:'כדור למשחק', saved:'הצלה', missed:'ללא הצלחה', stuff:'חסימה לנקודה', touch:'המשך משחק',
   },
   en: {
-    title:'Player performance', note:'Separate from scoring. Log each attempt here once, even if play continues. Only these samples count. Reload resets them.',
+    title:'Player performance', note:'Point details count automatically. Add only other attempts here. Refresh resets practice.',
     team:'Entire side',set:'Set',all:'All sets',area:'Contact zone',unknown:'Unknown',net:'Net',player:'Player',undo:'Undo last attempt',total:'Attempts',efficiency:'Attack efficiency',formula:'(Kills − errors) / all attacks',record:'Record attempt',viewing:'Summary only',last:'Recorded',
     attack:'Attack',serve:'Serve',receive:'Pass',dig:'Dig',block:'Block',
     kill:'Kill',defended:'In play',error:'Error',ace:'Ace',inPlay:'In play',positive:'Positive pass',playable:'Playable',saved:'Saved',missed:'Missed',stuff:'Stuff block',touch:'In play',
   },
   ru: {
-    title:'Личная статистика',note:'Отдельно от счёта. Отмечайте здесь каждую попытку один раз, даже если игра продолжается. Учитываются только эти записи. Обновление сбросит их.',
+    title:'Личная статистика',note:'Детали очка учтены автоматически. Здесь добавляйте только другие попытки. Обновление сбросит демо.',
     team:'Вся команда',set:'Партия',all:'Все партии',area:'Зона касания',unknown:'Неизвестно',net:'Сетка',player:'Игрок',undo:'Отменить попытку',total:'Попытки',efficiency:'Эффективность атаки',formula:'(Выигранные атаки − ошибки) / все атаки',record:'Записать попытку',viewing:'Только итог',last:'Записано',
     attack:'Атака',serve:'Подача',receive:'Приём',dig:'Защита',block:'Блок',
     kill:'Очко',defended:'Игра идёт',error:'Ошибка',ace:'Эйс',inPlay:'В игре',positive:'Позитивный',playable:'В игре',saved:'Спасение',missed:'Неудача',stuff:'Блок на очко',touch:'Игра идёт',
@@ -53,7 +53,7 @@ export function DemoAttempts({d, eligible, locale, log, change, disabled}: {
   const scope = { teamId, matchId, side, skill, athleteId: person?.athlete_id, setId: setId || undefined };
   const cumulative = history && person ? personalTotals(log, teamId, person.athlete_id, skill, eligible) : null;
   const stats = cumulative ?? summarize(log, scope);
-  const last = log.filter(x => x.matchId === matchId && x.side === side && x.athleteId === who && x.skill === skill && (!setId || x.setId === setId)).at(-1);
+  const last = log.filter(x => !x.id.startsWith("rally-") && !x.id.startsWith("pass-") && x.matchId === matchId && x.side === side && x.athleteId === who && x.skill === skill && (!setId || x.setId === setId)).at(-1);
   const edit = !cumulative && d.match.status !== 'cancelled' && !!person && !!live && (!setId || setId === live.id) && !disabled;
   function record(result: Outcome) {
     if (!edit || !live || !person) return;
