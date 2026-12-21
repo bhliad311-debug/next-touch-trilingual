@@ -18,7 +18,7 @@ export function LegalPage({ doc, onDoc }: { doc: LegalDoc; onDoc: (doc: LegalDoc
   const { t } = useLocale();
   return <div className="legal"><DraftBadge /><p className="text-sm text-muted-foreground">{t('legalReview')}</p>
     <div className="legal-tabs" role="group" aria-label={t('legalTitle')}>{LEGAL_DOCS.map(d => <Button key={d} variant={doc === d ? 'default' : 'outline'} aria-pressed={doc === d} onClick={() => onDoc(d)}>{t(docLabel[d])}</Button>)}</div>
-    <LegalText doc={doc} /><ReviewRequest /><ActivationStatus /></div>;
+    <LegalText doc={doc} /><ReviewRequest /></div>;
 }
 const reviewCopy = {
   he: { title: 'בקשת בדיקה או מחיקה של חשבון', text: 'הורה או בעל/ת חשבון יכולים לבקש מליעד לבדוק חשבון, לתקן מידע או למחוק אותו. כותבים לכתובת הזאת מתיבת הדוא"ל שלכם. האפליקציה לא שולחת דבר בשמכם, ואין כאן אישור שהבקשה התקבלה.', what: 'בהודעה אפשר לציין במה מדובר. אין צורך לשלוח מסמכים.', copy: 'העתקת הכתובת', copied: 'הכתובת הועתקה', failed: 'ההעתקה נכשלה. אפשר לסמן את הכתובת ולהעתיק ידנית.', open: 'פתיחת הודעת דוא"ל ריקה' },
@@ -39,7 +39,8 @@ export function ReviewRequest() {
 /** What still blocks consent-dependent activation. Static facts from source; nothing here can be switched on from a screen. */
 export function ActivationStatus() {
   const { t } = useLocale(); const blockers = activationBlockers();
-  return <section className="notice grid grid-cols-[minmax(0,1fr)] gap-2" aria-labelledby="activation-title"><h2 id="activation-title" className="font-semibold"><Lock className="inline size-4" aria-hidden /> {t('lgBlockers')}</h2><p className="text-sm">{t('lgLocked')}</p><ol className="grid list-decimal gap-1 ps-5 text-sm">{blockers.map(b => <li key={b}>{t(b)}</li>)}</ol><Button asChild variant="outline" className="h-auto min-h-11 max-w-full justify-self-start whitespace-normal"><Link to="/legal">{t('legalOpen')}</Link></Button></section>;
+  if(!blockers.length)return null;
+  return <details className="rounded-2xl border border-border p-4"><summary className="cursor-pointer py-2 font-semibold"><Lock className="inline size-4" aria-hidden /> {t('lgBlockers')}</summary><p className="text-sm">{t('lgLocked')}</p><ol className="grid list-decimal gap-1 ps-5 text-sm">{blockers.map(b => <li key={b}>{t(b)}</li>)}</ol><Button asChild variant="outline" className="h-auto min-h-11 max-w-full justify-self-start whitespace-normal"><Link to="/legal">{t('legalOpen')}</Link></Button></details>;
 }
 /**
  * Shown on the sign-up form before any field or provider button. The documents open in place, so the form is never left

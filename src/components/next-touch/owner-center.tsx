@@ -14,6 +14,7 @@ import { COACH_GRANT_ENFORCED, coachesByTeam, filterAccounts, historyLines, owne
 import type { TranslationKey } from '@/lib/next-touch/locales';
 import { useAuth } from './auth-provider';
 import { useLocale } from './locale-provider';
+import { ActivationStatus } from './legal-view';
 import { OwnerInvites } from './owner-invites';
 
 /** Owner check first; administration data is requested only for a verified owner, and is keyed by the signed-in account. */
@@ -136,7 +137,7 @@ export function OwnerCenter() {
       {!data.teams.length ? <p className="text-sm text-muted-foreground">{t('ocNoTeams')}</p> : coachesByTeam(data).map(({ team: tm, coaches }) => <section key={tm.id} className="grid gap-1 border-b border-border pb-3" aria-label={tm.name}><h3 className="break-words font-semibold">{tm.name}</h3>
         {!coaches.length ? <p className="text-sm text-muted-foreground">{t('ocNoCoaches')}</p> : <ul className="grid gap-1">{coaches.map(id => <li key={id} className="grid gap-2"><div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 text-sm"><span><Ref id={id} /> · {t(data.accounts.find(x => x.user_id === id)?.state ?? 'pending')}</span><Button size="sm" variant="ghost" className="min-h-11" disabled={busy} onClick={() => open({ kind: 'revoke', userId: id, role: 'coach', teamId: tm.id })}>{t('ocRemove')}</Button></div>{isOpen(id) && draft?.action.kind === 'revoke' && draft.action.teamId === tm.id && Confirm()}</li>)}</ul>}</section>)}
     </div>}
-    {tab === 'invites' && <OwnerInvites data={data} />}
+    {tab === 'invites' && <><OwnerInvites data={data} /><ActivationStatus /></>}
     {tab === 'history' && (!data.events.length ? <p className="text-sm text-muted-foreground">{t('ocNoHistory')}</p> : <ul className="grid gap-2">{historyLines(data).map(h => <li key={h.id} className="border-b border-border pb-2 text-sm"><span className="text-muted-foreground">{new Intl.DateTimeFormat(locale, { dateStyle: 'short', timeStyle: 'short' }).format(new Date(h.at))}</span> · <bdi>{personLabel(data.events.find(e=>e.id===h.id)?.user_id??'')}</bdi> · {h.kind === 'team' ? t('ocHistTeam') : h.kind === 'revoke' ? t('ocHistRevoke') : h.kind === 'state' && h.state ? t(h.state) : t('ocHistOther')}{h.role ? ` · ${t(h.role)}` : ''}{h.teamName ? ` · ${h.teamName}` : ''}</li>)}</ul>)}
   </section>;
 }

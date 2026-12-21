@@ -34,6 +34,7 @@ describe('invitation screen (mocked UI)', () => {
   it('a guest on a deep link sees the preview and, behind the code button, only how to reach the owner: no input, nothing sent', async () => {
     mount(gate('/owner')); await open();
     expect(screen.getByText(c.contact)).toBeTruthy(); expect(screen.queryByRole('textbox')).toBeNull(); expect(screen.queryByTestId('protected')).toBeNull(); expect(h.claim).not.toHaveBeenCalled(); expect(h.mine).not.toHaveBeenCalled();
+    expect(screen.getByRole('link',{name:'פנייה למאמן במייל'}).getAttribute('href')).toMatch(/^mailto:/); expect(screen.getByRole('link',{name:c.signInLink}).getAttribute('href')).toBe('/auth');
     fireEvent.click(screen.getByRole('button', { name: c.back })); expect(await screen.findByRole('button', { name: c.open })).toBeTruthy(); expect(screen.getByRole('link', { name: 'כבר יש לי חשבון' }).getAttribute('href')).toBe('/auth');
   });
   it('with the backend not installed, a pending account gets an explanation instead of an input', async () => {
@@ -93,7 +94,7 @@ describe('Owner center invitations (mocked UI)', () => {
   beforeEach(() => { h.user = { id: OWNER }; });
   it('while the backend is not installed the form is read-only and nothing is requested', async () => {
     h.list.mockResolvedValue({ ready: false }); mount(<OwnerInvites data={data} />);
-    expect(await screen.findByTestId('invites-not-ready')).toBeTruthy(); for (const el of screen.getAllByRole('combobox')) expect((el as HTMLSelectElement).disabled).toBe(true);
+    expect(await screen.findByTestId('invites-not-ready')).toBeTruthy(); fireEvent.click(screen.getByText('תצוגה מקדימה של ההזמנה')); for (const el of screen.getAllByRole('combobox')) expect((el as HTMLSelectElement).disabled).toBe(true);
     expect((screen.getByTestId('issue-personal') as HTMLButtonElement).disabled).toBe(true); fireEvent.submit(screen.getByRole('form', { name: 'יצירת קוד' })); expect(h.issue).not.toHaveBeenCalled();
   });
   it('offers coaching for the selected team without a child selector and sends the explicit coach role once', async () => {
