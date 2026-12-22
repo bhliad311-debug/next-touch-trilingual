@@ -3,7 +3,7 @@
  * (a tick, a URL, auth metadata) is ever treated as acceptance: only server-written receipts count, and the
  * storage for app-terms receipts does not exist yet (see docs/drafts/sprint-17-legal-receipts.sql).
  */
-export const LEGAL_VERSION = '0.1-draft';
+export const LEGAL_VERSION = 'beta-2026-12-22.1';
 import { LEGAL_STATUS } from './legal-status';
 export { LEGAL_STATUS };
 export type LegalStatus = { [K in keyof typeof LEGAL_STATUS]: boolean };

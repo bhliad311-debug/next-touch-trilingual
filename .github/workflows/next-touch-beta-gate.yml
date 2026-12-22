@@ -60,11 +60,15 @@ jobs:
       - name: Verify the prepared post-publication activation configuration (isolated checkout only)
         if: "!cancelled() && steps.deps.outcome == 'success'"
         run: |
-          git apply --check docs/install/stage-17a/activate-code.patch
-          git apply docs/install/stage-17a/activate-code.patch
-          bun run tsc --noEmit
-          bun run test --maxWorkers=2
-          bun run build
+          if git apply --reverse --check docs/install/stage-17a/activate-code.patch; then
+            echo "Reviewed activation configuration is already applied; full checks ran above."
+          else
+            git apply --check docs/install/stage-17a/activate-code.patch
+            git apply docs/install/stage-17a/activate-code.patch
+            bun run tsc --noEmit
+            bun run test --maxWorkers=2
+            bun run build
+          fi
   canonical-database:
     if: github.ref == 'refs/heads/beta/player-attempts-06b'
     runs-on: ubuntu-24.04

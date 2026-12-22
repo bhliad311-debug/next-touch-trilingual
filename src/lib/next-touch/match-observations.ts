@@ -1,6 +1,6 @@
 import {z} from 'zod';
 // Enable only after the SQL draft is installed and read/write/rollback checks against the intended backend pass.
-export const OBSERVATIONS_READY:boolean=false;
+export const OBSERVATIONS_READY:boolean=true;
 const zone=z.number().int().min(1).max(6);
 export const observationSchema=z.object({
  finish:z.enum(['point','attack_kill','tip','block','ace','serve_error','other_error','blockOut','attackError']),

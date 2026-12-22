@@ -1,6 +1,6 @@
 import {z} from 'zod';
 import {validDate} from './measure-model';
-export const JUMP_TESTS_READY:boolean=false;
+export const JUMP_TESTS_READY:boolean=true;
 const cm=z.number().int().min(1).max(400);
 const fields=z.object({observed_on:z.string().regex(/^\d{4}-\d{2}-\d{2}$/),shoes:z.enum(['shoes','barefoot']),method:z.enum(['wall','vane','tape','other']),reach:cm,approach:z.array(cm).max(6),block:z.array(cm).max(6),published:z.boolean()});
 const paired=(v:z.infer<typeof fields>)=>v.approach.length+v.block.length>0&&[...v.approach,...v.block].every(x=>x>=v.reach);

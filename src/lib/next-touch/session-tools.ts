@@ -1,5 +1,5 @@
 import {z} from 'zod';
-export const SESSION_TOOLS_READY:boolean=false;
+export const SESSION_TOOLS_READY:boolean=true;
 const id=z.string().uuid(),rev=z.number().int().min(0);
 export const response=z.enum(['yes','no','maybe']);
 export type RSVP=z.infer<typeof response>;

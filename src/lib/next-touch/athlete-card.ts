@@ -1,5 +1,5 @@
 import {z} from 'zod';
-export const ATHLETE_CARD_READY:boolean=false;
+export const ATHLETE_CARD_READY:boolean=true;
 const id=z.string().uuid(), rev=z.number().int().min(0), count=z.number().int().nonnegative(), day=z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 export const positions=['setter','outside','opposite','middle','libero','learning'] as const;
 export const accents=['cobalt','lime','mint','violet'] as const;

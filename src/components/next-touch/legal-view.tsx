@@ -4,19 +4,19 @@ import { Link } from '@tanstack/react-router';
 import { FileText, Lock, Smartphone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { DRAFT_CONTACT, LEGAL_DOCS, LEGAL_DRAFTS, type LegalDoc } from '@/lib/next-touch/legal-drafts';
-import { LEGAL_VERSION, activationBlockers } from '@/lib/next-touch/legal-model';
+import { LEGAL_VERSION, LEGAL_STATUS, activationBlockers } from '@/lib/next-touch/legal-model';
 import { useLocale } from './locale-provider';
 
 export const docLabel = { terms: 'legalDocTerms', privacy: 'legalDocPrivacy', kids: 'legalDocKids' } as const;
-function DraftBadge() { const { t } = useLocale(); return <p className="legal-badge"><FileText aria-hidden />{t('legalDraft')} · {t('legalVersion')} <bdi dir="ltr">{LEGAL_VERSION}</bdi></p>; }
+function DraftBadge() { const { t } = useLocale(); return <p className="legal-badge"><FileText aria-hidden />{LEGAL_STATUS.wordingApproved ? 'NEXT TOUCH' : t('legalDraft')} · {t('legalVersion')} <bdi dir="ltr">{LEGAL_VERSION}</bdi></p>; }
 /** One draft document, read-only. It records nothing. */
 export function LegalText({ doc, level = 2 }: { doc: LegalDoc; level?: 2 | 3 }) {
-  const { locale } = useLocale(); const text = LEGAL_DRAFTS[locale][doc]; const H = level === 2 ? 'h2' : 'h3'; const Sub = level === 2 ? 'h3' : 'h4';
+  const { locale } = useLocale(); const raw = LEGAL_DRAFTS[locale][doc]; const text = LEGAL_STATUS.wordingApproved ? { ...raw, title: raw.title.replace(/ — (טיוטה|draft|черновик)$/i, '') } : raw; const H = level === 2 ? 'h2' : 'h3'; const Sub = level === 2 ? 'h3' : 'h4';
   return <article className="legal-text"><H>{text.title}</H>{text.sections.map(section => <section key={section.id}><Sub>{section.h}</Sub>{section.p.map((p, i) => <p key={i}>{p}</p>)}</section>)}</article>;
 }
 export function LegalPage({ doc, onDoc }: { doc: LegalDoc; onDoc: (doc: LegalDoc) => void }) {
   const { t } = useLocale();
-  return <div className="legal"><DraftBadge /><p className="text-sm text-muted-foreground">{t('legalReview')}</p>
+  return <div className="legal"><DraftBadge />{!LEGAL_STATUS.wordingApproved && <p className="text-sm text-muted-foreground">{t('legalReview')}</p>}
     <div className="legal-tabs" role="group" aria-label={t('legalTitle')}>{LEGAL_DOCS.map(d => <Button key={d} variant={doc === d ? 'default' : 'outline'} aria-pressed={doc === d} onClick={() => onDoc(d)}>{t(docLabel[d])}</Button>)}</div>
     <LegalText doc={doc} /><ReviewRequest /></div>;
 }
