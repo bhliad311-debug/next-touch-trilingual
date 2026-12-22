@@ -50,7 +50,7 @@ describe('signup notices and activation', () => {
     const onTicks = vi.fn(); render(<SignupNotice ticks={{ terms: false, privacy: false }} onTicks={onTicks} required={false} missing={false} />);
     const boxes = screen.getAllByRole('checkbox') as HTMLInputElement[]; expect(boxes).toHaveLength(2); for (const b of boxes) expect(b.checked).toBe(false);
     fireEvent.click(screen.getByRole('checkbox', { name: messages.he.legalTickTerms })); expect(onTicks).toHaveBeenCalledWith({ terms: true, privacy: false });
-    expect(screen.getByText(messages.he.legalTickDraft)).toBeTruthy(); expect(screen.getByText(messages.he.legalOptional)).toBeTruthy(); expect(screen.getByText(messages.he.legalDocTerms)).toBeTruthy();
+    expect(screen.getByText(messages.he.legalTickDraft)).toBeTruthy(); expect(screen.getByText(messages.he.legalOptional)).toBeTruthy(); expect(screen.getByText(messages.he.legalDocTerms, {selector:'summary'})).toBeTruthy();
     expect(screen.queryByRole('alert')).toBeNull(); expect(document.querySelectorAll('details[open]')).toHaveLength(0);
   });
   it('a draft never requires or records a tick; approved wording needs both, separately, for email and for a provider', () => {
@@ -146,4 +146,4 @@ describe('first use, guide and installation', () => {
   });
 });
 
-const RELEASE_ACTIVE = LEGAL_VERSION === PUBLICATION_VERSION;
+const RELEASE_ACTIVE = String(LEGAL_VERSION) === PUBLICATION_VERSION;

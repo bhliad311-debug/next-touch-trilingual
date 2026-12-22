@@ -1,3 +1,5 @@
+// These calendar/attendance cases model the optional session-tools service as unavailable; its enabled path has separate harness/SQL coverage.
+vi.mock('@/lib/next-touch/session-tools', async original => ({...await original<typeof import('@/lib/next-touch/session-tools')>(), SESSION_TOOLS_READY:false}));
 import type { ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';

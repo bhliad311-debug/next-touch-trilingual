@@ -92,8 +92,8 @@ describe('source checks', () => {
   });
   it('the screens keep nothing in browser storage and the guide lists the feature only once it can be used', () => {
     const ui = read('src/components/next-touch/assignment-workspace.tsx'); expect(ui).not.toMatch(/localStorage|sessionStorage|indexedDB|document\.cookie/); expect(ui).toMatch(/gcTime: 0/);
-    expect(GUIDE.some(x => x.id === 'assignments')).toBe(true); expect(usable('assignments')).toBe(false); expect(usable('assignments', true)).toBe(true); expect(usable('calendar')).toBe(true);
-    expect(guideFor({ signedIn: true, state: 'approved', owner: true, kinds: ['staff', 'trainee', 'guardian'] }, 'en').flatMap(s => s.items.map(i => i.id))).not.toContain('assignments');
+    expect(GUIDE.some(x => x.id === 'assignments')).toBe(true); expect(usable('assignments')).toBe(RELEASE_ACTIVE); expect(usable('assignments', true)).toBe(true); expect(usable('calendar')).toBe(true);
+    expect(guideFor({ signedIn: true, state: 'approved', owner: true, kinds: ['staff', 'trainee', 'guardian'] }, 'en').flatMap(s => s.items.map(i => i.id)).includes('assignments')).toBe(RELEASE_ACTIVE);
   });
   it('the three languages carry the same assignment keys', () => {
     const keys = (o: object): string[] => Object.entries(o).flatMap(([k, v]) => (v && typeof v === 'object' ? keys(v).map(x => `${k}.${x}`) : [k]));
@@ -108,4 +108,4 @@ describe('source checks', () => {
   });
 });
 
-const RELEASE_ACTIVE = LEGAL_VERSION === PUBLICATION_VERSION;
+const RELEASE_ACTIVE = String(LEGAL_VERSION) === PUBLICATION_VERSION;

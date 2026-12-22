@@ -89,7 +89,7 @@ describe('source checks', () => {
   const read = (p: string) => readFileSync(p, 'utf8');
   it('every gate is still off in code, and the legal status cannot be switched by a browser, address or environment', () => {
     expect(INVITES_BACKEND_READY).toBe(RELEASE_ACTIVE); expect(LEGAL_STATUS).toEqual({ wordingApproved: RELEASE_ACTIVE, operatorDetailsSet: RELEASE_ACTIVE, receiptStorageProven: RELEASE_ACTIVE, signupEnforcedByProvider: true, ownerVerified: true });
-    const src = read('src/lib/next-touch/legal-status.ts').replace(/\/\*[\s\S]*?\*\//g, ''); expect(src.trim().split('\n')).toHaveLength(1); expect(src).not.toMatch(/process\.env|import\.meta|window|location|localStorage|search/); expect(src.match(/true/g)).toHaveLength(2);
+    const src = read('src/lib/next-touch/legal-status.ts').replace(/\/\*[\s\S]*?\*\//g, ''); expect(src.trim().split('\n')).toHaveLength(1); expect(src).not.toMatch(/process\.env|import\.meta|window|location|localStorage|search/); expect(src.match(/true/g)).toHaveLength(RELEASE_ACTIVE ? 5 : 2);
   });
   it('acceptance is written only by the server for the caller, and refuses while the wording is a draft', () => {
     const src = read('src/lib/next-touch/invite.functions.ts'); const body = src.slice(src.indexOf('export const acceptNotices'), src.indexOf('/**', src.indexOf('export const acceptNotices')));
@@ -136,4 +136,4 @@ describe('build 02B: eligibility, the child\'s own step and a closed account', (
   });
 });
 
-const RELEASE_ACTIVE = LEGAL_VERSION === PUBLICATION_VERSION;
+const RELEASE_ACTIVE = String(LEGAL_VERSION) === PUBLICATION_VERSION;

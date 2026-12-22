@@ -20,4 +20,4 @@ describe('youth match boundaries',()=>{
  });
 });
 
-const RELEASE_ACTIVE = LEGAL_VERSION === PUBLICATION_VERSION;
+const RELEASE_ACTIVE = String(LEGAL_VERSION) === PUBLICATION_VERSION;

@@ -25,12 +25,15 @@ try{
   step=entry.tag;const body=read('drizzle/migrations/'+entry.tag+'.sql');
   await db.exec('BEGIN;\n'+body.replaceAll('--> statement-breakpoint','')+'\nCOMMIT;');
   await db.query('insert into drizzle.__drizzle_migrations(hash,created_at) values ($1,$2)',[createHash('sha256').update(body).digest('hex'),entry.when]);
- }
- step='synthetic operator';
+  if(entry.idx===31){
  await db.exec("insert into public.organizations(name) values ('Release fixture')");
  await db.query("insert into auth.users(id,email,email_confirmed_at) values ($1,'operator@example.invalid',now()),($2,'other@example.invalid',now())",[owner,other]);
  await db.query("insert into public.user_roles(user_id,role) values ($1,'owner')",[owner]);
  await db.query("update public.account_access set state='approved' where user_id=$1",[owner]);
+  }
+ }
+ step='synthetic operator';
+
  await db.exec("set role authenticated;set request.jwt.claims='"+JSON.stringify({role:'authenticated',sub:owner})+"'");
  const team=await val("select public.owner_create_team('Release fixture team') as v");
  await db.exec('reset role');
