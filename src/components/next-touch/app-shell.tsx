@@ -1,3 +1,4 @@
+import {FeedbackEntry} from './feedback-center';
 import { EntryGate } from './entry-gate';
 import { Link, useRouterState } from '@tanstack/react-router';
 import { BookOpen, CalendarDays, Dumbbell, TrendingUp, Users, Grid2X2, UserRound } from 'lucide-react';
@@ -47,7 +48,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <header className="topbar">
       <Link to="/" className="wordmark" dir="ltr" aria-label="NEXT TOUCH"><span>NEXT TOUCH<i className="wordmark-dot">.</i></span></Link>
       <nav className="desktop-nav" aria-label={labels.nav}>{nav()}</nav>
-      <div className="top-controls"><Link to="/guide" search={ctx ? { ctx } : {}} className="guide-button" title={t('guideOpen')} aria-current={path === '/guide' ? 'page' : undefined}><BookOpen aria-hidden /><span>{t('guide')}</span></Link><LanguageSelector /><Link to="/auth" className="guide-button" data-signed={!!user} aria-label={t('account')} title={t('account')}><UserRound aria-hidden /></Link></div>
+      <div className="top-controls"><FeedbackEntry path={path}/><Link to="/guide" search={ctx ? { ctx } : {}} className="guide-button" title={t('guideOpen')} aria-current={path === '/guide' ? 'page' : undefined}><BookOpen aria-hidden /><span>{t('guide')}</span></Link><LanguageSelector /><Link to="/auth" className="guide-button" data-signed={!!user} aria-label={t('account')} title={t('account')}><UserRound aria-hidden /></Link></div>
     </header>
     <main id="nt-main" tabIndex={-1} className="main-content">{children}<footer className="shell-footer"><span>{t('footer')}</span><span>{t('privacy')}</span></footer></main>
     <nav className="mobile-nav" aria-label={labels.nav}>{nav()}</nav>

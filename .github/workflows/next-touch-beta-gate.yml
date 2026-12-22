@@ -57,6 +57,7 @@ jobs:
           ln -s "$RUNNER_TEMP/nt-pglite/node_modules/@electric-sql/pglite" node_modules/@electric-sql/pglite
           node scripts/next-touch-integration/chain.mjs
           node scripts/next-touch-integration/verify-private-beta-publication.mjs
+          node scripts/next-touch-integration/verify-feedback.mjs
       - name: Verify the prepared post-publication activation configuration (isolated checkout only)
         if: "!cancelled() && steps.deps.outcome == 'success'"
         run: |

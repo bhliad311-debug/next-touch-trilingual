@@ -73,23 +73,24 @@ export function OwnerInvites({ data }: { data: Admin }) {
   const form = <>
 
     <p className="text-sm text-muted-foreground">{text[6]}</p>
-    <form className="grid gap-3 sm:grid-cols-2" onChange={()=>{accept(false);setIssued(null)}} onSubmit={e => void create(e)} aria-label={c.create}>
-      <label className="grid min-w-0 gap-1 text-sm sm:col-span-2">{c.team}<select className="admin-select min-h-11" disabled={!canIssue || busy} value={team} onChange={e => { setTeam(e.target.value); setAthlete(''); }}><option value="">{t('chooseTeam')}</option>{data.teams.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
-      <label className="grid min-w-0 gap-1 text-sm">{c.role}<select className="admin-select min-h-11" disabled={!canIssue || busy} value={role} onChange={e => { setRole(e.target.value as InviteRole); setAthlete(''); }}>{INVITE_ROLES.map(r => <option key={r} value={r}>{r === 'trainee' ? cc.player : t(r)}</option>)}</select></label>
-      <label className="grid min-w-0 gap-1 text-sm">{c.expiry}<select className="admin-select min-h-11" disabled={!canIssue || busy} value={hours} onChange={e => setHours(Number(e.target.value))}>{EXPIRY_HOURS.map(h => <option key={h} value={h}>{h === 168 ? c.week : c.hours.replace('{n}', String(h))}</option>)}</select></label>
+    <form className="grid gap-3 sm:grid-cols-2" onSubmit={e => void create(e)} aria-label={c.create}>
+      <label className="grid min-w-0 gap-1 text-sm sm:col-span-2">{c.team}<select className="admin-select min-h-11" disabled={!canIssue || busy} value={team} onChange={e => { setTeam(e.target.value); setAthlete(''); accept(false);setIssued(null); }}><option value="">{t('chooseTeam')}</option>{data.teams.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
+      <label className="grid min-w-0 gap-1 text-sm">{c.role}<select className="admin-select min-h-11" disabled={!canIssue || busy} value={role} onChange={e => { setRole(e.target.value as InviteRole); setAthlete(''); accept(false);setIssued(null); }}>{INVITE_ROLES.map(r => <option key={r} value={r}>{r === 'trainee' ? cc.player : t(r)}</option>)}</select></label>
+      <label className="grid min-w-0 gap-1 text-sm">{c.expiry}<select className="admin-select min-h-11" disabled={!canIssue || busy} value={hours} onChange={e => {setHours(Number(e.target.value));accept(false);setIssued(null);}}>{EXPIRY_HOURS.map(h => <option key={h} value={h}>{h === 168 ? c.week : c.hours.replace('{n}', String(h))}</option>)}</select></label>
       {role === 'coach' && <p className="notice text-sm sm:col-span-2">{cc.effect}</p>}
-      {role !== 'coach' && <>      <label className="grid min-w-0 gap-1 text-sm sm:col-span-2">{c.child}<select className="admin-select min-h-11" disabled={!canIssue || busy || !team} value={athlete} onChange={e => setAthlete(e.target.value)} data-testid="invite-athlete"><option value="">{c.chooseChild}</option>{options.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}</select>
+      {role !== 'coach' && <>      <label className="grid min-w-0 gap-1 text-sm sm:col-span-2">{c.child}<select className="admin-select min-h-11" disabled={!canIssue || busy || !team} value={athlete} onChange={e => {setAthlete(e.target.value);accept(false);setIssued(null);}} data-testid="invite-athlete"><option value="">{c.chooseChild}</option>{options.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}</select>
         <span className="text-xs text-muted-foreground">{team && ready && !options.length ? c.noRoster : c.childHint[role === 'parent' ? 'parent' : 'trainee']}</span></label></>}
       <label className="grid min-w-0 gap-1 text-sm">{text[0]}
-        <input required type="email" inputMode="email" autoComplete="off" className="admin-select min-h-11" dir="ltr" disabled={!canIssue||busy} value={email} onChange={e=>setEmail(e.target.value)}/></label>
+        <input required type="email" inputMode="email" autoComplete="off" className="admin-select min-h-11" dir="ltr" disabled={!canIssue||busy} value={email} onChange={e=>{setEmail(e.target.value);accept(false);setIssued(null);}}/></label>
       <label className="grid min-w-0 gap-1 text-sm">{c.invitation}
-        <select className="admin-select min-h-11" disabled={!canIssue||busy} value={delivery} onChange={e=>method(e.target.value==='pending'?'pending':'new')}>
+        <select className="admin-select min-h-11" disabled={!canIssue||busy} value={delivery} onChange={e=>{method(e.target.value==='pending'?'pending':'new');accept(false);setIssued(null);}}>
           <option value="new">{text[1]}</option><option value="pending">{text[2]}</option>
         </select></label>
       <label className="text-sm sm:col-span-2"><input className="size-11 align-middle" type="checkbox" checked={accepted} disabled={!canIssue||busy||!team||(role !== 'coach' && !athlete)||!recipientEmail.safeParse(email).success}
-        onChange={e=>{e.stopPropagation();accept(e.target.checked)}}/> {role === 'coach' ? cc.confirm : text[3]}</label>
+        onChange={e=>accept(e.target.checked)}/> {role === 'coach' ? cc.confirm : text[3]}</label>
+      {canIssue && !busy && (!team || (role !== 'coach' && !athlete) || !recipientEmail.safeParse(email).success || !accepted) && <p role="status" className="text-sm sm:col-span-2" data-testid="invite-required">{c.missing}: {[!team ? c.team : '',role !== 'coach' && !athlete ? c.child : '',!recipientEmail.safeParse(email).success ? text[0] : '',!accepted ? text[3] : ''].filter(Boolean).join(' · ')}</p>}
       {warning&&<p role="alert" className="sm:col-span-2">{warning}</p>}
-      <Button data-testid="issue-personal" type="submit" className="h-auto min-h-11 max-w-full whitespace-normal justify-self-start sm:col-span-2" disabled={!canIssue || busy || !team || (role !== 'coach' && !athlete)||!accepted}>{text[delivery==='new'?4:5]}</Button>
+      <Button data-testid="issue-personal" type="submit" className="h-auto min-h-11 max-w-full whitespace-normal justify-self-start sm:col-span-2" disabled={!canIssue || busy || !team || (role !== 'coach' && !athlete)||!recipientEmail.safeParse(email).success||!accepted}>{text[delivery==='new'?4:5]}</Button>
     </form></>;
   return <div className="grid gap-5" data-testid="owner-invites">
     {canIssue ? form : <div className="rounded-2xl border border-border bg-muted/40 p-4">

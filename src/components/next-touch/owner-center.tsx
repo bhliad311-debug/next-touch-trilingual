@@ -1,3 +1,5 @@
+import {FeedbackBoard} from './feedback-center';
+import {feedbackCopy} from '@/lib/next-touch/feedback-locales';
 import {OwnerRoster} from './owner-roster';
 import {directory,displayName} from '@/lib/next-touch/owner-directory';
 import {teamLabels} from '@/lib/next-touch/team-label';
@@ -34,7 +36,7 @@ export function OwnerEntry() {
   return <section className="setting-row"><div><h2>{t('ocTitle')}</h2><p>{t('ocEntryHint')}{pending !== null && <> · <strong data-testid="owner-pending-count"><bdi dir="ltr">{pending}</bdi> {t('ocPendingCount')}</strong></>}</p></div><Button asChild variant="outline"><Link to="/owner"><ShieldCheck />{t('ocOpen')}</Link></Button></section>;
 }
 
-type Tab = 'roster' | 'pending' | 'invites' | 'accounts' | 'coaches' | 'history';
+type Tab = 'feedback' | 'roster' | 'pending' | 'invites' | 'accounts' | 'coaches' | 'history';
 type Draft = { action: OwnerAction; seenState: AccountState };
 const scopeText = (s: Scope, t: (k: TranslationKey) => string) => (s.teamId ? `${t(s.role)} · ${s.teamName ?? '—'}` : `${t('adult_player')}`);
 
@@ -120,10 +122,11 @@ export function OwnerCenter() {
     <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2"><h2 id="oc-title" className="truncate text-xl font-semibold">{t('ocTitle')}</h2><Button variant="ghost" size="icon" aria-label={t('refresh')} onClick={() => void refreshAll()}><RefreshCw /></Button></div>
     {owners.warn && <p role="alert" className="notice grid grid-cols-[auto_minmax(0,1fr)] gap-2 text-sm"><TriangleAlert className="size-5 shrink-0" aria-hidden /><span>{t('ocOwnersWarn').replace('{n}', String(owners.count))}</span></p>}
     <p className="text-xs text-muted-foreground">{words[15]}</p>
-    <div role="tablist" aria-label={t('ocTitle')} className="nt-owner-tabs min-w-0">{(['roster','invites','accounts','coaches','pending','history'] as const).map(k => <Button key={k} role="tab" aria-selected={tab === k} className="min-h-11" variant={tab === k ? 'default' : 'outline'} onClick={() => { setTab(k); setDraft(null); setResult(null); }}>{k==='roster'?words[0]:k==='pending'?words[14]:t(({ pending: 'ocTabPending', invites: 'ocTabInvites', accounts: 'ocTabAccounts', coaches: 'ocTabCoaches', history: 'ocTabHistory' } as const)[k])}{k === 'pending' && <bdi dir="ltr" className="ms-1 tabular-nums">({pending.length})</bdi>}</Button>)}</div>
+    <div role="tablist" aria-label={t('ocTitle')} className="nt-owner-tabs min-w-0">{(['roster','invites','feedback','accounts','coaches','pending','history'] as const).map(k => <Button key={k} role="tab" aria-selected={tab === k} className="min-h-11" variant={tab === k ? 'default' : 'outline'} onClick={() => { setTab(k); setDraft(null); setResult(null); }}>{k==='feedback'?feedbackCopy[locale].manage:k==='roster'?words[0]:k==='pending'?words[14]:t(({ pending: 'ocTabPending', invites: 'ocTabInvites', accounts: 'ocTabAccounts', coaches: 'ocTabCoaches', history: 'ocTabHistory' } as const)[k])}{k === 'pending' && <bdi dir="ltr" className="ms-1 tabular-nums">({pending.length})</bdi>}</Button>)}</div>
     {result === 'saved' && <p role="status" className="auth-feedback">{t('ocSaved')}</p>}
     {result === 'failed' && !draft && <p role="alert" className="auth-error">{t('ocFailed')}</p>}
     {result === 'stale' && <p role="alert" className="auth-error">{t('ocStaleServer')}</p>}
+    {tab==='feedback' && <FeedbackBoard key={user.id} owner/>}
     {tab==='roster' && <OwnerRoster key={user.id} locale={locale} teams={data.teams} rows={data.roster??[]} save={async (teamId,name)=>{
       await savePlayer({data:{kind:'athlete',teamId,name,ageGroup:'minor',grade:null}});
       await refreshAll();

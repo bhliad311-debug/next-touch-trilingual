@@ -98,6 +98,22 @@ describe('Owner center invitations (mocked UI)', () => {
     expect(await screen.findByTestId('invites-not-ready')).toBeTruthy(); fireEvent.click(screen.getByText('תצוגה מקדימה של ההזמנה')); for (const el of screen.getAllByRole('combobox')) expect((el as HTMLSelectElement).disabled).toBe(true);
     expect((screen.getByTestId('issue-personal') as HTMLButtonElement).disabled).toBe(true); fireEvent.submit(screen.getByRole('form', { name: 'יצירת קוד' })); expect(h.issue).not.toHaveBeenCalled();
   });
+  it('explains a disabled invite and preserves confirmation until a recipient field actually changes', async () => {
+    h.list.mockResolvedValue(listed([])); mount(<OwnerInvites data={data}/>);
+    const [team]=await screen.findAllByRole('combobox');
+    expect(screen.getByTestId('invite-required')).toHaveTextContent('קבוצה');
+    fireEvent.change(team!,{target:{value:TA}});
+    fireEvent.change(screen.getByTestId('invite-athlete'),{target:{value:ATH}});
+    const email=screen.getByLabelText('כתובת המייל של מקבל ההזמנה');
+    fireEvent.change(email,{target:{value:'synthetic@example.test'}});
+    const box=screen.getByRole('checkbox');fireEvent.click(box);fireEvent.blur(box);
+    expect(box).toBeChecked();expect(screen.getByTestId('issue-personal')).toBeEnabled();
+    expect(screen.queryByTestId('invite-required')).toBeNull();
+    fireEvent.change(email,{target:{value:'different@example.test'}});
+    expect(box).not.toBeChecked();expect(screen.getByTestId('issue-personal')).toBeDisabled();
+    expect(screen.getByTestId('invite-required')).toHaveTextContent('בדקתי את הכתובת');
+    fireEvent.click(box);expect(screen.getByTestId('issue-personal')).toBeEnabled();
+  });
   it('offers coaching for the selected team without a child selector and sends the explicit coach role once', async () => {
     h.list.mockResolvedValue({...listed([]),roster:[]});
     h.issue.mockResolvedValue({ok:true,id:U(900),ref:'ABC234',code:CODE,expiresAt:'2027-01-12T12:00:00Z'});
