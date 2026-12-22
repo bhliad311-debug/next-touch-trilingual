@@ -37,7 +37,14 @@ try {
  step='originals';
  const bootstrap=read('scripts/next-touch-scratch-db/run.sh').split("<<'SQL'\n")[1].split('\nSQL\n')[0];await sql.unsafe(bootstrap);
  await sql.unsafe('alter table auth.users add column if not exists email_confirmed_at timestamptz');
- await migrate(drizzle(sql),{migrationsFolder:'drizzle/migrations'});
+ const originals=path.join(root,'originals');mkdirSync(path.join(originals,'meta'),{recursive:true});
+ const sourceJournal=JSON.parse(read('drizzle/migrations/meta/_journal.json'));
+ const originalEntries=sourceJournal.entries.slice(0,32);
+ assert.equal(originalEntries.length,32);
+ assert.deepEqual(originalEntries.map(e=>e.idx),Array.from({length:32},(_,i)=>i));
+ for(const e of originalEntries)writeFileSync(path.join(originals,e.tag+'.sql'),read('drizzle/migrations/'+e.tag+'.sql'));
+ writeFileSync(path.join(originals,'meta/_journal.json'),JSON.stringify({...sourceJournal,entries:originalEntries}));
+ await migrate(drizzle(sql),{migrationsFolder:originals});
  ok((await sql`select count(*)::int as n from drizzle.__drizzle_migrations`)[0].n===32);
  const owner=(await sql`insert into auth.users(email,email_confirmed_at) values ('native-owner@example.invalid',now()) returning id`)[0].id;
  await sql`insert into public.user_roles(user_id,role) values (${owner},'owner')`;await sql`update public.account_access set state='approved' where user_id=${owner}`;
@@ -45,14 +52,14 @@ try {
  const before=await snapshot();await stop();cpSync(data,path.join(root,'before'),{recursive:true});start();
  step='bundle';
  const folder=path.join(root,'migrations');mkdirSync(path.join(folder,'meta'),{recursive:true});
- const journal=JSON.parse(read('drizzle/migrations/meta/_journal.json'));const entries=journal.entries.slice();
+ const journal=JSON.parse(read('drizzle/migrations/meta/_journal.json'));const entries=originalEntries.slice();
  for(const entry of JSON.parse(read('docs/install/stage-16b/MANIFEST.json')).install){
    const body=read('docs/install/stage-16b/'+entry.file);ok(createHash('sha256').update(body).digest('hex')===entry.file_sha256);
    const tag=entry.file.slice(0,-4);writeFileSync(path.join(folder,entry.file),body);
    entries.push({idx:entries.length,version:'7',when:entries.at(-1).when+1,tag,breakpoints:true});
  }
  // Migrator needs originals in its history for correct timestamp progression.
- for(const e of journal.entries)writeFileSync(path.join(folder,e.tag+'.sql'),read('drizzle/migrations/'+e.tag+'.sql'));
+ for(const e of originalEntries)writeFileSync(path.join(folder,e.tag+'.sql'),read('drizzle/migrations/'+e.tag+'.sql'));
  writeFileSync(path.join(folder,'meta/_journal.json'),JSON.stringify({...journal,entries}));
  await migrate(drizzle(sql),{migrationsFolder:folder});
  ok((await sql`select count(*)::int as n from drizzle.__drizzle_migrations`)[0].n===43);

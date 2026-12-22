@@ -51,6 +51,12 @@ try:
     c.note('stand-in auth schema (users table, uid from a session setting) and an empty stand-in storage.objects table: not the real services')
     # ---- 32 originals through the real migrator and its own record
     folder = ROOT / 'migrations'; shutil.copytree(lib.REPO / 'drizzle/migrations', folder); os.system(f'chmod -R a+rX {ROOT}/migrations')
+    journal_path = folder / 'meta/_journal.json'
+    journal = json.loads(journal_path.read_text())
+    original_entries = journal['entries'][:32]
+    if len(original_entries) != 32 or [e['idx'] for e in original_entries] != list(range(32)):
+        raise RuntimeError('Original migration prefix is incomplete or out of order')
+    journal_path.write_text(json.dumps({**journal, 'entries': original_entries}))
     r = migrate(folder); ok('32 original changes apply through the migrator on an empty database', r.returncode == 0 and psql('SELECT count(*) FROM drizzle.__drizzle_migrations;') == '32', (r.stdout + r.stderr)[-300:])
     psql("INSERT INTO public.organizations(name) VALUES ('synthetic rehearsal organization');")
     # ---- synthetic population shaped like the 16A aggregates (24 accounts; 1 owner; 4 approved non-owners; 18 pending; 1 suspended; 7 teams)
