@@ -60,7 +60,7 @@ describe('disposable stack orchestration (offline, fake processes)', () => {
   });
   it('setup creates one stack, checks the reported database and bindings before any SQL, writes the sentinel, and verifies; nothing secret is printed', async () => {
     const w = world(); const o = await setup(w.d);
-    expect(o).toMatchObject({ ok: true }); expect(o.note).toContain(`${sqlFiles.length} repository migrations applied, test sentinel written (not a migration), 6 services identified, 2 published ports all bound to loopback, planned API and database ports confirmed`);
+    expect(o).toMatchObject({ ok: true }); expect(o.note).toContain(`${Math.min(32, sqlFiles.length)} baseline migrations applied (${sqlFiles.length} repository migrations verified), test sentinel written (not a migration), 6 services identified, 2 published ports all bound to loopback, planned API and database ports confirmed`);
     expect(w.files.has(marker) && w.files.has(envFile)).toBe(true); expect(w.modes.get(envFile)).toBe(0o600);
     const order = w.calls.map(c => `${c.cmd} ${c.args[0]}`); const sql = w.calls.findIndex(c => c.cmd === 'psql' && c.args[0] !== '--version');
     expect(order.indexOf('supabase start')).toBeLessThan(order.indexOf('supabase status')); expect(order.indexOf('supabase status')).toBeLessThan(sql); expect(w.calls.findIndex(c => c.cmd === 'docker' && c.args[0] === 'ps')).toBeLessThan(sql);
