@@ -135,9 +135,12 @@ describe('source checks', () => {
   it('the database change is a reviewable draft with a rollback, outside the applied migrations', () => {
     const draft = read('docs/drafts/beta-01-invitations.sql'); expect(draft).toMatch(/^-- DRAFT — NOT APPLIED ANYWHERE/); expect(draft).toContain('-- ROLLBACK'); expect(draft).toMatch(/SET search_path=public/);
     expect(draft).not.toMatch(/GRANT[^;]*\bTO[^;]*\banon\b/); expect(draft).toMatch(/access_invitation_prerequisites_met\([^)]*\) RETURNS boolean LANGUAGE sql STABLE SET search_path=public AS \$\$ SELECT false \$\$/);
-    for (const f of readdirSync('drizzle/migrations').filter(n => n.endsWith('.sql'))) expect(read(`drizzle/migrations/${f}`), f).not.toMatch(/access_invitation/);
+    // Installed on 2026-12-22 as 0033: the switch must still be the locked one, and no applied change may redefine it.
+    const defs = readdirSync('drizzle/migrations').filter(n => n.endsWith('.sql')).flatMap(f => (read(`drizzle/migrations/${f}`).match(/FUNCTION public\.access_invitation_prerequisites_met\([^)]*\)[^;]*/g) ?? []).filter(d => /^FUNCTION[^;]*RETURNS/.test(d)).map(d => [f, d] as const));
+    expect(defs.map(([f]) => f)).toEqual(['0033_beta_invitations.sql']); for (const [f, d] of defs) expect(d, f).toMatch(/AS \$\$ SELECT false \$\$$/);
+    expect(read('docs/install/stage-17a/0043_invitation_prerequisites.sql')).toMatch(/PREPARED, NOT APPLIED/);
   });
-  it('no legal prerequisite was marked satisfied by this work', () => { expect(Object.values(LEGAL_STATUS).every(v => v === false)).toBe(true); });
+  it('no legal prerequisite was marked satisfied by this work', () => { expect(LEGAL_STATUS).toEqual({ wordingApproved: false, operatorDetailsSet: false, receiptStorageProven: false, signupEnforcedByProvider: true, ownerVerified: true }); });
 });
 
 

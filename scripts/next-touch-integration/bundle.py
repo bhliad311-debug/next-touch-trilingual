@@ -3,7 +3,11 @@ order chain.mjs installs them. Nothing here contacts a database. A bundle file i
 its one top-level BEGIN; / COMMIT; removed (the migration tooling supplies the transaction) and one header line added;
 rollback text is never part of it. Superseded proposals are refused by name.
   python3 -B scripts/next-touch-integration/bundle.py            # check: committed bundle == drafts, exit 1 on drift
-  python3 -B scripts/next-touch-integration/bundle.py --write    # regenerate"""
+  python3 -B scripts/next-touch-integration/bundle.py --write    # regenerate
+  python3 -B scripts/next-touch-integration/bundle.py --installed  # additionally require all 11 files recorded as installed
+Stage 17A: the repository journal may now also record the bundle. The check accepts 32 originals alone, or 32 originals
+followed by an in-order prefix of the 11 bundle files; every recorded bundle file must be byte-identical to the bundle
+(and so to its MANIFEST fingerprint), with continuous numbering and increasing timestamps. Anything else fails."""
 import hashlib, json, re, sys
 from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent.parent
@@ -51,9 +55,31 @@ def body(draft):
     assert not re.search(r'^\s*DROP (TABLE|SCHEMA|COLUMN)|sandbox_exec|storage\.buckets|ALTER DATABASE', out, re.I | re.M), draft
     return out
 
+N_ORIGINAL = 32
+def journal(): return json.loads((REPO / 'drizzle/migrations/meta/_journal.json').read_text())['entries']
 def ledger():
-    j = json.loads((REPO / 'drizzle/migrations/meta/_journal.json').read_text())['entries']
-    return [(e['when'], sha((REPO / 'drizzle/migrations' / (e['tag'] + '.sql')).read_bytes()), e['tag']) for e in j]
+    """The 32 original changes only: (when, content fingerprint, tag). Bundle entries are checked by installed()."""
+    j = journal(); assert len(j) >= N_ORIGINAL, len(j)
+    return [(e['when'], sha((REPO / 'drizzle/migrations' / (e['tag'] + '.sql')).read_bytes()), e['tag']) for e in j[:N_ORIGINAL]]
+
+def installed(files):
+    """How many bundle files the journal records after the originals, and every way that record disagrees with the bundle."""
+    j = journal(); extra = j[N_ORIGINAL:]; bad = []
+    if [e['idx'] for e in j] != list(range(len(j))): bad.append('journal numbering is not continuous from 0')
+    if any(b['when'] <= a['when'] for a, b in zip(j, j[1:])): bad.append('journal timestamps are not strictly increasing')
+    if len(extra) > len(ORDER): bad.append(f'{len(extra) - len(ORDER)} journal entries after the bundle are not part of it: ' + ', '.join(e['tag'] for e in extra[len(ORDER):]))
+    manifest = {m['file']: m for m in json.loads(files['MANIFEST.json'])['install']}
+    for e, (num, name, _, _) in zip(extra, ORDER):
+        fn = f'{num:04d}_{name}.sql'
+        if e['tag'] + '.sql' != fn: bad.append(f"journal entry {e['idx']} is {e['tag']}, expected {fn[:-4]}"); continue
+        path = REPO / 'drizzle/migrations' / fn
+        if not path.exists(): bad.append(f'{fn}: recorded in the journal but the file is missing'); continue
+        got = sha(path.read_bytes())
+        if got != manifest[fn]['file_sha256'] or path.read_bytes() != files[fn].encode(): bad.append(f'{fn}: installed copy {got[:16]} differs from the bundle {manifest[fn]["file_sha256"][:16]}')
+    recorded = {e['tag'] + '.sql' for e in j}
+    stray = sorted(q.name for q in (REPO / 'drizzle/migrations').glob('*.sql') if q.name not in recorded)
+    if stray: bad.append('migration files the journal does not list: ' + ', '.join(stray))
+    return min(len(extra), len(ORDER)), bad
 
 def build():
     files = {}; manifest = []
@@ -62,7 +88,7 @@ def build():
         head = f'-- NEXT TOUCH · Stage 16B install bundle {i:02d}/11 · reviewed install copy of docs/drafts/{draft} (sha256 {sha(src)[:16]}). The draft header below is historical; release gates stay off.\n'
         fn = f'{num:04d}_{name}.sql'; files[fn] = head + body(draft)
         manifest.append({'order': i, 'file': fn, 'migration_name': name, 'draft': draft, 'draft_sha256': sha(src), 'file_sha256': sha(files[fn]), 'requires': [f'{r:04d}' for r in req]})
-    led = ledger(); assert len(led) == 32, len(led)
+    led = ledger(); assert len(led) == N_ORIGINAL, len(led)
     files['MANIFEST.json'] = json.dumps({'stage': '16B', 'original_migrations': len(led), 'last_original': led[-1][2], 'install': manifest, 'excluded': EXCLUDED}, indent=1) + '\n'
     pre = OUT / 'preflight-readonly.sql'
     if pre.exists():
@@ -79,4 +105,9 @@ if __name__ == '__main__':
     drift = [n for n, c in files.items() if not (OUT / n).exists() or (OUT / n).read_text() != c]
     extra = sorted(p.name for p in OUT.glob('*.sql') if p.name not in files)
     print('bundle', 'DRIFT ' + ', '.join(drift) if drift else 'matches the drafts', '| unexpected files:', extra or 'none')
-    sys.exit(1 if drift or extra else 0)
+    count, bad = installed(files)
+    if '--installed' in sys.argv and count != len(ORDER): bad.append(f'only {count} of {len(ORDER)} bundle files are recorded as installed')
+    state = 'not installed' if count == 0 else f'installed {count} of {len(ORDER)}' + (' in order' if count < len(ORDER) else '')
+    print(f'repository record: {N_ORIGINAL} originals + {state}', '| fingerprints:', 'MISMATCH' if bad else 'all match')
+    for b in bad: print('  STOP:', b)
+    sys.exit(1 if drift or extra or bad else 0)

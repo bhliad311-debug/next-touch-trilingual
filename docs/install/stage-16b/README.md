@@ -1,3 +1,5 @@
+> **Installed on the connected backend on 2026-12-22 (Stage 16C): 11 of 11, fingerprints verified; all release switches still off.** The text below is the pre-installation review record. `bundle.py --installed` checks the installed state.
+
 > **Revision after Stage 16B:** this bundle now includes explicit owner-issued coach invitations in 0037. The 16B ZIP and its 31-case restore evidence describe the previous bytes. Re-run bundle verification and installation rehearsal for this revision; do not install from the older ZIP. Gates remain false. Adult athletes use the verified adult roster + trainee invitation path; the label in the owner UI explicitly says youth or adult. New coaching approvals require no pre-existing scopes, current personal notices, and a verification note for adult identity/staff assignment. No additional-owner path is introduced.
 
 # NEXT TOUCH · Stage 16B · installation bundle (for review — nothing here is installed)

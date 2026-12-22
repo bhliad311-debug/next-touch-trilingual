@@ -97,8 +97,11 @@ describe('source checks', () => {
     const keys = (o: object): string[] => Object.entries(o).flatMap(([k, v]) => (v && typeof v === 'object' ? keys(v).map(x => `${k}.${x}`) : [k]));
     expect(keys(assignCopy.en)).toEqual(keys(assignCopy.he)); expect(keys(assignCopy.ru)).toEqual(keys(assignCopy.he));
   });
-  it('the drafts stay outside the migrations folder, each with a rollback, and no migration mentions their objects', () => {
+  it('the drafts keep a rollback, and the only migrations that mention their objects are the reviewed bundle files', () => {
     for (const f of ['beta-02b-family-eligibility.sql', 'beta-03-workout-assignments.sql']) { const sql = read(`docs/drafts/${f}`); expect(sql).toMatch(/^-- DRAFT — NOT APPLIED ANYWHERE/); expect(sql).toMatch(/-- ROLLBACK/); }
-    const journal = read('drizzle/migrations/meta/_journal.json'); expect(journal).not.toMatch(/workout_assign|family_eligib|beta_0/);
+    // Installed on 2026-12-22 from the reviewed bundle: the journal may list these objects only as the bundle's own files, byte-identical to it.
+    const tags = (JSON.parse(read('drizzle/migrations/meta/_journal.json')) as { entries: { tag: string }[] }).entries.map(e => e.tag).filter(t => /workout_assign|family_eligib|beta_0/.test(t));
+    expect(tags).toEqual(['0035_beta_family_eligibility', '0036_beta_workout_assignments']);
+    for (const t of tags) expect(read(`drizzle/migrations/${t}.sql`), t).toBe(read(`docs/install/stage-16b/${t}.sql`));
   });
 });

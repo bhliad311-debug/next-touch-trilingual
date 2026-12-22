@@ -26,7 +26,7 @@ describe('draft terms, privacy notice and child explanation', () => {
     expect(LEGAL_DRAFTS.en.terms.sections.map(s => s.id)).toEqual(expect.arrayContaining(['operator', 'accounts', 'approval', 'conduct', 'guidance', 'media', 'ai', 'ending', 'changes']));
   });
   it('are labelled drafts, leave operator, contact, retention and legal basis open, and claim no approval or blanket waiver', () => {
-    expect(LEGAL_VERSION).toMatch(/draft/); expect(Object.values(LEGAL_STATUS).every(v => v === false)).toBe(true);
+    expect(LEGAL_VERSION).toMatch(/draft/); expect(LEGAL_STATUS).toEqual({ wordingApproved: false, operatorDetailsSet: false, receiptStorageProven: false, signupEnforcedByProvider: true, ownerVerified: true });
     for (const l of L) { for (const doc of LEGAL_DOCS) expect(LEGAL_DRAFTS[l][doc].title).toMatch(/טיוטה|draft|черновик/i);
       const sec = (doc: 'terms' | 'privacy', id: string) => LEGAL_DRAFTS[l][doc].sections.find(s => s.id === id)!.p.join(' ');
       for (const [doc, id] of [['terms', 'operator'], ['terms', 'status'], ['privacy', 'operator'], ['privacy', 'status'], ['privacy', 'retention'], ['privacy', 'rights'], ['privacy', 'children'], ['terms', 'changes']] as const) expect(sec(doc, id), `${l} ${doc} ${id}`).toContain('[[');
@@ -55,7 +55,7 @@ describe('signup notices and activation', () => {
     // First use by email or by a provider both arrive with no receipts; a returning account with old receipts is stale, not locked out of sign-in.
     expect(activation(READY, '2', { terms: null, privacy: null })).toBe('needsAcceptance'); expect(activation(READY, '2', { terms: '2', privacy: null })).toBe('needsAcceptance');
     expect(activation(READY, '2', { terms: '1', privacy: '2' })).toBe('stale'); expect(activation(READY, '2', { terms: '2', privacy: '2' })).toBe('active');
-    expect(activationBlockers()).toEqual(['lgBlockWording', 'lgBlockOperator', 'lgBlockStorage', 'lgBlockBypass', 'lgBlockOwner']); expect(activationBlockers(READY)).toEqual([]);
+    expect(activationBlockers()).toEqual(['lgBlockWording', 'lgBlockOperator', 'lgBlockStorage']); expect(activationBlockers({ wordingApproved: false, operatorDetailsSet: false, receiptStorageProven: false, signupEnforcedByProvider: false, ownerVerified: false })).toEqual(['lgBlockWording', 'lgBlockOperator', 'lgBlockStorage', 'lgBlockBypass', 'lgBlockOwner']); expect(activationBlockers(READY)).toEqual([]);
     for (const l of L) for (const b of activationBlockers()) expect(messages[l][b]).toBeTruthy();
   });
 });

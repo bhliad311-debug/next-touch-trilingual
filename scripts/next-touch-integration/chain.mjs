@@ -6,10 +6,13 @@ import {readFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import assert from 'node:assert/strict';
 const read=p=>readFileSync(p,'utf8');
+// Stage 17A: NT_SWITCH_FILE swaps the scratch-only positive switch for a candidate real one; NT_AFTER_SWITCH runs extra SQL assertions right after it first loads. Assertions below are unchanged.
+const SWITCH=process.env.NT_SWITCH_FILE||'scripts/next-touch-integration/synthetic-switch-override.sql';
 const db=process.env.NT_PG_URL?await (await import('./real_pg.mjs')).connect(process.env.NT_PG_URL):new (await import('@electric-sql/pglite')).PGlite();
 const bundle=process.env.NT_BUNDLE?Object.fromEntries(JSON.parse(read('docs/install/stage-16b/MANIFEST.json')).install.map(x=>[x.draft,x.file])):null;
 const later=draft=>bundle?'BEGIN;\n'+read('docs/install/stage-16b/'+bundle[draft])+'COMMIT;':read('docs/drafts/'+draft).split('-- Rollback only')[0];
-const stages=JSON.parse(read('drizzle/migrations/meta/_journal.json')).entries;
+// The first 32 journal entries are the originals; later entries are the installed bundle, which this chain installs itself below.
+const stages=JSON.parse(read('drizzle/migrations/meta/_journal.json')).entries.slice(0,32);
 const py=snippet=>execFileSync('python3',['-c','import sys;sys.path.insert(0,"scripts/next-touch-integration");import lib,content_fixture;'+snippet],{encoding:'utf8',maxBuffer:16*1024*1024});
 let step='bootstrap';
 try{
@@ -73,7 +76,7 @@ try{
  await as(owner);
  const decide=()=>val("select public.owner_decide_family_invitation($1,'approve',$2,$3,'parent','{}',$4,'Verified in person in synthetic test') as v",[inv.id,parent,team,child]);
  await assert.rejects(decide(),/Prerequisites not met/);
- await db.exec('reset role');await db.exec(read('scripts/next-touch-integration/synthetic-switch-override.sql'));
+ await db.exec('reset role');await db.exec(read(SWITCH));if(process.env.NT_AFTER_SWITCH)await db.exec(read(process.env.NT_AFTER_SWITCH));
  await as(owner);await decide();
  await as(parent);assert.equal(await val("select public.has_approved_access() as v"),true);
  await as(other);assert.equal(await val("select public.has_approved_access() as v"),false);
@@ -96,7 +99,7 @@ try{
  await assert.rejects(coachDecision('Verified adult assistant in person',other),/Conflict/);
  await db.exec('reset role');await db.exec("CREATE OR REPLACE FUNCTION public.access_invitation_prerequisites_met(_user_id uuid,_role public.app_role) RETURNS boolean LANGUAGE sql STABLE SET search_path=public AS $$ SELECT false $$");
  await as(owner);await assert.rejects(coachDecision(),/Prerequisites not met/);
- await db.exec('reset role');await db.exec(read('scripts/next-touch-integration/synthetic-switch-override.sql'));
+ await db.exec('reset role');await db.exec(read(SWITCH));
  await as(owner);await coachDecision();await assert.rejects(coachDecision(),/Conflict/);
  await as(newCoach);assert.equal(await val('select public.has_approved_access() as v'),true);
  assert.equal(await val("select count(*)::int as v from public.teams where id=$1",[team]),1);
