@@ -29,7 +29,11 @@ describe('draft terms, privacy notice and child explanation', () => {
     expect(LEGAL_VERSION).toMatch(/draft/); expect(LEGAL_STATUS).toEqual({ wordingApproved: false, operatorDetailsSet: false, receiptStorageProven: false, signupEnforcedByProvider: true, ownerVerified: true });
     for (const l of L) { for (const doc of LEGAL_DOCS) expect(LEGAL_DRAFTS[l][doc].title).toMatch(/טיוטה|draft|черновик/i);
       const sec = (doc: 'terms' | 'privacy', id: string) => LEGAL_DRAFTS[l][doc].sections.find(s => s.id === id)!.p.join(' ');
-      for (const [doc, id] of [['terms', 'operator'], ['terms', 'status'], ['privacy', 'operator'], ['privacy', 'status'], ['privacy', 'retention'], ['privacy', 'rights'], ['privacy', 'children'], ['terms', 'changes']] as const) expect(sec(doc, id), `${l} ${doc} ${id}`).toContain('[[');
+      for (const [doc, id] of [['terms', 'operator'], ['terms', 'status'], ['privacy', 'operator'], ['privacy', 'status'], ['privacy', 'retention'], ['terms', 'changes']] as const) expect(sec(doc, id), `${l} ${doc} ${id}`).toContain('[[');
+      expect(sec('privacy', 'rights')).toContain('7');
+      expect(sec('privacy', 'rights')).not.toContain('[[');
+      expect(sec('privacy', 'children')).toContain('10–17');
+      expect(sec('privacy', 'children')).not.toContain('[[');
       for (const p of LEGAL_DRAFTS[l].kids.sections.flatMap(s => s.p)) expect(p).not.toContain('[['); }
     const all = JSON.stringify(LEGAL_DRAFTS.en).toLowerCase(); for (const banned of ['waive', 'no liability', 'not liable', 'at your own risk', 'approved by', 'gdpr compliant', 'legally binding agreement']) expect(all, banned).not.toContain(banned);
   });
