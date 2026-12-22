@@ -225,6 +225,83 @@
       "when": 1797846278732,
       "tag": "0031_dev_plan_responses_current_access",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1797929075308,
+      "tag": "0032_beta_legal_receipts",
+      "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1797929154361,
+      "tag": "0033_beta_invitations",
+      "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1797929297044,
+      "tag": "0034_beta_family_access",
+      "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1797929372980,
+      "tag": "0035_beta_family_eligibility",
+      "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1797929407684,
+      "tag": "0036_beta_workout_assignments",
+      "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1797929442226,
+      "tag": "0037_beta_personal_entry",
+      "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1797929476253,
+      "tag": "0038_beta_match_observations",
+      "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1797929510061,
+      "tag": "0039_beta_jump_tests",
+      "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1797929543777,
+      "tag": "0040_beta_session_tools",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1797929577427,
+      "tag": "0041_beta_athlete_card",
+      "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1797929613194,
+      "tag": "0042_beta_youth_match",
+      "breakpoints": true
     }
   ]
 }

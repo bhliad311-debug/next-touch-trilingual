@@ -14,6 +14,101 @@ export type Database = {
   }
   public: {
     Tables: {
+      access_invitation_attempts: {
+        Row: {
+          attempted_at: string
+          id: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempted_at?: string
+          id?: never
+          user_id: string
+        }
+        Update: {
+          attempted_at?: string
+          id?: never
+          user_id?: string
+        }
+        Relationships: []
+      }
+      access_invitations: {
+        Row: {
+          athlete_id: string | null
+          claimed_at: string | null
+          claimed_by: string | null
+          created_at: string
+          created_by: string
+          expires_at: string
+          id: string
+          organization_id: string
+          ref: string
+          resolution: string | null
+          resolved_at: string | null
+          resolved_by: string | null
+          revoked_at: string | null
+          revoked_by: string | null
+          role: Database["public"]["Enums"]["app_role"]
+          team_id: string
+          token_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          athlete_id?: string | null
+          claimed_at?: string | null
+          claimed_by?: string | null
+          created_at?: string
+          created_by: string
+          expires_at: string
+          id?: string
+          organization_id: string
+          ref: string
+          resolution?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          revoked_at?: string | null
+          revoked_by?: string | null
+          role: Database["public"]["Enums"]["app_role"]
+          team_id: string
+          token_hash: string
+        }
+        Update: {
+          athlete_id?: string | null
+          claimed_at?: string | null
+          claimed_by?: string | null
+          created_at?: string
+          created_by?: string
+          expires_at?: string
+          id?: string
+          organization_id?: string
+          ref?: string
+          resolution?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          revoked_at?: string | null
+          revoked_by?: string | null
+          role?: Database["public"]["Enums"]["app_role"]
+          team_id?: string
+          token_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "access_invitations_athlete_fk"
+            columns: ["athlete_id", "team_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "athletes"
+            referencedColumns: ["id", "team_id", "organization_id"]
+          },
+          {
+            foreignKeyName: "access_invitations_team_id_organization_id_fkey"
+            columns: ["team_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id", "organization_id"]
+          },
+        ]
+      }
       account_access: {
         Row: {
           created_at: string
@@ -409,6 +504,270 @@ export type Database = {
           },
         ]
       }
+      athlete_card_reads: {
+        Row: {
+          read_at: string
+          update_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          read_at?: string
+          update_id: string
+          user_id: string
+        }
+        Update: {
+          read_at?: string
+          update_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "athlete_card_reads_update_id_fkey"
+            columns: ["update_id"]
+            isOneToOne: false
+            referencedRelation: "athlete_card_updates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      athlete_card_receipts: {
+        Row: {
+          actor: string
+          athlete_id: string
+          created_at: string
+          operation_id: string
+          payload: NonNullable<Json>
+          previous: Json | null
+          result: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          actor: string
+          athlete_id: string
+          created_at?: string
+          operation_id: string
+          payload: NonNullable<Json>
+          previous?: Json | null
+          result: NonNullable<Json>
+        }
+        Update: {
+          actor?: string
+          athlete_id?: string
+          created_at?: string
+          operation_id?: string
+          payload?: NonNullable<Json>
+          previous?: Json | null
+          result?: NonNullable<Json>
+        }
+        Relationships: [
+          {
+            foreignKeyName: "athlete_card_receipts_athlete_id_fkey"
+            columns: ["athlete_id"]
+            isOneToOne: false
+            referencedRelation: "athletes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      athlete_card_updates: {
+        Row: {
+          athlete_id: string
+          created_at: string
+          id: string
+          kind: string
+          target_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          athlete_id: string
+          created_at?: string
+          id?: string
+          kind: string
+          target_id: string
+        }
+        Update: {
+          athlete_id?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          target_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "athlete_card_updates_athlete_id_fkey"
+            columns: ["athlete_id"]
+            isOneToOne: false
+            referencedRelation: "athletes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      athlete_cards: {
+        Row: {
+          accent: string
+          athlete_id: string
+          dominant_hand: string | null
+          hitting_arm: string | null
+          jersey: number | null
+          position: string | null
+          revision: number
+        }
+        ComputedFields: never
+        Insert: {
+          accent?: string
+          athlete_id: string
+          dominant_hand?: string | null
+          hitting_arm?: string | null
+          jersey?: number | null
+          position?: string | null
+          revision?: number
+        }
+        Update: {
+          accent?: string
+          athlete_id?: string
+          dominant_hand?: string | null
+          hitting_arm?: string | null
+          jersey?: number | null
+          position?: string | null
+          revision?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "athlete_cards_athlete_id_fkey"
+            columns: ["athlete_id"]
+            isOneToOne: true
+            referencedRelation: "athletes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      athlete_eligibility: {
+        Row: {
+          athlete_id: string
+          band: string
+          id: string
+          organization_id: string
+          team_id: string
+          verified_at: string
+          verified_by: string
+        }
+        ComputedFields: never
+        Insert: {
+          athlete_id: string
+          band: string
+          id?: string
+          organization_id: string
+          team_id: string
+          verified_at?: string
+          verified_by: string
+        }
+        Update: {
+          athlete_id?: string
+          band?: string
+          id?: string
+          organization_id?: string
+          team_id?: string
+          verified_at?: string
+          verified_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "athlete_eligibility_athlete_id_team_id_organization_id_fkey"
+            columns: ["athlete_id", "team_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "athletes"
+            referencedColumns: ["id", "team_id", "organization_id"]
+          },
+        ]
+      }
+      athlete_numeric_goals: {
+        Row: {
+          active: boolean
+          athlete_id: string
+          baseline: number | null
+          due_on: string | null
+          method: string
+          metric: string
+          revision: number
+          shoes: string
+          target: number
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          athlete_id: string
+          baseline?: number | null
+          due_on?: string | null
+          method: string
+          metric: string
+          revision: number
+          shoes: string
+          target: number
+        }
+        Update: {
+          active?: boolean
+          athlete_id?: string
+          baseline?: number | null
+          due_on?: string | null
+          method?: string
+          metric?: string
+          revision?: number
+          shoes?: string
+          target?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "athlete_numeric_goals_athlete_id_fkey"
+            columns: ["athlete_id"]
+            isOneToOne: true
+            referencedRelation: "athletes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      athlete_self_build: {
+        Row: {
+          athlete_id: string
+          granted_at: string
+          granted_by: string
+          id: string
+          organization_id: string
+          revoked_at: string | null
+          revoked_by: string | null
+          team_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          athlete_id: string
+          granted_at?: string
+          granted_by: string
+          id?: string
+          organization_id: string
+          revoked_at?: string | null
+          revoked_by?: string | null
+          team_id: string
+        }
+        Update: {
+          athlete_id?: string
+          granted_at?: string
+          granted_by?: string
+          id?: string
+          organization_id?: string
+          revoked_at?: string | null
+          revoked_by?: string | null
+          team_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "athlete_self_build_athlete_id_team_id_organization_id_fkey"
+            columns: ["athlete_id", "team_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "athletes"
+            referencedColumns: ["id", "team_id", "organization_id"]
+          },
+        ]
+      }
       athletes: {
         Row: {
           active: boolean
@@ -547,6 +906,163 @@ export type Database = {
           session_id?: string
           state?: string
           team_id?: string
+        }
+        Relationships: []
+      }
+      child_acknowledgements: {
+        Row: {
+          athlete_id: string
+          explanation_id: string
+          id: string
+          locale: string
+          operation_id: string
+          organization_id: string
+          recorded_at: string
+          team_id: string
+          user_id: string
+          version: string
+        }
+        ComputedFields: never
+        Insert: {
+          athlete_id: string
+          explanation_id: string
+          id?: string
+          locale: string
+          operation_id: string
+          organization_id: string
+          recorded_at?: string
+          team_id: string
+          user_id: string
+          version: string
+        }
+        Update: {
+          athlete_id?: string
+          explanation_id?: string
+          id?: string
+          locale?: string
+          operation_id?: string
+          organization_id?: string
+          recorded_at?: string
+          team_id?: string
+          user_id?: string
+          version?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "child_acknowledgements_athlete_id_team_id_organization_id_fkey"
+            columns: ["athlete_id", "team_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "athletes"
+            referencedColumns: ["id", "team_id", "organization_id"]
+          },
+          {
+            foreignKeyName: "child_acknowledgements_explanation_id_fkey"
+            columns: ["explanation_id"]
+            isOneToOne: false
+            referencedRelation: "child_explanations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      child_document_receipts: {
+        Row: {
+          athlete_id: string
+          decision: string
+          document_id: string
+          guardian_link_id: string
+          id: string
+          kind: string
+          locale: string
+          operation_id: string
+          organization_id: string
+          recorded_at: string
+          signer_id: string
+          team_id: string
+          version: string
+        }
+        ComputedFields: never
+        Insert: {
+          athlete_id: string
+          decision: string
+          document_id: string
+          guardian_link_id: string
+          id?: string
+          kind: string
+          locale: string
+          operation_id: string
+          organization_id: string
+          recorded_at?: string
+          signer_id: string
+          team_id: string
+          version: string
+        }
+        Update: {
+          athlete_id?: string
+          decision?: string
+          document_id?: string
+          guardian_link_id?: string
+          id?: string
+          kind?: string
+          locale?: string
+          operation_id?: string
+          organization_id?: string
+          recorded_at?: string
+          signer_id?: string
+          team_id?: string
+          version?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "child_document_receipts_athlete_id_team_id_organization_id_fkey"
+            columns: ["athlete_id", "team_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "athletes"
+            referencedColumns: ["id", "team_id", "organization_id"]
+          },
+          {
+            foreignKeyName: "child_document_receipts_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "legal_documents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "child_document_receipts_guardian_link_id_fkey"
+            columns: ["guardian_link_id"]
+            isOneToOne: false
+            referencedRelation: "guardian_links"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      child_explanations: {
+        Row: {
+          approved: boolean
+          body: string
+          created_at: string
+          id: string
+          locale: string
+          revision: number
+          version: string
+        }
+        ComputedFields: never
+        Insert: {
+          approved?: boolean
+          body: string
+          created_at?: string
+          id?: string
+          locale: string
+          revision?: never
+          version: string
+        }
+        Update: {
+          approved?: boolean
+          body?: string
+          created_at?: string
+          id?: string
+          locale?: string
+          revision?: never
+          version?: string
         }
         Relationships: []
       }
@@ -1823,6 +2339,99 @@ export type Database = {
           },
         ]
       }
+      jump_test_receipts: {
+        Row: {
+          actor: string
+          created_at: string
+          operation_id: string
+          payload: NonNullable<Json>
+          previous: Json | null
+          reason: string | null
+          result: NonNullable<Json>
+          test_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor: string
+          created_at?: string
+          operation_id: string
+          payload: NonNullable<Json>
+          previous?: Json | null
+          reason?: string | null
+          result: NonNullable<Json>
+          test_id: string
+        }
+        Update: {
+          actor?: string
+          created_at?: string
+          operation_id?: string
+          payload?: NonNullable<Json>
+          previous?: Json | null
+          reason?: string | null
+          result?: NonNullable<Json>
+          test_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "jump_test_receipts_test_id_fkey"
+            columns: ["test_id"]
+            isOneToOne: false
+            referencedRelation: "jump_tests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      jump_tests: {
+        Row: {
+          approach: number[]
+          athlete_id: string
+          block: number[]
+          created_at: string
+          id: string
+          method: string
+          observed_on: string
+          published: boolean
+          reach: number
+          revision: number
+          shoes: string
+        }
+        ComputedFields: never
+        Insert: {
+          approach: number[]
+          athlete_id: string
+          block: number[]
+          created_at?: string
+          id: string
+          method: string
+          observed_on: string
+          published: boolean
+          reach: number
+          revision: number
+          shoes: string
+        }
+        Update: {
+          approach?: number[]
+          athlete_id?: string
+          block?: number[]
+          created_at?: string
+          id?: string
+          method?: string
+          observed_on?: string
+          published?: boolean
+          reach?: number
+          revision?: number
+          shoes?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "jump_tests_athlete_id_fkey"
+            columns: ["athlete_id"]
+            isOneToOne: false
+            referencedRelation: "athletes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       learn_bookmarks: {
         Row: {
           created_at: string
@@ -2032,6 +2641,122 @@ export type Database = {
             columns: ["item_id"]
             isOneToOne: false
             referencedRelation: "learn_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      legal_documents: {
+        Row: {
+          approved: boolean
+          body: string
+          created_at: string
+          id: string
+          kind: string
+          locale: string
+          revision: number
+          version: string
+        }
+        ComputedFields: never
+        Insert: {
+          approved?: boolean
+          body: string
+          created_at?: string
+          id?: string
+          kind: string
+          locale: string
+          revision?: never
+          version: string
+        }
+        Update: {
+          approved?: boolean
+          body?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          locale?: string
+          revision?: never
+          version?: string
+        }
+        Relationships: []
+      }
+      legal_operations: {
+        Row: {
+          operation_id: string
+          receipt_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          operation_id: string
+          receipt_id: string
+        }
+        Update: {
+          operation_id?: string
+          receipt_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "legal_operations_receipt_id_fkey"
+            columns: ["receipt_id"]
+            isOneToOne: false
+            referencedRelation: "legal_receipts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      legal_receipts: {
+        Row: {
+          actor_id: string
+          decision: string
+          document_id: string
+          id: string
+          kind: string
+          locale: string
+          operation_id: string
+          recorded_at: string
+          subject_id: string
+          supersedes: string | null
+          version: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id: string
+          decision: string
+          document_id: string
+          id?: string
+          kind: string
+          locale: string
+          operation_id: string
+          recorded_at?: string
+          subject_id: string
+          supersedes?: string | null
+          version: string
+        }
+        Update: {
+          actor_id?: string
+          decision?: string
+          document_id?: string
+          id?: string
+          kind?: string
+          locale?: string
+          operation_id?: string
+          recorded_at?: string
+          subject_id?: string
+          supersedes?: string | null
+          version?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "legal_receipts_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "legal_documents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "legal_receipts_supersedes_fkey"
+            columns: ["supersedes"]
+            isOneToOne: true
+            referencedRelation: "legal_receipts"
             referencedColumns: ["id"]
           },
         ]
@@ -2252,6 +2977,39 @@ export type Database = {
           },
         ]
       }
+      match_observations: {
+        Row: {
+          actor_id: string
+          created_at: string
+          detail: NonNullable<Json>
+          event_id: string
+          revision: number
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id: string
+          created_at?: string
+          detail: NonNullable<Json>
+          event_id: string
+          revision: number
+        }
+        Update: {
+          actor_id?: string
+          created_at?: string
+          detail?: NonNullable<Json>
+          event_id?: string
+          revision?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "match_observations_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "match_events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       match_operations: {
         Row: {
           actor_id: string
@@ -2305,6 +3063,7 @@ export type Database = {
           secondary_position: string | null
           side: number
           team_id: string
+          youth_subject: string | null
         }
         ComputedFields: never
         Insert: {
@@ -2320,6 +3079,7 @@ export type Database = {
           secondary_position?: string | null
           side: number
           team_id: string
+          youth_subject?: string | null
         }
         Update: {
           added_by?: string
@@ -2334,6 +3094,7 @@ export type Database = {
           secondary_position?: string | null
           side?: number
           team_id?: string
+          youth_subject?: string | null
         }
         Relationships: [
           {
@@ -2411,6 +3172,150 @@ export type Database = {
             referencedColumns: ["id", "team_id"]
           },
         ]
+      }
+      match_skill_samples: {
+        Row: {
+          actor_id: string
+          area: string
+          id: string
+          match_id: string
+          participant_id: string
+          recorded_at: string
+          result: string
+          set_id: string
+          skill: string
+          voided_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id: string
+          area: string
+          id: string
+          match_id: string
+          participant_id: string
+          recorded_at?: string
+          result: string
+          set_id: string
+          skill: string
+          voided_at?: string | null
+        }
+        Update: {
+          actor_id?: string
+          area?: string
+          id?: string
+          match_id?: string
+          participant_id?: string
+          recorded_at?: string
+          result?: string
+          set_id?: string
+          skill?: string
+          voided_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "match_skill_samples_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "matches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "match_skill_samples_participant_id_fkey"
+            columns: ["participant_id"]
+            isOneToOne: false
+            referencedRelation: "match_participants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "match_skill_samples_set_id_fkey"
+            columns: ["set_id"]
+            isOneToOne: false
+            referencedRelation: "match_sets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      match_stat_decisions: {
+        Row: {
+          athlete_id: string
+          child_id: string
+          decided_at: string
+          granted: boolean
+          link_id: string
+          link_revision: number
+          locale: string
+          n: number
+          operation_id: string
+          organization_id: string
+          signer_id: string
+          team_id: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          athlete_id: string
+          child_id: string
+          decided_at?: string
+          granted: boolean
+          link_id: string
+          link_revision: number
+          locale: string
+          n?: never
+          operation_id: string
+          organization_id: string
+          signer_id: string
+          team_id: string
+          version: number
+        }
+        Update: {
+          athlete_id?: string
+          child_id?: string
+          decided_at?: string
+          granted?: boolean
+          link_id?: string
+          link_revision?: number
+          locale?: string
+          n?: never
+          operation_id?: string
+          organization_id?: string
+          signer_id?: string
+          team_id?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "match_stat_decisions_organization_id_version_fkey"
+            columns: ["organization_id", "version"]
+            isOneToOne: false
+            referencedRelation: "match_stat_notices"
+            referencedColumns: ["organization_id", "version"]
+          },
+        ]
+      }
+      match_stat_notices: {
+        Row: {
+          en: string
+          he: string
+          organization_id: string
+          ru: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          en: string
+          he: string
+          organization_id: string
+          ru: string
+          version: number
+        }
+        Update: {
+          en?: string
+          he?: string
+          organization_id?: string
+          ru?: string
+          version?: number
+        }
+        Relationships: []
       }
       matches: {
         Row: {
@@ -3062,6 +3967,101 @@ export type Database = {
         }
         Relationships: []
       }
+      session_plan_links: {
+        Row: {
+          event_minutes: number
+          event_start: string
+          plan_id: string | null
+          plan_revision: number | null
+          revision: number
+          session_id: string
+          stale: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          event_minutes: number
+          event_start: string
+          plan_id?: string | null
+          plan_revision?: number | null
+          revision: number
+          session_id: string
+          stale?: boolean
+        }
+        Update: {
+          event_minutes?: number
+          event_start?: string
+          plan_id?: string | null
+          plan_revision?: number | null
+          revision?: number
+          session_id?: string
+          stale?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "session_plan_links_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: true
+            referencedRelation: "court_plans"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "session_plan_links_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: true
+            referencedRelation: "team_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      session_rsvps: {
+        Row: {
+          athlete_id: string
+          event_minutes: number
+          event_start: string
+          response: string
+          revision: number
+          session_id: string
+          stale: boolean
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          athlete_id: string
+          event_minutes: number
+          event_start: string
+          response: string
+          revision: number
+          session_id: string
+          stale?: boolean
+          updated_at?: string
+        }
+        Update: {
+          athlete_id?: string
+          event_minutes?: number
+          event_start?: string
+          response?: string
+          revision?: number
+          session_id?: string
+          stale?: boolean
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "session_rsvps_athlete_id_fkey"
+            columns: ["athlete_id"]
+            isOneToOne: false
+            referencedRelation: "athletes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "session_rsvps_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "team_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       session_staff: {
         Row: {
           id: string
@@ -3094,6 +4094,28 @@ export type Database = {
             referencedColumns: ["id", "team_id", "organization_id"]
           },
         ]
+      }
+      session_tool_receipts: {
+        Row: {
+          actor: string
+          operation_id: string
+          payload: NonNullable<Json>
+          result: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          actor: string
+          operation_id: string
+          payload: NonNullable<Json>
+          result: NonNullable<Json>
+        }
+        Update: {
+          actor?: string
+          operation_id?: string
+          payload?: NonNullable<Json>
+          result?: NonNullable<Json>
+        }
+        Relationships: []
       }
       staff_handoffs: {
         Row: {
@@ -3705,12 +4727,241 @@ export type Database = {
           },
         ]
       }
+      workout_assignment_notes: {
+        Row: {
+          assignment_id: string
+          author_id: string
+          body: string
+          team_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          assignment_id: string
+          author_id: string
+          body: string
+          team_id: string
+        }
+        Update: {
+          assignment_id?: string
+          author_id?: string
+          body?: string
+          team_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workout_assignment_notes_assignment_id_fkey"
+            columns: ["assignment_id"]
+            isOneToOne: true
+            referencedRelation: "workout_assignments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      workout_assignment_operations: {
+        Row: {
+          actor_id: string
+          operation_id: string
+          payload: string
+          recipient_id: string
+          revision: number
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id: string
+          operation_id: string
+          payload: string
+          recipient_id: string
+          revision: number
+        }
+        Update: {
+          actor_id?: string
+          operation_id?: string
+          payload?: string
+          recipient_id?: string
+          revision?: number
+        }
+        Relationships: []
+      }
+      workout_assignment_recipients: {
+        Row: {
+          assignment_id: string
+          athlete_id: string
+          completed_at: string | null
+          done: NonNullable<Json>
+          id: string
+          organization_id: string
+          revision: number
+          scheduled_at: string | null
+          started_at: string | null
+          state: string
+          team_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          assignment_id: string
+          athlete_id: string
+          completed_at?: string | null
+          done?: NonNullable<Json>
+          id?: string
+          organization_id: string
+          revision?: number
+          scheduled_at?: string | null
+          started_at?: string | null
+          state?: string
+          team_id: string
+          updated_at?: string
+        }
+        Update: {
+          assignment_id?: string
+          athlete_id?: string
+          completed_at?: string | null
+          done?: NonNullable<Json>
+          id?: string
+          organization_id?: string
+          revision?: number
+          scheduled_at?: string | null
+          started_at?: string | null
+          state?: string
+          team_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workout_assignment_recipients_assignment_id_team_id_organi_fkey"
+            columns: ["assignment_id", "team_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "workout_assignments"
+            referencedColumns: ["id", "team_id", "organization_id"]
+          },
+          {
+            foreignKeyName: "workout_assignment_recipients_athlete_id_team_id_organizat_fkey"
+            columns: ["athlete_id", "team_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "athletes"
+            referencedColumns: ["id", "team_id", "organization_id"]
+          },
+        ]
+      }
+      workout_assignments: {
+        Row: {
+          cancelled_at: string | null
+          cancelled_by: string | null
+          created_at: string
+          created_by: string
+          id: string
+          kind: string
+          minutes: number
+          mode: string
+          operation_id: string
+          organization_id: string
+          payload_hash: string
+          session_id: string | null
+          snapshot: NonNullable<Json>
+          source_id: string | null
+          source_kind: string
+          source_revision: number | null
+          team_id: string
+          title: string
+          window_from: string | null
+          window_to: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          cancelled_at?: string | null
+          cancelled_by?: string | null
+          created_at?: string
+          created_by: string
+          id?: string
+          kind: string
+          minutes: number
+          mode: string
+          operation_id: string
+          organization_id: string
+          payload_hash: string
+          session_id?: string | null
+          snapshot: NonNullable<Json>
+          source_id?: string | null
+          source_kind: string
+          source_revision?: number | null
+          team_id: string
+          title: string
+          window_from?: string | null
+          window_to?: string | null
+        }
+        Update: {
+          cancelled_at?: string | null
+          cancelled_by?: string | null
+          created_at?: string
+          created_by?: string
+          id?: string
+          kind?: string
+          minutes?: number
+          mode?: string
+          operation_id?: string
+          organization_id?: string
+          payload_hash?: string
+          session_id?: string | null
+          snapshot?: NonNullable<Json>
+          source_id?: string | null
+          source_kind?: string
+          source_revision?: number | null
+          team_id?: string
+          title?: string
+          window_from?: string | null
+          window_to?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workout_assignments_session_id_team_id_organization_id_fkey"
+            columns: ["session_id", "team_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "team_sessions"
+            referencedColumns: ["id", "team_id", "organization_id"]
+          },
+          {
+            foreignKeyName: "workout_assignments_team_id_organization_id_fkey"
+            columns: ["team_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id", "organization_id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
       accept_guardian_invitation: { Args: { _token: string }; Returns: string }
+      access_invitation_hash: { Args: { _canonical: string }; Returns: string }
+      access_invitation_prerequisites_met: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      access_invitation_random: { Args: { _length: number }; Returns: string }
+      access_invitation_scopes: {
+        Args: { _user_id: string }
+        Returns: string[]
+      }
+      access_next_actor: { Args: { _blockers: string[] }; Returns: string }
+      access_prerequisite_blockers: {
+        Args: {
+          _athlete_id: string
+          _linking?: boolean
+          _role: Database["public"]["Enums"]["app_role"]
+          _team_id: string
+          _user_id: string
+        }
+        Returns: string[]
+      }
+      acknowledge_child_explanation: {
+        Args: { _locale: string; _operation_id: string; _version: string }
+        Returns: string
+      }
       acknowledge_concern: { Args: { _id: string }; Returns: undefined }
       add_dev_evidence: {
         Args: {
@@ -3758,9 +5009,42 @@ export type Database = {
         }
         Returns: string
       }
+      assign_workout: {
+        Args: {
+          _athlete_ids: string[]
+          _kind: string
+          _minutes: number
+          _mode: string
+          _operation_id: string
+          _session_id: string
+          _snapshot: Json
+          _source_id: string
+          _source_kind: string
+          _staff_note: string
+          _team_id: string
+          _title: string
+          _whole_team: boolean
+          _window_from: string
+          _window_to: string
+        }
+        Returns: Json
+      }
+      athlete_band_ok: { Args: { _athlete_id: string }; Returns: boolean }
+      athlete_guardian_active: {
+        Args: { _athlete_id: string }
+        Returns: boolean
+      }
       athlete_has_permission: {
         Args: { _athlete_id: string; _purpose: string }
         Returns: boolean
+      }
+      athlete_permission_active: {
+        Args: { _athlete_id: string; _purpose: string }
+        Returns: boolean
+      }
+      athlete_permission_state: {
+        Args: { _athlete_id: string; _purpose: string }
+        Returns: string
       }
       can_access_team: { Args: { _team_id: string }; Returns: boolean }
       can_author_learn: { Args: Record<PropertyKey, never>; Returns: boolean }
@@ -3785,6 +5069,26 @@ export type Database = {
         Args: { _athlete_id: string }
         Returns: boolean
       }
+      cancel_workout_assignment: { Args: { _id: string }; Returns: undefined }
+      card_best: {
+        Args: {
+          _athlete: string
+          _method: string
+          _metric: string
+          _shoes: string
+        }
+        Returns: number
+      }
+      card_can_read: { Args: { _athlete: string }; Returns: boolean }
+      card_update_visible: { Args: { _update: string }; Returns: boolean }
+      child_ack_current: {
+        Args: { _athlete_id: string; _user_id: string }
+        Returns: boolean
+      }
+      child_documents_state: { Args: { _athlete_id: string }; Returns: string }
+      child_documents_status: { Args: { _athlete_id: string }; Returns: Json }
+      child_workouts: { Args: { _athlete_id: string }; Returns: Json }
+      claim_access_invitation: { Args: { _code: string }; Returns: Json }
       claim_stale_media_uploads: {
         Args: { _owner: string }
         Returns: {
@@ -3852,6 +5156,17 @@ export type Database = {
       }
       correct_match_event: {
         Args: {
+          _event_id: string
+          _operation_id: string
+          _patch: Json
+          _reason: string
+          _revision: number
+        }
+        Returns: Json
+      }
+      correct_match_with_observation: {
+        Args: {
+          _detail: Json
           _event_id: string
           _operation_id: string
           _patch: Json
@@ -3932,6 +5247,27 @@ export type Database = {
         }
         Returns: string
       }
+      current_legal_state: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          decision: string
+          is_current: boolean
+          kind: string
+          locale: string
+          version: string
+        }[]
+      }
+      decide_match_stats: {
+        Args: {
+          _athlete: string
+          _expected: number
+          _grant: boolean
+          _locale: string
+          _op: string
+          _version: number
+        }
+        Returns: number
+      }
       delete_dev_report_draft: { Args: { _id: string }; Returns: undefined }
       dev_log: {
         Args: {
@@ -3943,6 +5279,11 @@ export type Database = {
         }
         Returns: undefined
       }
+      exercise_version_reviewed: {
+        Args: { _version_id: string }
+        Returns: boolean
+      }
+      family_access_blockers: { Args: { _user_id: string }; Returns: string[] }
       finish_media_validation: {
         Args: {
           _clip: string
@@ -4010,11 +5351,14 @@ export type Database = {
         Returns: Json
       }
       journal_shared_with_me: { Args: { _entry_id: string }; Returns: boolean }
+      jump_subject_ok: { Args: { _athlete: string }; Returns: boolean }
+      jump_tests_staff: { Args: { _athlete: string }; Returns: boolean }
       learn_version_approved: {
         Args: { _locale: string; _version_id: string }
         Returns: boolean
       }
       learn_version_visible: { Args: { _version_id: string }; Returns: boolean }
+      legal_receipts_current: { Args: { _user_id: string }; Returns: boolean }
       mark_attendance: {
         Args: {
           _athlete_id: string
@@ -4024,10 +5368,21 @@ export type Database = {
         }
         Returns: undefined
       }
+      mark_card_update_read: { Args: { _update: string }; Returns: boolean }
       mark_media_object_removed: { Args: { _clip: string }; Returns: undefined }
       mark_notifications_read: { Args: { _ids: string[] }; Returns: number }
+      match_data_ok: { Args: { _match: string }; Returns: boolean }
+      match_data_staff: { Args: { _match: string }; Returns: boolean }
+      match_eligible: { Args: { _athlete: string }; Returns: boolean }
       match_refresh_set: { Args: { _set_id: string }; Returns: Json }
+      match_roster: { Args: { _team: string }; Returns: Json }
       match_set_state: { Args: { _set_id: string }; Returns: Json }
+      match_stat_enabled: { Args: Record<PropertyKey, never>; Returns: boolean }
+      match_stat_link: {
+        Args: { _actor: string; _athlete: string }
+        Returns: string
+      }
+      match_stat_window: { Args: { _athlete: string }; Returns: string }
       match_statistics: {
         Args: {
           _from?: string
@@ -4049,6 +5404,40 @@ export type Database = {
         }[]
       }
       media_subjects_permitted: { Args: { _clip: string }; Returns: boolean }
+      minor_access_active: { Args: { _athlete_id: string }; Returns: boolean }
+      my_access_invitation: { Args: Record<PropertyKey, never>; Returns: Json }
+      my_access_request: { Args: Record<PropertyKey, never>; Returns: Json }
+      my_access_status: { Args: Record<PropertyKey, never>; Returns: Json }
+      my_match_stat_counts: { Args: { _athlete: string }; Returns: Json }
+      my_match_stat_landings: { Args: { _athlete: string }; Returns: Json }
+      my_match_stat_notice: {
+        Args: { _athlete: string; _locale: string }
+        Returns: Json
+      }
+      my_workout_for_update: {
+        Args: { _recipient_id: string }
+        Returns: {
+          assignment_id: string
+          athlete_id: string
+          completed_at: string | null
+          done: NonNullable<Json>
+          id: string
+          organization_id: string
+          revision: number
+          scheduled_at: string | null
+          started_at: string | null
+          state: string
+          team_id: string
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "workout_assignment_recipients"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      my_workouts: { Args: Record<PropertyKey, never>; Returns: Json }
       notify_team: {
         Args: {
           _kind: string
@@ -4058,11 +5447,80 @@ export type Database = {
         }
         Returns: undefined
       }
+      observation_slot: {
+        Args: { _event: string; _player: string }
+        Returns: number
+      }
+      owner_access_remediation: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          blockers: string[]
+          user_id: string
+        }[]
+      }
+      owner_access_request_blockers: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          athlete_id: string
+          blockers: string[]
+          invitation_id: string
+        }[]
+      }
       owner_assign_self_coach: {
         Args: { _team_id: string }
         Returns: undefined
       }
+      owner_bind_recipient: {
+        Args: { _email: string; _expected: string; _invite: string }
+        Returns: boolean
+      }
       owner_create_team: { Args: { _name: string }; Returns: string }
+      owner_decide_access_invitation: {
+        Args: {
+          _decision: string
+          _expected_role: Database["public"]["Enums"]["app_role"]
+          _expected_scopes: string[]
+          _expected_team: string
+          _expected_user: string
+          _id: string
+        }
+        Returns: undefined
+      }
+      owner_decide_family_invitation: {
+        Args: {
+          _decision: string
+          _expected_athlete: string
+          _expected_role: Database["public"]["Enums"]["app_role"]
+          _expected_scopes: string[]
+          _expected_team: string
+          _expected_user: string
+          _id: string
+          _verification_note?: string
+        }
+        Returns: undefined
+      }
+      owner_invariant: { Args: Record<PropertyKey, never>; Returns: Json }
+      owner_issue_access_invitation: {
+        Args: {
+          _hours: number
+          _role: Database["public"]["Enums"]["app_role"]
+          _team_id: string
+        }
+        Returns: Json
+      }
+      owner_issue_family_invitation: {
+        Args: {
+          _athlete_id: string
+          _hours: number
+          _role: Database["public"]["Enums"]["app_role"]
+          _team_id: string
+        }
+        Returns: Json
+      }
+      owner_personal_entry_ready: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       owner_review_account: {
         Args: {
           _role?: Database["public"]["Enums"]["app_role"]
@@ -4070,6 +5528,10 @@ export type Database = {
           _team_id?: string
           _user_id: string
         }
+        Returns: undefined
+      }
+      owner_revoke_access_invitation: {
+        Args: { _id: string }
         Returns: undefined
       }
       owner_revoke_scope: {
@@ -4080,7 +5542,25 @@ export type Database = {
         }
         Returns: undefined
       }
+      owner_set_self_build: {
+        Args: { _allowed: boolean; _athlete_id: string }
+        Returns: undefined
+      }
+      owner_verify_eligibility: {
+        Args: { _athlete_id: string; _band: string }
+        Returns: undefined
+      }
       owns_journal_entry: { Args: { _entry_id: string }; Returns: boolean }
+      progress_my_workout: {
+        Args: {
+          _action: string
+          _done: Json
+          _operation_id: string
+          _recipient_id: string
+          _revision: number
+        }
+        Returns: number
+      }
       raise_concern: {
         Args: {
           _body: string
@@ -4090,6 +5570,15 @@ export type Database = {
         }
         Returns: string
       }
+      read_athlete_card: { Args: { _athlete: string }; Returns: Json }
+      read_court_link_states: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      read_jump_tests: { Args: { _athlete: string }; Returns: Json }
+      read_match_observations: { Args: { _match_id: string }; Returns: Json }
+      read_other_match_samples: { Args: { _match_id: string }; Returns: Json }
+      read_session_tools: { Args: { _session: string }; Returns: Json }
       record_assessment: {
         Args: {
           _athlete_id: string
@@ -4103,6 +5592,27 @@ export type Database = {
         }
         Returns: string
       }
+      record_child_document: {
+        Args: {
+          _athlete_id: string
+          _decision: string
+          _kind: string
+          _locale: string
+          _operation_id: string
+          _version: string
+        }
+        Returns: string
+      }
+      record_legal_receipt: {
+        Args: {
+          _decision: string
+          _kind: string
+          _locale: string
+          _operation_id: string
+          _version: string
+        }
+        Returns: string
+      }
       record_match_event: {
         Args: {
           _event: Json
@@ -4111,6 +5621,17 @@ export type Database = {
           _set_id: string
         }
         Returns: Json
+      }
+      record_other_match_sample: {
+        Args: {
+          _area: string
+          _id: string
+          _player: string
+          _result: string
+          _set_id: string
+          _skill: string
+        }
+        Returns: boolean
       }
       remove_media_clip: { Args: { _clip: string }; Returns: string }
       request_strength_assignment: {
@@ -4178,6 +5699,19 @@ export type Database = {
         }
         Returns: string
       }
+      save_athlete_card: {
+        Args: {
+          _accent: string
+          _arm: string
+          _athlete: string
+          _hand: string
+          _jersey: number
+          _operation: string
+          _position: string
+          _revision: number
+        }
+        Returns: Json
+      }
       save_court_plan: {
         Args: {
           _id: string
@@ -4224,6 +5758,23 @@ export type Database = {
         }
         Returns: Json
       }
+      save_jump_test: {
+        Args: {
+          _approach: number[]
+          _athlete: string
+          _block: number[]
+          _date: string
+          _id: string
+          _method: string
+          _operation: string
+          _published: boolean
+          _reach: number
+          _reason: string
+          _revision: number
+          _shoes: string
+        }
+        Returns: Json
+      }
       save_match: {
         Args: {
           _id: string
@@ -4231,6 +5782,20 @@ export type Database = {
           _operation_id: string
           _revision: number
           _team_id: string
+        }
+        Returns: Json
+      }
+      save_numeric_goal: {
+        Args: {
+          _active: boolean
+          _athlete: string
+          _due: string
+          _method: string
+          _metric: string
+          _operation: string
+          _revision: number
+          _shoes: string
+          _target: number
         }
         Returns: Json
       }
@@ -4261,6 +5826,18 @@ export type Database = {
         }
         Returns: string
       }
+      save_session_rsvp: {
+        Args: {
+          _athlete: string
+          _event_minutes: number
+          _event_start: string
+          _operation: string
+          _response: string
+          _revision: number
+          _session: string
+        }
+        Returns: Json
+      }
       save_strength_program: {
         Args: {
           _context: string
@@ -4273,6 +5850,28 @@ export type Database = {
         }
         Returns: string
       }
+      schedule_my_workout: {
+        Args: {
+          _date: string
+          _operation_id: string
+          _recipient_id: string
+          _revision: number
+          _time: string
+        }
+        Returns: number
+      }
+      self_build_workout: {
+        Args: {
+          _minutes: number
+          _operation_id: string
+          _snapshot: Json
+          _title: string
+          _window_from: string
+          _window_to: string
+        }
+        Returns: string
+      }
+      session_subject_ok: { Args: { _athlete: string }; Returns: boolean }
       set_assignment_state: {
         Args: { _id: string; _state: string }
         Returns: undefined
@@ -4295,10 +5894,29 @@ export type Database = {
         Args: { _contact: string; _retention: string }
         Returns: undefined
       }
+      set_session_plan: {
+        Args: {
+          _event_minutes: number
+          _event_start: string
+          _operation: string
+          _plan: string
+          _plan_revision: number
+          _revision: number
+          _session: string
+        }
+        Returns: Json
+      }
       sign_athlete_consent: {
         Args: { _athlete_id: string; _granted: boolean; _text_id: string }
         Returns: string
       }
+      team_self_build: {
+        Args: { _team_id: string }
+        Returns: {
+          athlete_id: string
+        }[]
+      }
+      team_workouts: { Args: { _team_id: string }; Returns: Json }
       transition_dev_plan: {
         Args: { _action: string; _note: string; _version_id: string }
         Returns: string
@@ -4318,6 +5936,9 @@ export type Database = {
       }
       valid_exercise_diagram: { Args: { _d: Json }; Returns: boolean }
       valid_strength_sets: { Args: { _s: Json }; Returns: boolean }
+      valid_workout_snapshot: { Args: { _s: Json }; Returns: boolean }
+      venue_today: { Args: Record<PropertyKey, never>; Returns: string }
+      void_other_match_sample: { Args: { _id: string }; Returns: boolean }
       wellness_approved: {
         Args: { _locale: string; _version_id: string }
         Returns: boolean
@@ -4334,6 +5955,21 @@ export type Database = {
         Args: { _id: string; _reason: string }
         Returns: undefined
       }
+      workout_row: {
+        Args: {
+          a: Omit<
+            Database["public"]["Tables"]["workout_assignments"]["Row"],
+            Database["public"]["Tables"]["workout_assignments"]["ComputedFields"]
+          >
+          r: Omit<
+            Database["public"]["Tables"]["workout_assignment_recipients"]["Row"],
+            Database["public"]["Tables"]["workout_assignment_recipients"]["ComputedFields"]
+          >
+        }
+        Returns: Json
+      }
+      workout_snapshot_reviewed: { Args: { _s: Json }; Returns: boolean }
+      workout_subject_ok: { Args: { _athlete_id: string }; Returns: boolean }
     }
     Enums: {
       account_state: "pending" | "approved" | "rejected" | "suspended"
