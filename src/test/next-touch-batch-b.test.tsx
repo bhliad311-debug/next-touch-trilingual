@@ -25,11 +25,16 @@ describe('draft terms, privacy notice and child explanation', () => {
     expect(LEGAL_DRAFTS.en.privacy.sections.map(s => s.id)).toEqual(expect.arrayContaining(['operator', 'collected', 'why', 'recipients', 'storage', 'retention', 'choices', 'media', 'ai', 'children', 'rights', 'changes']));
     expect(LEGAL_DRAFTS.en.terms.sections.map(s => s.id)).toEqual(expect.arrayContaining(['operator', 'accounts', 'approval', 'conduct', 'guidance', 'media', 'ai', 'ending', 'changes']));
   });
-  it('are labelled drafts, leave operator, contact, retention and legal basis open, and claim no approval or blanket waiver', () => {
+  it('are labelled drafts, identify the operator, preserve open legal and retention decisions, and claim no approval or blanket waiver', () => {
     expect(LEGAL_VERSION).toMatch(/draft/); expect(LEGAL_STATUS).toEqual({ wordingApproved: false, operatorDetailsSet: false, receiptStorageProven: false, signupEnforcedByProvider: true, ownerVerified: true });
     for (const l of L) { for (const doc of LEGAL_DOCS) expect(LEGAL_DRAFTS[l][doc].title).toMatch(/טיוטה|draft|черновик/i);
       const sec = (doc: 'terms' | 'privacy', id: string) => LEGAL_DRAFTS[l][doc].sections.find(s => s.id === id)!.p.join(' ');
-      for (const [doc, id] of [['terms', 'operator'], ['terms', 'status'], ['privacy', 'operator'], ['privacy', 'status'], ['privacy', 'retention'], ['terms', 'changes']] as const) expect(sec(doc, id), `${l} ${doc} ${id}`).toContain('[[');
+      for (const [doc, id] of [['terms', 'status'], ['privacy', 'status'], ['privacy', 'retention']] as const) expect(sec(doc, id), `${l} ${doc} ${id}`).toContain('[[');
+      expect(sec('terms', 'operator')).toContain('ליעד בן הרוש');
+      expect(sec('privacy', 'operator')).toContain('b.h.liad311@gmail.com');
+      expect(sec('terms', 'ending')).toContain('7');
+      expect(sec('terms', 'ending')).not.toContain('[[');
+      expect(sec('terms', 'changes')).not.toContain('[[');
       expect(sec('privacy', 'rights')).toContain('7');
       expect(sec('privacy', 'rights')).not.toContain('[[');
       expect(sec('privacy', 'children')).toContain('10–17');
