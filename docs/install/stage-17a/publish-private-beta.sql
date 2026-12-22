@@ -121,6 +121,7 @@ BEGIN
  OR s.memberships IS DISTINCT FROM (SELECT jsonb_agg(to_jsonb(t) ORDER BY to_jsonb(t)::text) FROM public.team_memberships t))
  THEN RAISE EXCEPTION 'Account state or scope changed unexpectedly'; END IF;
 END $nt_final$;
+COMMIT;
 SELECT jsonb_build_object(
  'status','PRIVATE_BETA_BACKEND_READY',
  'version','beta-2026-12-22.1',
@@ -133,4 +134,3 @@ SELECT jsonb_build_object(
  'account_scopes_unchanged',true,
  'cloud_browser_and_email_tested',false
 ) AS result;
-COMMIT;
