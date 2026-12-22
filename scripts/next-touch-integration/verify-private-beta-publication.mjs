@@ -18,8 +18,9 @@ async function refusal(body,pattern){
 try{
  const bootstrap=read('scripts/next-touch-scratch-db/run.sh').split("<<'SQL'\n")[1].split('\nSQL\n')[0];
  await db.exec(bootstrap);await db.exec('alter table auth.users add column if not exists email_confirmed_at timestamptz');
- const journal=JSON.parse(read('drizzle/migrations/meta/_journal.json')).entries;
- ok(journal.length===43);
+ // The release was published against exactly the 43 installed files; later reviewed follow-ups are verified by their own script.
+ const recorded=JSON.parse(read('drizzle/migrations/meta/_journal.json')).entries;ok(recorded.length>=43);
+ const journal=recorded.slice(0,43);ok(journal.length===43);
  await db.exec('create schema drizzle;create table drizzle.__drizzle_migrations(id serial primary key,hash text not null,created_at bigint not null)');
  for(const entry of journal){
   step=entry.tag;const body=read('drizzle/migrations/'+entry.tag+'.sql');

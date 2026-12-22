@@ -1,5 +1,5 @@
 import {expect,it} from 'vitest';
-import {baselineJournal} from './support/baseline-migrations';
+import {baselineJournal,FOLLOW_UPS} from './support/baseline-migrations';
 const entries=Array.from({length:43},(_,idx)=>({idx,tag:'migration_'+idx}));
 function fixture(){
  const files:Record<string,string>={};
@@ -27,4 +27,13 @@ it('refuses a changed appended migration, a different order or an unexpected cha
 it('preserves the pre-install journal for baseline execution',()=>{
  const journal={entries:entries.slice(0,32)};
  expect(baselineJournal(journal,()=>{throw Error('unexpected read')})).toBe(journal);
+});
+it('accepts only the listed follow-up after the bundle, and only when its file exists',()=>{
+ const files=fixture(),next={idx:43,tag:FOLLOW_UPS[0]!};
+ files['drizzle/migrations/'+next.tag+'.sql']='follow-up';
+ expect(baselineJournal({entries:[...entries,next]},p=>files[p]??null).entries).toEqual(entries.slice(0,32));
+ expect(()=>baselineJournal({entries:[...entries,{idx:43,tag:'0043_something_else'}]},p=>files[p]??null)).toThrow('follow-up');
+ delete files['drizzle/migrations/'+next.tag+'.sql'];
+ expect(()=>baselineJournal({entries:[...entries,next]},p=>files[p]??null)).toThrow('follow-up');
+ expect(()=>baselineJournal({entries:[...entries,next,{idx:44,tag:'0044_extra'}]},p=>files[p]??null)).toThrow('Unexpected');
 });

@@ -7,7 +7,8 @@ rollback text is never part of it. Superseded proposals are refused by name.
   python3 -B scripts/next-touch-integration/bundle.py --installed  # additionally require all 11 files recorded as installed
 Stage 17A: the repository journal may now also record the bundle. The check accepts 32 originals alone, or 32 originals
 followed by an in-order prefix of the 11 bundle files; every recorded bundle file must be byte-identical to the bundle
-(and so to its MANIFEST fingerprint), with continuous numbering and increasing timestamps. Anything else fails."""
+(and so to its MANIFEST fingerprint), with continuous numbering and increasing timestamps. Anything else fails.
+Changes recorded after the bundle are accepted only when listed in FOLLOW_UPS, in order, with the exact fingerprint."""
 import hashlib, json, re, sys
 from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent.parent
@@ -56,6 +57,10 @@ def body(draft):
     return out
 
 N_ORIGINAL = 32
+# Reviewed changes installed after the bundle: (number, name, sha256 of the installed file). Not part of the bundle or its MANIFEST.
+FOLLOW_UPS = [
+    (43, 'narrow_suspended_and_permission_reads', '78fa0d15cd6b9af6ad7d4734edb8c8c7444849449faa08a8456db4058262bc7a'),
+]
 def journal(): return json.loads((REPO / 'drizzle/migrations/meta/_journal.json').read_text())['entries']
 def ledger():
     """The 32 original changes only: (when, content fingerprint, tag). Bundle entries are checked by installed()."""
@@ -67,7 +72,12 @@ def installed(files):
     j = journal(); extra = j[N_ORIGINAL:]; bad = []
     if [e['idx'] for e in j] != list(range(len(j))): bad.append('journal numbering is not continuous from 0')
     if any(b['when'] <= a['when'] for a, b in zip(j, j[1:])): bad.append('journal timestamps are not strictly increasing')
-    if len(extra) > len(ORDER): bad.append(f'{len(extra) - len(ORDER)} journal entries after the bundle are not part of it: ' + ', '.join(e['tag'] for e in extra[len(ORDER):]))
+    later = extra[len(ORDER):]
+    if len(later) > len(FOLLOW_UPS): bad.append(f'{len(later) - len(FOLLOW_UPS)} journal entries after the bundle are not reviewed follow-ups: ' + ', '.join(e['tag'] for e in later[len(FOLLOW_UPS):]))
+    for e, (num, name, want) in zip(later, FOLLOW_UPS):
+        tag = f'{num:04d}_{name}'; path = REPO / 'drizzle/migrations' / (tag + '.sql')
+        if e['tag'] != tag or e['idx'] != num: bad.append(f"journal entry {e['idx']} is {e['tag']}, expected follow-up {tag}")
+        elif not path.exists() or sha(path.read_bytes()) != want: bad.append(f'{tag}.sql: missing or differs from the reviewed follow-up fingerprint')
     manifest = {m['file']: m for m in json.loads(files['MANIFEST.json'])['install']}
     for e, (num, name, _, _) in zip(extra, ORDER):
         fn = f'{num:04d}_{name}.sql'
@@ -108,6 +118,8 @@ if __name__ == '__main__':
     count, bad = installed(files)
     if '--installed' in sys.argv and count != len(ORDER): bad.append(f'only {count} of {len(ORDER)} bundle files are recorded as installed')
     state = 'not installed' if count == 0 else f'installed {count} of {len(ORDER)}' + (' in order' if count < len(ORDER) else '')
+    after = max(len(journal()) - N_ORIGINAL - len(ORDER), 0)
+    if after: state += f' + {after} reviewed follow-up' + ('s' if after > 1 else '')
     print(f'repository record: {N_ORIGINAL} originals + {state}', '| fingerprints:', 'MISMATCH' if bad else 'all match')
     for b in bad: print('  STOP:', b)
     sys.exit(1 if drift or extra or bad else 0)
