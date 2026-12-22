@@ -5447,6 +5447,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      nt_private_beta_ready: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       observation_slot: {
         Args: { _event: string; _player: string }
         Returns: number
