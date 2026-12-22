@@ -3,6 +3,7 @@
  * tested offline with fakes. It never reads app variables or a repository env file, never falls back to
  * another stack, and its messages carry no key, marker, address or id.
  */
+import { baselineJournal } from './baseline-migrations';
 import { DB_TEST_ENV, DB_TEST_MARKER_FILE, DB_TEST_OPT_IN_VALUE, resolveDbTarget, type DbTargetDeps } from './db-target';
 import { STACK_ENV_FILE, acceptReportedApi, acceptReportedDb, cleanupReceipt, evidenceLine, inspectStack, receiptDecision, remainingOfRun, INSPECT_FORMAT, STACK_CLEANUP_RECEIPT, STACK_STAGE, manifestFile, markerFile, migrationInventory, newRunId, newRunMarker, planStack, runtimeDecision, scanMigration, sentinelSql, teardownDecision, type Journal } from './disposable-stack';
 import { DB_ADDITIONS, DB_BASELINE, baselineSummary, evaluateBaseline, type BaselineReport } from './db-baseline';
@@ -95,8 +96,11 @@ export async function setup(d: RunnerDeps): Promise<Outcome> {
   let journal: Journal; try { journal = JSON.parse(d.fs.read(`${d.repo}/drizzle/migrations/meta/_journal.json`) ?? '') as Journal; } catch { return fail('Setup refused: migration journal unreadable.'); }
   const tracked = d.exec('git', ['-C', d.repo, 'ls-files', 'drizzle/migrations']); if (!good(tracked)) return fail('Setup refused: tracked migration files could not be listed.');
   const inventory = migrationInventory({ journal, files: d.fs.list(`${d.repo}/drizzle/migrations`), tracked: tracked.stdout.split('\n').filter(Boolean) }); if (!inventory.ok) return fail(`Setup refused: ${inventory.reason}.`);
+  let originalJournal: Journal;
+  try { originalJournal = baselineJournal(journal, p => d.fs.read(d.repo + '/' + p)); }
+  catch { return fail('Setup refused: installed migrations do not match the reviewed baseline and bundle chain.'); }
   const appId = /project_id\s*=\s*"([^"]+)"/.exec(d.fs.read(`${d.repo}/supabase/config.toml`) ?? '')?.[1] ?? null;
-  const plan = planStack({ runId: newRunId(d.random), repoRoot: d.repo, tmpRoot: d.tmpRoot, appProjectId: appId, ports: { api: d.freePort(), db: d.freePort(), shadow: d.freePort() }, journal, exists: d.fs.exists });
+  const plan = planStack({ runId: newRunId(d.random), repoRoot: d.repo, tmpRoot: d.tmpRoot, appProjectId: appId, ports: { api: d.freePort(), db: d.freePort(), shadow: d.freePort() }, journal: originalJournal, exists: d.fs.exists });
   if (!plan.ok) return fail(`Setup refused: ${plan.reason}.`); const p = plan.value;
   for (const m of p.migrations) if (scanMigration(d.fs.read(m.from) ?? '').length) return fail('Setup refused: a migration would reach outside the stack.');
   d.fs.remove(receiptPath(d));
@@ -136,7 +140,7 @@ export async function setup(d: RunnerDeps): Promise<Outcome> {
     }
   } });
   if (!v.ok) return abort('final verification did not pass (' + detail + ')');
-  return { ok: true, note: `Disposable stack ready: ${inventory.value.count} repository migrations applied, test sentinel written (not a migration), ${bound.evidence.matched} services identified, ${bound.evidence.published} published ports all bound to loopback, planned API and database ports confirmed. ${v.note}` };
+  return { ok: true, note: `Disposable stack ready: ${p.migrations.length} baseline migrations applied (${inventory.value.count} repository migrations verified), test sentinel written (not a migration), ${bound.evidence.matched} services identified, ${bound.evidence.published} published ports all bound to loopback, planned API and database ports confirmed. ${v.note}` };
 }
 /**
  * Baseline: verify, classify the 13 files with no target, run the unchanged `test:db`, then judge the result
