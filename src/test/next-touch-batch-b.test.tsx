@@ -1,3 +1,4 @@
+import { PUBLICATION_VERSION } from '@/lib/next-touch/publication-model';
 import { readFileSync } from 'node:fs';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -26,10 +27,10 @@ describe('draft terms, privacy notice and child explanation', () => {
     expect(LEGAL_DRAFTS.en.terms.sections.map(s => s.id)).toEqual(expect.arrayContaining(['operator', 'accounts', 'approval', 'conduct', 'guidance', 'media', 'ai', 'ending', 'changes']));
   });
   it('are labelled drafts, identify the operator, preserve open legal and retention decisions, and claim no approval or blanket waiver', () => {
-    expect(LEGAL_VERSION).toMatch(/draft/); expect(LEGAL_STATUS).toEqual({ wordingApproved: false, operatorDetailsSet: false, receiptStorageProven: false, signupEnforcedByProvider: true, ownerVerified: true });
+    expect(LEGAL_VERSION).toBe(RELEASE_ACTIVE ? PUBLICATION_VERSION : '0.1-draft'); expect(LEGAL_STATUS).toEqual({ wordingApproved: RELEASE_ACTIVE, operatorDetailsSet: RELEASE_ACTIVE, receiptStorageProven: RELEASE_ACTIVE, signupEnforcedByProvider: true, ownerVerified: true });
     for (const l of L) { for (const doc of LEGAL_DOCS) expect(LEGAL_DRAFTS[l][doc].title).toMatch(/טיוטה|draft|черновик/i);
       const sec = (doc: 'terms' | 'privacy', id: string) => LEGAL_DRAFTS[l][doc].sections.find(s => s.id === id)!.p.join(' ');
-      for (const [doc, id] of [['terms', 'status'], ['privacy', 'status'], ['privacy', 'retention']] as const) expect(sec(doc, id), `${l} ${doc} ${id}`).toContain('[[');
+      for (const doc of LEGAL_DOCS) for(const section of LEGAL_DRAFTS[l][doc].sections) expect(section.p.join(' ')).not.toContain('[[');
       expect(sec('terms', 'operator')).toContain('ליעד בן הרוש');
       expect(sec('privacy', 'operator')).toContain('b.h.liad311@gmail.com');
       expect(sec('terms', 'ending')).toContain('7');
@@ -53,18 +54,18 @@ describe('signup notices and activation', () => {
     expect(screen.queryByRole('alert')).toBeNull(); expect(document.querySelectorAll('details[open]')).toHaveLength(0);
   });
   it('a draft never requires or records a tick; approved wording needs both, separately, for email and for a provider', () => {
-    expect(signupGate(LEGAL_STATUS, { terms: false, privacy: false })).toEqual({ allowed: true, missing: [], recorded: false });
+    expect(signupGate({ ...LEGAL_STATUS, wordingApproved:false }, { terms: false, privacy: false })).toEqual({ allowed: true, missing: [], recorded: false });
     expect(signupGate(READY, { terms: false, privacy: false })).toEqual({ allowed: false, missing: ['terms', 'privacy'], recorded: false });
     expect(signupGate(READY, { terms: true, privacy: false }).missing).toEqual(['privacy']); expect(signupGate(READY, { terms: false, privacy: true }).missing).toEqual(['terms']);
     expect(signupGate(READY, { terms: true, privacy: true })).toEqual({ allowed: true, missing: [], recorded: false });
   });
   it('activation is locked today, and afterwards comes only from server receipts of the current version', () => {
-    expect(activation(LEGAL_STATUS, LEGAL_VERSION, { terms: LEGAL_VERSION, privacy: LEGAL_VERSION })).toBe('locked');
+    expect(activation(LEGAL_STATUS, LEGAL_VERSION, { terms: LEGAL_VERSION, privacy: LEGAL_VERSION })).toBe(RELEASE_ACTIVE ? 'active' : 'locked');
     for (const k of ['wordingApproved', 'operatorDetailsSet', 'receiptStorageProven'] as const) expect(activation({ ...READY, [k]: false }, '1', { terms: '1', privacy: '1' })).toBe('locked');
     // First use by email or by a provider both arrive with no receipts; a returning account with old receipts is stale, not locked out of sign-in.
     expect(activation(READY, '2', { terms: null, privacy: null })).toBe('needsAcceptance'); expect(activation(READY, '2', { terms: '2', privacy: null })).toBe('needsAcceptance');
     expect(activation(READY, '2', { terms: '1', privacy: '2' })).toBe('stale'); expect(activation(READY, '2', { terms: '2', privacy: '2' })).toBe('active');
-    expect(activationBlockers()).toEqual(['lgBlockWording', 'lgBlockOperator', 'lgBlockStorage']); expect(activationBlockers({ wordingApproved: false, operatorDetailsSet: false, receiptStorageProven: false, signupEnforcedByProvider: false, ownerVerified: false })).toEqual(['lgBlockWording', 'lgBlockOperator', 'lgBlockStorage', 'lgBlockBypass', 'lgBlockOwner']); expect(activationBlockers(READY)).toEqual([]);
+    expect(activationBlockers()).toEqual(RELEASE_ACTIVE ? [] : ['lgBlockWording', 'lgBlockOperator', 'lgBlockStorage']); expect(activationBlockers({ wordingApproved: false, operatorDetailsSet: false, receiptStorageProven: false, signupEnforcedByProvider: false, ownerVerified: false })).toEqual(['lgBlockWording', 'lgBlockOperator', 'lgBlockStorage', 'lgBlockBypass', 'lgBlockOwner']); expect(activationBlockers(READY)).toEqual([]);
     for (const l of L) for (const b of activationBlockers()) expect(messages[l][b]).toBeTruthy();
   });
 });
@@ -144,3 +145,5 @@ describe('first use, guide and installation', () => {
     for (const f of readFileSync('src/routes/__root.tsx', 'utf8').matchAll(/serviceWorker|workbox/g)) throw new Error(`unexpected ${f[0]}`);
   });
 });
+
+const RELEASE_ACTIVE = LEGAL_VERSION === PUBLICATION_VERSION;

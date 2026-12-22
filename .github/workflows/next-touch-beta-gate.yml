@@ -56,6 +56,15 @@ jobs:
           mkdir -p node_modules/@electric-sql
           ln -s "$RUNNER_TEMP/nt-pglite/node_modules/@electric-sql/pglite" node_modules/@electric-sql/pglite
           node scripts/next-touch-integration/chain.mjs
+          node scripts/next-touch-integration/verify-private-beta-publication.mjs
+      - name: Verify the prepared post-publication activation configuration (isolated checkout only)
+        if: "!cancelled() && steps.deps.outcome == 'success'"
+        run: |
+          git apply --check docs/install/stage-17a/activate-code.patch
+          git apply docs/install/stage-17a/activate-code.patch
+          bun run tsc --noEmit
+          bun run test --maxWorkers=2
+          bun run build
   canonical-database:
     if: github.ref == 'refs/heads/beta/player-attempts-06b'
     runs-on: ubuntu-24.04

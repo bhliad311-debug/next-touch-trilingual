@@ -1,3 +1,4 @@
+vi.mock('@/lib/next-touch/legal-status', () => ({ LEGAL_STATUS: {wordingApproved:false,operatorDetailsSet:false,receiptStorageProven:false,signupEnforcedByProvider:true,ownerVerified:true} }));
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ReactNode } from 'react';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';

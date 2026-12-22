@@ -1,3 +1,5 @@
+import { LEGAL_VERSION } from '@/lib/next-touch/legal-model';
+import { PUBLICATION_VERSION } from '@/lib/next-touch/publication-model';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ASSIGNMENTS_BACKEND_READY } from '@/lib/next-touch/assignment-readiness';
@@ -80,7 +82,7 @@ describe('templates, recipients and requests', () => {
 describe('source checks', () => {
   const read = (p: string) => readFileSync(p, 'utf8');
   it('the assignment backend is switched off in code and nothing a browser holds can switch it on', () => {
-    expect(ASSIGNMENTS_BACKEND_READY).toBe(false); const src = read('src/lib/next-touch/assignment-readiness.ts'); expect(src).toMatch(/export const ASSIGNMENTS_BACKEND_READY: boolean = false;/); expect(src).not.toMatch(/process\.env|import\.meta|window|location|localStorage|search/);
+    expect(ASSIGNMENTS_BACKEND_READY).toBe(RELEASE_ACTIVE); const src = read('src/lib/next-touch/assignment-readiness.ts'); expect(src).toContain(`export const ASSIGNMENTS_BACKEND_READY: boolean = ${RELEASE_ACTIVE};`); expect(src).not.toMatch(/process\.env|import\.meta|window|location|localStorage|search/);
   });
   it('every assignment server function requires sign-in and refuses before reading while the storage is not installed; nothing is logged or run with elevated access', () => {
     const src = read('src/lib/next-touch/assignment.functions.ts'); const fns = [...src.matchAll(/export const (\w+) = createServerFn\(\{ method: 'POST' \}\)(\.middleware\(\[requireSupabaseAuth\]\))?/g)];
@@ -105,3 +107,5 @@ describe('source checks', () => {
     for (const t of tags) expect(read(`drizzle/migrations/${t}.sql`), t).toBe(read(`docs/install/stage-16b/${t}.sql`));
   });
 });
+
+const RELEASE_ACTIVE = LEGAL_VERSION === PUBLICATION_VERSION;

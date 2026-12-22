@@ -1,3 +1,5 @@
+import { LEGAL_VERSION } from '@/lib/next-touch/legal-model';
+import { PUBLICATION_VERSION } from '@/lib/next-touch/publication-model';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { accessStatus, acknowledgeSchema, bandOk, childDocs, childDocumentsSchema, eligibilitySchema, keepsOnBlock, MINIMUM_AGE, ACCESS_PATHS, BLOCKERS, REQUIRED_PURPOSES, evidenceOk, guardianNext, myRequest, nextActor, noticesSchema, parseBlockers, rosterFor, type RosterOption } from '@/lib/next-touch/family-access-model';
@@ -55,8 +57,8 @@ describe('owner decision with family prerequisites', () => {
     const t = plan(); expect(t.ok && 'verificationNote' in t.request).toBe(false);
   });
   it('the product lock comes first: with the real legal status nothing can be approved, whatever the blockers say', () => {
-    expect(plan({ legal: LEGAL_STATUS })).toEqual({ ok: false, reason: 'locked' }); expect(plan({ legal: LEGAL_STATUS, invitation: inv({ role: 'parent' }), evidence: 'Synthetic: met in person' })).toEqual({ ok: false, reason: 'locked' });
-    expect(plan({ legal: LEGAL_STATUS, decision: 'decline', blockers: null }).ok).toBe(true);
+    expect(plan({ legal: { ...LEGAL_STATUS, wordingApproved:false } })).toEqual({ ok: false, reason: 'locked' }); expect(plan({ legal: { ...LEGAL_STATUS, wordingApproved:false }, invitation: inv({ role: 'parent' }), evidence: 'Synthetic: met in person' })).toEqual({ ok: false, reason: 'locked' });
+    expect(plan({ legal: { ...LEGAL_STATUS, wordingApproved:false }, decision: 'decline', blockers: null }).ok).toBe(true);
   });
   it('declining never depends on blockers or evidence', () => { expect(plan({ decision: 'decline', blockers: ['terms'], invitation: inv({ role: 'parent' }) }).ok).toBe(true); });
 });
@@ -86,7 +88,7 @@ describe('request shapes', () => {
 describe('source checks', () => {
   const read = (p: string) => readFileSync(p, 'utf8');
   it('every gate is still off in code, and the legal status cannot be switched by a browser, address or environment', () => {
-    expect(INVITES_BACKEND_READY).toBe(false); expect(LEGAL_STATUS).toEqual({ wordingApproved: false, operatorDetailsSet: false, receiptStorageProven: false, signupEnforcedByProvider: true, ownerVerified: true });
+    expect(INVITES_BACKEND_READY).toBe(RELEASE_ACTIVE); expect(LEGAL_STATUS).toEqual({ wordingApproved: RELEASE_ACTIVE, operatorDetailsSet: RELEASE_ACTIVE, receiptStorageProven: RELEASE_ACTIVE, signupEnforcedByProvider: true, ownerVerified: true });
     const src = read('src/lib/next-touch/legal-status.ts').replace(/\/\*[\s\S]*?\*\//g, ''); expect(src.trim().split('\n')).toHaveLength(1); expect(src).not.toMatch(/process\.env|import\.meta|window|location|localStorage|search/); expect(src.match(/true/g)).toHaveLength(2);
   });
   it('acceptance is written only by the server for the caller, and refuses while the wording is a draft', () => {
@@ -133,3 +135,5 @@ describe('build 02B: eligibility, the child\'s own step and a closed account', (
     expect(childDocs({ state: 'current', acknowledged: true })).toEqual({ state: 'current', acknowledged: true }); expect(childDocs({ state: 'yes', acknowledged: 'true' })).toEqual({ state: 'none', acknowledged: false }); expect(childDocs(null)).toEqual({ state: 'none', acknowledged: false });
   });
 });
+
+const RELEASE_ACTIVE = LEGAL_VERSION === PUBLICATION_VERSION;

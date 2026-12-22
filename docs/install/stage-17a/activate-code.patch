@@ -1,0 +1,130 @@
+--- a/src/components/next-touch/legal-view.tsx
++++ b/src/components/next-touch/legal-view.tsx
+@@ -4,19 +4,19 @@
+ import { FileText, Lock, Smartphone } from 'lucide-react';
+ import { Button } from '@/components/ui/button';
+ import { DRAFT_CONTACT, LEGAL_DOCS, LEGAL_DRAFTS, type LegalDoc } from '@/lib/next-touch/legal-drafts';
+-import { LEGAL_VERSION, activationBlockers } from '@/lib/next-touch/legal-model';
++import { LEGAL_VERSION, LEGAL_STATUS, activationBlockers } from '@/lib/next-touch/legal-model';
+ import { useLocale } from './locale-provider';
+ 
+ export const docLabel = { terms: 'legalDocTerms', privacy: 'legalDocPrivacy', kids: 'legalDocKids' } as const;
+-function DraftBadge() { const { t } = useLocale(); return <p className="legal-badge"><FileText aria-hidden />{t('legalDraft')} · {t('legalVersion')} <bdi dir="ltr">{LEGAL_VERSION}</bdi></p>; }
++function DraftBadge() { const { t } = useLocale(); return <p className="legal-badge"><FileText aria-hidden />{LEGAL_STATUS.wordingApproved ? 'NEXT TOUCH' : t('legalDraft')} · {t('legalVersion')} <bdi dir="ltr">{LEGAL_VERSION}</bdi></p>; }
+ /** One draft document, read-only. It records nothing. */
+ export function LegalText({ doc, level = 2 }: { doc: LegalDoc; level?: 2 | 3 }) {
+-  const { locale } = useLocale(); const text = LEGAL_DRAFTS[locale][doc]; const H = level === 2 ? 'h2' : 'h3'; const Sub = level === 2 ? 'h3' : 'h4';
++  const { locale } = useLocale(); const raw = LEGAL_DRAFTS[locale][doc]; const text = LEGAL_STATUS.wordingApproved ? { ...raw, title: raw.title.replace(/ — (טיוטה|draft|черновик)$/i, '') } : raw; const H = level === 2 ? 'h2' : 'h3'; const Sub = level === 2 ? 'h3' : 'h4';
+   return <article className="legal-text"><H>{text.title}</H>{text.sections.map(section => <section key={section.id}><Sub>{section.h}</Sub>{section.p.map((p, i) => <p key={i}>{p}</p>)}</section>)}</article>;
+ }
+ export function LegalPage({ doc, onDoc }: { doc: LegalDoc; onDoc: (doc: LegalDoc) => void }) {
+   const { t } = useLocale();
+-  return <div className="legal"><DraftBadge /><p className="text-sm text-muted-foreground">{t('legalReview')}</p>
++  return <div className="legal"><DraftBadge />{!LEGAL_STATUS.wordingApproved && <p className="text-sm text-muted-foreground">{t('legalReview')}</p>}
+     <div className="legal-tabs" role="group" aria-label={t('legalTitle')}>{LEGAL_DOCS.map(d => <Button key={d} variant={doc === d ? 'default' : 'outline'} aria-pressed={doc === d} onClick={() => onDoc(d)}>{t(docLabel[d])}</Button>)}</div>
+     <LegalText doc={doc} /><ReviewRequest /></div>;
+ }
+--- a/src/lib/next-touch/legal-model.ts
++++ b/src/lib/next-touch/legal-model.ts
+@@ -3,7 +3,7 @@
+  * (a tick, a URL, auth metadata) is ever treated as acceptance: only server-written receipts count, and the
+  * storage for app-terms receipts does not exist yet (see docs/drafts/sprint-17-legal-receipts.sql).
+  */
+-export const LEGAL_VERSION = '0.1-draft';
++export const LEGAL_VERSION = 'beta-2026-12-22.1';
+ import { LEGAL_STATUS } from './legal-status';
+ export { LEGAL_STATUS };
+ export type LegalStatus = { [K in keyof typeof LEGAL_STATUS]: boolean };
+--- a/src/lib/next-touch/legal-status.ts
++++ b/src/lib/next-touch/legal-status.ts
+@@ -1,14 +1,6 @@
+ /**
+- * Facts only the operator can change. Every value is false until it is true in reality, not when a screen looks finished.
+- * A code constant on purpose: no URL, setting, storage value or environment flag can turn one on.
+- *
+- * Proven on 2026-12-22 (Stage 17A), each from evidence, not from a report alone:
+- * - signupEnforcedByProvider: the sign-in provider reports sign-up disabled and anonymous users off, and it refused a
+- *   password sign-up and an e-mail-link sign-up for an unknown address ("signup_disabled"). Google uses the same setting.
+- * - ownerVerified: the database holds exactly one approved owner with a confirmed e-mail, and the operator confirmed
+- *   that the owner sign-in opens the Owner center.
+- * Still false on purpose: wordingApproved (no approval exists), operatorDetailsSet (full identifying details are an
+- * open operator decision), receiptStorageProven (storage is installed, but no receipt can be saved and read back on the
+- * connected backend until an approved document is published).
++ * Private-beta activation configuration. Apply only after publish-private-beta.sql reports READY.
++ * Wording is approved under the operator's delegated instruction, without claiming independent legal review.
++ * Hosted receipt storage is proven by that transaction writing and reading the operator's own receipts.
+  */
+-export const LEGAL_STATUS = { wordingApproved: false, operatorDetailsSet: false, receiptStorageProven: false, signupEnforcedByProvider: true, ownerVerified: true } as const;
++export const LEGAL_STATUS = { wordingApproved: true, operatorDetailsSet: true, receiptStorageProven: true, signupEnforcedByProvider: true, ownerVerified: true } as const;
+--- a/src/lib/next-touch/youth-match.ts
++++ b/src/lib/next-touch/youth-match.ts
+@@ -1,6 +1,6 @@
+ import {z} from 'zod';
+ // Both this code switch and the trusted database processing gate remain closed until reviewed installation.
+-export const YOUTH_MATCH_READY:boolean=false;
++export const YOUTH_MATCH_READY:boolean=true;
+ export const noticeSchema=z.object({version:z.number().int().positive(),text:z.string().min(1).max(20000),locale:z.enum(['he','en','ru']),accepting:z.boolean(),revision:z.number().int().nonnegative(),decision:z.boolean().nullable()}).strict();
+ export const landingSchema=z.array(z.object({area:z.number().int().min(1).max(6),attempts:z.number().int().positive().max(1000000)}).strict()).max(6).refine(rows=>new Set(rows.map(r=>r.area)).size===rows.length);
+ export const eligibleRosterSchema=z.array(z.object({id:z.string().uuid(),name:z.string(),active:z.boolean(),jersey_number:z.number().int().min(1).max(99).nullable(),primary_position:z.enum(['S','OH','MB','OPP','L']).nullable(),secondary_position:z.enum(['S','OH','MB','OPP','L']).nullable(),youth:z.boolean()}).strict());
+--- a/src/lib/next-touch/match-observations.ts
++++ b/src/lib/next-touch/match-observations.ts
+@@ -1,6 +1,6 @@
+ import {z} from 'zod';
+ // Enable only after the SQL draft is installed and read/write/rollback checks against the intended backend pass.
+-export const OBSERVATIONS_READY:boolean=false;
++export const OBSERVATIONS_READY:boolean=true;
+ const zone=z.number().int().min(1).max(6);
+ export const observationSchema=z.object({
+  finish:z.enum(['point','attack_kill','tip','block','ace','serve_error','other_error','blockOut','attackError']),
+--- a/src/lib/next-touch/athlete-card.ts
++++ b/src/lib/next-touch/athlete-card.ts
+@@ -1,5 +1,5 @@
+ import {z} from 'zod';
+-export const ATHLETE_CARD_READY:boolean=false;
++export const ATHLETE_CARD_READY:boolean=true;
+ const id=z.string().uuid(), rev=z.number().int().min(0), count=z.number().int().nonnegative(), day=z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+ export const positions=['setter','outside','opposite','middle','libero','learning'] as const;
+ export const accents=['cobalt','lime','mint','violet'] as const;
+--- a/src/lib/next-touch/session-tools.ts
++++ b/src/lib/next-touch/session-tools.ts
+@@ -1,5 +1,5 @@
+ import {z} from 'zod';
+-export const SESSION_TOOLS_READY:boolean=false;
++export const SESSION_TOOLS_READY:boolean=true;
+ const id=z.string().uuid(),rev=z.number().int().min(0);
+ export const response=z.enum(['yes','no','maybe']);
+ export type RSVP=z.infer<typeof response>;
+--- a/src/lib/next-touch/jump-tests.ts
++++ b/src/lib/next-touch/jump-tests.ts
+@@ -1,6 +1,6 @@
+ import {z} from 'zod';
+ import {validDate} from './measure-model';
+-export const JUMP_TESTS_READY:boolean=false;
++export const JUMP_TESTS_READY:boolean=true;
+ const cm=z.number().int().min(1).max(400);
+ const fields=z.object({observed_on:z.string().regex(/^\d{4}-\d{2}-\d{2}$/),shoes:z.enum(['shoes','barefoot']),method:z.enum(['wall','vane','tape','other']),reach:cm,approach:z.array(cm).max(6),block:z.array(cm).max(6),published:z.boolean()});
+ const paired=(v:z.infer<typeof fields>)=>v.approach.length+v.block.length>0&&[...v.approach,...v.block].every(x=>x>=v.reach);
+--- a/src/lib/next-touch/assignment-readiness.ts
++++ b/src/lib/next-touch/assignment-readiness.ts
+@@ -1,6 +1,2 @@
+-/**
+- * Whether the workout-assignment storage of docs/drafts/beta-03-workout-assignments.sql is installed and verified on the
+- * connected backend. It is not. A code constant on purpose: no URL, setting, storage value or environment flag can
+- * turn it on, and while it is false no assignment screen is offered and every server function refuses before reading.
+- */
+-export const ASSIGNMENTS_BACKEND_READY: boolean = false;
++/** Installed backend activated after verified private-beta publication. */
++export const ASSIGNMENTS_BACKEND_READY: boolean = true;
+--- a/src/lib/next-touch/invite-readiness.ts
++++ b/src/lib/next-touch/invite-readiness.ts
+@@ -1,8 +1,2 @@
+-/**
+- * Whether the invitation screens and server functions may talk to the connected backend. The database objects were
+- * installed there on 2026-12-22 (changes 0032-0042) and checked read-only, but no signed-in call has been exercised
+- * on it yet, so this stays false until the reviewed activation step (docs/install/stage-17a). While false every
+- * invitation server function refuses before touching the database and the screens explain instead of collecting a code.
+- * This is a code constant on purpose: no URL, setting, storage value or environment flag can turn it on.
+- */
+-export const INVITES_BACKEND_READY: boolean = false;
++/** Installed backend activated after verified private-beta publication. */
++export const INVITES_BACKEND_READY: boolean = true;

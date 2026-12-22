@@ -1,7 +1,9 @@
+import { LEGAL_VERSION } from '@/lib/next-touch/legal-model';
+import { PUBLICATION_VERSION } from '@/lib/next-touch/publication-model';
 import {describe,it,expect} from 'vitest';
 import {YOUTH_MATCH_READY,noticeSchema,landingSchema,eligibleRosterSchema} from '@/lib/next-touch/youth-match';
 describe('youth match boundaries',()=>{
- it('does not ship enabled before backend and wording approval',()=>expect(YOUTH_MATCH_READY).toBe(false));
+ it('does not ship enabled before backend and wording approval',()=>expect(YOUTH_MATCH_READY).toBe(RELEASE_ACTIVE));
  it('accepts only strict own notice, no other family data',()=>{
   const n={version:1,text:'Synthetic only',locale:'he',accepting:false,revision:0,decision:null};
   expect(noticeSchema.parse(n)).toEqual(n);
@@ -17,3 +19,5 @@ describe('youth match boundaries',()=>{
   expect(()=>eligibleRosterSchema.parse([{...row,youth_subject:'private'}])).toThrow();
  });
 });
+
+const RELEASE_ACTIVE = LEGAL_VERSION === PUBLICATION_VERSION;

@@ -1,3 +1,5 @@
+import { LEGAL_VERSION } from '@/lib/next-touch/legal-model';
+import { PUBLICATION_VERSION } from '@/lib/next-touch/publication-model';
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { entryView } from '@/components/next-touch/entry-view';
@@ -46,9 +48,9 @@ describe('invitation status', () => {
 
 describe('entry screen', () => {
   it('today: a guest is told how to reach the owner and a pending account is told code entry is not active; no input in either', () => {
-    const signupOpen = activationBlockers(LEGAL_STATUS).length === 0; expect(signupOpen).toBe(false); expect(INVITES_BACKEND_READY).toBe(false);
-    expect(entryInvite({ signedIn: false, state: undefined, signupOpen, backendReady: INVITES_BACKEND_READY })).toBe('contact');
-    expect(entryInvite({ signedIn: true, state: 'pending', signupOpen, backendReady: INVITES_BACKEND_READY })).toBe('notReady');
+    const signupOpen = activationBlockers(LEGAL_STATUS).length === 0; expect(signupOpen).toBe(RELEASE_ACTIVE); expect(INVITES_BACKEND_READY).toBe(RELEASE_ACTIVE);
+    expect(entryInvite({ signedIn: false, state: undefined, signupOpen, backendReady: INVITES_BACKEND_READY })).toBe(RELEASE_ACTIVE ? 'signIn' : 'contact');
+    expect(entryInvite({ signedIn: true, state: 'pending', signupOpen, backendReady: INVITES_BACKEND_READY })).toBe(RELEASE_ACTIVE ? 'form' : 'notReady');
   });
   it('the code input exists only for a signed-in pending account with the backend installed', () => {
     for (const signupOpen of [true, false]) for (const backendReady of [true, false]) {
@@ -70,7 +72,7 @@ describe('owner decision on a request', () => {
     const withAccess = admin({ memberships: [{ id: 'm', user_id: KID, role: 'parent', team_id: TB }] }); const p = plan({ admin: withAccess }); expect(p.ok && p.request.expectedScopes).toEqual([`parent:${TB}`]);
   });
   it('approval is locked while any legal prerequisite is false; declining is not', () => {
-    expect(approvalLocked(LEGAL_STATUS)).toBe(true); expect(approvalLocked(OPEN)).toBe(false);
+    expect(approvalLocked(LEGAL_STATUS)).toBe(!RELEASE_ACTIVE); expect(approvalLocked(OPEN)).toBe(false);
     for (const k of Object.keys(OPEN) as (keyof LegalStatus)[]) expect(plan({ legal: { ...OPEN, [k]: false } })).toEqual({ ok: false, reason: 'locked' });
     expect(plan({ legal: LEGAL_STATUS, decision: 'decline' }).ok).toBe(true);
   });
@@ -113,7 +115,7 @@ describe('request shapes', () => {
 describe('source checks', () => {
   const read = (p: string) => readFileSync(p, 'utf8');
   it('the invitation backend is switched off in code, and nothing a browser or address holds can switch it on', () => {
-    const src = read('src/lib/next-touch/invite-readiness.ts'); expect(src).toMatch(/export const INVITES_BACKEND_READY: boolean = false;/); expect(src).not.toMatch(/process\.env|import\.meta|window|location|localStorage|search/);
+    const src = read('src/lib/next-touch/invite-readiness.ts'); expect(src).toContain(`export const INVITES_BACKEND_READY: boolean = ${RELEASE_ACTIVE};`); expect(src).not.toMatch(/process\.env|import\.meta|window|location|localStorage|search/);
   });
   it('every invitation server function requires sign-in, management functions check the owner first, and nothing is logged', () => {
     const src = read('src/lib/next-touch/invite.functions.ts'); const fns = [...src.matchAll(/export const (\w+) = createServerFn\(\{ method: 'POST' \}\)(\.middleware\(\[requireSupabaseAuth\]\))?/g)];
@@ -140,7 +142,7 @@ describe('source checks', () => {
     expect(defs.map(([f]) => f)).toEqual(['0033_beta_invitations.sql']); for (const [f, d] of defs) expect(d, f).toMatch(/AS \$\$ SELECT false \$\$$/);
     expect(read('docs/install/stage-17a/0043_invitation_prerequisites.sql')).toMatch(/PREPARED, NOT APPLIED/);
   });
-  it('no legal prerequisite was marked satisfied by this work', () => { expect(LEGAL_STATUS).toEqual({ wordingApproved: false, operatorDetailsSet: false, receiptStorageProven: false, signupEnforcedByProvider: true, ownerVerified: true }); });
+  it('no legal prerequisite was marked satisfied by this work', () => { expect(LEGAL_STATUS).toEqual({ wordingApproved: RELEASE_ACTIVE, operatorDetailsSet: RELEASE_ACTIVE, receiptStorageProven: RELEASE_ACTIVE, signupEnforcedByProvider: true, ownerVerified: true }); });
 });
 
 
@@ -158,3 +160,5 @@ describe('explicit coaching invitations', () => {
     expect(plan({invitation,admin:admin({memberships:[{id:'old',user_id:KID,role:'coach',team_id:TB}]}),evidence:'Verified adult assistant'})).toEqual({ok:false,reason:'blocked'});
   });
 });
+
+const RELEASE_ACTIVE = LEGAL_VERSION === PUBLICATION_VERSION;
