@@ -18,6 +18,10 @@ async def main():
    for title in names[lang]:
     item=page.locator('article').filter(has_text=title);await expect(item).to_have_count(1);await item.get_by_role('button').click()
     await expect(page.get_by_role('heading',name=title)).to_be_visible()
+    if title==names[lang][1]:
+     practice=page.get_by_test_id('court-challenge');await expect(practice).to_be_visible();await practice.locator('button').first.click();await expect(practice.locator('[data-zone]')).to_have_count(6);await practice.locator('[data-zone="2"]').click()
+    if title==names[lang][4]:
+     practice=page.get_by_test_id('play-lab');await expect(practice).to_be_visible();await practice.locator('button').first.click();await expect(practice.locator('[data-target]')).to_have_count(6);await practice.locator('[data-target="2"]').click()
     await page.locator('fieldset input').first.check()
     await page.locator('button').filter(has_text={'he':'סיום השיעור','en':'Complete lesson','ru':'Завершить урок'}[lang]).click()
     await expect(page.locator('text=1/1')).to_be_visible()

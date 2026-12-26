@@ -42,6 +42,8 @@ function Lesson({d,row,back,openSlug}:{d:Data;row:Row;back:()=>void;openSlug:(s:
   <Button variant="outline" className="justify-self-start" disabled={act.busy} onClick={()=>void act.run(()=>bm({data:{itemId:row.item.id,on:!marked}}))}>{marked?<BookmarkCheck/>:<Bookmark/>}{t(marked?'unbookmark':'bookmark')}</Button>
   {x?.sections?.map((s,i)=><section key={i}><h3 className="font-semibold">{s.h}</h3><p className="whitespace-pre-wrap break-words">{s.b}</p></section>)}
   {parsedDiagram.success&&<ExerciseDiagram diagram={parsedDiagram.data as Diagram}/>}
+  {row.item.slug==='rotation_basics'&&<section aria-label={{he:'תרגול רוטציה',en:'Rotation practice',ru:'Практика перехода'}[locale]}><CourtChallenge/></section>}
+  {row.item.slug==='attack_foundations'&&<section aria-label={{he:'תרגול בחירת יעד',en:'Target practice',ru:'Практика выбора цели'}[locale]}><ReadCourt/></section>}
   {!!x?.steps?.length&&<section><h3 className="font-semibold">{t('steps')}</h3><ol className="list-decimal ps-5">{x.steps.map((s,i)=><li key={i}>{s}</li>)}</ol></section>}
   {!!x?.errors?.length&&<section><h3 className="font-semibold">{t('commonErrors')}</h3><ul className="list-disc ps-5">{x.errors.map((s,i)=><li key={i}>{s}</li>)}</ul></section>}
   {!!x?.checks?.length&&<section><h3 className="font-semibold">{t('selfCheck')}</h3><ul className="list-disc ps-5">{x.checks.map((s,i)=><li key={i}>{s}</li>)}</ul></section>}
