@@ -1,3 +1,5 @@
+import { weeklyKnowledge } from '@/lib/next-touch/weekly-knowledge';
+import { useWeek } from './week-clock';
 import { BeginnerPath, PathAction } from './academy-path';
 import { academyPath, choiceOrder } from '@/lib/next-touch/academy-path';
 import { AcademyDraftImport } from './academy-draft-import';
@@ -36,10 +38,25 @@ function rows(d:Data,locale:string):Row[]{return d.items.flatMap(item=>{const ow
 export function TodayAcademy() {
  const {locale}=useLocale();
  const {data,isError}=useLearn();
+ const week=useWeek();
  const navigate=useNavigate();
  if(isError||!data?.approved||data.author)return null;
- return <BeginnerPath compact path={academyPath(rows(data,locale),data.progress)}
-   open={lesson=>void navigate({to:'/training',search:{mode:'learn',lesson}})} />;
+ const path=academyPath(rows(data,locale),data.progress);
+ const goal=weeklyKnowledge(path.steps,data.progress,week);
+ const open=(lesson:string)=>void navigate({to:'/training',search:{mode:'learn',lesson}});
+ const w={
+  he:{goal:'יעד ידע שבועי',done:'יעד הידע הושלם',review:'לחזרה',quiz:'חידונים שונים השבוע'},
+  en:{goal:'Weekly knowledge goal',done:'Knowledge goal reached',review:'Review',quiz:'Different quizzes this week'},
+  ru:{goal:'Цель недели по теории',done:'Цель по теории достигнута',review:'Повторить',quiz:'Разные тесты за неделю'}
+ }[locale];
+ if(!goal.target)return <BeginnerPath compact path={path} open={open}/>;
+ const suggestion=path.next??goal.missed??(!goal.done?goal.next:undefined);
+ return <section data-testid="academy-today" className="my-4 grid min-w-0 gap-3 rounded-3xl border bg-card p-4">
+   <h2 className="text-lg font-bold">{goal.done?'✓ '+w.done:w.goal}</h2>
+   <div className="flex justify-between gap-2 text-sm"><span>{w.quiz}</span><bdi dir="ltr">{Math.min(goal.count,goal.target)} / {goal.target}</bdi></div>
+   {suggestion&&<button type="button" className="min-h-12 break-words rounded-xl bg-primary p-3 font-bold text-primary-foreground" data-testid="academy-next" onClick={()=>open(suggestion.item.slug)}>{suggestion.text?.title}</button>}
+   {goal.missed&&goal.missed!==suggestion&&<button type="button" className="min-h-11 text-start text-sm underline" onClick={()=>goal.missed&&open(goal.missed.item.slug)}>{w.review} · {goal.missed.text?.title}</button>}
+ </section>;
 }
 
 export function LearnWorkspace({lessonSlug:open,setOpen}:{lessonSlug?:string|undefined;setOpen:(slug:string|null)=>void}){const {t,locale}=useLocale();const {user}=useAuth();const q=useLearn();const [query,setQuery]=useState('');const [onlyMarks,setOnlyMarks]=useState(false);

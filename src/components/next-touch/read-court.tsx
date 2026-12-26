@@ -1,20 +1,14 @@
-import { useEffect, useState } from "react";
+import { useWeek } from "./week-clock";
+import { useState } from "react";
 import { Crosshair, ChevronDown, Trophy, Users } from "lucide-react";
 import { useLocale } from "./locale-provider";
 import { practiceDay } from "@/lib/next-touch/court-round";
 import { plays, readCourt, targets, playText } from "@/lib/next-touch/read-court";
-export function ReadCourt() {
+export function ReadCourt({ ideas = false }: { ideas?: boolean } = {}) {
   const { locale } = useLocale();
   const w = playText[locale];
   const [{ first }] = useState(() => readCourt(practiceDay(Date.now())));
-  const [day, setDay] = useState(() => practiceDay(Date.now()));
-  useEffect(() => {
-    const refresh = () => setDay(practiceDay(Date.now()));
-    const timer = window.setInterval(refresh, 60_000);
-    window.addEventListener("focus", refresh);
-    return () => { window.clearInterval(timer); window.removeEventListener("focus", refresh); };
-  }, []);
-  const { week } = readCourt(day);
+  const { week } = readCourt(Date.parse(useWeek() + "T00:00:00Z") / 86400000);
   const [open, toggle] = useState(false);
   const [answers, set] = useState<number[]>([]);
   const [i, go] = useState(0);
@@ -182,17 +176,27 @@ export function ReadCourt() {
           </div>
         )}
       </section>
-      <section className="rounded-3xl border bg-primary/10 p-4">
-        <h3 className="flex items-center gap-2 text-lg font-bold">
-          <Users aria-hidden />
-          {w.mission}
-        </h3>
-        <p className="mt-1 text-sm text-muted-foreground">{{he:"רעיונות לתרגול השבוע. ההשלמה אינה נשמרת עדיין.",en:"Practice ideas for this week. Completion is not saved yet.",ru:"Идеи для практики на эту неделю. Выполнение пока не сохраняется."}[locale]}</p>
-        <h4 className="mt-3 font-bold">{w.me}</h4>
-        <p>{w.weeks[week]![0]}</p>
-        <h4 className="mt-3 font-bold">{w.team}</h4>
-        <p>{w.weeks[week]![1]}</p>
-      </section>
+      {ideas && (
+        <section className="rounded-3xl border bg-primary/10 p-4">
+          <h3 className="flex items-center gap-2 text-lg font-bold">
+            <Users aria-hidden />
+            {w.mission}
+          </h3>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {
+              {
+                he: "רעיונות לתרגול השבוע. ההשלמה אינה נשמרת עדיין.",
+                en: "Practice ideas for this week. Completion is not saved yet.",
+                ru: "Идеи для практики на эту неделю. Выполнение пока не сохраняется.",
+              }[locale]
+            }
+          </p>
+          <h4 className="mt-3 font-bold">{w.me}</h4>
+          <p>{w.weeks[week]![0]}</p>
+          <h4 className="mt-3 font-bold">{w.team}</h4>
+          <p>{w.weeks[week]![1]}</p>
+        </section>
+      )}
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import {venue,weekStart} from '../src/lib/next-touch/session-flow';
 import lessonFirst from '../docs/academy/first_rally.json';
 import lessonRotation from '../docs/academy/rotation_basics.json';
 import lessonReceive from '../docs/academy/serve_receive.json';
@@ -78,7 +79,24 @@ const draftSlugs: string[] = [];
 type SampleProgress = {version_id:string;quiz_correct:number;quiz_total:number};
 const lessonStore = () => 'harness-academy-' + me();
 const sampleProgress = (): SampleProgress[] => JSON.parse(sessionStorage.getItem(lessonStore()) ?? '[]');
+// Test-only team starts with two other synthetic contributors.
+function sampleWeekly(data?:Record<string,unknown>,save=false){
+ const player=me()==='player';
+ if(data?.['team']!==TEAM || !(player?data['athlete']===KID:me()==='coach'&&data['athlete']===null))throw new Error('Denied');
+ const week=weekStart(venue(Date.now()).date);
+ const key='harness-weekly-'+week;
+ let own=JSON.parse(sessionStorage.getItem(key)??'null')??{personal:false,together:false,revision:0,prior:true};
+ if(save){
+  if(state.failNext){state.failNext=false;throw new Error('Synthetic save failed')}
+  if(!player||data['revision']!==own.revision||data['week']!==week)throw new Error('Conflict');
+  own={...own,personal:data['personal'],together:data['together'],revision:own.revision+1};
+  sessionStorage.setItem(key,JSON.stringify(own));
+ }
+ return {week,count:2+Number(own.together),target:3,own:player?own:null};
+}
 const handlers: Record<string, (input: { data?: Record<string, unknown> }) => unknown> = {
+  getWeeklyMission:({data})=>sampleWeekly(data),
+  setWeeklyMission:({data})=>sampleWeekly(data,true),
   getLearn: () => me()==='owner' ? ({userId:'sample-owner',approved:true,author:true,reviewLocales:[],scopes:[],items:draftSlugs.map((slug,i)=>({id:lessonId(i),slug,kind:'lesson',topic:'foundation'})),versions:draftSlugs.map((slug,i)=>({id:lessonId(i+20),item_id:lessonId(i),version:1,texts:sampleLessons[sampleSlugs.indexOf(slug)],created_by:'sample-owner',diagram:null,links:[],sources:'synthetic',related_exercise_ids:[]})),reviews:[],bookmarks:[],progress:[],playlists:[],exerciseTitles:{}}) : ({ userId:'sample-player', approved:true, author:false, reviewLocales:[], scopes:[],
     items:sampleSlugs.map((slug,i)=>({id:lessonId(i),slug,kind:'lesson',topic:'foundation'})),
     versions:sampleLessons.map((texts,i)=>({id:lessonId(i+20),item_id:lessonId(i),version:1,texts:stripAnswers(texts),created_by:'sample-author',diagram:null,links:[],related_exercise_ids:[]})),
@@ -94,7 +112,7 @@ const handlers: Record<string, (input: { data?: Record<string, unknown> }) => un
     if(!quiz||answers?.length!==quiz.length)throw new Error('Unavailable');
     const results=quiz.map((q,i)=>q.a===answers[i]);
     const correct=results.filter(Boolean).length;
-    const saved={version_id:lessonId(index+20),quiz_correct:correct,quiz_total:quiz.length};
+    const saved={completed_at:new Date().toISOString(),version_id:lessonId(index+20),quiz_correct:correct,quiz_total:quiz.length};
     sessionStorage.setItem(lessonStore(),JSON.stringify([...sampleProgress().filter(p=>p.version_id!==saved.version_id),saved]));
     return {correct,total:quiz.length,results,key:quiz.map(q=>q.a)};
   },
