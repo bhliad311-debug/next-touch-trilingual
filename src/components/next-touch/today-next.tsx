@@ -1,3 +1,4 @@
+import { ReadCourt } from "./read-court";
 import { CourtChallenge } from './court-round';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -112,7 +113,7 @@ function Detail({ detail, context, header, tour }: { detail: TodayDetail; contex
       {context.kind === 'staff' && links.length < 3 && <Link className="row-link nt-match-link" to="/training" search={{ mode: 'match', ...(context.teamId ? {team:context.teamId} : {}) }}><span><Volleyball aria-hidden />{({he:'משחקים',ru:'Матчи',en:'Games'})[locale]}</span><Arrow /></Link>}
       {links.map(a => <Go key={a.label} action={a} />)}
     </nav>}
-    {(detail.kind === 'trainee' || detail.kind === 'adult') && <CourtChallenge key={context.key} />}
+    {(detail.kind === 'trainee' || detail.kind === 'adult') && <><CourtChallenge key={context.key} /><ReadCourt key={"lab-"+context.key} /></>}
     {practice && card}
     {update && <section className="sheet practice-update" aria-labelledby="today-update-title"><h3 id="today-update-title" className="sheet-kicker">{t('npUpdate')} · {new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: VENUE_TZ }).format(new Date(update.at))}</h3><p>{update.title}</p></section>}
 </>;
