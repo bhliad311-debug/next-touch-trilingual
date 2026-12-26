@@ -1,0 +1,31 @@
+import asyncio, os
+from playwright.async_api import async_playwright,expect
+B='http://127.0.0.1:8099'
+async def main():
+ async with async_playwright() as p:
+  browser=await p.chromium.launch(**({'executable_path': os.environ['CHROMIUM_PATH']} if os.environ.get('CHROMIUM_PATH') else {}))
+  for lang in ['he','en','ru']:
+   ctx=await browser.new_context(viewport={'width':360,'height':740});page=await ctx.new_page();page.set_default_timeout(7000);errors=[]
+   page.on('pageerror',lambda e:errors.append(str(e)))
+   async def route(r):
+    if r.request.url.startswith(B+'/'): await r.continue_()
+    else: await r.abort()
+   await page.route('**/*',route);await page.goto(B+'/');await page.evaluate("window.__harness.signIn('player')")
+   await page.locator('.locale-select').select_option(lang)
+   await page.evaluate("window.__go('/training')")
+   await page.locator('[data-area=learn]').click()
+   names={'he':['הכדור הראשון','למה מסתובבים?','קבלת הגשה ביחד','תפקידים בכדורעף','מתחילים לתקוף'],'en':['The first rally','Why rotate?','Serve receive together','Volleyball roles','Starting to attack'],'ru':['Первый розыгрыш','Зачем нужен переход?','Приём подачи вместе','Амплуа в волейболе','Начинаем атаковать']}
+   for title in names[lang]:
+    item=page.locator('article').filter(has_text=title);await expect(item).to_have_count(1);await item.get_by_role('button').click()
+    await expect(page.get_by_role('heading',name=title)).to_be_visible()
+    await page.locator('fieldset input').first.check()
+    await page.locator('button').filter(has_text={'he':'סיום השיעור','en':'Complete lesson','ru':'Завершить урок'}[lang]).click()
+    await expect(page.locator('text=1/1')).to_be_visible()
+    assert await page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    if title==names[lang][0]: await page.screenshot(path='academy-'+lang+'.png',full_page=True)
+    await page.locator('button').filter(has_text={'he':'לכל השיעורים','en':'All lessons','ru':'Все уроки'}[lang]).click()
+   assert not errors,errors
+   print(lang,'lesson, quiz, result and layout passed')
+   await ctx.close()
+  await browser.close()
+asyncio.run(main())

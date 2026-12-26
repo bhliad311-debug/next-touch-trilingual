@@ -1,3 +1,9 @@
+import lessonFirst from '../docs/academy/first_rally.json';
+import lessonRotation from '../docs/academy/rotation_basics.json';
+import lessonReceive from '../docs/academy/serve_receive.json';
+import lessonRoles from '../docs/academy/roles.json';
+import lessonAttack from '../docs/academy/attack_foundations.json';
+import { stripAnswers } from '../src/lib/next-touch/learn-model';
 /** Synthetic data for the harness. Every name, team and date here is invented. Nothing is read from or sent to a backend. */
 import { createMatchEngine, demoMatchData, type DemoData } from '../src/lib/next-touch/match-demo';
 import type { MatchPort } from '../src/lib/next-touch/match-center-model';
@@ -63,7 +69,18 @@ Object.assign(contexts, { owner: contexts.coach }); Object.assign(details, { own
 const mine = (who: AccountKey) => family.links.filter(l => l.account === who && !l.revoked_at).map(l => l.athlete_id);
 const wait = (ms = 120) => new Promise(r => setTimeout(r, ms));
 const me = () => { if (!state.account) throw new Error('harness: signed out'); return state.account; };
+const sampleLessons = [lessonFirst, lessonRotation, lessonReceive, lessonRoles, lessonAttack];
+const sampleSlugs = ['first_rally', 'rotation_basics', 'serve_receive', 'roles', 'attack_foundations'];
+const lessonId = (i: number) => `00000000-0000-4000-8000-${String(i + 1).padStart(12, '0')}`;
+// Synthetic approvals below are for exercising the display only, never stored or published.
 const handlers: Record<string, (input: { data?: Record<string, unknown> }) => unknown> = {
+  getLearn: () => ({ userId:'sample-player', approved:true, author:false, reviewLocales:[], scopes:[],
+    items:sampleSlugs.map((slug,i)=>({id:lessonId(i),slug,kind:'lesson',topic:'foundation'})),
+    versions:sampleLessons.map((texts,i)=>({id:lessonId(i+20),item_id:lessonId(i),version:1,texts:stripAnswers(texts),created_by:'sample-author',diagram:null,links:[],related_exercise_ids:[]})),
+    reviews:sampleLessons.flatMap((_,i)=>['he','en','ru'].map(locale=>({version_id:lessonId(i+20),locale,decision:'approved',created_at:'2026-01-01'}))),
+    bookmarks:[],progress:[],playlists:[],exerciseTitles:{} }),
+  completeLesson: ({data}) => {const index=sampleLessons.findIndex((_,i)=>lessonId(i+20)===data?.['versionId']);const loc=String(data?.['locale']) as 'he'|'en'|'ru'; const quiz=sampleLessons[index]?.[loc]?.quiz;if(!quiz)throw new Error('Unavailable'); const answers=data?.['answers'] as number[];const results=quiz.map((q,i)=>q.a===answers[i]);return {correct:results.filter(Boolean).length,total:quiz.length,results,key:quiz.map(q=>q.a)};},
+
   getToday: ({ data }) => { const who = me() as 'player' | 'coach' | 'guardian'; const c = contexts[who]; if (!c) throw new Error('harness: no context'); const requested = (data?.['context'] as string | undefined) ?? null; const denied = requested !== null && requested !== c.key;
     return { requested, state: 'approved', owner: false, contexts: [c], selectedKey: denied ? null : c.key, denied, detail: denied ? null : details[who] }; },
   getTeamCalendar: ({ data }) => { const who = me(); const teamId = String(data?.['teamId']); const from = String(data?.['from']); const to = String(data?.['to']); const staff = who === 'coach';

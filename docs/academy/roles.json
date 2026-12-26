@@ -1,0 +1,65 @@
+{
+  "he": {
+    "title": "תפקידים בכדורעף",
+    "summary": "מה כל תפקיד מוסיף לקבוצה?",
+    "sections": [
+      {
+        "h": "הרעיון המרכזי",
+        "b": "מוסר מכוון את ההתקפה באמצעות מסירה לתוקף. קבלנים תוקפים ומשתתפים בקבלת הגשה. חוסמי האמצע תוקפים וחוסמים במרכז. המצליב תוקף בדרך כלל מול עמדת המוסר. הליברו מתמחה בהגנה ובקבלה, ובכפוף לכללים מחליף שחקן בקו האחורי. התפקיד אינו קובע את מספר האזור בסיבוב."
+      }
+    ],
+    "quiz": [
+      {
+        "q": "מה תפקיד המוסר?",
+        "o": [
+          "לכוון את ההתקפה במסירה",
+          "להגיש בכל נקודה",
+          "לעמוד תמיד באזור 1"
+        ],
+        "a": 0
+      }
+    ]
+  },
+  "en": {
+    "title": "Volleyball roles",
+    "summary": "What does each role contribute?",
+    "sections": [
+      {
+        "h": "The key idea",
+        "b": "The setter directs the attack with a set. Outside hitters attack and help receive serve. Middle blockers attack and block in the middle. The opposite usually attacks opposite the setter. The libero specializes in defense and passing and replaces a back-row player subject to the rules. A role does not fix a player’s rotation zone."
+      }
+    ],
+    "quiz": [
+      {
+        "q": "What does the setter do?",
+        "o": [
+          "Directs the attack with a set",
+          "Serves every point",
+          "Always stands in zone 1"
+        ],
+        "a": 0
+      }
+    ]
+  },
+  "ru": {
+    "title": "Амплуа в волейболе",
+    "summary": "Чем помогает каждый игрок?",
+    "sections": [
+      {
+        "h": "Главная идея",
+        "b": "Связующий организует атаку передачей. Доигровщики атакуют и принимают подачу. Центральные блокирующие атакуют и блокируют в центре. Диагональный обычно атакует напротив связующего. Либеро специализируется на защите и приёме и по правилам заменяет игрока задней линии. Амплуа не закрепляет игрока за одной зоной."
+      }
+    ],
+    "quiz": [
+      {
+        "q": "Что делает связующий?",
+        "o": [
+          "Организует атаку передачей",
+          "Подаёт каждое очко",
+          "Всегда стоит в зоне 1"
+        ],
+        "a": 0
+      }
+    ]
+  }
+}
