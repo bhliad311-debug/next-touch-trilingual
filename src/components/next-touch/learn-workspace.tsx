@@ -35,14 +35,20 @@ type Row={item:Item;version:Version;text:LocaleLesson|undefined;state:keyof type
 /** Learners get the newest version approved in their locale; authors get the newest version (drafts labelled). */
 function rows(d:Data,locale:string):Row[]{return d.items.flatMap(item=>{const own=d.versions.filter(v=>v.item_id===item.id);const pick=pickVersion(own,locale,d.reviews,d.author);if(!pick)return [];const texts=pick.texts as Record<string,LocaleLesson>;const state=learnState(pick.id,locale,!!texts[locale],d.reviews);if(!visibleFor(d.author,state))return [];return [{item,version:pick,text:texts[locale]??texts['en']??texts['he'],state}];});}
 
+export function academySummary(data:Data,locale:string,week:string){
+ const path=academyPath(rows(data,locale),data.progress);
+ const goal=weeklyKnowledge(path.steps,data.progress,week);
+ const suggestion=path.next??goal.missed??(!goal.done?goal.next:undefined);
+ return {path,goal,suggestion};
+}
+
 export function TodayAcademy() {
  const {locale}=useLocale();
  const {data,isError}=useLearn();
  const week=useWeek();
  const navigate=useNavigate();
  if(isError||!data?.approved||data.author)return null;
- const path=academyPath(rows(data,locale),data.progress);
- const goal=weeklyKnowledge(path.steps,data.progress,week);
+ const {path,goal,suggestion}=academySummary(data,locale,week);
  const open=(lesson:string)=>void navigate({to:'/training',search:{mode:'learn',lesson}});
  const w={
   he:{goal:'יעד ידע שבועי',done:'יעד הידע הושלם',review:'לחזרה',quiz:'חידונים שונים השבוע'},
@@ -50,7 +56,6 @@ export function TodayAcademy() {
   ru:{goal:'Цель недели по теории',done:'Цель по теории достигнута',review:'Повторить',quiz:'Разные тесты за неделю'}
  }[locale];
  if(!goal.target)return <BeginnerPath compact path={path} open={open}/>;
- const suggestion=path.next??goal.missed??(!goal.done?goal.next:undefined);
  return <section data-testid="academy-today" className="my-4 grid min-w-0 gap-3 rounded-3xl border bg-card p-4">
    <h2 className="text-lg font-bold">{goal.done?'✓ '+w.done:w.goal}</h2>
    <div className="flex justify-between gap-2 text-sm"><span>{w.quiz}</span><bdi dir="ltr">{Math.min(goal.count,goal.target)} / {goal.target}</bdi></div>

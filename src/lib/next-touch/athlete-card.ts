@@ -21,7 +21,7 @@ export type GoalInput=z.infer<typeof goalInput>;
 export function goalProgress(g:AthleteCardData['goal']){
  if(!g?.active||g.best===null)return null;
  const remaining=Math.max(0,g.target-g.best);
- const percent=g.baseline===null?null:g.baseline>=g.target?(remaining===0?100:null):Math.max(0,Math.min(100,Math.round(100*(g.best-g.baseline)/(g.target-g.baseline))));
+ const percent=g.baseline===null?null:g.baseline>=g.target?(remaining===0?100:null):Math.max(0,Math.min(remaining===0?100:99,Math.round(100*(g.best-g.baseline)/(g.target-g.baseline))));
  return {remaining,reached:remaining===0,percent};
 }
 export function weeklyMilestones(data:AthleteCardData){
@@ -29,9 +29,10 @@ export function weeklyMilestones(data:AthleteCardData){
 }
 
 /** Recommendation uses only published and recorded data in the authorized profile. */
-export function athleteNextStep(data:AthleteCardData):'goal'|'measurement'|'practice'|'workout'|'maintain'{
+export function athleteNextStep(data:AthleteCardData):'goal'|'measurement'|'practice'|'workout'|'maintain'|'renew'{
  if(!data.goal?.active)return 'goal';
  if(data.goal.best===null)return 'measurement';
+ if(goalProgress(data.goal)?.reached)return 'renew';
  if(data.week.attended===0)return 'practice';
  if(data.week.workouts===0)return 'workout';
  return 'maintain';

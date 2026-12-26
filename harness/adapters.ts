@@ -12,7 +12,7 @@ import { scheduleProblem, wallToInstant, type MyWorkout, type WorkoutItem } from
 export type AccountKey = 'player' | 'coach' | 'guardian' | 'guardian2' | 'owner' | 'pending' | 'pending2' | 'blocked';
 /** What the entry gate reads for each synthetic account. */
 export const accountState: Record<AccountKey, string> = { player: 'approved', coach: 'approved', guardian: 'approved', guardian2: 'approved', owner: 'approved', pending: 'pending', pending2: 'pending', blocked: 'suspended' };
-export const state: { account: AccountKey | null; writes: number; failNext: boolean; calls: string[] } = { account: 'player', writes: 0, failNext: false, calls: [] };
+export const state: { account: AccountKey | null; writes: number; failNext: boolean; weeklyOffline?: boolean; learnOffline?:boolean; calls: string[] } = { account: 'player', writes: 0, failNext: false, calls: [] };
 const TEAM = '00000000-0000-4000-8000-0000000000a1'; const KID = '00000000-0000-4000-8000-0000000000b1';
 const S = (n: number) => `00000000-0000-4000-8000-0000000000c${n}`;
 const sessions = [
@@ -95,9 +95,9 @@ function sampleWeekly(data?:Record<string,unknown>,save=false){
  return {week,count:2+Number(own.together),target:3,own:player?own:null};
 }
 const handlers: Record<string, (input: { data?: Record<string, unknown> }) => unknown> = {
-  getWeeklyMission:({data})=>sampleWeekly(data),
+  getWeeklyMission:({data})=>state.weeklyOffline ? null : sampleWeekly(data),
   setWeeklyMission:({data})=>sampleWeekly(data,true),
-  getLearn: () => me()==='owner' ? ({userId:'sample-owner',approved:true,author:true,reviewLocales:[],scopes:[],items:draftSlugs.map((slug,i)=>({id:lessonId(i),slug,kind:'lesson',topic:'foundation'})),versions:draftSlugs.map((slug,i)=>({id:lessonId(i+20),item_id:lessonId(i),version:1,texts:sampleLessons[sampleSlugs.indexOf(slug)],created_by:'sample-owner',diagram:null,links:[],sources:'synthetic',related_exercise_ids:[]})),reviews:[],bookmarks:[],progress:[],playlists:[],exerciseTitles:{}}) : ({ userId:'sample-player', approved:true, author:false, reviewLocales:[], scopes:[],
+  getLearn: () => me()==='owner' ? ({userId:'sample-owner',approved:true,author:true,reviewLocales:[],scopes:[],items:draftSlugs.map((slug,i)=>({id:lessonId(i),slug,kind:'lesson',topic:'foundation'})),versions:draftSlugs.map((slug,i)=>({id:lessonId(i+20),item_id:lessonId(i),version:1,texts:sampleLessons[sampleSlugs.indexOf(slug)],created_by:'sample-owner',diagram:null,links:[],sources:'synthetic',related_exercise_ids:[]})),reviews:[],bookmarks:[],progress:[],playlists:[],exerciseTitles:{}}) : ({ userId:`synthetic-${me()}`, approved:true, author:false, reviewLocales:[], scopes:[],
     items:sampleSlugs.map((slug,i)=>({id:lessonId(i),slug,kind:'lesson',topic:'foundation'})),
     versions:sampleLessons.map((texts,i)=>({id:lessonId(i+20),item_id:lessonId(i),version:1,texts:stripAnswers(texts),created_by:'sample-author',diagram:null,links:[],related_exercise_ids:[]})),
     reviews:sampleLessons.flatMap((_,i)=>['he','en','ru'].map(locale=>({version_id:lessonId(i+20),locale,decision:'approved',created_at:'2026-01-01'}))),
@@ -168,7 +168,20 @@ const handlers: Record<string, (input: { data?: Record<string, unknown> }) => un
     if (!family.childDocs.some(d => d.athlete === child && d.account === who)) family.childDocs.push({ athlete: child, account: who }); state.writes += 1; return { ok: true }; },
   getChildDocuments: ({ data }) => { const who = me(); const child = String(data?.['athleteId']); if (who !== 'coach' && !mine(who).includes(child)) throw new Error('Status unavailable'); const kid = family.bound[child]; return { state: docsOk(child) ? 'current' : 'none', acknowledged: Boolean(kid && family.acks.includes(kid)) }; },
   verifyEligibility: ({ data }) => { owner(); const id = String(data?.['athleteId']); if (!athletes.some(a => a.id === id) || data?.['verified'] !== true) return { ok: false, reason: 'failed' }; family.bands[id] = String(data['band']); return { ok: true }; },
-  getProgress: () => ({ userId: `synthetic-${me()}`, accountState: 'approved', staffTeams: [], athletes: [], viewable: [], protocols: [], assessments: [], corrections: [], goals: [], assignments: [], notes: [], journal: [], grants: [], runs: [], workouts: [] }),
+  getDevelopment: () => ({userId:`synthetic-${me()}`,accountState:'approved',athletes:[],staffTeams:[]}),
+  readJumpTests: () => [],
+  readAthleteCard: ({data}) => {
+    const who=me(), today=venue(Date.now()).date;
+    if(data?.['athlete']!==KID || !['player','guardian','coach'].includes(who))throw new Error('Denied');
+    return {name:'נועם דוגמה',staff:who==='coach',self:who==='player',
+      profile:{position:'outside',jersey:7,dominantHand:'right',hittingArm:'right',accent:'cobalt',revision:1},
+      goal:{metric:'approach_touch',method:'wall',shoes:'shoes',target:285,baseline:275,best:280,dueOn:null,active:true,revision:1},
+      week:{from:weekStart(today),to:today,attended:2,marked:3,workouts:1,tests:1},updates:[],history:[]};
+  },
+  getProgress: () => ({ userId: `synthetic-${me()}`, accountState: 'approved',
+    staffTeams: me()==='coach'?[{id:TEAM,name:'קבוצת הדגמה'}]:[],
+    athletes:['player','coach','guardian'].includes(me())?[{id:KID,team_id:TEAM,user_id:'synthetic-player',name:'נועם דוגמה',active:true}]:[],
+    viewable: ['player','guardian'].includes(me())?[KID]:[], protocols: [], assessments: [], corrections: [], goals: [], assignments: [], notes: [], journal: [], grants: [], runs: [], workouts: [] }),
 };
 // ---- 03: assigned workouts, in memory. Same rules as the draft; invented templates, roster and rows. Kept in this tab's
 // session storage only so that a real page reload shows the same record again, as a stored row would.
@@ -242,7 +255,9 @@ async function matchCall(name: string, input: { data?: Record<string, unknown> }
 }
 /** Every server function goes through here. One that has no synthetic answer fails, exactly like an unavailable backend. */
 export async function call(name: string, input: { data?: Record<string, unknown> } = {}): Promise<unknown> {
-  state.calls.push(name); await wait(); const h = handlers[name];
+  state.calls.push(name); await wait();
+  if(name==='getLearn' && state.learnOffline) throw new Error('Synthetic learning service unavailable');
+  const h = handlers[name];
   // The drafted account gate, on every call: an approved family account that the rule closes gets nothing but its own status and its own step.
   if (state.account && accountState[state.account] === 'approved' && !['getMyAccess', 'getMyInvitation', 'claimInvitation', 'acceptNotices', 'acknowledgeExplanation'].includes(name) && closedWhy(state.account).length) throw new Error('Access unavailable'); if (MATCH_NAMES[name]) return matchCall(name, input); if (!h) throw new Error(`harness: ${name} has no synthetic adapter`); return h(input);
 }
