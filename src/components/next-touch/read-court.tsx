@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Crosshair, ChevronDown, Trophy, Users } from "lucide-react";
 import { useLocale } from "./locale-provider";
 import { practiceDay } from "@/lib/next-touch/court-round";
@@ -6,7 +6,15 @@ import { plays, readCourt, targets, playText } from "@/lib/next-touch/read-court
 export function ReadCourt() {
   const { locale } = useLocale();
   const w = playText[locale];
-  const [{ first, week }] = useState(() => readCourt(practiceDay(Date.now())));
+  const [{ first }] = useState(() => readCourt(practiceDay(Date.now())));
+  const [day, setDay] = useState(() => practiceDay(Date.now()));
+  useEffect(() => {
+    const refresh = () => setDay(practiceDay(Date.now()));
+    const timer = window.setInterval(refresh, 60_000);
+    window.addEventListener("focus", refresh);
+    return () => { window.clearInterval(timer); window.removeEventListener("focus", refresh); };
+  }, []);
+  const { week } = readCourt(day);
   const [open, toggle] = useState(false);
   const [answers, set] = useState<number[]>([]);
   const [i, go] = useState(0);
@@ -179,6 +187,7 @@ export function ReadCourt() {
           <Users aria-hidden />
           {w.mission}
         </h3>
+        <p className="mt-1 text-sm text-muted-foreground">{{he:"רעיונות לתרגול השבוע. ההשלמה אינה נשמרת עדיין.",en:"Practice ideas for this week. Completion is not saved yet.",ru:"Идеи для практики на эту неделю. Выполнение пока не сохраняется."}[locale]}</p>
         <h4 className="mt-3 font-bold">{w.me}</h4>
         <p>{w.weeks[week]![0]}</p>
         <h4 className="mt-3 font-bold">{w.team}</h4>
