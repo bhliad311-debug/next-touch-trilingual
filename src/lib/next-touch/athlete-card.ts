@@ -27,3 +27,18 @@ export function goalProgress(g:AthleteCardData['goal']){
 export function weeklyMilestones(data:AthleteCardData){
  return {practice:data.week.attended>0,workout:data.week.workouts>0,measurement:data.week.tests>0,target:goalProgress(data.goal)?.reached===true};
 }
+
+/** Recommendation uses only published and recorded data in the authorized profile. */
+export function athleteNextStep(data:AthleteCardData):'goal'|'measurement'|'practice'|'workout'|'maintain'{
+ if(!data.goal?.active)return 'goal';
+ if(data.goal.best===null)return 'measurement';
+ if(data.week.attended===0)return 'practice';
+ if(data.week.workouts===0)return 'workout';
+ return 'maintain';
+}
+/** Compare a target date with the venue date, not the end of the displayed week. */
+export function targetReminder(due:string|null,today:string,weekEnd:string):'due'|'near'|null{
+ if(!due)return null;
+ if(due<=today)return 'due';
+ return due<=weekEnd?'near':null;
+}
