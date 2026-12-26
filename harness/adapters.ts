@@ -74,14 +74,30 @@ const sampleSlugs = ['first_rally', 'rotation_basics', 'serve_receive', 'roles',
 const lessonId = (i: number) => `00000000-0000-4000-8000-${String(i + 1).padStart(12, '0')}`;
 // Synthetic approvals below are for exercising the display only, never stored or published.
 const draftSlugs: string[] = [];
+// Fake per-account data for reloading the local browser only. Never bundled with the app.
+type SampleProgress = {version_id:string;quiz_correct:number;quiz_total:number};
+const lessonStore = () => 'harness-academy-' + me();
+const sampleProgress = (): SampleProgress[] => JSON.parse(sessionStorage.getItem(lessonStore()) ?? '[]');
 const handlers: Record<string, (input: { data?: Record<string, unknown> }) => unknown> = {
   getLearn: () => me()==='owner' ? ({userId:'sample-owner',approved:true,author:true,reviewLocales:[],scopes:[],items:draftSlugs.map((slug,i)=>({id:lessonId(i),slug,kind:'lesson',topic:'foundation'})),versions:draftSlugs.map((slug,i)=>({id:lessonId(i+20),item_id:lessonId(i),version:1,texts:sampleLessons[sampleSlugs.indexOf(slug)],created_by:'sample-owner',diagram:null,links:[],sources:'synthetic',related_exercise_ids:[]})),reviews:[],bookmarks:[],progress:[],playlists:[],exerciseTitles:{}}) : ({ userId:'sample-player', approved:true, author:false, reviewLocales:[], scopes:[],
     items:sampleSlugs.map((slug,i)=>({id:lessonId(i),slug,kind:'lesson',topic:'foundation'})),
     versions:sampleLessons.map((texts,i)=>({id:lessonId(i+20),item_id:lessonId(i),version:1,texts:stripAnswers(texts),created_by:'sample-author',diagram:null,links:[],related_exercise_ids:[]})),
     reviews:sampleLessons.flatMap((_,i)=>['he','en','ru'].map(locale=>({version_id:lessonId(i+20),locale,decision:'approved',created_at:'2026-01-01'}))),
-    bookmarks:[],progress:[],playlists:[],exerciseTitles:{} }),
+    bookmarks:[],progress:sampleProgress(),playlists:[],exerciseTitles:{} }),
   saveAcademyDraft: ({data}) => {const slug=String(data?.['slug']);if(me()!=='owner'||!sampleSlugs.includes(slug)||draftSlugs.includes(slug))throw new Error('Denied');draftSlugs.push(slug);return {id:lessonId(draftSlugs.length)};},
-  completeLesson: ({data}) => {const index=sampleLessons.findIndex((_,i)=>lessonId(i+20)===data?.['versionId']);const loc=String(data?.['locale']) as 'he'|'en'|'ru'; const quiz=sampleLessons[index]?.[loc]?.quiz;if(!quiz)throw new Error('Unavailable'); const answers=data?.['answers'] as number[];const results=quiz.map((q,i)=>q.a===answers[i]);return {correct:results.filter(Boolean).length,total:quiz.length,results,key:quiz.map(q=>q.a)};},
+  completeLesson: ({data}) => {
+    if(state.failNext){state.failNext=false;throw new Error('Synthetic save failed');}
+    const index=sampleLessons.findIndex((_,i)=>lessonId(i+20)===data?.['versionId']);
+    const loc=String(data?.['locale']) as 'he'|'en'|'ru';
+    const quiz=sampleLessons[index]?.[loc]?.quiz;
+    const answers=data?.['answers'] as number[];
+    if(!quiz||answers?.length!==quiz.length)throw new Error('Unavailable');
+    const results=quiz.map((q,i)=>q.a===answers[i]);
+    const correct=results.filter(Boolean).length;
+    const saved={version_id:lessonId(index+20),quiz_correct:correct,quiz_total:quiz.length};
+    sessionStorage.setItem(lessonStore(),JSON.stringify([...sampleProgress().filter(p=>p.version_id!==saved.version_id),saved]));
+    return {correct,total:quiz.length,results,key:quiz.map(q=>q.a)};
+  },
 
   getToday: ({ data }) => { const who = me() as 'player' | 'coach' | 'guardian'; const c = contexts[who]; if (!c) throw new Error('harness: no context'); const requested = (data?.['context'] as string | undefined) ?? null; const denied = requested !== null && requested !== c.key;
     return { requested, state: 'approved', owner: false, contexts: [c], selectedKey: denied ? null : c.key, denied, detail: denied ? null : details[who] }; },

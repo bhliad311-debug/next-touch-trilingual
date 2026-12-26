@@ -1,3 +1,4 @@
+import { TodayAcademy } from '@/components/next-touch/learn-workspace';
 import { createFileRoute } from "@tanstack/react-router";
 import { useLocale } from '@/components/next-touch/locale-provider';
 import { pageHead } from '@/lib/next-touch/metadata';
@@ -36,6 +37,7 @@ function Index() {
   return <>
     <h1 className="sr-only">{t('today')}</h1>
     <TodayNext context={ctx} onContext={setContext} onView={setView} tour={tour === true} onTourDone={() => { if (tour) void navigate({ to: '.', search: ctx ? { ctx } : {}, replace: true, resetScroll: false }); }} />
+    {user && habits && <TodayAcademy />}
     {view && <WorkoutStrip ctx={ctx} />}
     {user&&view?.athleteId&&(view.kind==='trainee'||view.kind==='guardian')&&<AthleteCard user={user.id} athlete={view.athleteId} compact/>}
     {view && (view.kind !== 'guardian') && <div className="today-more">
