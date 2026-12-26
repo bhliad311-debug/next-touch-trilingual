@@ -1,3 +1,4 @@
+import {privateInviteText} from '@/lib/next-touch/invite-handoff';
 import {entryText,recipientEmail} from '@/lib/next-touch/private-entry';
 import {directory,displayName} from '@/lib/next-touch/owner-directory';
 import { useRef, useState, type FormEvent } from 'react';
@@ -44,7 +45,7 @@ export function OwnerInvites({ data }: { data: Admin }) {
   const [delivery,method]=useState<'new'|'pending'>('new');
   const [accepted,accept]=useState(false);
   const [warning,warn]=useState('');
-  const [issued, setIssued] = useState<{ code: string; ref: string } | null>(null); const [copied, setCopied] = useState<'yes' | 'failed' | null>(null);
+  const [issued, setIssued] = useState<{ code: string; ref: string; role: InviteRole; delivery: "new" | "pending" } | null>(null); const [copied, setCopied] = useState<'yes' | 'failed' | null>(null);
   const [busy, setBusy] = useState(false); const guard = useRef(false); const [note, setNote] = useState<'saved' | 'failed' | 'stale' | null>(null);
   const [confirmed, setConfirmed] = useState<string[]>([]); const [revoking, setRevoking] = useState<string | null>(null);
   if (q.isPending) return <p role="status">{t('loading')}</p>;
@@ -60,9 +61,9 @@ export function OwnerInvites({ data }: { data: Admin }) {
   }
   async function create(e: FormEvent) {
     e.preventDefault(); if (guard.current || !canIssue || !accepted || !recipientEmail.safeParse(email).success || !team || (role !== 'coach' && !options.some(a => a.id === athlete))) return; guard.current = true; setBusy(true); setNote(null); setIssued(null); setCopied(null);
-    warn(''); accept(false); try { const r = await issue({ data: { email,delivery,confirmed:true,teamId: team, athleteId: role === 'coach' ? null : athlete, role, hours: hours as 24 | 48 | 72 | 168 } }); if (r.ok) { setIssued({ code: r.code, ref: r.ref }); setEmail(''); setAthlete(''); } else if(r.reason==='checkDelivery'||r.reason==='checkRevoke')warn(text[r.reason==='checkDelivery'?7:8]); else setNote('failed'); await client.invalidateQueries({ queryKey: ['owner-invitations'] }); } catch { warn(text[8]); } finally { guard.current = false; setBusy(false); }
+    warn(''); accept(false); try { const r = await issue({ data: { email,delivery,confirmed:true,teamId: team, athleteId: role === 'coach' ? null : athlete, role, hours: hours as 24 | 48 | 72 | 168 } }); if (r.ok) { setIssued({ code: r.code, ref: r.ref, role, delivery }); setEmail(''); setAthlete(''); } else if(r.reason==='checkDelivery'||r.reason==='checkRevoke')warn(text[r.reason==='checkDelivery'?7:8]); else setNote('failed'); await client.invalidateQueries({ queryKey: ['owner-invitations'] }); } catch { warn(text[8]); } finally { guard.current = false; setBusy(false); }
   }
-  async function copyCode() { if (!issued) return; try { await navigator.clipboard.writeText(issued.code); setCopied('yes'); } catch { setCopied('failed'); } }
+  async function copyCode(message = false) { if (!issued) return; try { await navigator.clipboard.writeText(message ? privateInviteText(locale, issued) : issued.code); setCopied('yes'); } catch { setCopied('failed'); } }
   const Ref = ({ value }: { value: string }) => <bdi dir="ltr" className="font-mono font-semibold">{value}</bdi>;
   const requests = openRequests(list); const locked = approvalLocked(LEGAL_STATUS);
   const info = {
@@ -102,6 +103,7 @@ export function OwnerInvites({ data }: { data: Admin }) {
       <h3 className="font-semibold">{c.created} · <Ref value={issued.ref} /></h3>
       <p className="text-center"><bdi dir="ltr" className="select-all break-all font-mono text-2xl font-bold tracking-[0.1em]" data-testid="code">{issued.code}</bdi></p>
       <p className="text-sm">{c.once}</p>
+      <Button type="button" className="min-h-11 h-auto whitespace-normal" onClick={() => void copyCode(true)}><Copy />{{he:'העתקת הודעה פרטית עם הקוד',en:'Copy private message with code',ru:'Скопировать личное сообщение с кодом'}[locale]}</Button>
       <div className="flex flex-wrap items-center gap-2"><Button className="min-h-11" onClick={() => void copyCode()}><Copy />{c.copyCode}</Button><Button className="min-h-11" variant="ghost" onClick={() => { setIssued(null); setCopied(null); }}>{c.close}</Button>
         {copied && <span role="status" className="text-sm">{copied === 'yes' ? c.copied : c.copyFailed}</span>}</div>
     </section>}

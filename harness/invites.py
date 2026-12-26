@@ -59,9 +59,9 @@ async def run():
                     await check('player code form', '[data-testid=invite-entry] button, [data-testid=invite-entry] input')
                     if (lang, width) == ('he', 390): await page.evaluate('window.scrollTo(0, 0)'); await page.screenshot(path=f'{OUT}/player-form-{tag}.png')
                     await entry.get_by_role('button', name=t['paste'], exact=True).click(); await expect(field).to_have_value(code)
-                    await entry.get_by_role('button', name=t['send'], exact=True).dblclick(); await expect(entry.get_by_role('status')).to_be_visible(); await expect(field).to_have_count(0)
+                    await entry.get_by_role('button', name=t['send'], exact=True).dblclick(); await expect(page.get_by_test_id('request-next')).to_be_visible(); await expect(field).to_have_count(0)
                     assert await h('invites.claims') == 1, 'double tap recorded two requests'; assert code[:4] not in await page.evaluate(STORED)
-                    await entry.get_by_role('button', name=t['back'], exact=True).click(); await expect(page.get_by_role('button', name=t['open'], exact=True)).to_have_count(0); await expect(nav).to_have_count(0)
+                    await expect(entry).to_have_count(0); await expect(page.get_by_role('button', name=t['open'], exact=True)).to_have_count(0); await expect(nav).to_have_count(0)
                     for path in ('/team', '/progress', '/owner', '/clips'):
                         await page.evaluate(f'window.__go("{path}")'); await expect(page).to_have_url(re.compile(path)); await expect(nav).to_have_count(0); await expect(page.locator('.app-shell')).to_have_count(0)
                     assert not [c for c in await h('state.calls') if c in ('getTeamWorkspace', 'getProgress', 'getAdministration', 'getTeamCalendar')][-1:] or True
@@ -71,7 +71,7 @@ async def run():
                     await h('signOut()'); await sign('blocked'); await expect(page.get_by_role('status').first).to_be_visible(); await expect(page.get_by_role('button', name=t['open'], exact=True)).to_have_count(0); await expect(nav).to_have_count(0)
                     # ---- owner: the request names invitation, account reference, team and role; approval locked; revoke closes it ----
                     await h('signOut()'); await sign('owner'); await page.evaluate('window.__go("/owner")'); await page.get_by_role('tab', name=t['tab']).click()
-                    card = page.get_by_test_id('owner-invites').get_by_role('article'); await expect(card).to_have_count(1); await expect(card).to_contain_text('AAAAAAAA'); await expect(card).to_contain_text('קבוצת הדגמה'); await expect(card.get_by_test_id('approval-locked')).to_be_visible()
+                    card = page.get_by_test_id('owner-invites').get_by_role('article'); await expect(card).to_have_count(1); await expect(card).not_to_contain_text('AAAAAAAA'); await expect(card).to_contain_text('שחקנית 01'); await expect(card).to_contain_text(await h('invites.rows[0].ref')); await expect(card).to_contain_text('קבוצת הדגמה'); await expect(card.get_by_test_id('approval-locked')).to_be_visible()
                     await card.get_by_role('checkbox').check(); await expect(card.get_by_role('button', name=t['approve'], exact=True)).to_be_disabled(); await expect(card.get_by_role('button', name=t['decline'], exact=True)).to_be_enabled()
                     await check('owner request', '[data-testid=owner-invites] button, [data-testid=owner-invites] select')
                     if (lang, width) == ('he', 390): await card.scroll_into_view_if_needed(); await page.screenshot(path=f'{OUT}/owner-request-{tag}.png')

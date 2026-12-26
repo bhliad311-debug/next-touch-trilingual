@@ -43,7 +43,7 @@ async def run():
                 await panel.get_by_role('button', name=t['close'], exact=True).click(); await expect(panel).to_have_count(0); return code
             async def claim(key, code):
                 await sign(key); await expect(nav).to_have_count(0); await page.get_by_role('button', name=t['open'], exact=True).click(); await entry.get_by_role('textbox').fill(code)
-                await entry.get_by_role('button', name=t['send'], exact=True).click(); await expect(entry.get_by_role('status')).to_be_visible(); await entry.get_by_role('button', name=t['back'], exact=True).click(); await expect(nxt).to_be_visible()
+                await entry.get_by_role('button', name=t['send'], exact=True).click(); await expect(nxt).to_be_visible(); await expect(entry).to_have_count(0)
             async def accept():
                 step = page.get_by_test_id('notices-step'); await expect(nxt).to_have_attribute('data-next', 'you'); boxes = step.get_by_role('checkbox'); await expect(boxes).to_have_count(2)
                 for i in (0, 1): await expect(boxes.nth(i)).not_to_be_checked()
