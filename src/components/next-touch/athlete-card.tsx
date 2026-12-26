@@ -9,6 +9,7 @@ import {useLocale} from './locale-provider';
 import {ATHLETE_CARD_READY,positions,accents,metrics,methods,shoes,goalProgress,weeklyMilestones,athleteNextStep,targetReminder,cardInput,goalInput,type AthleteCardData,type CardInput,type GoalInput} from '@/lib/next-touch/athlete-card';
 import {venue} from '@/lib/next-touch/session-flow';
 import {TodayAcademy} from './learn-workspace';
+import {PlayerMissions} from './player-missions';
 import {readAthleteCard,saveAthleteCard,saveNumericGoal,markAthleteUpdate} from '@/lib/next-touch/athlete-card.functions';
 
 const texts={
@@ -55,7 +56,7 @@ function Card({athlete,user,compact}:{athlete:string;user:string;compact:boolean
  {edit==='goal'&&d.staff&&<GoalEditor athlete={athlete} d={d} done={done}/>}
  </section>
  <section className="grid gap-2"><div className="flex flex-wrap justify-between gap-2"><h4 className="flex items-center gap-2 font-semibold"><CalendarDays size={18}/>{c.week}</h4><small>{fmtDate(d.week.from,locale)} – {fmtDate(d.week.to,locale)}</small></div><div className="grid grid-cols-3 gap-2">{[[d.week.marked?d.week.attended+'/'+d.week.marked:'—',c.attended],[d.week.workouts,c.workouts],[d.week.tests,c.tests]].map(([value,label])=><div key={label} className="min-w-0 rounded-xl bg-muted p-2"><bdi className="block text-xl font-bold">{value}</bdi><span className="break-words text-xs">{label}</span></div>)}</div><small className="text-muted-foreground">{c.marked}: {d.week.marked}</small></section>
- {!compact&&d.self&&<section className="grid gap-2 rounded-2xl border p-3" data-testid="player-learning"><h4 className="font-semibold">{activityText[locale].title}</h4><TodayAcademy/><Button variant="outline" asChild><Link to="/" search={{}}>{activityText[locale].weekly}</Link></Button></section>}
+ {!compact&&d.self&&<section className="grid gap-2 rounded-2xl border p-3" data-testid="player-learning"><h4 className="font-semibold">{activityText[locale].title}</h4><TodayAcademy/><PlayerMissions athlete={athlete} user={user}/><Button variant="outline" asChild><Link to="/" search={{}}>{activityText[locale].weekly}</Link></Button></section>}
  {!compact&&<section className="grid gap-2 rounded-2xl border bg-primary/5 p-3"><h4 className="flex items-center gap-2 font-semibold"><Compass size={18} aria-hidden/>{next.title}</h4><p className="text-sm">{next[athleteNextStep(d)]}</p></section>}
  {!compact&&<section className="grid gap-2"><h4 className="flex gap-2 font-semibold"><Activity size={18}/>{c.weekBadges}</h4><div className="flex flex-wrap gap-2">{earned.map((ok,i)=>ok&&<span key={i} className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-3 py-2 text-xs font-semibold"><Check size={14}/>{c.achievement[i]}</span>)}</div>{!earned.some(Boolean)&&<p className="text-sm">{c.noMilestone}</p>}</section>}{!compact&&milestones.target&&<p className="flex items-center gap-2 rounded-xl bg-primary/10 p-3 font-semibold"><Trophy size={18} aria-hidden/>{next.achieved}</p>}
  {compact?<Button asChild><Link to="/progress" search={{profile:athlete,goal:false}}>{c.open}<ArrowUpRight size={18}/>{unread>0&&<bdi aria-label={c.updates}>{unread}</bdi>}</Link></Button>:<>
