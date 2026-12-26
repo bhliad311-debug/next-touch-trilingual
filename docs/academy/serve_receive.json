@@ -1,0 +1,77 @@
+{
+  "he": {
+    "title": "קבלת הגשה ביחד",
+    "summary": "להבין מי מקבל לפני שהכדור מגיע.",
+    "sections": [
+      {
+        "h": "מסכמים מראש",
+        "b": "לפני ההגשה מסכמים מי לוקח כדור באזור שבין שני מקבלים. המאמן קובע את כלל האחריות לקבוצה."
+      },
+      {
+        "h": "קריאה ותנועה",
+        "b": "קוראים מוקדם, נעים לרווח האפשרי ויוצרים משטח אמות יציב. לא רודפים אחרי כדור של חבר שכבר קרא."
+      }
+    ],
+    "quiz": [
+      {
+        "q": "מה עוזר בכדור בין שני מקבלים?",
+        "o": [
+          "תיאום לפני ההגשה וקריאה מוקדמת",
+          "שניהם שותקים",
+          "שניהם רצים בלי לתקשר"
+        ],
+        "a": 0
+      }
+    ]
+  },
+  "en": {
+    "title": "Serve receive together",
+    "summary": "Decide who passes before the ball arrives.",
+    "sections": [
+      {
+        "h": "Agree beforehand",
+        "b": "Before the serve, agree who takes a ball between two passers. The coach sets the team’s responsibility rule."
+      },
+      {
+        "h": "Call and move",
+        "b": "Call early, move into the path when possible and make a steady forearm platform. Avoid chasing a ball a teammate has already called."
+      }
+    ],
+    "quiz": [
+      {
+        "q": "What helps when a ball goes between two passers?",
+        "o": [
+          "Agree before the serve and call early",
+          "Both stay silent",
+          "Both run without communicating"
+        ],
+        "a": 0
+      }
+    ]
+  },
+  "ru": {
+    "title": "Приём подачи вместе",
+    "summary": "Решите, кто принимает, до полёта мяча.",
+    "sections": [
+      {
+        "h": "Договоритесь заранее",
+        "b": "Перед подачей обсудите, кто берёт мяч между двумя принимающими. Правило ответственности определяет тренер."
+      },
+      {
+        "h": "Подсказка и движение",
+        "b": "Заранее крикните «я», по возможности переместитесь к мячу и создайте устойчивую платформу предплечьями. Не бегите за мячом, который уже взял партнёр."
+      }
+    ],
+    "quiz": [
+      {
+        "q": "Что помогает при мяче между двумя игроками?",
+        "o": [
+          "Договориться заранее и вовремя подсказать",
+          "Обоим молчать",
+          "Обоим бежать без общения"
+        ],
+        "a": 0
+      }
+    ]
+  }
+}
