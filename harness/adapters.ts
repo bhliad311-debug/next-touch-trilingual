@@ -73,12 +73,14 @@ const sampleLessons = [lessonFirst, lessonRotation, lessonReceive, lessonRoles, 
 const sampleSlugs = ['first_rally', 'rotation_basics', 'serve_receive', 'roles', 'attack_foundations'];
 const lessonId = (i: number) => `00000000-0000-4000-8000-${String(i + 1).padStart(12, '0')}`;
 // Synthetic approvals below are for exercising the display only, never stored or published.
+const draftSlugs: string[] = [];
 const handlers: Record<string, (input: { data?: Record<string, unknown> }) => unknown> = {
-  getLearn: () => ({ userId:'sample-player', approved:true, author:false, reviewLocales:[], scopes:[],
+  getLearn: () => me()==='owner' ? ({userId:'sample-owner',approved:true,author:true,reviewLocales:[],scopes:[],items:draftSlugs.map((slug,i)=>({id:lessonId(i),slug,kind:'lesson',topic:'foundation'})),versions:draftSlugs.map((slug,i)=>({id:lessonId(i+20),item_id:lessonId(i),version:1,texts:sampleLessons[sampleSlugs.indexOf(slug)],created_by:'sample-owner',diagram:null,links:[],sources:'synthetic',related_exercise_ids:[]})),reviews:[],bookmarks:[],progress:[],playlists:[],exerciseTitles:{}}) : ({ userId:'sample-player', approved:true, author:false, reviewLocales:[], scopes:[],
     items:sampleSlugs.map((slug,i)=>({id:lessonId(i),slug,kind:'lesson',topic:'foundation'})),
     versions:sampleLessons.map((texts,i)=>({id:lessonId(i+20),item_id:lessonId(i),version:1,texts:stripAnswers(texts),created_by:'sample-author',diagram:null,links:[],related_exercise_ids:[]})),
     reviews:sampleLessons.flatMap((_,i)=>['he','en','ru'].map(locale=>({version_id:lessonId(i+20),locale,decision:'approved',created_at:'2026-01-01'}))),
     bookmarks:[],progress:[],playlists:[],exerciseTitles:{} }),
+  saveAcademyDraft: ({data}) => {const slug=String(data?.['slug']);if(me()!=='owner'||!sampleSlugs.includes(slug)||draftSlugs.includes(slug))throw new Error('Denied');draftSlugs.push(slug);return {id:lessonId(draftSlugs.length)};},
   completeLesson: ({data}) => {const index=sampleLessons.findIndex((_,i)=>lessonId(i+20)===data?.['versionId']);const loc=String(data?.['locale']) as 'he'|'en'|'ru'; const quiz=sampleLessons[index]?.[loc]?.quiz;if(!quiz)throw new Error('Unavailable'); const answers=data?.['answers'] as number[];const results=quiz.map((q,i)=>q.a===answers[i]);return {correct:results.filter(Boolean).length,total:quiz.length,results,key:quiz.map(q=>q.a)};},
 
   getToday: ({ data }) => { const who = me() as 'player' | 'coach' | 'guardian'; const c = contexts[who]; if (!c) throw new Error('harness: no context'); const requested = (data?.['context'] as string | undefined) ?? null; const denied = requested !== null && requested !== c.key;
