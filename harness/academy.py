@@ -15,10 +15,13 @@ async def main():
    await page.evaluate("window.__go('/training')")
    await page.locator('[data-area=learn]').click()
    names={'he':['הכדור הראשון','למה מסתובבים?','קבלת הגשה ביחד','תפקידים בכדורעף','מתחילים לתקוף'],'en':['The first rally','Why rotate?','Serve receive together','Volleyball roles','Starting to attack'],'ru':['Первый розыгрыш','Зачем нужен переход?','Приём подачи вместе','Амплуа в волейболе','Начинаем атаковать']}
+   path=page.get_by_test_id('beginner-path');await expect(path.locator('li')).to_have_count(5)
    for title in names[lang]:
-    item=page.locator('article').filter(has_text=title);await expect(item).to_have_count(1);await item.get_by_role('button').click()
+    item=page.locator('article').filter(has_text=title);await expect(item).to_have_count(1)
+    await path.get_by_role('button').filter(has_text=title).click()
     await expect(page.get_by_role('heading',name=title)).to_be_visible()
     if title==names[lang][1]:
+     illustration=page.get_by_test_id('rotation-illustration');await expect(illustration).to_be_visible();await expect(illustration.locator('[role=img]')).to_have_attribute('dir','ltr')
      practice=page.get_by_test_id('court-challenge');await expect(practice).to_be_visible();await practice.locator('button').first.click();await expect(practice.locator('[data-zone]')).to_have_count(6);await practice.locator('[data-zone="2"]').click()
     if title==names[lang][4]:
      practice=page.get_by_test_id('play-lab');await expect(practice).to_be_visible();await practice.locator('button').first.click();await expect(practice.locator('[data-target]')).to_have_count(6);await practice.locator('[data-target="2"]').click()
