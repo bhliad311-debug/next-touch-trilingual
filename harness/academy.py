@@ -23,7 +23,12 @@ async def main():
     if title==names[lang][1]:
      illustration=page.get_by_test_id('rotation-illustration');await expect(illustration).to_be_visible();await expect(illustration.locator('[role=img]')).to_have_attribute('dir','ltr')
      practice=page.get_by_test_id('court-challenge');await expect(practice).to_be_visible();await practice.locator('button').first.click();await expect(practice.locator('[data-zone]')).to_have_count(6);await practice.locator('[data-zone="2"]').click()
+    if title==names[lang][2]:
+     illustration=page.get_by_test_id('illustration-receive');await expect(illustration).to_be_visible();await expect(illustration.locator('figcaption')).not_to_be_empty();await expect(illustration.locator('[role=img]')).to_have_attribute('dir','ltr')
     if title==names[lang][4]:
+     illustration=page.get_by_test_id('illustration-attack');await expect(illustration).to_be_visible();
+     if lang=='he': await illustration.screenshot(path='../academy-attack-visual.png')
+     await expect(illustration.locator('figcaption')).not_to_be_empty();await expect(illustration.locator('[role=img]')).to_have_attribute('dir','ltr')
      practice=page.get_by_test_id('play-lab');await expect(practice).to_be_visible();await practice.locator('button').first.click();await expect(practice.locator('[data-target]')).to_have_count(6);await practice.locator('[data-target="2"]').click()
     await page.locator('fieldset input').first.check()
     await page.locator('button').filter(has_text={'he':'סיום השיעור','en':'Complete lesson','ru':'Завершить урок'}[lang]).click()
