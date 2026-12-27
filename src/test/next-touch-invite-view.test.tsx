@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ReactNode } from 'react';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { pastedCode, privateInviteText } from '@/lib/next-touch/invite-handoff';
 import { messages } from '@/lib/next-touch/locales';
 import type { Admin } from '@/lib/next-touch/owner-model';
 import type { Invitation } from '@/lib/next-touch/invite-model';
@@ -32,6 +33,25 @@ const input = () => screen.getByLabelText(c.label) as HTMLInputElement;
 beforeEach(() => { h.locale = 'he'; h.ready = true; h.user = null; h.state = 'pending'; for (const f of [h.accept, h.claim, h.mine, h.list, h.issue, h.revoke, h.decide, h.signOut]) f.mockReset(); h.mine.mockResolvedValue({ status: 'none' }); window.history.replaceState(null, '', '/'); localStorage.clear(); sessionStorage.clear(); });
 
 describe('invitation screen (mocked UI)', () => {
+  it('extracts one code from a private copy in all languages and refuses ambiguous messages', () => {
+    for (const locale of ['he','en','ru'] as const) for (const role of ['trainee','parent','coach'] as const) for (const delivery of ['pending','new'] as const) {
+      const note = privateInviteText(locale,{code:CODE,role,delivery});
+      expect(pastedCode(note.replaceAll('\n','\r\n'))).toBe(CODE);
+      expect(pastedCode(note+'\n'+CODE)).toBeNull();
+      expect(pastedCode('other\n'+CODE)).toBeNull();
+      expect(note).not.toMatch(/https?:|@/);
+    }
+  });
+  it('moves from pasted message directly to the child explanation without granting access', async () => {
+    h.user = { id: U(5) }; h.claim.mockResolvedValue({ok:true}); mount(gate()); await open();
+    h.mine.mockResolvedValue({status:'waiting',role:'trainee',next:'you',step:'acknowledge'});
+    fireEvent.paste(input(),{clipboardData:{getData:()=>privateInviteText('he',{code:CODE,role:'trainee',delivery:'new'})}});
+    expect(input().value).toBe(CODE); expect(h.claim).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button',{name:c.submit}));
+    expect(await screen.findByTestId('ack-step')).toBeTruthy();
+    expect(screen.queryByTestId('notices-step')).toBeNull();
+    expect(screen.queryByTestId('protected')).toBeNull();
+  });
   it('a guest on a deep link sees the preview and, behind the code button, only how to reach the owner: no input, nothing sent', async () => {
     mount(gate('/owner')); await open();
     expect(screen.getByText(c.contact)).toBeTruthy(); expect(screen.queryByRole('textbox')).toBeNull(); expect(screen.queryByTestId('protected')).toBeNull(); expect(h.claim).not.toHaveBeenCalled(); expect(h.mine).not.toHaveBeenCalled();
@@ -138,6 +158,8 @@ describe('Owner center invitations (mocked UI)', () => {
     const panel = await screen.findByTestId('issued-code'); expect(h.issue).toHaveBeenCalledTimes(1); expect(h.issue).toHaveBeenCalledWith({ data: { teamId: TA, athleteId: ATH, role: 'trainee', hours: 48, email:'parent@example.test',delivery:'new',confirmed:true } });
     const shown = within(panel).getByTestId('code'); expect(shown.textContent).toBe(CODE); expect(shown.getAttribute('dir')).toBe('ltr'); expect(panel.textContent).toContain('פעם אחת בלבד');
     fireEvent.click(within(panel).getByRole('button', { name: 'העתקת הקוד' })); await waitFor(() => expect(writeText).toHaveBeenCalledWith(CODE)); expect(await within(panel).findByText('הועתק')).toBeTruthy();
+    fireEvent.click(within(panel).getByRole('button', { name: 'העתקת הודעה פרטית עם הקוד' }));
+    await waitFor(() => expect(writeText).toHaveBeenLastCalledWith(privateInviteText('he',{code:CODE,role:'trainee',delivery:'new'})));
     fireEvent.click(within(panel).getByRole('button', { name: 'סגירה' })); expect(screen.queryByTestId('issued-code')).toBeNull(); expect(document.body.textContent).not.toContain(CODE);
     expect(window.location.href).not.toContain('ABCD'); expect(JSON.stringify({ ...localStorage, ...sessionStorage })).not.toContain('ABCD');
   });

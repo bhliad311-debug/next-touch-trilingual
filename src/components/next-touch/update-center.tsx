@@ -1,0 +1,279 @@
+import { useState, useEffect, useRef } from "react";
+import { useRouterState } from "@tanstack/react-router";
+import {
+  ArrowRight,
+  BookOpen,
+  CalendarDays,
+  ChartNoAxesCombined,
+  Crosshair,
+  History,
+  Medal,
+  RotateCw,
+  Sparkles,
+  Target,
+  Volleyball,
+  X,
+} from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  DialogDescription,
+  DialogClose,
+} from "@/components/ui/dialog";
+import type { guideScope } from "@/lib/next-touch/guide-model";
+import { notesFor, currentVersion, hasSeen, markSeen } from "@/lib/next-touch/releases";
+import { useLocale } from "./locale-provider";
+import { Go } from "./guide-link";
+
+const words = {
+  he: {
+    latest: "מה חדש",
+    history: "היסטוריית עדכונים",
+    close: "סגירה",
+    open: "לפתיחת תכונה, בוחרים אותה ברשימה.",
+    done: "הבנתי",
+    version: "גרסה",
+  },
+  en: {
+    latest: "What’s new",
+    history: "Update history",
+    close: "Close",
+    open: "Select a feature to open it.",
+    done: "Got it",
+    version: "Version",
+  },
+  ru: {
+    latest: "Что нового",
+    history: "История обновлений",
+    close: "Закрыть",
+    open: "Выберите функцию, чтобы открыть её.",
+    done: "Понятно",
+    version: "Версия",
+  },
+};
+const icons = {
+  analytics: ChartNoAxesCombined,
+  playerWeek: Medal,
+  week: Target,
+  lessons: BookOpen,
+  dailyRound: RotateCw,
+  courtIQ: Crosshair,
+  calendar: CalendarDays,
+  news: History,
+};
+
+// Wait for authorized, asynchronously mounted features. Never fall back to a different profile.
+export function FeatureJump() {
+  const location = useRouterState({ select: (s) => s.location });
+  useEffect(() => {
+    const id = location.hash;
+    if (!/^nt-(analytics|playerWeek|dailyRound|courtIQ|week|feedback|news)$/.test(id)) return;
+    let frame = 0;
+    const jump = () => {
+      const el = document.getElementById(id);
+      if (!el) return false;
+      frame = requestAnimationFrame(() => {
+        if (!el.isConnected) return;
+        if (el.tabIndex < 0) el.tabIndex = -1;
+        el.focus({ preventScroll: true });
+        el.scrollIntoView({ block: "start" });
+      });
+      return true;
+    };
+    const observer = new MutationObserver(() => {
+      if (jump()) observer.disconnect();
+    });
+    if (!jump()) observer.observe(document.body, { childList: true, subtree: true });
+    const timeout = setTimeout(() => observer.disconnect(), 10000);
+    return () => {
+      clearTimeout(timeout);
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [location.hash, location.href, location.state.key]);
+  return null;
+}
+
+export function UpdateCenter({
+  user,
+  scope,
+  automatic = false,
+}: {
+  user: string;
+  scope: ReturnType<typeof guideScope>;
+  automatic?: boolean;
+}) {
+  const { locale } = useLocale();
+  const w = words[locale];
+  const hash = useRouterState({ select: (s) => s.location.hash });
+  const [open, setOpen] = useState(() => automatic && !hash && !hasSeen(user));
+  const [history, showHistory] = useState(!automatic);
+  const [version, pick] = useState<string>(currentVersion);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const body = useRef<HTMLDivElement>(null);
+  const archive = notesFor(scope.access, locale);
+  const latest = archive[0];
+  const active = archive.find((r) => r.version === version) ?? latest;
+  const context = scope.context;
+  function dismiss() {
+    if (version === currentVersion || automatic) markSeen(user);
+    setOpen(false);
+  }
+  function select(v: string) {
+    pick(v);
+    if (body.current) body.current.scrollTop = 0;
+  }
+  if (!latest || !active || scope.denied || (automatic && latest.version !== currentVersion))
+    return null;
+  return (
+    <>
+      {!automatic && (
+        <button
+          type="button"
+          id="nt-news"
+          ref={trigger}
+          data-testid="update-history"
+          onClick={() => {
+            select(latest.version);
+            showHistory(true);
+            setOpen(true);
+          }}
+          className="flex w-full items-center gap-3 rounded-2xl border border-primary/25 bg-primary/10 p-4 text-start"
+        >
+          <History className="shrink-0 text-primary" aria-hidden />
+          <span className="grow font-bold">{w.history}</span>
+          <bdi
+            dir="ltr"
+            className="rounded-full bg-primary px-3 py-1 text-sm font-bold text-primary-foreground"
+          >
+            v{latest.version}
+          </bdi>
+          <ArrowRight className="size-4 shrink-0 rtl:rotate-180" aria-hidden />
+        </button>
+      )}
+      <Dialog
+        open={open}
+        onOpenChange={(v) => {
+          if (!v) dismiss();
+        }}
+      >
+        <DialogContent
+          lang={locale}
+          dir={locale === "he" ? "rtl" : "ltr"}
+          showCloseButton={false}
+          data-testid="release-notes"
+          onCloseAutoFocus={(e) => {
+            if (trigger.current) {
+              e.preventDefault();
+              trigger.current.focus({ preventScroll: true });
+            }
+          }}
+          className="flex max-h-[88dvh] w-[calc(100%-1.5rem)] max-w-md flex-col gap-0 overflow-hidden rounded-3xl border bg-card p-0 text-card-foreground sm:rounded-3xl"
+        >
+          <div className="relative isolate shrink-0 overflow-hidden bg-primary p-4 text-primary-foreground">
+            <Volleyball
+              aria-hidden
+              className="pointer-events-none absolute -end-8 -bottom-10 -z-10 size-44 -rotate-12 opacity-15"
+              strokeWidth={1}
+            />
+            <div className="flex items-center gap-2 text-sm font-semibold">
+              <Sparkles className="size-4" aria-hidden />
+              {w.latest}
+              <bdi dir="ltr" className="rounded-full border border-current px-2 py-0.5">
+                v{active.version}
+              </bdi>
+              <DialogClose
+                aria-label={w.close}
+                className="ms-auto grid size-11 place-items-center rounded-full bg-background/15"
+              >
+                <X className="size-5" aria-hidden />
+              </DialogClose>
+            </div>
+            <DialogTitle className="mt-1 text-start text-2xl leading-tight font-bold">
+              {active.title}
+            </DialogTitle>
+            <DialogDescription className="mt-1 text-start text-sm text-primary-foreground">
+              {w.open}
+            </DialogDescription>
+          </div>
+          {history && (
+            <nav
+              aria-label={w.history}
+              className="flex shrink-0 gap-2 overflow-x-auto border-b p-2"
+            >
+              {archive.map((r) => (
+                <button
+                  key={r.version}
+                  type="button"
+                  data-version={r.version}
+                  aria-pressed={r.version === active.version}
+                  className="min-h-11 shrink-0 rounded-full border px-4 text-sm font-bold aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+                  onClick={() => select(r.version)}
+                >
+                  {w.version} <bdi dir="ltr">{r.version}</bdi>
+                </button>
+              ))}
+            </nav>
+          )}
+          <div ref={body} className="min-h-0 overflow-y-auto overscroll-contain px-3">
+            {active.items.map((item) => {
+              const Icon = icons[item.id as keyof typeof icons] ?? Volleyball;
+              return (
+                <div
+                  key={item.id}
+                  data-release-feature={item.id}
+                  className="border-b last:border-b-0"
+                  onClick={(e) => {
+                    if ((e.target as Element).closest("a")) dismiss();
+                  }}
+                >
+                  <Go
+                    target={item.target}
+                    ctx={context?.key}
+                    team={context?.teamId ?? undefined}
+                    athlete={context?.athleteId ?? undefined}
+                    className="flex items-center gap-3 rounded-xl px-1 py-3 text-start hover:bg-muted focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
+                    label={
+                      <>
+                        <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary">
+                          <Icon className="size-5" aria-hidden />
+                        </span>
+                        <span className="min-w-0 grow">
+                          <span className="block font-bold">{item.title}</span>
+                          <span className="mt-0.5 block text-sm leading-snug text-muted-foreground">
+                            {item.purpose}
+                          </span>
+                        </span>
+                        <ArrowRight aria-hidden className="size-4 shrink-0 rtl:rotate-180" />
+                      </>
+                    }
+                  />
+                </div>
+              );
+            })}
+          </div>
+          <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t p-3">
+            {!history && (
+              <button
+                data-testid="see-history"
+                className="flex min-h-11 items-center gap-1 text-sm font-semibold text-primary"
+                onClick={() => showHistory(true)}
+                type="button"
+              >
+                <History aria-hidden className="size-4" />
+                {w.history}
+              </button>
+            )}
+            <DialogClose
+              data-testid="release-close"
+              className="ms-auto min-h-11 rounded-full bg-primary px-5 font-bold text-primary-foreground"
+            >
+              {w.done}
+            </DialogClose>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}

@@ -68,6 +68,9 @@ export function EntryGate({ path, language, outlet, children }: {
   const mine = useQuery({ queryKey: ['entry-invitation', id], enabled: INVITES_BACKEND_READY && !!id && view === 'waiting', gcTime: 0, retry: false, refetchInterval: 15000, queryFn: () => loadMine() });
   // An approved account is re-checked against the family rule. While the answer says "closed", nothing protected is
   // mounted and everything the account had loaded is dropped. Not installed (open: null) behaves exactly as before.
+  const hasRequest = mine.data?.status === 'waiting';
+  // Leave the code screen as soon as the server supplies the next step, including delayed responses.
+  useEffect(() => { if (hasRequest) setInviteOpen(false); }, [hasRequest]);
   const loadAccess = useServerFn(getMyAccess); const client = useQueryClient();
   const access = useQuery({ queryKey: ['entry-access', id], enabled: INVITES_BACKEND_READY && !!id && view === 'app', gcTime: 0, retry: false, refetchInterval: 15000, refetchOnWindowFocus: 'always', queryFn: () => loadAccess() });
   // An unreadable answer counts as closed, never as open.
@@ -103,15 +106,16 @@ export function EntryGate({ path, language, outlet, children }: {
       </section> : <section className="relative isolate overflow-hidden rounded-[2rem] bg-[#071331] px-4 py-5 text-white sm:p-8">
         <div aria-hidden className="pointer-events-none absolute inset-0 -z-10" style={{background:'radial-gradient(ellipse at 80% 0%, #1943d0, transparent 72%)'}} />
         <div className="flex items-center gap-3 text-sm font-bold text-[#e3ff46]"><img alt="" width="48" height="48" src="/icon-192.png" className="rounded-xl"/>{c[0]}</div>
-        {closed ? <AccessBlocked status={closed} busy={access.isFetching} onRecheck={() => void access.refetch()} onSignOut={() => void signOut().catch(() => setFailed(true))} /> : view === 'app' ? <h1 role="status" className="my-5 text-3xl font-bold">{t('loading')}</h1> : inviteOpen && invite !== 'none' && (view === 'preview' || view === 'waiting') ? <InviteEntry key={id ?? 'guest'} mode={invite} onBack={() => setInviteOpen(false)} onReceived={() => void mine.refetch()} /> : <>
-          <h1 role="status" className="my-5 text-3xl font-bold">{view === 'loading' ? t(problem ? 'statusFailed' : 'loading') : waiting ? c[7] : c[9]}</h1>
-          {view !== 'loading' && <p className="max-w-md">{waiting ? c[8] : c[10]}</p>}
+        {closed ? <AccessBlocked status={closed} busy={access.isFetching} onRecheck={() => void access.refetch()} onSignOut={() => void signOut().catch(() => setFailed(true))} /> : view === 'app' ? <h1 role="status" className="my-5 text-3xl font-bold">{t('loading')}</h1> : inviteOpen && !hasRequest && invite !== 'none' && (view === 'preview' || view === 'waiting') ? <InviteEntry key={id ?? 'guest'} mode={invite} onBack={() => { setInviteOpen(false); if (waiting && INVITES_BACKEND_READY) void mine.refetch(); }} onReceived={() => void mine.refetch()} /> : <>
+          <h1 role="status" className="my-5 text-3xl font-bold">{view === 'loading' ? t(problem ? 'statusFailed' : 'loading') : waiting ? (hasRequest ? c[7] : {he:'הצטרפות לקבוצה',en:'Join the team',ru:'Вступление в команду'}[locale]) : c[9]}</h1>
+          {view !== 'loading' && !waiting && <p className="max-w-md">{c[10]}</p>}
+          {waiting && !hasRequest && <p className="max-w-md">{mine.isError ? t('statusFailed') : INVITES_BACKEND_READY ? {he:'קיבלת קוד אישי מליעד? אפשר להדביק כאן את ההודעה שקיבלת בפרטי. לכל חשבון יש קוד משלו.',en:'Got your personal code from Liad? You can paste his private message. Each account has its own code.',ru:'Уже есть личный код от Лиада? Можно вставить его сообщение целиком. У каждого аккаунта свой код.'}[locale] : c[8]}</p>}
           {waiting && mine.data?.status === 'waiting' && <><p role="status" className="mt-3 max-w-md font-semibold text-[#e3ff46]">{inviteCopy[locale].waiting}</p>
-            <p role="status" className="mt-2 max-w-md leading-relaxed" data-testid="request-next" data-next={mine.data.next}>{familyCopy[locale].next[mine.data.next]}</p>
+            <p role="status" className="mt-2 max-w-md leading-relaxed" data-testid="request-next" data-next={mine.data.next}>{mine.data.next === 'you' && mine.data.step === 'acknowledge' ? {he:'עכשיו קוראים את ההסבר הקצר למטה ומסמנים שהכול ברור.',en:'Read the short explanation below and confirm you understand it.',ru:'Прочитайте короткое объяснение ниже и подтвердите, что всё понятно.'}[locale] : familyCopy[locale].next[mine.data.next]}</p>
             {mine.data.next === 'you' && (mine.data.step === 'acknowledge' ? <ChildAckStep onDone={() => void mine.refetch()} /> : <NoticesStep onAccepted={() => void mine.refetch()} />)}</>}
           {id && <div className="mt-6 flex flex-wrap items-center gap-5">
-            <button className={action} disabled={check.isFetching} onClick={() => void check.refetch()}>{problem ? t('retry') : c[12]}</button>
-            {waiting && invite !== 'none' && mine.data?.status !== 'waiting' && <button type="button" className="min-h-12 py-3 underline underline-offset-4" onClick={() => setInviteOpen(true)}>{inviteCopy[locale].open}</button>}
+            <button className={waiting && !hasRequest ? 'min-h-12 underline underline-offset-4' : action} disabled={check.isFetching} onClick={() => { void check.refetch(); if (waiting && INVITES_BACKEND_READY) void mine.refetch(); }}>{problem ? t('retry') : c[12]}</button>
+            {waiting && invite !== 'none' && mine.data?.status !== 'waiting' && <button type="button" className={action + " order-first"} onClick={() => setInviteOpen(true)}>{inviteCopy[locale].open}</button>}
             <button className="py-3" onClick={() => void signOut().catch(() => setFailed(true))}>{t('signOut')}</button>
           </div>}
           {failed && <p role="alert">{t('authFailed')}</p>}

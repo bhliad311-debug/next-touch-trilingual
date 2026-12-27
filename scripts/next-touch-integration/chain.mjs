@@ -165,6 +165,11 @@ try{
  await db.exec('reset role');
  await db.query("insert into public.team_memberships(team_id,organization_id,user_id,role,assigned_by) select id,organization_id,$2,'coach',$3 from public.teams where id=$1",[otherTeam,foreignCoach,owner]);
  await as(foreignCoach);assert.equal(await allowed(),true);await assert.rejects(tools(),/Forbidden/);
+ if(process.env.NT_WEEKLY==='1'){
+  step='weekly missions';
+  await (await import('./weekly.mjs')).verifyWeekly({db,read,val,as,team,child,kid,parent,owner,foreignCoach,adultAccount,adultAthlete,otherTeam});
+  step='session tools';
+ }
  await as(kid);await assert.rejects(val('select count(*)::int as v from public.session_rsvps'),/permission denied/);
  await as(owner);
  const linkOp=await val('select gen_random_uuid() as v');

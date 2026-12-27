@@ -1,0 +1,59 @@
+import { guideFor, type GuideAccess, type GuideId } from "./guide-model";
+import type { Locale } from "./locales";
+
+// Newest first. Publish a new number, never reuse one. A feature must already have
+// a localized guide entry and authorized destination before it can appear here.
+type Release = { version: string; title: Record<Locale, string>; features: readonly GuideId[] };
+export const releases = [
+  {
+    version: "1.1",
+    title: { he: "מה חדש במגרש?", en: "What’s new on court?", ru: "Что нового на площадке?" },
+    features: ["analytics", "playerWeek", "courtIQ", "dailyRound", "week", "lessons", "news"],
+  },
+  {
+    version: "1.0",
+    title: {
+      he: "תחילת הבטא הסגורה",
+      en: "Closed beta essentials",
+      ru: "Возможности закрытой беты",
+    },
+    features: ["today", "calendar", "tactics", "games", "progress", "feedback"],
+  },
+] as const satisfies readonly Release[];
+export const currentVersion = releases[0].version;
+export function notesFor(access: GuideAccess, locale: Locale) {
+  if (!access.signedIn || access.state !== "approved") return [];
+  const allowed = new Map(
+    guideFor(access, locale).flatMap((s) => s.items.map((item) => [item.id, item] as const)),
+  );
+  return releases
+    .map((r) => ({
+      version: r.version,
+      title: r.title[locale],
+      items: r.features.flatMap((id) => {
+        const item = allowed.get(id);
+        return item ? [item] : [];
+      }),
+    }))
+    .filter((r) => r.items.length > 0);
+}
+// A device onboarding flag only. Never save content, stats, team or child context.
+const acknowledged = new Set<string>();
+const flag = (user: string) => "next-touch-release:" + user;
+export function hasSeen(user: string, version: string = currentVersion) {
+  const key = flag(user);
+  try {
+    return localStorage.getItem(key) === version || acknowledged.has(key + "@" + version);
+  } catch {
+    return acknowledged.has(key + "@" + version);
+  }
+}
+export function markSeen(user: string, version: string = currentVersion) {
+  const key = flag(user);
+  acknowledged.add(key + "@" + version);
+  try {
+    localStorage.setItem(key, version);
+  } catch {
+    /* Memory only when storage is disabled. */
+  }
+}

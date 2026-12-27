@@ -14,6 +14,7 @@ HIDDEN_BY_NAV = """() => { window.scrollTo(0, document.documentElement.scrollHei
 
 async def _page(br, B, width, denied, **kw):
     ctx = await br.new_context(viewport={'width': width, 'height': 844 if width < 900 else 900}, locale='he-IL', **kw); page = await ctx.new_page()
+    await page.add_locator_handler(page.get_by_test_id("release-close"), lambda: page.get_by_test_id("release-close").click())
     async def gate(route):
         if route.request.url.startswith(B): await route.continue_()
         else: denied.append(route.request.url); await route.abort()

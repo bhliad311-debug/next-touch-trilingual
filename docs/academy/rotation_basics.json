@@ -1,0 +1,77 @@
+{
+  "he": {
+    "title": "למה מסתובבים?",
+    "summary": "היכרות עם המעבר בין ששת האזורים.",
+    "sections": [
+      {
+        "h": "כשזוכים בהגשה",
+        "b": "כשקבוצת הקבלה זוכה בזכות ההגשה, השחקנים עוברים אזור אחד עם כיוון השעון."
+      },
+      {
+        "h": "מי מגיש?",
+        "b": "מי שהיה באזור 2 עובר לאזור 1 ומגיש מאחורי קו הסיום. אם הקבוצה המגישה זוכה בנקודה, היא אינה מסתובבת."
+      }
+    ],
+    "quiz": [
+      {
+        "q": "מה קורה כשהקבוצה המגישה זוכה בנקודה?",
+        "o": [
+          "אותו מגיש ממשיך והקבוצה לא מסתובבת",
+          "כולם מסתובבים",
+          "המגיש עובר לאזור 2"
+        ],
+        "a": 0
+      }
+    ]
+  },
+  "en": {
+    "title": "Why rotate?",
+    "summary": "A first look at the six court zones.",
+    "sections": [
+      {
+        "h": "Winning the serve",
+        "b": "When the receiving team wins the right to serve, its players rotate one position clockwise."
+      },
+      {
+        "h": "Who serves?",
+        "b": "The player in zone 2 moves to zone 1 and serves from behind the end line. A serving team that wins a point does not rotate."
+      }
+    ],
+    "quiz": [
+      {
+        "q": "What happens when the serving team wins the rally?",
+        "o": [
+          "The same server continues without rotation",
+          "Everyone rotates",
+          "The server moves to zone 2"
+        ],
+        "a": 0
+      }
+    ]
+  },
+  "ru": {
+    "title": "Зачем нужен переход?",
+    "summary": "Знакомство с шестью зонами площадки.",
+    "sections": [
+      {
+        "h": "Когда получаем подачу",
+        "b": "Когда принимающая команда получает право подачи, игроки переходят на одну зону по часовой стрелке."
+      },
+      {
+        "h": "Кто подаёт?",
+        "b": "Игрок из зоны 2 переходит в зону 1 и подаёт из-за лицевой линии. Если подающая команда выиграла очко, перехода нет."
+      }
+    ],
+    "quiz": [
+      {
+        "q": "Что происходит, когда подающая команда выигрывает розыгрыш?",
+        "o": [
+          "Тот же игрок подаёт без перехода",
+          "Все переходят",
+          "Подающий переходит в зону 2"
+        ],
+        "a": 0
+      }
+    ]
+  }
+}

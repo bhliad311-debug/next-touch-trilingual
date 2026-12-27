@@ -1,0 +1,40 @@
+// Uses the existing disposable chain, including actual access checks and synthetic family receipts.
+import assert from 'node:assert/strict';
+export async function verifyWeekly({db,read,val,as,team,child,kid,parent,owner,foreignCoach,adultAccount,adultAthlete,otherTeam}){
+ await db.exec('reset role');
+ await db.exec(read('docs/drafts/weekly-missions.sql'));
+ const load=(id=child,t=team)=>val('select public.nt_weekly_read($1,$2) as v',[t,id]);
+ await as(kid);
+ const initial=await load();
+ assert.equal(initial.target,2);
+ assert.equal(initial.count,0);
+ const save=(id=child,rev=0,personal=true,together=true,week=initial.week)=>val('select public.nt_weekly_mark($1,$2,$3,$4,$5,$6) as v',[team,id,week,rev,personal,together]);
+ await assert.rejects(load(child,otherTeam),/Forbidden/);
+ await assert.rejects(load(null),/Forbidden/);
+ await assert.rejects(save(adultAthlete),/Forbidden/);
+ await assert.rejects(save(child,0,true,true,'2000-01-02'),/Week changed/);
+ await assert.rejects(db.query('select * from public.nt_weekly_marks'),/permission denied/);
+ const personal=await save(child,0,true,false);
+ assert.equal(personal.count,0);assert.equal(personal.own.personal,true);
+ await assert.rejects(save(),/Conflict/);
+ assert.equal((await save(child,1)).count,1);
+ await as(parent);await assert.rejects(save(),/Forbidden/);await assert.rejects(load(),/Forbidden/);
+ await as(foreignCoach);await assert.rejects(load(null),/Forbidden/);
+ await as(adultAccount);assert.equal((await load(adultAthlete)).own.personal,false);
+ assert.equal((await save(adultAthlete)).count,2);
+ await as(owner);assert.deepEqual(await load(null),{week:initial.week,target:2,count:2,own:null});
+ await assert.rejects(save(),/Forbidden/);
+ await as(kid);assert.equal((await save(child,2,true,false)).count,1);
+ await db.exec('reset role');
+ await db.query('update public.nt_weekly_marks set week_start=week_start-7 where actor=$1',[kid]);
+ await as(kid);const next=await load();assert.equal(next.own.prior,true);assert.equal(next.own.personal,false);
+ await save();
+ await db.exec('reset role');
+ await db.query('update public.athletes set active=false where id=$1',[adultAthlete]);
+ await as(kid);assert.equal((await load()).target,0);assert.equal((await load()).count,0);
+ assert.equal((await save(child,1,true,false)).own.together,false);
+ await assert.rejects(save(child,2),/Team goal unavailable/);
+ await as(adultAccount);await assert.rejects(load(adultAthlete),/Forbidden/);
+ await db.exec('reset role');await db.query('update public.athletes set active=true where id=$1',[adultAthlete]);
+ console.log('Weekly missions: private/read-only boundaries, team count, undo, stale writes, rollover and deactivation passed');
+}

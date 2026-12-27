@@ -16,6 +16,7 @@ async def run():
         br = await p.chromium.launch(headless=True); problems = []; denied = []; errors = []
         for lang, width, full in (('he', 390, True), ('en', 360, False), ('ru', 360, False)):
             t = T[lang]; tag = f'{lang}-{width}'; ctx = await br.new_context(viewport={'width': width, 'height': 844}, locale='he-IL'); page = await ctx.new_page()
+            await page.add_locator_handler(page.get_by_test_id("release-close"), lambda: page.get_by_test_id("release-close").click())
             async def gate(route):
                 if route.request.url.startswith(B): await route.continue_()
                 else: denied.append(route.request.url); await route.abort()

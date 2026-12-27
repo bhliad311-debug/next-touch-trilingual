@@ -1,0 +1,65 @@
+{
+  "he": {
+    "title": "מתחילים לתקוף",
+    "summary": "איך ניגשים לכדור ומוצאים מטרה?",
+    "sections": [
+      {
+        "h": "הרעיון המרכזי",
+        "b": "מחכים לראות את גובה וכיוון המסירה, נעים לכדור ומשתדלים לפגוש אותו לפנינו. מתחילים בהנחה מבוקרת או חבטה קלה למטרה פנויה. מתרגלים ללא רשת או על רשת נמוכה ובהכוונת המאמן, עם מרחק נחיתה פנוי מחברים."
+      }
+    ],
+    "quiz": [
+      {
+        "q": "מה עושים קודם?",
+        "o": [
+          "מסתכלים על המסירה ובוחרים מסלול לכדור",
+          "קופצים בלי להסתכל",
+          "נוחתים ליד שחקן אחר"
+        ],
+        "a": 0
+      }
+    ]
+  },
+  "en": {
+    "title": "Starting to attack",
+    "summary": "How do we approach the ball and find a target?",
+    "sections": [
+      {
+        "h": "The key idea",
+        "b": "Watch the height and direction of the set, move towards the ball and aim to contact it in front. Begin with a controlled tip or a light hit towards an open target. Practise without a net or over a low net with the coach, keeping the landing space clear of others."
+      }
+    ],
+    "quiz": [
+      {
+        "q": "What comes first?",
+        "o": [
+          "Watch the set and choose a path to the ball",
+          "Jump without looking",
+          "Land near another player"
+        ],
+        "a": 0
+      }
+    ]
+  },
+  "ru": {
+    "title": "Начинаем атаковать",
+    "summary": "Как подойти к мячу и выбрать цель?",
+    "sections": [
+      {
+        "h": "Главная идея",
+        "b": "Посмотрите на высоту и направление передачи, двигайтесь к мячу и старайтесь встретить его перед собой. Начните с аккуратной скидки или лёгкого удара в свободную зону. Тренируйтесь без сетки или с низкой сеткой под руководством тренера, оставляя место для приземления свободным."
+      }
+    ],
+    "quiz": [
+      {
+        "q": "Что сделать сначала?",
+        "o": [
+          "Посмотреть на передачу и выбрать путь к мячу",
+          "Прыгнуть не глядя",
+          "Приземлиться рядом с другим игроком"
+        ],
+        "a": 0
+      }
+    ]
+  }
+}

@@ -45,7 +45,7 @@ function Training() {
     </nav>
     <nav className="seg tr-areas" aria-label={w.areasLabel}>{(Object.keys(TRAINING_AREAS) as (keyof typeof TRAINING_AREAS)[]).map(a => <Link key={a} to="/training" search={{ mode: TRAINING_AREAS[a][0] }} aria-current={area === a ? 'page' : undefined} data-area={a}>{w.areas[a]}</Link>)}</nav>
     {modes.length > 1 && <nav className="tr-modes" aria-label={area ? w.areas[area] : undefined}>{modes.filter(m => m !== 'ai' || coach || mode === 'ai').map(m => <Link key={m} to="/training" search={{ mode: m }} aria-current={mode === m ? 'page' : undefined}>{w.modes[m]}</Link>)}</nav>}
-    <div className="nt-pane" key={mode}>{mode==='tactics'?<TacticsBoard/>:mode==='ai'?<SignInGate from="ai"><CoachAiWorkspace/></SignInGate>:mode==='learn'?<LearnWorkspace key={lesson??'list'} lessonSlug={lesson}/>:mode==='library'?<CatalogWorkspace/>:mode==='strength'?<StrengthWorkspace/>:<CourtWorkspace key={create?'create':'browse'} sessionId={session} create={create}/>}</div>
+    <div className="nt-pane" key={mode}>{mode==='tactics'?<TacticsBoard/>:mode==='ai'?<SignInGate from="ai"><CoachAiWorkspace/></SignInGate>:mode==='learn'?<LearnWorkspace lessonSlug={lesson} setOpen={slug=>void navigate({to:'.', search:{mode:'learn',lesson:slug??undefined},resetScroll:!slug})}/>:mode==='library'?<CatalogWorkspace/>:mode==='strength'?<StrengthWorkspace/>:<CourtWorkspace key={create?'create':'browse'} sessionId={session} create={create}/>}</div>
     {(mode === 'court' || mode === 'strength') && <><WorkoutStrip ctx={undefined} /><EntryActions compact /></>}
   </>;
 }

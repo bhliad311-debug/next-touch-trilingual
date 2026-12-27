@@ -8,9 +8,9 @@ import {FamilyPerformanceProfile} from './performance-profile';
 import {readMatchNotice,decideMatchNotice,readPersonalMatchStats} from '@/lib/next-touch/youth-match.functions';
 import {YOUTH_MATCH_READY} from '@/lib/next-touch/youth-match';
 const copy={
- he:{title:'ביצועי משחק אישיים',open:'פתיחת סטטיסטיקה',notice:'הרשאה נפרדת לנתוני משחק',read:'קראתי את הנוסח המלא',yes:'מתן הרשאה',no:'סירוב / משיכת הרשאה',current:'ההרשאה שלך',granted:'ניתנה',denied:'לא ניתנה',unknown:'טרם הוחלט',closed:'האפשרות עדיין סגורה או שאין הרשאה תקפה.',fail:'הפעולה לא אומתה. יש לבדוק את המצב לפני ניסיון נוסף.',retry:'בדיקה מחדש',landings:'יעדי התקפה מתועדים',coverage:'משחקים שהושלמו בלבד. נספרים רק ניסיונות שנרשמו בפועל. אזורי יעד מוצגים בנפרד מאזורי מגע.',total:'סה״כ נחיתות מתועדות'},
- en:{title:'Personal match performance',open:'Open statistics',notice:'Separate match-data permission',read:'I read the full notice',yes:'Grant permission',no:'Decline / withdraw permission',current:'Your decision',granted:'Granted',denied:'Not granted',unknown:'Not decided',closed:'Not yet available, or permission is not current.',fail:'The action was not confirmed. Check the status before retrying.',retry:'Check again',landings:'Recorded attack destinations',coverage:'Completed matches only. Only observed attempts count. Landing zones are separate from contact zones.',total:'Total recorded landings'},
- ru:{title:'Личная статистика матчей',open:'Открыть статистику',notice:'Отдельное разрешение на данные матчей',read:'Я прочитал(а) полный текст',yes:'Дать разрешение',no:'Отказать / отозвать разрешение',current:'Ваше решение',granted:'Дано',denied:'Не дано',unknown:'Нет решения',closed:'Пока недоступно или нет действующего разрешения.',fail:'Действие не подтверждено. Проверьте статус перед повтором.',retry:'Проверить снова',landings:'Записанные зоны попадания атак',coverage:'Только завершённые матчи и зарегистрированные попытки. Зоны попадания отдельно от зон контакта.',total:'Всего записанных попаданий'}
+ he:{title:'ביצועי משחק אישיים',open:'פתיחת סטטיסטיקה',notice:'הרשאה נפרדת לנתוני משחק',read:'קראתי את הנוסח המלא',yes:'מתן הרשאה',no:'סירוב / משיכת הרשאה',current:'ההרשאה שלך',granted:'ניתנה',denied:'לא ניתנה',unknown:'טרם הוחלט',closed:'האפשרות עדיין סגורה או שאין הרשאה תקפה.',fail:'הפעולה לא אומתה. יש לבדוק את המצב לפני ניסיון נוסף.',retry:'בדיקה מחדש',coverage:'משחקים שהושלמו בלבד. נספרים רק ניסיונות שנרשמו בפועל. אזורי יעד מוצגים בנפרד מאזורי מגע.'},
+ en:{title:'Personal match performance',open:'Open statistics',notice:'Separate match-data permission',read:'I read the full notice',yes:'Grant permission',no:'Decline / withdraw permission',current:'Your decision',granted:'Granted',denied:'Not granted',unknown:'Not decided',closed:'Not yet available, or permission is not current.',fail:'The action was not confirmed. Check the status before retrying.',retry:'Check again',coverage:'Completed matches only. Only observed attempts count. Landing zones are separate from contact zones.'},
+ ru:{title:'Личная статистика матчей',open:'Открыть статистику',notice:'Отдельное разрешение на данные матчей',read:'Я прочитал(а) полный текст',yes:'Дать разрешение',no:'Отказать / отозвать разрешение',current:'Ваше решение',granted:'Дано',denied:'Не дано',unknown:'Нет решения',closed:'Пока недоступно или нет действующего разрешения.',fail:'Действие не подтверждено. Проверьте статус перед повтором.',retry:'Проверить снова',coverage:'Только завершённые матчи и зарегистрированные попытки. Зоны попадания отдельно от зон контакта.'}
 } as const;
 export function MatchPermission({athlete}:{athlete:string}){
  const {user}=useAuth();return YOUTH_MATCH_READY&&user?<Permission key={user.id+athlete} athlete={athlete} user={user.id}/>:null;
@@ -40,16 +40,13 @@ export function PersonalMatchStats({athlete}:{athlete:string}){
 }
 function Personal({athlete,user}:{athlete:string;user:string}){
  const {locale}=useLocale(),c=copy[locale];const [open,setOpen]=useState(false);
- return <section className="grid gap-2"><h3 className="font-semibold">{c.title}</h3><p className="text-sm text-muted-foreground">{c.coverage}</p>
- {open?<PersonalOpen athlete={athlete} user={user} close={()=>setOpen(false)}/>:<Button onClick={()=>setOpen(true)}>{c.open}</Button>}</section>;
+ return <section id="nt-analytics" className="grid gap-2"><h3 className="font-semibold">{c.title}</h3><p className="text-sm text-muted-foreground">{c.coverage}</p>
+ {open?<PersonalOpen athlete={athlete} user={user} close={()=>setOpen(false)}/>:<Button data-testid="open-match-insights" onClick={()=>setOpen(true)}>{c.open}</Button>}</section>;
 }
 function PersonalOpen({athlete,user,close}:{athlete:string;user:string;close:()=>void}){
  const {locale}=useLocale(),c=copy[locale],load=useServerFn(readPersonalMatchStats);
- const q=useQuery({queryKey:['personal-match-stats',user,athlete],queryFn:()=>load({data:{athlete}}),gcTime:0,retry:false,refetchOnMount:'always',refetchInterval:15000});
+ const q=useQuery({queryKey:['personal-match-stats',user,athlete],queryFn:()=>load({data:{athlete}}),gcTime:0,retry:false,refetchOnMount:'always',refetchOnWindowFocus:'always',refetchInterval:15000});
  if(q.isPending)return <p role="status">…</p>;
- if(q.isError||!q.data)return <><p role="status">{c.closed}</p><Button variant="outline" onClick={()=>void q.refetch()}>{c.retry}</Button></>;
- const d=q.data,total=d.landings.reduce((n,r)=>n+r.attempts,0);
- return <>
- <FamilyPerformanceProfile locale={locale} counts={d.counts} close={close}/>
- <section className="ntp"><h3>{c.landings}</h3><p>{c.total}: <bdi>{total}</bdi></p><div className="ntp-court" dir="ltr">{[1,6,5,2,3,4].map(z=>{const n=d.landings.find(r=>r.area===z)?.attempts??0;return <div className="rounded-lg border p-2 text-center" key={z} style={{backgroundColor:total&&n?'rgba(66,145,90,'+(0.15+0.6*n/total)+')':undefined}}><small>{z}</small><p><bdi>{n}/{total}</bdi></p><p>{total?Math.round(100*n/total)+'%':'—'}</p></div>})}</div></section></>;
+ if(q.isError||!q.data)return <div data-testid="stats-unavailable"><p role="status">{c.closed}</p><Button variant="outline" onClick={()=>void q.refetch()}>{c.retry}</Button><Button variant="ghost" onClick={close}>{{he:"סגירה",en:"Close",ru:"Закрыть"}[locale]}</Button></div>;
+ return <FamilyPerformanceProfile locale={locale} counts={q.data.counts} landings={q.data.landings} close={close}/>;
 }

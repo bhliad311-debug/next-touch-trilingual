@@ -1,0 +1,77 @@
+{
+  "he": {
+    "title": "הכדור הראשון",
+    "summary": "מה קורה מהרגע שהכדור עובר את הרשת ועד שמחזירים אותו?",
+    "sections": [
+      {
+        "h": "שלוש נגיעות",
+        "b": "הקבוצה יכולה להשתמש בעד שלוש נגיעות כדי להחזיר את הכדור. חסימה אינה נחשבת לאחת משלוש הנגיעות."
+      },
+      {
+        "h": "מסירה ראשונה",
+        "b": "קראו ״שלי״ מוקדם והפנו את הכדור לכיוון המוסר. באימון אפשר לתפוס ולמסור בהתחלה."
+      }
+    ],
+    "quiz": [
+      {
+        "q": "כמה נגיעות קבוצתיות לכל היותר אפשר להשתמש לפני החזרת הכדור?",
+        "o": [
+          "שלוש",
+          "חמש",
+          "אחת"
+        ],
+        "a": 0
+      }
+    ]
+  },
+  "en": {
+    "title": "The first rally",
+    "summary": "What happens when the ball crosses the net?",
+    "sections": [
+      {
+        "h": "Three contacts",
+        "b": "A team may use up to three contacts to return the ball. A block does not count as one of those three contacts."
+      },
+      {
+        "h": "First pass",
+        "b": "Call early and direct the ball towards the setter. At practice, start with a catch and throw if needed."
+      }
+    ],
+    "quiz": [
+      {
+        "q": "How many team contacts are allowed before returning the ball?",
+        "o": [
+          "Three",
+          "Five",
+          "One"
+        ],
+        "a": 0
+      }
+    ]
+  },
+  "ru": {
+    "title": "Первый розыгрыш",
+    "summary": "Что происходит после перелёта мяча через сетку?",
+    "sections": [
+      {
+        "h": "Три касания",
+        "b": "Команда может использовать до трёх касаний, чтобы вернуть мяч. Касание на блоке не входит в эти три касания."
+      },
+      {
+        "h": "Первый приём",
+        "b": "Заранее скажи «я» и направь мяч к связующему. На тренировке сначала можно ловить и бросать."
+      }
+    ],
+    "quiz": [
+      {
+        "q": "Сколько касаний команда может использовать до возврата мяча?",
+        "o": [
+          "Три",
+          "Пять",
+          "Одно"
+        ],
+        "a": 0
+      }
+    ]
+  }
+}
