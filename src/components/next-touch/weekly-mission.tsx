@@ -1,3 +1,5 @@
+import { MissionAwards } from "./decision-game";
+import { Link } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -189,11 +191,13 @@ export function WeeklyMission({
           <RefreshCw size={18} aria-hidden />
         </button>
       </div>
-      {invalid || error ? <p role="alert">{w.error}</p> : null}
+      {athlete && <Link to="/training" search={{mode:"learn"}} hash="nt-decisions" className="flex min-h-11 items-center gap-2 rounded-xl border bg-card px-3 py-2 text-sm font-semibold text-primary"><Trophy size={18} aria-hidden/>{{he:"לאתגר היומי · חמש החלטות",en:"Daily challenge · Five decisions",ru:"Задание дня · Пять решений"}[locale]}</Link>}
+      {athlete && !invalid && own && <MissionAwards own={own}/>}
+      {invalid || error ? <p id={invalid && athlete ? "nt-missionAwards" : undefined} role="alert">{w.error}</p> : null}
       {!invalid && (
         <>
           {!data && (
-            <p role="status" className="rounded-xl bg-muted p-3 text-sm">
+            <p id={athlete ? "nt-missionAwards" : undefined} role="status" className="rounded-xl bg-muted p-3 text-sm">
               {w.offline}
             </p>
           )}

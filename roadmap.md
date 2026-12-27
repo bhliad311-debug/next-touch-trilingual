@@ -109,3 +109,10 @@ A step closes on verified evidence. No release flags or hosted settings changed 
 - [x] Stage 17A: installed-state check in bundle.py; proven facts recorded (sign-up blocked, single owner); operator approval document; invitation switch change prepared and tested, not applied.
 - [ ] Stage 17B (waits on Liad's approved wording and decisions): publish approved documents, apply docs/install/stage-17a/0043, turn on invitation screens, first owner receipt, owner test procedure.
 - [ ] install_rehearsal.py and native-restore.mjs still assume the journal holds only the 32 originals; the pinned 87+10 database suites need an owner approved before 0037.
+
+## Closed beta • weekly summaries and player engagement (item 7)
+
+- [x] 1.1 — Role-aware release dialog, version history and direct guide links.
+- [x] 1.2 — Weekly progress with saved marks, quick practice and author-only bulk import of five trilingual draft lessons. Each language still requires independent review.
+- [x] 1.3 — Five daily court decisions with targeted retries and first-attempt feedback. Three personal weekly badges derive from the existing weekly snapshot. No quiz scores stored, no new permissions or database writes.
+- [ ] Field check with consenting beta participants. Confirm weekly marks on a second device and collect feedback on question clarity before expanding the challenge pool.
