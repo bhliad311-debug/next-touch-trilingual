@@ -1,3 +1,4 @@
+import { FeatureGallery } from '@/components/next-touch/feature-examples';
 import { Go } from '@/components/next-touch/guide-link';
 import { UpdateCenter } from '@/components/next-touch/update-center';
 import { createFileRoute } from '@tanstack/react-router';
@@ -39,6 +40,9 @@ function Guide() {
     {ctx&&scope.denied&&!today.isPending&&<p role="alert" className="notice">{words.choose} <button className="min-h-11 underline" onClick={()=>void navigate({to:'.',search:q?{q}:{},replace:true})}>{words.all}</button></p>}
     {user && ready && !scope.denied && <UpdateCenter key={user.id} user={user.id} scope={scope} />}
     <label className="guide-find"><Search aria-hidden /><Input type="search" className="guide-search" aria-label={t('guideSearch')} placeholder={t('guideSearch')} value={q ?? ''} onChange={event => { const v = event.target.value; void navigate({ to: '.', search: prev => { return { ...(prev.ctx ? { ctx: prev.ctx } : {}), ...(v ? { q: v } : {}) }; }, replace: true }); }} /></label>
+    {ready && !scope.denied && scope.access.state === 'approved' && (
+      <FeatureGallery key={ctx ?? 'all'} items={sections.flatMap(s=>s.items)} ctx={scope.context?.key} team={team} athlete={athlete} />
+    )}
     {!ready || (user && today.isPending) ? <p role="status">{t('loading')}</p> : !sections.length ? <p role="status">{t('guideEmpty')}</p> : sections.map(s => <section key={s.section} className="guide-section" aria-labelledby={`guide-${s.section}`}>
       <h2 id={`guide-${s.section}`}>{(() => {const Icon=sectionIcons[s.section];return <Icon aria-hidden/>;})()}{t(s.section)}</h2>
       {/* The whole row opens the real feature; the longer help opens only when asked for. */}

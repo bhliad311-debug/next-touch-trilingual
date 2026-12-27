@@ -1,3 +1,4 @@
+import { ExampleCard } from "./feature-examples";
 import { useEffect, useState, useRef } from "react";
 import {
   Check,
@@ -395,6 +396,7 @@ export function MissionAwards({ own }: { own: Parameters<typeof missionAwards>[0
           </li>
         ))}
       </ul>
+      {!earned.some(Boolean) && <div className="mt-3"><ExampleCard id="missionAwards" compact /></div>}
     </details>
   );
 }

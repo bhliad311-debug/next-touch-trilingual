@@ -1,0 +1,121 @@
+import type { GuideId, GuideItem } from "./guide-model";
+import type { Locale } from "./locales";
+
+export const examples = [
+  "analytics",
+  "tactics",
+  "playerWeek",
+  "decisions",
+  "missionAwards",
+] as const satisfies readonly GuideId[];
+export type Example = (typeof examples)[number];
+export const exampleSrc = (id: Example, locale: Locale) => `/examples/${id}-${locale}.webp`;
+
+// Only take destinations already filtered by the guide's role, context, flags and search.
+export function previewsFor(items: GuideItem[]) {
+  return examples.flatMap((id) => {
+    const item = items.find((entry) => entry.id === id);
+    return item ? [{ id, item }] : [];
+  });
+}
+
+// Short title, screen-reader description, question and explanation for each frozen example.
+type Caption = [string, string, string, string];
+export const captions: Record<Locale, Record<Example, Caption>> = {
+  he: {
+    analytics: [
+      "מפת נחיתות",
+      "שלושה כדורים מנצחים נחתו באזור 1 ואחד באזור 6.",
+      "מה אומר ה־75% באזור 1?",
+      "שלושה מארבעת הכדורים המנצחים עם יעד מתועד נחתו שם. כדי לדעת מה אחוז ההצלחה בהתקפה צריך לספור גם את שאר הניסיונות.",
+    ],
+    tactics: [
+      "מערך 5–1",
+      "מגרש עם שישה שחקנים. הליברו בצהוב במרכז הקו האחורי ו־MB1 בספסל.",
+      "איפה הליברו ברגע ההגשה?",
+      "העיגול הצהוב L נמצא באזור 6. הליברו החליף את חוסם האמצע MB1, שמופיע מתחת למגרש.",
+    ],
+    playerWeek: [
+      "השבוע שלי",
+      "נוכחות בשני אימונים מתוך שלושה, אימון אחד שהושלם ומבדק קפיצה אחד.",
+      "איך נפתח הישג ההתמדה?",
+      "נרשמה נוכחות בשני אימונים השבוע. המספר 2 מתוך 3 מתייחס לאימונים שבהם סומנה נוכחות.",
+    ],
+    decisions: [
+      "חמש החלטות",
+      "שאלה על כדור בין שני מקבלים עם שישה אזורי מגרש לבחירה.",
+      "מי קורא ״שלי״ בכדור שבין שני אזורים?",
+      "לפי התיאום בדוגמה האחריות היא של המקבל החיצוני. מחפשים את האזור הקרוב לקו הצד ולא את אזור 6 שבמרכז.",
+    ],
+    missionAwards: [
+      "הישגים",
+      "שלושה הישגים פתוחים, יעד אישי, אישי וקבוצתי ושבועיים ברצף.",
+      "מה צריך בשביל שבועיים ברצף?",
+      "לסמן את המשימה האישית בשני שבועות רצופים. להישג המשולב צריך לסמן את שתי המשימות באותו שבוע.",
+    ],
+  },
+  en: {
+    analytics: [
+      "Landing map",
+      "Three winners landed in zone 1 and one in zone 6.",
+      "What does 75% in zone 1 mean?",
+      "Three of the four winners with a known landing spot landed there. Calculating attack success also requires the other attempts.",
+    ],
+    tactics: [
+      "5–1 rotation",
+      "Six players on court with a yellow libero at middle back and MB1 on the bench.",
+      "Where is the libero at serve contact?",
+      "The yellow L is in zone 6. The libero replaced middle blocker MB1, shown below the court.",
+    ],
+    playerWeek: [
+      "My week",
+      "Two of three practices attended, one workout completed and one jump test.",
+      "How did this player earn Consistency?",
+      "Attendance was recorded at two practices this week. The 2 out of 3 counts only practices where attendance was marked.",
+    ],
+    decisions: [
+      "Five decisions",
+      "A serve between two passers with six court zones to choose from.",
+      "Who calls “mine” on the seam?",
+      "In this example the outside passer owns the seam. Look for the zone by the sideline rather than zone 6 in the middle.",
+    ],
+    missionAwards: [
+      "Badges",
+      "All three weekly badges earned for solo, combined and consecutive missions.",
+      "What earns Two in a row?",
+      "Mark your personal mission two weeks running. Marking both missions in the same week earns the combined badge.",
+    ],
+  },
+  ru: {
+    analytics: [
+      "Карта попаданий",
+      "Три выигрышных мяча попали в зону 1 и один в зону 6.",
+      "Что значат 75% в зоне 1?",
+      "Туда попали три из четырёх выигрышных мячей с известным местом приземления. Для оценки успешности атак нужны и остальные попытки.",
+    ],
+    tactics: [
+      "Расстановка 5–1",
+      "Шесть игроков на площадке. Либеро выделен жёлтым в центре задней линии, MB1 на скамейке.",
+      "Где либеро в момент подачи?",
+      "Жёлтый кружок L в зоне 6. Либеро заменил центрального блокирующего MB1, который показан под площадкой.",
+    ],
+    playerWeek: [
+      "Моя неделя",
+      "Две тренировки из трёх, одно выполненное задание и один тест прыжка.",
+      "Как получить награду за постоянство?",
+      "За неделю отмечено участие в двух тренировках. В показатель 2 из 3 входят только занятия с отметками посещаемости.",
+    ],
+    decisions: [
+      "Пять решений",
+      "Подача в стык двух принимающих и шесть зон на выбор.",
+      "Кто кричит «Мой!» на стыке зон?",
+      "В этом примере за стык отвечает крайний принимающий. Ищите зону у боковой линии, а не зону 6 в центре.",
+    ],
+    missionAwards: [
+      "Награды",
+      "Получены все три награды за личное и командное задания и за серию.",
+      "Как получить награду за две недели подряд?",
+      "Отметьте личное задание две недели подряд. Отметив оба задания за одну неделю, получите награду за их сочетание.",
+    ],
+  },
+};

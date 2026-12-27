@@ -4,6 +4,7 @@ const t = (title: string, purpose: string, ...steps: string[]): Text => ({ title
 /** Short purpose and one to three steps for each real feature. Kept beside the registry so an entry cannot exist without its text in all three languages. */
 export const GUIDE_TEXT: Record<'he' | 'ru' | 'en', Record<GuideId, Text>> = {
   he: {
+    gallery: t("המדריך בתמונות", "אפשר לראות מסכים מלאים בנתוני דוגמה עוד לפני האימון הראשון.", "בוחרים תכונה במדריך ומגדילים את התמונה.", "מנסים לענות על השאלה ואז חושפים את ההסבר או עוברים לתכונה."),
     decisions: t("חמש החלטות על המגרש", "אתגר יומי מקבלה ועד סיבוב, עם הסבר לכל בחירה.", "בוחרים אזור במגרש לפי המצב המתואר.", "בסיום אפשר לתרגל רק את הטעויות. התוצאה נשארת במסך הזה בלבד."),
     missionAwards: t("ההישגים שלי השבוע", "עוקבים אחרי ביצוע אישי, שילוב עם הקבוצה ושבועיים ברצף.", "פותחים את פירוט ההישגים במשימת השבוע במסך היום.", "מסמנים רק מה שבוצע. ההישגים מתעדכנים אחרי השמירה וגם בביטול סימון."),
     analytics: t("מפות חום ומגמות במשחק", "איפה ההתקפות מצליחות? בוחרים מיומנות ומשווים בין משחקים לפי הניסיונות שתועדו.", "בוחרים פרופיל מורשה ופותחים את הסטטיסטיקה.", "בוחרים תוצאה, משחק או טווח. לחיצה על אזור במפת המגע מציגה את הפירוט.", "מפת הנחיתות כוללת רק התקפות מנצחות עם יעד מתועד מכל המשחקים."),
@@ -45,6 +46,7 @@ export const GUIDE_TEXT: Record<'he' | 'ru' | 'en', Record<GuideId, Text>> = {
     notifications: t('התראות', 'התראות כלליות על שינויים, בלי שמות או תוכן.', 'קראו את ההתראות וסמנו כנקראו.'),
   },
   en: {
+    gallery: t("Visual guide", "Explore populated screens with sample data before your first practice.", "Pick a feature and enlarge its screenshot.", "Try the question, reveal the explanation or open the feature."),
     decisions: t("Five court decisions", "A daily challenge from reception to rotation, with feedback on each choice.", "Pick a court zone for each situation.", "Retry just the mistakes at the end. Your score stays on this screen only."),
     missionAwards: t("My weekly badges", "Track a personal goal, both missions and two weeks in a row.", "Open the badges in This week’s mission on Today.", "Mark completed tasks only. Badges reflect saved marks and undo actions."),
     analytics: t("Match trends and heatmaps", "Where do your attacks work best? Compare recorded attempts by skill and match.", "Select an authorized profile and open match stats.", "Choose an outcome, match or range. Tap a contact zone for the breakdown.", "Landings cover winning attacks with a recorded target across all matches."),
@@ -86,6 +88,7 @@ export const GUIDE_TEXT: Record<'he' | 'ru' | 'en', Record<GuideId, Text>> = {
     notifications: t('Notifications', 'General notices about changes, without names or content.', 'Read your notifications and mark them read.'),
   },
   ru: {
+    gallery: t("Гид в картинках", "Посмотрите экраны с примерами данных ещё до первой тренировки.", "Выберите функцию и увеличьте снимок экрана.", "Попробуйте ответить, откройте объяснение или перейдите к функции."),
     decisions: t("Пять решений на площадке", "Задание дня от приёма до перехода с пояснением каждого выбора.", "Выберите зону для каждой ситуации.", "В конце можно разобрать только ошибки. Результат виден лишь на этом экране."),
     missionAwards: t("Мои награды за неделю", "Личная цель, оба задания и две недели подряд.", "На экране «Сегодня» откройте награды в задании недели.", "Отмечайте только выполненные задания. Награды обновляются после сохранения или отмены отметки."),
     analytics: t("Статистика матчей и тепловые карты", "Откуда атаки успешнее? Сравните попытки по матчам и игровым действиям.", "Выберите доступный профиль и откройте статистику.", "Выберите результат, матч или период. Нажмите на зону касания для подробностей.", "Карта приземлений учитывает выигрышные атаки с указанной целью за все матчи."),
