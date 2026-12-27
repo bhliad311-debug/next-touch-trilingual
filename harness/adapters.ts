@@ -12,7 +12,7 @@ import { scheduleProblem, wallToInstant, type MyWorkout, type WorkoutItem } from
 export type AccountKey = 'player' | 'coach' | 'guardian' | 'guardian2' | 'owner' | 'pending' | 'pending2' | 'blocked';
 /** What the entry gate reads for each synthetic account. */
 export const accountState: Record<AccountKey, string> = { player: 'approved', coach: 'approved', guardian: 'approved', guardian2: 'approved', owner: 'approved', pending: 'pending', pending2: 'pending', blocked: 'suspended' };
-export const state: { account: AccountKey | null; writes: number; failNext: boolean; weeklyOffline?: boolean; learnOffline?:boolean; calls: string[] } = { account: 'player', writes: 0, failNext: false, calls: [] };
+export const state: { account: AccountKey | null; writes: number; failNext: boolean; statsMode?: 'empty'|'denied'; weeklyOffline?: boolean; learnOffline?:boolean; calls: string[] } = { account: 'player', writes: 0, failNext: false, calls: [] };
 const TEAM = '00000000-0000-4000-8000-0000000000a1'; const KID = '00000000-0000-4000-8000-0000000000b1';
 const S = (n: number) => `00000000-0000-4000-8000-0000000000c${n}`;
 const sessions = [
@@ -170,6 +170,24 @@ const handlers: Record<string, (input: { data?: Record<string, unknown> }) => un
   verifyEligibility: ({ data }) => { owner(); const id = String(data?.['athleteId']); if (!athletes.some(a => a.id === id) || data?.['verified'] !== true) return { ok: false, reason: 'failed' }; family.bands[id] = String(data['band']); return { ok: true }; },
   getDevelopment: () => ({userId:`synthetic-${me()}`,accountState:'approved',athletes:[],staffTeams:[]}),
   readJumpTests: () => [],
+  readPersonalMatchStats: ({data})=>{
+    if(data?.['athlete']!==KID||!['player','guardian','coach'].includes(me())||state.statsMode==='denied')throw new Error('Denied');
+    if(state.statsMode==='empty')return {counts:[],landings:[]};
+    const counts=[];
+    for(let game=1;game<=6;game++){
+      counts.push({game,skill:'serve',area:'service',result:'ace',attempts:1},
+        {game,skill:'serve',area:'service',result:'inPlay',attempts:5},
+        {game,skill:'serve',area:'service',result:'error',attempts:2},
+        {game,skill:'receive',area:5,result:'positive',attempts:3},
+        {game,skill:'receive',area:6,result:'playable',attempts:1},
+        {game,skill:'dig',area:5,result:'saved',attempts:4},
+        {game,skill:'block',area:3,result:'touch',attempts:2});
+      if(game!==4)counts.push({game,skill:'attack',area:4,result:'kill',attempts:game},
+        {game,skill:'attack',area:2,result:'defended',attempts:2},
+        {game,skill:'attack',area:'unknown',result:'error',attempts:1});
+    }
+    return {counts,landings:[{area:1,attempts:3},{area:6,attempts:1}]};
+  },
   readAthleteCard: ({data}) => {
     const who=me(), today=venue(Date.now()).date;
     if(data?.['athlete']!==KID || !['player','guardian','coach'].includes(who))throw new Error('Denied');

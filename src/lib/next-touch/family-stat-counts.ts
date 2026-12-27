@@ -18,6 +18,8 @@ export function parseFamilyCounts(raw:unknown){
     if(keys.has(key)) throw new Error('Duplicate bucket');
     keys.add(key);
   }
+  const games=new Set(rows.map(r=>r.game));
+  if(rows.some(r=>r.game>games.size))throw new Error('Incomplete match sequence');
   return rows;
 }
 export type FamilyCounts=ReturnType<typeof parseFamilyCounts>;

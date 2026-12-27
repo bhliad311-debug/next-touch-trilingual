@@ -20,6 +20,8 @@ export const decideMatchNotice=createServerFn({method:'POST'}).middleware([requi
 });
 export const readPersonalMatchStats=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(z.object({athlete:id}).strict()).handler(async({data,context})=>{
  if(!YOUTH_MATCH_READY)throw new Error('Unavailable');
+ const {setResponseHeader}=await import('@tanstack/react-start/server');
+ setResponseHeader('Cache-Control','private, no-store');
  const db=rpc(context.supabase);
  const [r,l]=await Promise.all([db.rpc('my_match_stat_counts',{_athlete:data.athlete}),db.rpc('my_match_stat_landings',{_athlete:data.athlete})]);
  if(r.error||l.error)throw new Error('Unavailable');
