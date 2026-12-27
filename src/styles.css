@@ -1200,3 +1200,12 @@ button.nt-feedback-card:hover{background:var(--muted)}
 @media(max-width:430px){.app-shell .top-controls .guide-button.nt-feedback-button{min-width:44px}.app-shell .top-controls .nt-feedback-button span{display:none}.app-shell .topbar{gap:4px}.app-shell .wordmark{font-size:16px}}
 
 @media(max-width:360px){.app-shell .topbar .wordmark{font-size:14px}.app-shell .topbar .locale-select{max-width:64px}}
+
+/* Leave room for full translated navigation and feedback labels on tablets. */
+@media (min-width:901px) {
+ .app-shell .topbar { flex-wrap:wrap; row-gap:0; }
+}
+@media (min-width:901px) and (max-width:1200px) {
+ .app-shell .topbar { padding-block-end:6px; }
+ .app-shell .desktop-nav { order:1; flex:1 0 100%; justify-content:center; flex-wrap:wrap; }
+}

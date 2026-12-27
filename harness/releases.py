@@ -27,7 +27,7 @@ async def run(browser, lang, width):
     modal = page.get_by_test_id("release-notes")
     await expect(modal).to_be_visible()
     await expect(modal).to_have_attribute("lang",lang)
-    await expect(modal).to_contain_text("v1.2")
+    await expect(modal).to_contain_text("v1.3")
     assert await modal.evaluate("e=>e.scrollWidth<=e.clientWidth+1 && e.getBoundingClientRect().bottom<=innerHeight")
     await page.wait_for_timeout(220)
     await page.screenshot(path="/tmp/update-"+lang+".png")
@@ -48,6 +48,15 @@ async def run(browser, lang, width):
     await page.locator(".locale-select").select_option(lang)
     await page.locator("a.guide-button[href*='guide']").click()
     await page.get_by_test_id("update-history").click()
+    await modal.locator('[data-release-feature="decisions"] a').click()
+    await expect(page.locator("#nt-decisions[open]")).to_be_in_viewport()
+    await page.evaluate("window.__go('/guide')")
+    await page.get_by_test_id("update-history").click()
+    await modal.locator('[data-release-feature="missionAwards"] a').click()
+    await expect(page.locator("#nt-missionAwards[open]")).to_be_in_viewport()
+    await page.evaluate("window.__go('/guide')")
+    await page.get_by_test_id("update-history").click()
+    await modal.locator('[data-version="1.2"]').click()
     await modal.locator('[data-release-feature="academyPractice"] a').click()
     await expect(page.locator("#nt-academyPractice")).to_be_in_viewport()
     await expect(page.locator("#nt-academyImport")).to_have_count(0)
@@ -66,7 +75,7 @@ async def run(browser, lang, width):
     await expect(page.get_by_test_id("player-preview")).to_have_count(0)
     await page.evaluate("window.__harness.signIn('guardian')")
     await expect(modal).to_be_visible()
-    for key in ["week","courtIQ","dailyRound","playerWeek"]:
+    for key in ["missionAwards","week","courtIQ","dailyRound","playerWeek"]:
         await expect(modal.locator('[data-release-feature="'+key+'"]')).to_have_count(0)
     await page.keyboard.press("Escape")
     await expect(modal).to_have_count(0)
@@ -74,11 +83,11 @@ async def run(browser, lang, width):
     await page.evaluate("window.__harness.signIn('pending')")
     await expect(modal).to_have_count(0)
     await page.evaluate("window.__harness.signOut()")
-    await page.evaluate("localStorage.setItem('next-touch-release:synthetic-player','1.1')")
+    await page.evaluate("localStorage.setItem('next-touch-release:synthetic-player','1.2')")
     await page.goto(BASE+"/")
     await expect(modal).to_be_visible()
     await page.get_by_test_id("release-close").click()
-    assert await page.evaluate("localStorage.getItem('next-touch-release:synthetic-player')")=="1.2"
+    assert await page.evaluate("localStorage.getItem('next-touch-release:synthetic-player')")=="1.3"
     assert not errors,errors
     print(lang,"release, history, scoped links, guide search, account switch, version change passed",flush=True)
     await ctx.close()

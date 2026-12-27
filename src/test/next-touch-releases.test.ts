@@ -43,6 +43,10 @@ describe("release notes", () => {
   it("keeps other roles and unapproved accounts out", () => {
     const ids = (a: typeof player) => notesFor(a, "he").flatMap((r) => r.items.map((i) => i.id));
     expect(ids(player)).toContain("playerWeek");
+    expect(ids(player)).toContain("missionAwards");
+    expect(ids(parent)).not.toContain("missionAwards");
+    expect(ids(coach)).not.toContain("missionAwards");
+    expect(ids(parent)).toContain("decisions");
     expect(ids(player)).not.toContain("academyImport");
     expect(ids(parent)).not.toContain("academyImport");
     expect(ids(coach)).toContain("academyImport");

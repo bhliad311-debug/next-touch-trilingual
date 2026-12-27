@@ -53,6 +53,8 @@ const words = {
   },
 };
 const icons = {
+  decisions: Volleyball,
+  missionAwards: Medal,
   analytics: ChartNoAxesCombined,
   playerWeek: Medal,
   week: Target,
@@ -71,7 +73,7 @@ export function FeatureJump() {
   useEffect(() => {
     const id = location.hash;
     if (
-      !/^nt-(academyPractice|academyImport|analytics|playerWeek|dailyRound|courtIQ|week|feedback|news)$/.test(
+      !/^nt-(decisions|missionAwards|academyPractice|academyImport|analytics|playerWeek|dailyRound|courtIQ|week|feedback|news)$/.test(
         id,
       )
     )
