@@ -3787,6 +3787,52 @@ export type Database = {
           },
         ]
       }
+      nt_weekly_marks: {
+        Row: {
+          actor: string
+          athlete_id: string
+          personal: boolean
+          revision: number
+          team_id: string
+          together: boolean
+          week_start: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor: string
+          athlete_id: string
+          personal: boolean
+          revision: number
+          team_id: string
+          together: boolean
+          week_start: string
+        }
+        Update: {
+          actor?: string
+          athlete_id?: string
+          personal?: boolean
+          revision?: number
+          team_id?: string
+          together?: boolean
+          week_start?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "nt_weekly_marks_athlete_id_fkey"
+            columns: ["athlete_id"]
+            isOneToOne: false
+            referencedRelation: "athletes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "nt_weekly_marks_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       organization_settings: {
         Row: {
           operator_contact: string | null
@@ -5623,6 +5669,21 @@ export type Database = {
       nt_private_beta_ready: {
         Args: Record<PropertyKey, never>
         Returns: boolean
+      }
+      nt_weekly_mark: {
+        Args: {
+          _athlete: string
+          _personal: boolean
+          _revision: number
+          _team: string
+          _together: boolean
+          _week: string
+        }
+        Returns: Json
+      }
+      nt_weekly_read: {
+        Args: { _athlete: string; _team: string }
+        Returns: Json
       }
       observation_slot: {
         Args: { _event: string; _player: string }
