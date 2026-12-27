@@ -11,10 +11,17 @@ async def main():
    else: await r.abort()
   await page.route('**/*',route);await page.goto(B+'/');await page.evaluate("window.__harness.signIn('owner')");await page.evaluate("window.__go('/training')");await page.locator('[data-area=learn]').click()
   box=page.get_by_test_id('academy-draft-import');await expect(box).to_be_visible();await box.locator('summary').click()
-  for n in range(5):
+  for n in range(1):
    await box.get_by_role('button',name='שמירת טיוטה').first.click()
    await expect(box.get_by_role('button',name='כבר קיים')).to_have_count(n+1)
    await expect(box.get_by_role('status')).to_contain_text('הטיוטה נשמרה')
+  batch=box.get_by_test_id('academy-save-all')
+  await batch.evaluate('b=>{b.click();b.click()}')
+  await expect(box.get_by_role('button',name='כבר קיים')).to_have_count(5)
+  await expect(batch).to_be_disabled()
+  await expect(box.get_by_test_id('draft-languages').locator('span')).to_have_count(15)
+  assert await page.evaluate("window.__harness.state.calls.filter(x=>x==='saveAcademyDraft').length===5")
+  assert await page.evaluate('document.documentElement.scrollWidth<=innerWidth')
   print('Synthetic owner saved five drafts, duplicates disabled; no real service accessed')
   await browser.close()
 asyncio.run(main())

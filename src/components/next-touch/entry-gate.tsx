@@ -16,6 +16,7 @@ import { keepsOnBlock } from '@/lib/next-touch/family-access-model';
 import { entryInvite } from '@/lib/next-touch/invite-model';
 import { INVITES_BACKEND_READY } from '@/lib/next-touch/invite-readiness';
 import { getMyAccess, getMyInvitation } from '@/lib/next-touch/invite.functions';
+import { currentVersion } from '@/lib/next-touch/releases';
 import { activationBlockers, LEGAL_STATUS } from '@/lib/next-touch/legal-model';
 
 /** Signed-out preview wording. Everything on that screen is sample content, and it says so. */
@@ -124,7 +125,7 @@ export function EntryGate({ path, language, outlet, children }: {
       {failed && closed && <p role="alert">{t('authFailed')}</p>}
       {view === 'preview' && <div id="match-demo" className="pv-anchor"><MatchDemo locale={locale}/></div>}
       {(view === 'preview' || waiting) && <div key={id ?? 'guest'} id="practice-demo" className="pv-anchor">{view === 'preview' && <h2 className="pv-heading">{p.tomorrow}<b>{p.tag}</b></h2>}<PracticePreview locale={locale} /></div>}
-      <footer className="py-6 text-center"><Link className="inline-flex min-h-11 items-center underline" to="/legal">{c[11]}</Link></footer>
+      <footer className="py-6 text-center"><Link className="inline-flex min-h-11 items-center underline" to="/legal">{c[11]}</Link><div dir="ltr" className="text-xs opacity-75">NEXT TOUCH · v{currentVersion}</div></footer>
     </main>
   </div>;
 }

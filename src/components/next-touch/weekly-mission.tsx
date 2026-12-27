@@ -5,6 +5,7 @@ import { Check, Target, Users, RefreshCw, Trophy } from "lucide-react";
 import { getWeeklyMission, setWeeklyMission } from "@/lib/next-touch/weekly.functions";
 import { playText, readCourt } from "@/lib/next-touch/read-court";
 import { useLocale } from "./locale-provider";
+import { addDays } from "@/lib/next-touch/session-flow";
 import { useWeek } from "./week-clock";
 
 const copy = {
@@ -101,6 +102,15 @@ export function WeeklyMission({
     labels = playText[locale],
     own = data?.own;
   const index = readCourt(Date.parse((data?.week ?? week) + "T00:00:00Z") / 86400000).week;
+  const dateLabel = new Intl.DateTimeFormat(locale, {
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  });
+  const weekRange = dateLabel.formatRange(
+    new Date(week + "T12:00:00Z"),
+    new Date(addDays(week, 6) + "T12:00:00Z"),
+  );
   const [personal, together] = labels.weeks[index]!;
   async function toggle(field: "personal" | "together") {
     if (!data || !own || !athlete || lock.current || data.week !== week) return;
@@ -134,7 +144,7 @@ export function WeeklyMission({
         type="button"
         data-testid={"mark-" + field}
         aria-pressed={own[field]}
-        disabled={pending || q.isFetching || data?.week !== week}
+        disabled={pending || q.isFetching || data?.week !== week || q.isError}
         className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border bg-primary p-2 text-sm font-bold text-primary-foreground aria-pressed:bg-muted aria-pressed:text-foreground disabled:opacity-60"
         onClick={() => void toggle(field)}
       >
@@ -156,10 +166,16 @@ export function WeeklyMission({
   return (
     <section
       className="my-4 grid min-w-0 gap-3 rounded-3xl border bg-gradient-to-br from-primary/10 to-card p-4"
-      id="nt-week" data-testid="weekly-mission"
+      id="nt-week"
+      data-testid="weekly-mission"
     >
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-xl font-bold">{labels.mission}</h2>
+        <div>
+          <h2 className="text-xl font-bold">{labels.mission}</h2>
+          <p className="text-sm text-muted-foreground" data-testid="mission-period">
+            <bdi>{weekRange}</bdi>
+          </p>
+        </div>
         <button
           type="button"
           className="grid size-11 place-items-center rounded-full border"
@@ -176,6 +192,11 @@ export function WeeklyMission({
       {invalid || error ? <p role="alert">{w.error}</p> : null}
       {!invalid && (
         <>
+          {!data && (
+            <p role="status" className="rounded-xl bg-muted p-3 text-sm">
+              {w.offline}
+            </p>
+          )}
           {athlete && (
             <div className="grid gap-2 rounded-2xl border bg-card p-3">
               <h3 className="flex items-center gap-2 font-bold">
@@ -234,7 +255,7 @@ export function WeeklyMission({
               </>
             ) : (
               <>
-                <p className="text-sm text-muted-foreground">{data ? w.wait : w.offline}</p>
+                {data && <p className="text-sm text-muted-foreground">{w.wait}</p>}
                 {own?.together && button("together")}
               </>
             )}

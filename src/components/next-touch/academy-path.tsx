@@ -20,7 +20,7 @@ const copy = {
     review: "כדאי לתרגל שוב",
     progress: "שיעורים שהושלמו",
     all: "לכל השיעורים",
-    intro: "קוראים מהלך, עונים על שאלה ומתרגלים במגרש.",
+    intro: "קוראים מהלך, עונים על שאלות ומתרגלים במגרש.",
   },
   en: {
     title: "Volleyball basics",
@@ -31,7 +31,7 @@ const copy = {
     review: "Practise again",
     progress: "Lessons completed",
     all: "All lessons",
-    intro: "Read a play, answer a question and practise on the court.",
+    intro: "Read a play, answer questions and practise on the court.",
   },
   ru: {
     title: "Основы волейбола",
@@ -42,7 +42,7 @@ const copy = {
     review: "Стоит повторить",
     progress: "Пройдено уроков",
     all: "Все уроки",
-    intro: "Разберите розыгрыш, ответьте на вопрос и потренируйтесь на площадке.",
+    intro: "Разберите розыгрыш, ответьте на вопросы и потренируйтесь на площадке.",
   },
 };
 type Props = { path: Path; open: (slug: string) => void };

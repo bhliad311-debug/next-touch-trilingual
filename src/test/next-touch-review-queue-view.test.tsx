@@ -36,7 +36,7 @@ describe('review queue on screen', () => {
   });
   it('the lesson loader strips answers for anyone who is not an author or learn reviewer, and grades on the server', () => {
     const src = readFileSync('src/lib/next-touch/learn.functions.ts', 'utf8');
-    expect(src).toMatch(/author\.data===true\|\|\(scopes\.data\?\?\[\]\)\.some\(s=>s\.domain==='learn'\)\?\(versions\.data\?\?\[\]\):\(versions\.data\?\?\[\]\)\.map\(v=>\(\{\.\.\.v,texts:stripAnswers\(v\.texts\)\}\)\)/);
+    expect(src).toMatch(/author\.data===true\|\|\(scopes\.data\?\?\[\]\)\.some\(s=>s\.domain==='learn'\)\?\(versions\.data\?\?\[\]\):\(versions\.data\?\?\[\]\)\.map\(v=>\(\{\.\.\.v,texts:approvedTexts\(v\.id,v\.texts,reviews\.data\?\?\[\]\)\}\)\)/);
     expect(src).toMatch(/rpc\('complete_learn_lesson'/);
     expect(readFileSync('src/components/next-touch/learn-workspace.tsx', 'utf8')).not.toMatch(/\.a===|score\(/);
   });
