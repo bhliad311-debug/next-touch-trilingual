@@ -16,6 +16,7 @@ async def run():
             for lang in ('he', 'ru', 'en'):
                 t = T[lang]; tag = f'{lang}-{width}'
                 ctx = await br.new_context(viewport={'width': width, 'height': 844}, locale='he-IL', permissions=['clipboard-read', 'clipboard-write']); page = await ctx.new_page()
+                await page.add_locator_handler(page.get_by_test_id("release-close"), lambda: page.get_by_test_id("release-close").click())
                 async def gate(route):
                     if route.request.url.startswith(B): await route.continue_()
                     else: denied.append(route.request.url); await route.abort()

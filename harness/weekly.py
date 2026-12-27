@@ -9,6 +9,7 @@ async def main():
   for lang in ['he','en','ru']:
    context=await browser.new_context(viewport={'width':360,'height':740},color_scheme='dark' if lang=='he' else 'light')
    page=await context.new_page()
+   await page.add_locator_handler(page.get_by_test_id("release-close"), lambda: page.get_by_test_id("release-close").click())
    page.set_default_timeout(9000)
    errors=[]
    page.on('pageerror',lambda e:errors.append(str(e)))

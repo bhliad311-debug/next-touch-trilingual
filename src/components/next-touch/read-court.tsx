@@ -19,7 +19,7 @@ export function ReadCourt({ ideas = false }: { ideas?: boolean } = {}) {
   const score = answers.filter((v, j) => plays[(first + j) % plays.length]!.open === v).length;
   const done = i === plays.length;
   return (
-    <div className="mt-4 grid gap-3" data-testid="play-lab">
+    <div className="mt-4 grid gap-3" id="nt-courtIQ" data-testid="play-lab">
       <section className="rounded-3xl border bg-card p-4 text-card-foreground">
         <button
           type="button"

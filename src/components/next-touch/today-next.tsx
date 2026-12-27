@@ -1,3 +1,5 @@
+import { UpdateCenter } from './update-center';
+import { guideScope } from '@/lib/next-touch/guide-model';
 import { ReadCourt } from "./read-court";
 import { CourtChallenge } from './court-round';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
@@ -160,7 +162,7 @@ export type TodayView = { kind: ContextKind; teamId: string | null; athleteId?:s
  * Context header, one next-action card and at most three shortcuts.
  * `onView` reports the authorized context kind so the page mounts only the widgets that belong to it.
  */
-export function TodayNext({ context, onContext, onView, tour = false, onTourDone }: { context: string | undefined; onContext: (key: string | undefined) => void; onView: (view: TodayView) => void; tour?: boolean; onTourDone?: () => void }) {
+export function TodayNext({ showUpdates = false, context, onContext, onView, tour = false, onTourDone }: { showUpdates?:boolean; context: string | undefined; onContext: (key: string | undefined) => void; onView: (view: TodayView) => void; tour?: boolean; onTourDone?: () => void }) {
   const { user, ready } = useAuth(); const { t, locale } = useLocale(); const load = useServerFn(getToday);
   const query = useQuery({ queryKey: ['today', user?.id, context ?? '', locale], queryFn: () => load({ data: { locale, ...(context ? { context } : {}) } }), enabled: !!user, refetchOnWindowFocus: true, refetchInterval: 60000 });
   // Only a response requested for this exact account and context may be shown.
@@ -180,7 +182,9 @@ export function TodayNext({ context, onContext, onView, tour = false, onTourDone
   const header = <div className="stage-context"><p className="today-date">{today}</p>{contexts.length > 1 ? <label className="today-switch"><span>{t('todayContext')}</span><select value={context ?? result?.selectedKey ?? contexts[0]?.key ?? ''} onChange={event => onContext(event.target.value)}>{context && !contexts.some(c => c.key === context) && <option value={context} disabled>—</option>}{contexts.map(c => <option key={c.key} value={c.key}>{option(c)}</option>)}</select></label> : contexts[0] ? <p className="today-single">{option(contexts[0])}</p> : null}</div>;
   const ready3 = user && selected && status === 'ready' && result?.detail;
   // An approved context gets the short tour once; other signed-in states keep the plain introduction. Never both.
-  if (ready3) return <div className="today-next"><Detail detail={result.detail as TodayDetail} context={selected} header={header} tour={<Tour userId={user.id} context={selected} replay={tour} onDone={onTourDone ?? (() => {})} />} /></div>;
+  const news = showUpdates && user && !tour && result?.state==='approved' && !result.denied && !query.isError ?
+    <UpdateCenter key={user.id} user={user.id} scope={guideScope(true,result,context)} automatic /> : null;
+  if (ready3) return <div className="today-next">{news}<Detail detail={result.detail as TodayDetail} context={selected} header={header} tour={<Tour userId={user.id} context={selected} replay={tour} onDone={onTourDone ?? (() => {})} />} /></div>;
   let body: ReactNode;
   if (!ready) body = <Card title={t('todayLoading')} live="status" />;
   // Signed out: a composed entrance with exactly one way in.
@@ -190,5 +194,5 @@ export function TodayNext({ context, onContext, onView, tour = false, onTourDone
   else if (status === 'pending' || status === 'suspended' || status === 'rejected') body = <Card title={t(status === 'pending' ? 'todayPendingTitle' : status === 'suspended' ? 'todaySuspendedTitle' : 'todayRejectedTitle')}><p className="stage-text">{t(status === 'pending' ? 'todayPendingText' : status === 'suspended' ? 'todaySuspendedText' : 'todayRejectedText')}</p>{status === 'pending' && <p className="stage-text">{t('todayPendingNext')}</p>}<Link className="stage-action" to="/auth"><span>{t('todayAccount')}</span><Arrow /></Link></Card>;
   else if (status === 'noTeam') body = <Card title={t('todayNoTeamTitle')}><p className="stage-text">{t('todayNoTeamText')}</p>{result.owner && <><p className="stage-text">{t('todayOwnerHint')}</p><Link className="stage-action" to="/training" search={{ mode: 'court' }}><span>{t('todayOwnerSetup')}</span><Arrow /></Link></>}</Card>;
   else body = <Card title={t('todayDeniedTitle')} live="alert"><p className="stage-text">{t('todayDeniedText')}</p><button type="button" className="stage-action" onClick={() => onContext(undefined)}>{t('todayDeniedBack')}</button></Card>;
-  return <div className="today-next"><div className="stage" data-entrance={ready && !user ? true : undefined}>{header}{body}</div>{ready && <Intro guest={!user} />}</div>;
+  return <div className="today-next">{news}<div className="stage" data-entrance={ready && !user ? true : undefined}>{header}{body}</div>{ready && <Intro guest={!user} />}</div>;
 }

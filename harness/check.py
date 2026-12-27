@@ -10,6 +10,7 @@ async def main():
     async with async_playwright() as p:
         br = await p.chromium.launch(headless=True); ctx = await br.new_context(viewport={'width': 390, 'height': 844}, locale='he-IL')
         page = await ctx.new_page(); denied = []; errors = []
+        await page.add_locator_handler(page.get_by_test_id("release-close"), lambda: page.get_by_test_id("release-close").click())
         async def gate(route):
             if route.request.url.startswith(B): await route.continue_()
             else: denied.append(route.request.url); await route.abort()

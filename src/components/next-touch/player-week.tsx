@@ -138,7 +138,7 @@ function PersonalWeek({ data, user }: { data: AthleteCardData; user: string }) {
   return (
     <>
       <section
-        data-testid="player-week"
+        id="nt-playerWeek" data-testid="player-week"
         className="grid min-w-0 gap-3 rounded-2xl border bg-gradient-to-br from-primary/10 to-card p-3"
       >
         <div className="flex flex-wrap items-center justify-between gap-1">

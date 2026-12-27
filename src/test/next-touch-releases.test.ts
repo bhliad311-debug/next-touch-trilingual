@@ -1,0 +1,63 @@
+import { describe, it, expect } from "vitest";
+import { currentVersion, hasSeen, markSeen, notesFor, releases } from "@/lib/next-touch/releases";
+import { guideFor, guideAccess, GUEST, GUIDE, type GuideId } from "@/lib/next-touch/guide-model";
+
+const player = guideAccess(true, {
+  state: "approved",
+  owner: false,
+  contexts: [{ kind: "trainee" }],
+});
+const parent = guideAccess(true, {
+  state: "approved",
+  owner: false,
+  contexts: [{ kind: "guardian" }],
+});
+const coach = guideAccess(true, { state: "approved", owner: false, contexts: [{ kind: "staff" }] });
+describe("release notes", () => {
+  it("uses unique, ordered versions and keeps all published features in the guide", () => {
+    const ids = new Set(GUIDE.map((i) => i.id));
+    const versions = releases.map((r) => r.version);
+    expect(versions[0]).toBe(currentVersion);
+    expect(new Set(versions).size).toBe(versions.length);
+    expect(versions).toEqual(
+      [...versions].sort((a, b) => b.localeCompare(a, "en", { numeric: true })),
+    );
+    for (const release of releases) {
+      expect(release.version).toMatch(/^\d+\.\d+(\.\d+)?$/);
+      expect(new Set<GuideId>(release.features).size).toBe(release.features.length);
+      for (const id of release.features) expect(ids.has(id)).toBe(true);
+    }
+  });
+  it("reuses only localized authorized guide targets including instructions", () => {
+    for (const locale of ["he", "en", "ru"] as const)
+      for (const access of [player, parent, coach]) {
+        const visible = guideFor(access, locale).flatMap((s) => s.items);
+        const notes = notesFor(access, locale);
+        expect(notes[0]?.version).toBe(currentVersion);
+        for (const r of notes) {
+          expect(r.title.trim()).toBeTruthy();
+          for (const item of r.items) expect(visible).toContainEqual(item);
+        }
+      }
+  });
+  it("keeps other roles and unapproved accounts out", () => {
+    const ids = (a: typeof player) => notesFor(a, "he").flatMap((r) => r.items.map((i) => i.id));
+    expect(ids(player)).toContain("playerWeek");
+    expect(ids(parent)).toContain("analytics");
+    for (const id of ["week", "playerWeek", "courtIQ", "dailyRound", "games"])
+      expect(ids(parent)).not.toContain(id);
+    expect(ids(coach)).toContain("games");
+    expect(ids(coach)).not.toContain("playerWeek");
+    expect(ids(guideAccess(true, null))).toEqual([]);
+    expect(ids(GUEST)).toEqual([]);
+    expect(
+      ids(guideAccess(true, { state: "suspended", owner: true, contexts: [{ kind: "staff" }] })),
+    ).toEqual([]);
+  });
+  it("acknowledges just one account and one version even without browser storage", () => {
+    markSeen("synthetic-a");
+    expect(hasSeen("synthetic-a")).toBe(true);
+    expect(hasSeen("synthetic-b")).toBe(false);
+    expect(hasSeen("synthetic-a", "9999.1")).toBe(false);
+  });
+});

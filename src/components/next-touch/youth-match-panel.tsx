@@ -40,7 +40,7 @@ export function PersonalMatchStats({athlete}:{athlete:string}){
 }
 function Personal({athlete,user}:{athlete:string;user:string}){
  const {locale}=useLocale(),c=copy[locale];const [open,setOpen]=useState(false);
- return <section className="grid gap-2"><h3 className="font-semibold">{c.title}</h3><p className="text-sm text-muted-foreground">{c.coverage}</p>
+ return <section id="nt-analytics" className="grid gap-2"><h3 className="font-semibold">{c.title}</h3><p className="text-sm text-muted-foreground">{c.coverage}</p>
  {open?<PersonalOpen athlete={athlete} user={user} close={()=>setOpen(false)}/>:<Button data-testid="open-match-insights" onClick={()=>setOpen(true)}>{c.open}</Button>}</section>;
 }
 function PersonalOpen({athlete,user,close}:{athlete:string;user:string;close:()=>void}){

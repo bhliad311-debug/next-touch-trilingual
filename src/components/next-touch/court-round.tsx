@@ -114,7 +114,7 @@ export function CourtChallenge() {
   return (
     <section
       className="sheet mt-4 min-w-0 bg-linear-to-br from-primary/15 via-card to-card"
-      data-testid="court-challenge"
+      id="nt-dailyRound" data-testid="court-challenge"
     >
       <button
         className="flex w-full min-h-14 items-center gap-3 text-start"

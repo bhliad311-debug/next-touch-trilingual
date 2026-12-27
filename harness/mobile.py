@@ -12,6 +12,7 @@ async def inview(loc, height):
     await expect(loc).to_be_visible(); b = await loc.bounding_box(); assert b and b['y'] >= 0 and b['y'] + b['height'] <= height + 0.5, f'not inside the viewport: {b}'
 async def page_for(br, base, width, height, denied, errors, **kw):
     ctx = await br.new_context(viewport={'width': width, 'height': height}, locale='he-IL', device_scale_factor=2, **kw); page = await ctx.new_page()
+    await page.add_locator_handler(page.get_by_test_id("release-close"), lambda: page.get_by_test_id("release-close").click())
     async def gate(route):
         if route.request.url.startswith(base): await route.continue_()
         else: denied.append(route.request.url); await route.abort()

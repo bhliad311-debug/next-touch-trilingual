@@ -156,7 +156,7 @@ export function WeeklyMission({
   return (
     <section
       className="my-4 grid min-w-0 gap-3 rounded-3xl border bg-gradient-to-br from-primary/10 to-card p-4"
-      data-testid="weekly-mission"
+      id="nt-week" data-testid="weekly-mission"
     >
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-xl font-bold">{labels.mission}</h2>

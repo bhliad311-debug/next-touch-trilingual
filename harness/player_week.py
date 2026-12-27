@@ -15,6 +15,7 @@ async def test(browser, lang):
                                         color_scheme='dark' if lang == 'he' else 'light',
                                         reduced_motion='reduce')
     page = await context.new_page()
+    await page.add_locator_handler(page.get_by_test_id("release-close"), lambda: page.get_by_test_id("release-close").click())
     page.set_default_timeout(10000)
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))

@@ -5,24 +5,31 @@
  */
 import type { Locale } from './locales';
 import type { AccountState, ContextKind, TodayResult, TodayContext } from './today-model';
+import { ATHLETE_CARD_READY } from './athlete-card';
+import { YOUTH_MATCH_READY } from './youth-match';
 import { GUIDE_TEXT } from './guide-locales';
 import { ASSIGNMENTS_BACKEND_READY } from './assignment-readiness';
 
 export type GuideSection = 'gsStart' | 'gsToday' | 'gsCalendar' | 'gsTraining' | 'gsProgress' | 'gsLearn' | 'gsTeam' | 'gsStaff' | 'gsOwner' | 'gsSettings';
 export const GUIDE_SECTIONS: GuideSection[] = ['gsStart', 'gsToday', 'gsCalendar', 'gsTraining', 'gsProgress', 'gsLearn', 'gsTeam', 'gsStaff', 'gsOwner', 'gsSettings'];
 /** Where an entry leads. Each target is one existing route with its exact tab or mode. */
-export type GuideTarget = 'auth' | 'more' | 'today' | 'teamCalendar' | 'teamRoster' | 'teamAnnouncements' | 'teamGuardians' | 'court' | 'courtCreate' | 'library' | 'strength' | 'ai' | 'tactics' | 'learn' | 'progress' | 'goal' | 'habits' | 'clips' | 'owner' | 'legal' | 'tour' | 'assignments' | 'games';
-export const GUIDE_ROUTES: Record<GuideTarget, '/' | '/auth' | '/more' | '/team' | '/training' | '/progress' | '/habits' | '/clips' | '/owner' | '/legal' | '/assignments'> = {
+export type GuideTarget = 'analytics' | 'playerWeek' | 'dailyRound' | 'courtIQ' | 'week' | 'news' | 'feedback' | 'auth' | 'more' | 'today' | 'teamCalendar' | 'teamRoster' | 'teamAnnouncements' | 'teamGuardians' | 'court' | 'courtCreate' | 'library' | 'strength' | 'ai' | 'tactics' | 'learn' | 'progress' | 'goal' | 'habits' | 'clips' | 'owner' | 'legal' | 'tour' | 'assignments' | 'games';
+export const GUIDE_ROUTES: Record<GuideTarget, '/' | '/auth' | '/more' | '/team' | '/training' | '/progress' | '/habits' | '/clips' | '/owner' | '/legal' | '/assignments' | '/guide'> = {
+  analytics: '/progress', playerWeek: '/progress', dailyRound: '/', courtIQ: '/', week: '/', news: '/guide', feedback: '/guide',
   auth: '/auth', more: '/more', today: '/', teamCalendar: '/team', teamRoster: '/team', teamAnnouncements: '/team', teamGuardians: '/team', court: '/training', courtCreate: '/training', library: '/training',
   strength: '/training', ai: '/training', tactics: '/training', learn: '/training', progress: '/progress', goal: '/progress', habits: '/habits', clips: '/clips', owner: '/owner', legal: '/legal', tour: '/', assignments: '/assignments', games: '/training',
 };
 /** `guest` only signed out; `signed` any account; `approved` an approved account; a context kind needs that authorized context; `owner` an approved owner. */
 export type Audience = 'everyone' | 'guest' | 'signed' | 'approved' | 'owner' | ContextKind;
-export type GuideId = 'signIn' | 'account' | 'appearance' | 'today' | 'calendar' | 'attendance' | 'addSession' | 'courtPlan' | 'runSession' | 'library' | 'strength' | 'coachAi' | 'progress' | 'goal' | 'tactics' | 'lessons' | 'roster' | 'announcements' | 'guardians' | 'habits' | 'clips' | 'ownerCenter' | 'notifications' | 'tour' | 'legal' | 'install' | 'assignments' | 'games';
+export type GuideId = 'analytics' | 'playerWeek' | 'dailyRound' | 'courtIQ' | 'week' | 'news' | 'feedback' | 'signIn' | 'account' | 'appearance' | 'today' | 'calendar' | 'attendance' | 'addSession' | 'courtPlan' | 'runSession' | 'library' | 'strength' | 'coachAi' | 'progress' | 'goal' | 'tactics' | 'lessons' | 'roster' | 'announcements' | 'guardians' | 'habits' | 'clips' | 'ownerCenter' | 'notifications' | 'tour' | 'legal' | 'install' | 'assignments' | 'games';
 export type GuideEntry = { id: GuideId; section: GuideSection; target: GuideTarget; for: Audience[] };
 const e = (id: GuideId, section: GuideSection, target: GuideTarget, ...audience: Audience[]): GuideEntry => ({ id, section, target, for: audience });
 export const GUIDE: GuideEntry[] = [
   e('signIn', 'gsStart', 'auth', 'guest'), e('account', 'gsStart', 'auth', 'signed'), e('tour', 'gsStart', 'tour', 'staff', 'trainee', 'guardian', 'adult'), e('appearance', 'gsStart', 'more', 'everyone'), e('install', 'gsStart', 'more', 'everyone'),
+  e('dailyRound','gsToday','dailyRound','trainee','adult'), e('courtIQ','gsToday','courtIQ','trainee','adult'),
+  e('week','gsToday','week','trainee','staff'),
+  e('playerWeek','gsProgress','playerWeek','trainee'), e('analytics','gsProgress','analytics','guardian','trainee','staff'),
+  e('news','gsSettings','news','approved'), e('feedback','gsSettings','feedback','approved'),
   e('today', 'gsToday', 'today', 'approved'),
   e('calendar', 'gsCalendar', 'teamCalendar', 'staff', 'trainee', 'guardian'), e('attendance', 'gsCalendar', 'teamCalendar', 'staff'), e('addSession', 'gsCalendar', 'teamCalendar', 'staff'),
   e('courtPlan', 'gsTraining', 'courtCreate', 'staff'), e('runSession', 'gsTraining', 'court', 'staff'), e('assignments', 'gsTraining', 'assignments', 'staff', 'trainee', 'guardian'), e('library', 'gsTraining', 'library', 'approved'), e('strength', 'gsTraining', 'strength', 'adult'),
@@ -42,7 +49,7 @@ export function guideAccess(signedIn: boolean, today: { state: AccountState; own
   return { signedIn: true, state: 'approved', owner: today.owner, kinds: [...new Set(today.contexts.map(c => c.kind))] };
 }
 const allowed = (a: Audience, x: GuideAccess): boolean => a === 'everyone' ? true : a === 'guest' ? !x.signedIn : a === 'signed' ? x.signedIn : a === 'approved' ? x.state === 'approved' : a === 'owner' ? x.state === 'approved' && x.owner : x.state === 'approved' && x.kinds.includes(a);
-export const usable = (id: GuideId, assignmentsReady: boolean = ASSIGNMENTS_BACKEND_READY) => id !== 'assignments' || assignmentsReady;
+export const usable = (id: GuideId, assignmentsReady: boolean = ASSIGNMENTS_BACKEND_READY) => (id !== 'assignments' || assignmentsReady) && (id !== 'analytics' || YOUTH_MATCH_READY) && (id !== 'playerWeek' || ATHLETE_CARD_READY);
 export type GuideItem = GuideEntry & { title: string; purpose: string; steps: string[] };
 /** Entries this account can use, in section order, optionally narrowed by a search over title, purpose and steps. */
 export function guideFor(access: GuideAccess, locale: Locale, query = ''): { section: GuideSection; items: GuideItem[] }[] {
