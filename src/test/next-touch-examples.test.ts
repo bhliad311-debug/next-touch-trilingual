@@ -1,0 +1,36 @@
+import { it, expect } from "vitest";
+import { readFileSync } from "node:fs";
+import { guideFor, guideAccess, type GuideAccess } from "@/lib/next-touch/guide-model";
+import { examples, captions, exampleSrc, previewsFor } from "@/lib/next-touch/examples";
+import { currentVersion, notesFor } from "@/lib/next-touch/releases";
+
+const role = (kind: GuideAccess["kinds"][number]) =>
+  guideAccess(true, { state: "approved", owner: false, contexts: [{ kind }] });
+const available = (access: GuideAccess, q = "") =>
+  previewsFor(guideFor(access, "en", q).flatMap((s) => s.items)).map((x) => x.id);
+it("keeps previews on the same filtered destinations as the guide", () => {
+  expect(available(role("trainee"))).toEqual(examples);
+  expect(available(role("guardian"))).toEqual(["analytics", "tactics", "decisions"]);
+  expect(available(role("staff"))).toEqual(["analytics", "tactics", "decisions"]);
+  expect(available(role("adult"))).toEqual(["tactics", "decisions"]);
+  expect(available(role("trainee"), "heatmaps")).toEqual(["analytics"]);
+  expect(available(role("trainee"), "zzzzzzzzzz")).toEqual([]);
+  expect(
+    guideFor(guideAccess(true, null), "he")
+      .flatMap((s) => s.items)
+      .some((x) => x.id === "gallery"),
+  ).toBe(false);
+});
+it("uses locally packaged screenshots with localized descriptions, questions and answers", () => {
+  for (const locale of ["he", "ru", "en"] as const) {
+    for (const id of examples) {
+      const image = readFileSync("public" + exampleSrc(id, locale));
+      expect(image.toString("ascii", 8, 12)).toBe("WEBP");
+      expect(image.length).toBeLessThan(90000);
+      expect(captions[locale][id].every((s) => s.trim().length > 0)).toBe(true);
+    }
+    const history = notesFor(role("guardian"), locale);
+    expect(history[0]?.version).toBe(currentVersion);
+    expect(history.find((r) => r.version === "1.4")?.items[0]?.target).toBe("gallery");
+  }
+});

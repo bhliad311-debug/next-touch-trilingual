@@ -7,6 +7,7 @@ import {
   ChartNoAxesCombined,
   Crosshair,
   History,
+  Images,
   Medal,
   RotateCw,
   Sparkles,
@@ -65,6 +66,7 @@ const icons = {
   courtIQ: Crosshair,
   calendar: CalendarDays,
   news: History,
+  gallery: Images,
 };
 
 // Wait for authorized, asynchronously mounted features. Never fall back to a different profile.
@@ -73,7 +75,7 @@ export function FeatureJump() {
   useEffect(() => {
     const id = location.hash;
     if (
-      !/^nt-(decisions|missionAwards|academyPractice|academyImport|analytics|playerWeek|dailyRound|courtIQ|week|feedback|news)$/.test(
+      !/^nt-(gallery|decisions|missionAwards|academyPractice|academyImport|analytics|playerWeek|dailyRound|courtIQ|week|feedback|news)$/.test(
         id,
       )
     )

@@ -1,0 +1,201 @@
+.nt-ex-gallery,
+.nt-ex-shot {
+  --glow: #2563eb;
+  --lime: #deff66;
+  color: #fff;
+  background: radial-gradient(ellipse at 85% 0%, var(--glow), transparent 67%), #0a1737;
+  border: 1px solid #ffffff31;
+  border-radius: 24px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.nt-ex-gallery {
+  padding: clamp(12px, 2.4vw, 24px);
+  scroll-margin-top: 100px;
+  container-type: inline-size;
+}
+.nt-ex-gallery[data-scene="tactics"] {
+  --glow: #075f88;
+}
+.nt-ex-gallery[data-scene="playerWeek"] {
+  --glow: #5241ae;
+}
+.nt-ex-gallery[data-scene="missionAwards"] {
+  --glow: #096953;
+}
+.nt-ex-heading,
+.nt-ex-heading h2,
+.nt-ex-heading > div,
+.nt-ex-go,
+.nt-ex-zoom,
+.nt-ex-menu {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.nt-ex-heading {
+  justify-content: space-between;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.nt-ex-heading h2 {
+  color: #fff;
+  font-size: 17px;
+  font-weight: 800;
+}
+.nt-ex-heading > div {
+  font-size: 13px;
+  gap: 4px;
+  margin-inline-start: auto;
+}
+.nt-ex-heading button,
+.nt-ex-menu button {
+  display: grid;
+  place-items: center;
+  border-radius: 24px;
+  border: 1px solid #ffffff4a;
+  min-width: 44px;
+  min-height: 44px;
+  color: white;
+  background: #08132b55;
+}
+.nt-ex-gallery :is(button, a, summary):focus-visible {
+  outline: 3px solid white;
+  outline-offset: 2px;
+}
+.nt-ex-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+}
+.nt-ex-shot {
+  display: grid;
+  position: relative;
+  place-items: center;
+  width: 100%;
+  padding: 10px;
+  background: linear-gradient(145deg, #a2d6ff45, #667dff22);
+  cursor: zoom-in;
+  border-radius: 17px;
+}
+.nt-ex-shot img {
+  display: block;
+  width: 100%;
+  height: 205px;
+  object-fit: contain;
+  border-radius: 9px;
+}
+.nt-ex-shot:not(.nt-ex-inline) {
+  gap: 7px;
+}
+.nt-ex-inline .nt-ex-zoom {
+  position: absolute;
+  bottom: 5px;
+  inset-inline-end: 5px;
+}
+.nt-ex-zoom {
+  background: #071433ef;
+  color: white;
+  font-size: 12px;
+  padding: 6px 10px;
+  border-radius: 22px;
+  box-shadow: 0 2px 8px #0003;
+}
+.nt-ex-story {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.nt-ex-gallery small,
+.nt-ex-inline small {
+  color: var(--lime);
+  font-size: 13px;
+  font-weight: 700;
+}
+.nt-ex-story h3 {
+  font-size: clamp(20px, 5cqi, 28px);
+  font-weight: 850;
+  line-height: 1.2;
+  color: #fff;
+  margin-block: 4px 0;
+}
+.nt-ex-question {
+  font-size: 15px;
+  line-height: 1.45;
+}
+.nt-ex-question summary {
+  cursor: pointer;
+  min-height: 44px;
+  font-weight: 600;
+}
+.nt-ex-question summary span {
+  display: block;
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.nt-ex-question[open] summary span {
+  display: none;
+}
+.nt-ex-question p {
+  margin-top: 4px;
+  font-size: 14px;
+}
+.nt-ex-go {
+  background: var(--lime);
+  color: #0b1932;
+  font-size: 15px;
+  width: fit-content;
+  min-height: 44px;
+  padding: 8px 18px;
+  border-radius: 24px;
+  font-weight: 800;
+}
+.nt-ex-menu {
+  flex-wrap: wrap;
+  padding-top: 16px;
+  gap: 6px;
+}
+.nt-ex-menu button {
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.nt-ex-menu button[aria-pressed="true"] {
+  color: #08152e;
+  background: white;
+}
+.nt-ex-dialog > img {
+  display: block;
+  max-width: 100%;
+  margin: auto;
+  border-radius: 12px;
+  width: 100%;
+}
+.nt-ex-shot.nt-ex-inline {
+  background: radial-gradient(ellipse at top left, #1d4ed8, transparent 75%), #091838;
+  grid-template-columns: 43% 1fr;
+  gap: 10px;
+  text-align: start;
+  padding: 12px;
+  min-height: 142px;
+}
+.nt-ex-inline img {
+  height: 123px;
+}
+.nt-ex-name {
+  display: grid;
+  gap: 6px;
+  padding-block-end: 32px;
+  line-height: 1.3;
+}
+@container (min-width:530px) {
+  .nt-ex-body {
+    grid-template-columns: 1.18fr 1fr;
+    gap: 24px;
+  }
+  .nt-ex-shot img {
+    height: 280px;
+  }
+}

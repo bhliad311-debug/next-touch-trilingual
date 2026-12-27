@@ -1,3 +1,4 @@
+import { ExampleCard } from "./feature-examples";
 import { Link } from "@tanstack/react-router";
 import {
   BookOpenCheck,
@@ -173,6 +174,7 @@ function PersonalWeek({ data, user }: { data: AthleteCardData; user: string }) {
           )}
         </div>
         {!badges.length && <p className="text-sm text-muted-foreground">{w.empty}</p>}
+        {!badges.length && <ExampleCard id="playerWeek" compact/>}
         <ul className="grid min-w-0 gap-2 sm:grid-cols-2">
           {badges.map((key) => {
             const Icon = icons[key];

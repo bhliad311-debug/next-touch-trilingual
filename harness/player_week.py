@@ -51,8 +51,9 @@ async def test(browser, lang):
     await page.go_back()
     for i, slug in enumerate(['first_rally', 'rotation_basics']):
         await path.get_by_test_id('player-next-lesson').click()
-        quiz = json.loads((ROOT / 'docs' / 'academy' / (slug + '.json')).read_text())[lang]['quiz'][0]
-        await page.get_by_role('radio', name=quiz['o'][quiz['a']],exact=True).check()
+        questions = json.loads((ROOT / 'docs' / 'academy' / (slug + '.json')).read_text())[lang]['quiz']
+        for quiz in questions:
+            await page.get_by_role('radio', name=quiz['o'][quiz['a']],exact=True).check()
         await page.get_by_role('button',name={'he':'סיום השיעור','en':'Complete lesson','ru':'Завершить урок'}[lang],exact=True).click()
         await expect(page.get_by_test_id('academy-action')).to_be_visible()
         await page.evaluate("window.__go('/progress')")

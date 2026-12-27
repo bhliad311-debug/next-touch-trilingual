@@ -1,3 +1,4 @@
+import { ExampleCard } from "./feature-examples";
 import {useRef,useState} from 'react';
 import {useQuery,useQueryClient} from '@tanstack/react-query';
 import {useServerFn} from '@tanstack/react-start';
@@ -48,5 +49,6 @@ function PersonalOpen({athlete,user,close}:{athlete:string;user:string;close:()=
  const q=useQuery({queryKey:['personal-match-stats',user,athlete],queryFn:()=>load({data:{athlete}}),gcTime:0,retry:false,refetchOnMount:'always',refetchOnWindowFocus:'always',refetchInterval:15000});
  if(q.isPending)return <p role="status">…</p>;
  if(q.isError||!q.data)return <div data-testid="stats-unavailable"><p role="status">{c.closed}</p><Button variant="outline" onClick={()=>void q.refetch()}>{c.retry}</Button><Button variant="ghost" onClick={close}>{{he:"סגירה",en:"Close",ru:"Закрыть"}[locale]}</Button></div>;
- return <FamilyPerformanceProfile locale={locale} counts={q.data.counts} landings={q.data.landings} close={close}/>;
+ return <>{!q.data.counts.length && !q.data.landings?.length && <ExampleCard id="analytics" compact/>}
+ <FamilyPerformanceProfile locale={locale} counts={q.data.counts} landings={q.data.landings} close={close}/></>;
 }

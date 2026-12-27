@@ -25,7 +25,7 @@ export function Go({
         {label}
       </Link>
     );
-  if (target === "news" || target === "feedback")
+  if (target === "gallery" || target === "news" || target === "feedback")
     return (
       <Link className={cls} to="/guide" search={ctx ? { ctx } : {}} hash={hash}>
         {label}
