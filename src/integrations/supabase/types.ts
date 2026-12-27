@@ -3656,6 +3656,137 @@ export type Database = {
         }
         Relationships: []
       }
+      nt_feedback_actions: {
+        Row: {
+          actor_id: string
+          created_at: string
+          operation: string
+          payload: NonNullable<Json>
+          report_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id: string
+          created_at?: string
+          operation: string
+          payload: NonNullable<Json>
+          report_id: string
+        }
+        Update: {
+          actor_id?: string
+          created_at?: string
+          operation?: string
+          payload?: NonNullable<Json>
+          report_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "nt_feedback_actions_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "nt_feedback_actions_report_id_fkey"
+            columns: ["report_id"]
+            isOneToOne: false
+            referencedRelation: "nt_feedback_reports"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      nt_feedback_replies: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          report_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          report_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          report_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "nt_feedback_replies_report_id_fkey"
+            columns: ["report_id"]
+            isOneToOne: false
+            referencedRelation: "nt_feedback_reports"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      nt_feedback_reports: {
+        Row: {
+          category: string
+          created_at: string
+          description: string
+          id: string
+          last_reply_at: string | null
+          page_path: string
+          priority: string
+          reporter_id: string
+          reporter_name: string
+          reporter_seen_at: string | null
+          revision: number
+          status: string
+          title: string
+          updated_at: string
+          nt_feedback_json: Json | null
+        }
+        ComputedFields: "nt_feedback_json"
+        Insert: {
+          category: string
+          created_at?: string
+          description: string
+          id: string
+          last_reply_at?: string | null
+          page_path: string
+          priority?: string
+          reporter_id: string
+          reporter_name: string
+          reporter_seen_at?: string | null
+          revision?: number
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          description?: string
+          id?: string
+          last_reply_at?: string | null
+          page_path?: string
+          priority?: string
+          reporter_id?: string
+          reporter_name?: string
+          reporter_seen_at?: string | null
+          revision?: number
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "nt_feedback_reports_reporter_id_fkey"
+            columns: ["reporter_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       organization_settings: {
         Row: {
           operator_contact: string | null
@@ -5446,6 +5577,48 @@ export type Database = {
           _team: string
         }
         Returns: undefined
+      }
+      nt_feedback_json: {
+        Args: {
+          _r: Omit<
+            Database["public"]["Tables"]["nt_feedback_reports"]["Row"],
+            Database["public"]["Tables"]["nt_feedback_reports"]["ComputedFields"]
+          >
+        }
+        Returns: Json
+      }
+      nt_feedback_list: {
+        Args: {
+          _category?: string
+          _offset?: number
+          _owner?: boolean
+          _priority?: string
+          _status?: string
+        }
+        Returns: Json
+      }
+      nt_feedback_read: { Args: { _id: string }; Returns: Json }
+      nt_feedback_review: {
+        Args: {
+          _id: string
+          _operation: string
+          _priority: string
+          _reply: string
+          _revision: number
+          _status: string
+        }
+        Returns: undefined
+      }
+      nt_feedback_submit: {
+        Args: {
+          _category: string
+          _description: string
+          _id: string
+          _name: string
+          _path: string
+          _title: string
+        }
+        Returns: string
       }
       nt_private_beta_ready: {
         Args: Record<PropertyKey, never>
