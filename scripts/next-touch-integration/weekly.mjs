@@ -2,7 +2,14 @@
 import assert from 'node:assert/strict';
 export async function verifyWeekly({db,read,val,as,team,child,kid,parent,owner,foreignCoach,adultAccount,adultAthlete,otherTeam}){
  await db.exec('reset role');
- await db.exec(read('docs/drafts/weekly-missions.sql'));
+ assert.equal(await val("select to_regclass('public.nt_weekly_marks') as v"),null);
+ const installed=read('drizzle/migrations/0044_beta_weekly_missions.sql');
+ const reviewed=read('docs/drafts/weekly-missions.sql').replace(/^BEGIN;|^COMMIT;/gm,'');
+ const normalize=s=>s.split('\n').map(line=>line.trim()).filter(Boolean).join('\n');
+ assert.equal(normalize(installed),normalize(reviewed));
+ await db.exec('BEGIN;\n'+installed+'\nCOMMIT;');
+ assert.equal(await val("select relrowsecurity as v from pg_class where oid='public.nt_weekly_marks'::regclass"),true);
+ assert.equal(await val("select count(*)::int as v from pg_proc where pronamespace='public'::regnamespace and proname in ('nt_weekly_read','nt_weekly_mark') and prosecdef and not has_function_privilege('anon',oid,'execute') and has_function_privilege('authenticated',oid,'execute')"),2);
  const load=(id=child,t=team)=>val('select public.nt_weekly_read($1,$2) as v',[t,id]);
  await as(kid);
  const initial=await load();

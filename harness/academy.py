@@ -25,6 +25,8 @@ async def main():
    slugs=['first_rally','rotation_basics','serve_receive','roles','attack_foundations']
    for index,title in enumerate(names[lang]):
     quiz=json.loads((Path(__file__).resolve().parents[1]/'docs'/'academy'/(slugs[index]+'.json')).read_text())[lang]['quiz'][0]
+    second=json.loads((Path(__file__).resolve().parents[1]/'docs'/'academy'/(slugs[index]+'.json')).read_text())[lang]['quiz'][1]
+    other=page.get_by_role('radio',name=second['o'][second['a']],exact=True)
     right=page.get_by_role('radio',name=quiz['o'][quiz['a']],exact=True)
     wrong=page.get_by_role('radio',name=quiz['o'][(quiz['a']+1)%len(quiz['o'])],exact=True)
     await expect(page.locator('fieldset input:checked')).to_have_count(0)
@@ -43,18 +45,21 @@ async def main():
     await expect(submit).to_be_disabled()
     if index==0:
      await wrong.check()
+     await expect(submit).to_be_disabled()
+     await other.check()
      await page.evaluate('window.__harness.state.failNext=true')
      await submit.click()
      await expect(page.locator('article [role=alert]')).to_be_visible()
      await expect(page.get_by_test_id('academy-action')).to_have_count(0)
      await submit.click()
-     await expect(page.locator('text=0/1')).to_be_visible()
+     await expect(page.locator('text=1/2')).to_be_visible()
      await page.get_by_test_id('academy-retry').click()
      await expect(submit).to_be_disabled()
     # Leave a mistake outstanding to check targeted review after the fifth lesson.
+    await other.check()
     await (wrong if index==2 else right).check()
     await submit.click()
-    await expect(page.locator('text=0/1' if index==2 else 'text=1/1')).to_be_visible()
+    await expect(page.locator('text=1/2' if index==2 else 'text=2/2')).to_be_visible()
     action=page.get_by_test_id('academy-action')
     await expect(action.get_by_role('progressbar')).to_have_attribute('aria-valuenow',str(index+1))
     assert await page.evaluate('document.documentElement.scrollWidth<=innerWidth')
@@ -77,6 +82,8 @@ async def main():
      await expect(page.get_by_role('heading',name=names[lang][2])).to_be_visible()
      review=json.loads((Path(__file__).resolve().parents[1]/'docs'/'academy'/'serve_receive.json').read_text())[lang]['quiz'][0]
      await page.get_by_role('radio',name=review['o'][review['a']],exact=True).check()
+     followup=json.loads((Path(__file__).resolve().parents[1]/'docs'/'academy'/'serve_receive.json').read_text())[lang]['quiz'][1]
+     await page.get_by_role('radio',name=followup['o'][followup['a']],exact=True).check()
      await submit.click()
      await expect(action.get_by_role('status')).to_be_visible()
      await expect(action.get_by_test_id('academy-next')).to_have_count(0)

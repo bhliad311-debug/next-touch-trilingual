@@ -17,8 +17,29 @@
           "נוחתים ליד שחקן אחר"
         ],
         "a": 0
+      },
+      {
+        "q": "ההגנה עומדת עמוק והשטח הקצר פנוי. איזו אפשרות כדאי לשקול?",
+        "o": [
+          "לחבוט ישר למגן",
+          "נגיעה קצרה ונקייה לשטח הפנוי",
+          "לתפוס ולזרוק מעבר לרשת"
+        ],
+        "a": 1
       }
-    ]
+    ],
+    "steps": [
+      "עוקבים אחרי גובה המסירה וכיוונה.",
+      "מזהים שטח פנוי מעבר לרשת.",
+      "בוחרים מגע נקי ומכוון שאפשר לשלוט בו."
+    ],
+    "errors": [
+      "החלטה מראש לחבוט חזק גם כשהמסירה רחוקה."
+    ],
+    "checks": [
+      "האם אפשר להצביע על המטרה ולהסביר למה היא פנויה?"
+    ],
+    "easier": "על ציור של מגרש מסמנים שני מגינים ובוחרים יעד בלי לקפוץ."
   },
   "en": {
     "title": "Starting to attack",
@@ -38,8 +59,29 @@
           "Land near another player"
         ],
         "a": 0
+      },
+      {
+        "q": "The defenders are deep and the short court is open. What could work?",
+        "o": [
+          "Hit straight at a defender",
+          "Tip cleanly into the open space",
+          "Catch and throw over the net"
+        ],
+        "a": 1
       }
-    ]
+    ],
+    "steps": [
+      "Read the height and direction of the set.",
+      "Spot open space across the net.",
+      "Choose a clean contact you can control."
+    ],
+    "errors": [
+      "Deciding to swing hard before seeing the set."
+    ],
+    "checks": [
+      "Can you point to the target and explain why it is open?"
+    ],
+    "easier": "Draw two defenders on a court and pick a target without jumping."
   },
   "ru": {
     "title": "Начинаем атаковать",
@@ -59,7 +101,28 @@
           "Приземлиться рядом с другим игроком"
         ],
         "a": 0
+      },
+      {
+        "q": "Защитники стоят глубоко, а перед ними свободно. Что можно попробовать?",
+        "o": [
+          "Ударить прямо в защитника",
+          "Выполнить короткую скидку без задержки мяча",
+          "Поймать и перебросить мяч"
+        ],
+        "a": 1
       }
-    ]
+    ],
+    "steps": [
+      "Оцените высоту и направление передачи.",
+      "Найдите свободную зону за сеткой.",
+      "Выберите контролируемый удар без задержки мяча."
+    ],
+    "errors": [
+      "Решить бить сильно ещё до передачи."
+    ],
+    "checks": [
+      "Можете показать цель и объяснить, почему она свободна?"
+    ],
+    "easier": "Нарисуйте двух защитников на схеме и выберите цель без прыжка."
   }
 }

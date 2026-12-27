@@ -60,6 +60,7 @@ N_ORIGINAL = 32
 # Reviewed changes installed after the bundle: (number, name, sha256 of the installed file). Not part of the bundle or its MANIFEST.
 FOLLOW_UPS = [
     (43, 'narrow_suspended_and_permission_reads', '78fa0d15cd6b9af6ad7d4734edb8c8c7444849449faa08a8456db4058262bc7a'),
+    (44, 'beta_weekly_missions', 'f6f87a6e9224667fede39d3ec7334b8d280ca03cfc2263a3f421c7adbdf9af5d'),
 ]
 def journal(): return json.loads((REPO / 'drizzle/migrations/meta/_journal.json').read_text())['entries']
 def ledger():

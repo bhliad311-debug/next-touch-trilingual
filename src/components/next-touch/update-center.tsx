@@ -57,6 +57,8 @@ const icons = {
   playerWeek: Medal,
   week: Target,
   lessons: BookOpen,
+  academyImport: BookOpen,
+  academyPractice: Crosshair,
   dailyRound: RotateCw,
   courtIQ: Crosshair,
   calendar: CalendarDays,
@@ -68,11 +70,17 @@ export function FeatureJump() {
   const location = useRouterState({ select: (s) => s.location });
   useEffect(() => {
     const id = location.hash;
-    if (!/^nt-(analytics|playerWeek|dailyRound|courtIQ|week|feedback|news)$/.test(id)) return;
+    if (
+      !/^nt-(academyPractice|academyImport|analytics|playerWeek|dailyRound|courtIQ|week|feedback|news)$/.test(
+        id,
+      )
+    )
+      return;
     let frame = 0;
     const jump = () => {
       const el = document.getElementById(id);
       if (!el) return false;
+      if (el instanceof HTMLDetailsElement) el.open = true;
       frame = requestAnimationFrame(() => {
         if (!el.isConnected) return;
         if (el.tabIndex < 0) el.tabIndex = -1;

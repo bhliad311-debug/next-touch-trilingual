@@ -24,3 +24,11 @@ export function percent(correct:number,total:number):number|null{return total>0&
 export function formatGaps(x:LocaleLesson|undefined):('goal'|'cues'|'mistake'|'practice'|'quiz')[]{if(!x)return ['goal','cues','mistake','practice','quiz'];const gaps:('goal'|'cues'|'mistake'|'practice'|'quiz')[]=[];if(!x.summary.trim())gaps.push('goal');if((x.steps?.length??0)<2)gaps.push('cues');if(!x.errors?.length)gaps.push('mistake');if(!x.easier&&!x.checks?.length)gaps.push('practice');if(!x.quiz?.length)gaps.push('quiz');return gaps;}
 /** Continue learning: the first visible lesson that has no completion yet. */
 export function nextLesson<R extends {version:{id:string}}>(rows:R[],done:{version_id:string}[]):R|undefined{return rows.find(r=>!done.some(p=>p.version_id===r.version.id));}
+
+/** One version can include several translations. Return only reviewed translations to learners. */
+export function approvedTexts<T>(versionId:string,texts:T,reviews:Review[]):T {
+  if(!texts||typeof texts!=='object'||Array.isArray(texts)) return {} as T;
+  return stripAnswers(Object.fromEntries(Object.entries(texts).filter(([locale])=>
+    ['he','en','ru'].includes(locale) && learnState(versionId,locale,true,reviews)==='approved'
+  ))) as T;
+}

@@ -19,6 +19,12 @@ export function Go({
 }) {
   const cls = className ?? "guide-link";
   const hash = "nt-" + target;
+  if (target === "academyImport" || target === "academyPractice")
+    return (
+      <Link className={cls} to="/training" search={{ mode: "learn" }} hash={hash}>
+        {label}
+      </Link>
+    );
   if (target === "news" || target === "feedback")
     return (
       <Link className={cls} to="/guide" search={ctx ? { ctx } : {}} hash={hash}>

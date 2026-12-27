@@ -5,7 +5,7 @@
     "sections": [
       {
         "h": "הרעיון המרכזי",
-        "b": "מוסר מכוון את ההתקפה באמצעות מסירה לתוקף. קבלנים תוקפים ומשתתפים בקבלת הגשה. חוסמי האמצע תוקפים וחוסמים במרכז. המצליב תוקף בדרך כלל מול עמדת המוסר. הליברו מתמחה בהגנה ובקבלה, ובכפוף לכללים מחליף שחקן בקו האחורי. התפקיד אינו קובע את מספר האזור בסיבוב."
+        "b": "מוסר מכוון את ההתקפה באמצעות מסירה לתוקף. קבלנים תוקפים ומשתתפים בקבלת הגשה. חוסמי האמצע תוקפים וחוסמים במרכז. במערך 5–1 המצליב נמצא מול המוסר בסדר הסיבוב ולרוב תוקף מצד ימין. הליברו מתמחה בהגנה ובקבלה, ובכפוף לכללים מחליף שחקן בקו האחורי. התפקיד אינו קובע את מספר האזור בסיבוב."
       }
     ],
     "quiz": [
@@ -17,8 +17,29 @@
           "לעמוד תמיד באזור 1"
         ],
         "a": 0
+      },
+      {
+        "q": "במערך 5–1 המוסר באזור 1. באיזה אזור המצליב בסדר הסיבוב?",
+        "o": [
+          "אזור 2",
+          "אזור 6",
+          "אזור 4"
+        ],
+        "a": 2
       }
-    ]
+    ],
+    "steps": [
+      "מוצאים את המוסר בסדר הפותח.",
+      "במערך 5–1 סופרים שלושה מקומות קדימה כדי למצוא את המצליב.",
+      "מסובבים את כל השישייה מקום אחד ובודקים מי נמצא כעת בקו הקדמי."
+    ],
+    "errors": [
+      "בלבול בין תפקיד קבוע לאזור שמשתנה בסיבוב."
+    ],
+    "checks": [
+      "האם המוסר והמצליב נשארו במרחק שלושה מקומות?"
+    ],
+    "easier": "מסמנים רק את המוסר והמצליב על שרטוט של שישה אזורים."
   },
   "en": {
     "title": "Volleyball roles",
@@ -26,7 +47,7 @@
     "sections": [
       {
         "h": "The key idea",
-        "b": "The setter directs the attack with a set. Outside hitters attack and help receive serve. Middle blockers attack and block in the middle. The opposite usually attacks opposite the setter. The libero specializes in defense and passing and replaces a back-row player subject to the rules. A role does not fix a player’s rotation zone."
+        "b": "The setter directs the attack with a set. Outside hitters attack and help receive serve. Middle blockers attack and block in the middle. In a 5–1, the opposite is three places from the setter in the rotation and typically attacks from the right. The libero specializes in defense and passing and replaces a back-row player subject to the rules. A role does not fix a player’s rotation zone."
       }
     ],
     "quiz": [
@@ -38,8 +59,29 @@
           "Always stands in zone 1"
         ],
         "a": 0
+      },
+      {
+        "q": "In a 5–1 the setter is in zone 1. Where is the opposite in the rotation?",
+        "o": [
+          "Zone 2",
+          "Zone 6",
+          "Zone 4"
+        ],
+        "a": 2
       }
-    ]
+    ],
+    "steps": [
+      "Find the setter in the starting rotation.",
+      "In a 5–1 count three places around the rotation to find the opposite.",
+      "Rotate everyone one place and identify the new front row."
+    ],
+    "errors": [
+      "Confusing a player’s role with a rotation position."
+    ],
+    "checks": [
+      "Are the setter and opposite still three places apart?"
+    ],
+    "easier": "Mark just the setter and opposite on a six-zone diagram."
   },
   "ru": {
     "title": "Амплуа в волейболе",
@@ -47,7 +89,7 @@
     "sections": [
       {
         "h": "Главная идея",
-        "b": "Связующий организует атаку передачей. Доигровщики атакуют и принимают подачу. Центральные блокирующие атакуют и блокируют в центре. Диагональный обычно атакует напротив связующего. Либеро специализируется на защите и приёме и по правилам заменяет игрока задней линии. Амплуа не закрепляет игрока за одной зоной."
+        "b": "Связующий организует атаку передачей. Доигровщики атакуют и принимают подачу. Центральные блокирующие атакуют и блокируют в центре. В схеме 5–1 диагональный стоит через три позиции от связующего в расстановке и обычно атакует справа. Либеро специализируется на защите и приёме и по правилам заменяет игрока задней линии. Амплуа не закрепляет игрока за одной зоной."
       }
     ],
     "quiz": [
@@ -59,7 +101,28 @@
           "Всегда стоит в зоне 1"
         ],
         "a": 0
+      },
+      {
+        "q": "В схеме 5–1 связующий в зоне 1. В какой зоне по расстановке диагональный?",
+        "o": [
+          "В зоне 2",
+          "В зоне 6",
+          "В зоне 4"
+        ],
+        "a": 2
       }
-    ]
+    ],
+    "steps": [
+      "Найдите связующего в стартовой расстановке.",
+      "В схеме 5–1 отсчитайте три позиции по кругу, чтобы найти диагонального.",
+      "Выполните один переход всей шестёркой и назовите игроков передней линии."
+    ],
+    "errors": [
+      "Путать амплуа с позицией в расстановке."
+    ],
+    "checks": [
+      "Между связующим и диагональным по кругу всё ещё три шага?"
+    ],
+    "easier": "Отметьте на схеме шести зон только связующего и диагонального."
   }
 }
