@@ -28,6 +28,7 @@ async def run(browser, lang):
     await page.locator(".locale-select").select_option(lang)
     test = page.get_by_test_id
     await test("update-history").click()
+    await page.locator('[data-version="1.5"]').click()
     await page.locator('[data-release-feature="playerHome"] a').click()
     card = test("player-preview")
     await expect(card).to_be_in_viewport()

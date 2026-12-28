@@ -27,11 +27,11 @@ async def run(browser, lang, width):
     await page.locator('[data-version="1.4"]').click()
     await page.locator('[data-release-feature="gallery"] a').click()
     await expect(gallery).to_be_in_viewport()
-    await expect(gallery.locator("[data-pick]")).to_have_count(6)
+    await expect(gallery.locator("[data-pick]")).to_have_count(8)
     await gallery.locator(".nt-ex-heading button").last.click()
     await expect(gallery).to_have_attribute("data-scene", "tactics")
     await gallery.locator(".nt-ex-heading button").first.click()
-    for key in ("analytics", "playerHome", "playerWeek", "decisions", "missionAwards", "tactics"):
+    for key in ("analytics", "playerXp", "skillMap", "playerHome", "playerWeek", "decisions", "missionAwards", "tactics"):
         await gallery.locator(f'[data-pick="{key}"]').click()
         shot = gallery.locator(f'[data-example="{key}"]')
         await shot.scroll_into_view_if_needed()
@@ -68,7 +68,7 @@ async def run(browser, lang, width):
     await page.evaluate("window.__go('/guide')")
     await expect(gallery).to_be_visible()
     await page.evaluate("window.__harness.signOut();window.__harness.signIn('guardian')")
-    await expect(gallery.locator("[data-pick]")).to_have_count(3)
+    await expect(gallery.locator("[data-pick]")).to_have_count(4)
     await expect(gallery.locator('[data-pick="playerWeek"]')).to_have_count(0)
     await page.evaluate("window.__harness.signOut();window.__harness.signIn('pending')")
     await expect(gallery).to_have_count(0)

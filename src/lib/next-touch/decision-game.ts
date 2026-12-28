@@ -134,6 +134,7 @@ export type Round = {
   cursor: number;
   pick: Zone | null;
   misses: number[];
+  firstMisses: number[];
   firstScore: number | null;
   finished: boolean;
 };
@@ -142,13 +143,14 @@ export const initialRound = (): Round => ({
   cursor: 0,
   pick: null,
   misses: [],
+  firstMisses: [],
   firstScore: null,
   finished: false,
 });
 export function decide(state: Round, action: Zone | "next" | "retry", scenes: Scene[]): Round {
   if (action === "retry")
     return state.finished && state.misses.length
-      ? { ...initialRound(), queue: state.misses, firstScore: state.firstScore }
+      ? { ...initialRound(), queue: state.misses, firstMisses: state.firstMisses, firstScore: state.firstScore }
       : state;
   if (state.finished) return state;
   const index = state.queue[state.cursor]!;
@@ -158,6 +160,7 @@ export function decide(state: Round, action: Zone | "next" | "retry", scenes: Sc
       return {
         ...state,
         finished: true,
+        firstMisses: state.firstScore === null ? state.misses : state.firstMisses,
         firstScore: state.firstScore ?? scenes.length - state.misses.length,
       };
     return { ...state, cursor: state.cursor + 1, pick: null };

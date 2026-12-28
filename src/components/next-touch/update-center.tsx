@@ -57,6 +57,8 @@ const icons = {
   decisions: Volleyball,
   missionAwards: Medal,
   analytics: ChartNoAxesCombined,
+  playerXp: Medal,
+  skillMap: Volleyball,
   playerHome: Medal,
   playerWeek: Medal,
   week: Target,
@@ -76,7 +78,7 @@ export function FeatureJump() {
   useEffect(() => {
     const id = location.hash;
     if (
-      !/^nt-(playerHome|gallery|decisions|missionAwards|academyPractice|academyImport|analytics|playerWeek|dailyRound|courtIQ|week|feedback|news)$/.test(
+      !/^nt-(playerXp|playerHome|gallery|decisions|missionAwards|academyPractice|academyImport|analytics|playerWeek|dailyRound|courtIQ|week|feedback|news)$/.test(
         id,
       )
     )

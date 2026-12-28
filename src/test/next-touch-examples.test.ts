@@ -10,9 +10,9 @@ const available = (access: GuideAccess, q = "") =>
   previewsFor(guideFor(access, "en", q).flatMap((s) => s.items)).map((x) => x.id);
 it("keeps previews on the same filtered destinations as the guide", () => {
   expect(available(role("trainee"))).toEqual(examples);
-  expect(available(role("guardian"))).toEqual(["analytics", "tactics", "decisions"]);
-  expect(available(role("staff"))).toEqual(["analytics", "tactics", "decisions"]);
-  expect(available(role("adult"))).toEqual(["tactics", "decisions"]);
+  expect(available(role("guardian"))).toEqual(["analytics", "tactics", "decisions", "skillMap"]);
+  expect(available(role("staff"))).toEqual(["analytics", "tactics", "decisions", "skillMap"]);
+  expect(available(role("adult"))).toEqual(["tactics", "decisions", "skillMap"]);
   expect(available(role("trainee"), "heatmaps")).toEqual(["analytics"]);
   expect(available(role("trainee"), "zzzzzzzzzz")).toEqual([]);
   expect(
