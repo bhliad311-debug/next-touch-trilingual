@@ -1,3 +1,4 @@
+import { PracticeFocus } from "./practice-focus";
 import { useMemo, useState } from "react";
 import { ChartNoAxesColumn, MapPin } from "lucide-react";
 import type { Locale } from "@/lib/next-touch/locales";
@@ -294,6 +295,7 @@ export function MatchInsights({
           }}
         />
       </section>
+      <PracticeFocus key={[skill, period, focus].join("-")} locale={locale} skill={skill} view={view} scope={scope} />
       {view.n > 0 && (
         <>
           {view.n < 5 && report.compare.change === null && (

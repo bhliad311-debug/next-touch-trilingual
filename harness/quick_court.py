@@ -17,6 +17,7 @@ async def exercise(browser,lang,width):
     await expect(page.locator('.locale-select')).to_have_value(lang)
     test=page.get_by_test_id
     await test('update-history').click()
+    await page.locator('[data-version="1.8"]').click()
     await page.locator('[data-release-feature="quickPlan"] a').click()
     box=page.locator('#nt-quickPlan[open]')
     await expect(box).to_be_in_viewport()

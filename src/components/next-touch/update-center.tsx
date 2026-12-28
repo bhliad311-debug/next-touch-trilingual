@@ -56,6 +56,7 @@ const words = {
 const icons = {
   decisions: Volleyball,
   missionAwards: Medal,
+  practiceFocus: Target,
   analytics: ChartNoAxesCombined,
   playerXp: Medal,
   skillMap: Volleyball,
