@@ -1,3 +1,5 @@
+import { PlayerXp } from "./player-xp";
+import { ATHLETE_CARD_READY } from "@/lib/next-touch/athlete-card";
 import { MissionAwards, ServePreview, usePracticeDay } from "./decision-game";
 import { Link } from "@tanstack/react-router";
 import { useRef, useState } from "react";
@@ -191,6 +193,9 @@ export function WeeklyMission({
           <RefreshCw size={18} aria-hidden />
         </button>
       </div>
+      {athlete && ATHLETE_CARD_READY && <div id={invalid || !own ? "nt-playerXp" : undefined} className="min-w-0 scroll-mt-24">
+        {!invalid && data && own && <PlayerXp key={JSON.stringify(queryKey)} user={user} athlete={athlete} week={week} marks={data}/>}
+      </div>}
       {athlete && <DailyPlay/>}
       {athlete && !invalid && own && <MissionAwards own={own}/>}
       {invalid || error ? <p id={invalid && athlete ? "nt-missionAwards" : undefined} role="alert">{w.error}</p> : null}

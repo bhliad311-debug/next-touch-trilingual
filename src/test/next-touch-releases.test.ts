@@ -42,6 +42,10 @@ describe("release notes", () => {
   });
   it("keeps other roles and unapproved accounts out", () => {
     const ids = (a: typeof player) => notesFor(a, "he").flatMap((r) => r.items.map((i) => i.id));
+    expect(ids(player)).toContain("playerXp");
+    expect(ids(parent)).not.toContain("playerXp");
+    expect(ids(coach)).not.toContain("playerXp");
+    expect(ids(parent)).toContain("skillMap");
     expect(ids(player)).toContain("playerHome");
     expect(ids(parent)).not.toContain("playerHome");
     expect(ids(coach)).not.toContain("playerHome");

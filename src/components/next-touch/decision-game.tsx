@@ -1,3 +1,5 @@
+import { Levels, SkillMap } from "./decision-levels";
+import { challenge, type Difficulty } from "@/lib/next-touch/decision-levels";
 import { ExampleCard } from "./feature-examples";
 import { useEffect, useState, useRef } from "react";
 import {
@@ -185,7 +187,8 @@ function Play({ day }: { day: number }) {
   const w = copy[locale];
   const [s, set] = useState(initialRound);
   const focus = useRef<HTMLHeadingElement>(null);
-  const scenes = decisionScenes(day, locale);
+  const [mode, setMode] = useState<Difficulty>("standard");
+  const scenes = challenge(day, locale, mode);
   const index = s.queue[s.cursor]!;
   const scene = scenes[index]!;
   const answered = s.pick !== null;
@@ -198,6 +201,8 @@ function Play({ day }: { day: number }) {
     "flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-3 py-2 font-bold text-primary-foreground";
   return (
     <div className="mx-auto grid max-w-md gap-3 px-4 pb-4">
+      <Levels mode={mode} index={index} hint={!answered && !s.finished}
+        change={m => { if (m !== mode) { setMode(m); set(initialRound()); } }} />
       {s.finished ? (
         <div className="grid gap-3 text-center">
           <Trophy size={38} className="mx-auto text-primary" aria-hidden />
@@ -210,6 +215,7 @@ function Play({ day }: { day: number }) {
               {s.firstScore} / 5
             </bdi>
           </p>
+          <SkillMap round={s} stages={w.stages} mode={mode} />
           {s.misses.length > 0 && (
             <>
               <p>

@@ -8,6 +8,8 @@ export const examples = [
   "playerWeek",
   "decisions",
   "missionAwards",
+  "playerXp",
+  "skillMap",
 ] as const satisfies readonly GuideId[];
 export type Example = (typeof examples)[number];
 export const exampleSrc = (id: Example, locale: Locale) => `/examples/${id}-${locale}.webp`;
@@ -24,6 +26,8 @@ export function previewsFor(items: GuideItem[]) {
 type Caption = [string, string, string, string];
 export const captions: Record<Locale, Record<Example, Caption>> = {
   he: {
+    playerXp: ["מדליות ו־XP", "שלוש מדליות מתוך ארבע, 75 נקודות ואות על שבועיים ברצף.", "למה הרצף לא מוסיף עוד 25 נקודות?", "האות מציין התמדה. המדליה הרביעית תיפתח עם סימון המשימה הקבוצתית לאחר ביצועה."],
+    skillMap: ["מפת מיומנויות", "סיכום אישי של קבלה, מסירה, התקפה, הגנה וסיבוב בסבב תרגול.", "מה קורה אחרי שמתקנים טעות?", "המיומנות מסומנת כתיקון. ציון הניסיון הראשון נשאר כמו שהיה, כדי שאפשר יהיה לראות מה למדנו."],
     playerHome: ["הדרך ליעד", "גובה הנגיעה עלה מ־275 ל־280 ס״מ. היעד הוא 285 ס״מ.", "למה הטבעת מראה 50%?", "כדי להגיע ליעד נדרש שיפור של 10 ס״מ. כבר נוספו 5 ס״מ, בדיוק מחצית מהפער."],
     analytics: [
       "מפת נחיתות",
@@ -57,6 +61,8 @@ export const captions: Record<Locale, Record<Example, Caption>> = {
     ],
   },
   en: {
+    playerXp: ["Medals and XP", "Three of four medals, 75 points and a two-week streak.", "Why doesn’t the streak add another 25 XP?", "The streak celebrates consistency. Earn the fourth medal by marking the team mission after completing it."],
+    skillMap: ["Skill map", "Round summary for reception, setting, attack, defence and rotation.", "What changes when I fix a mistake?", "The skill is marked as corrected. The first score stays the same so you can see what you learned."],
     playerHome: ["My goal", "Touch height rose from 275 to 280 cm. The target is 285 cm.", "Why does the ring show 50%?", "The goal requires a gain of 10 cm. The 5 cm gained so far cover half the gap."],
     analytics: [
       "Landing map",
@@ -90,6 +96,8 @@ export const captions: Record<Locale, Record<Example, Caption>> = {
     ],
   },
   ru: {
+    playerXp: ["Медали и XP", "Три медали из четырёх, 75 очков и знак за две недели подряд.", "Почему серия не даёт ещё 25 очков?", "Это знак регулярности. Для четвёртой медали выполните командную задачу и отметьте её."],
+    skillMap: ["Карта навыков", "Итоги раунда по приёму, передаче, атаке, защите и переходу.", "Что изменится после исправления ошибки?", "На карте появится отметка об исправлении. Первый результат сохранится до конца раунда для сравнения."],
     playerHome: ["Моя цель", "Высота касания выросла с 275 до 280 см. Цель — 285 см.", "Почему на кольце 50%?", "Для достижения цели нужно прибавить 10 см. Уже есть прибавка 5 см — это половина пути."],
     analytics: [
       "Карта попаданий",

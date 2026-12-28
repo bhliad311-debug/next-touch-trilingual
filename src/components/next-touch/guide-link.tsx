@@ -31,7 +31,7 @@ export function Go({
         {label}
       </Link>
     );
-  if (target === "playerHome" || target === "missionAwards" || target === "dailyRound" || target === "courtIQ" || target === "week")
+  if (target === "playerXp" || target === "playerHome" || target === "missionAwards" || target === "dailyRound" || target === "courtIQ" || target === "week")
     return (
       <Link className={cls} to="/" search={ctx ? { ctx } : {}} hash={hash}>
         {label}

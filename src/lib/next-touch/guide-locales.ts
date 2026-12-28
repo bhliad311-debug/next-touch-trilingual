@@ -4,6 +4,8 @@ const t = (title: string, purpose: string, ...steps: string[]): Text => ({ title
 /** Short purpose and one to three steps for each real feature. Kept beside the registry so an entry cannot exist without its text in all three languages. */
 export const GUIDE_TEXT: Record<'he' | 'ru' | 'en', Record<GuideId, Text>> = {
   he: {
+    playerXp: t("המסלול השבועי שלי", "ארבע מדליות, עד 100 XP בשבוע ואות לשבועיים ברצף.", "כל משימה שסומנה, נוכחות אחת ואימון מוקצה שהושלם מזכים ב־25 נקודות כל אחד. כל מדליה נספרת פעם אחת.", "השלמת המשימה האישית בשבועיים רצופים פותחת את אות הרצף. הניקוד מתאפס ביום ראשון."),
+    skillMap: t("מפת מיומנויות", "באתגר היומי בוחרים בין רמזים, משחק רגיל ומצבים מתקדמים.", "משלימים חמש החלטות כדי לראות באילו מיומנויות הצלחת כבר בניסיון הראשון.", "מתרגלים שוב את הטעויות. המפה מציגה מה תוקן עד ליציאה מהמסך. החלפת רמה מתחילה סבב חדש."),
     playerHome: t("הדרך ליעד שלי", "במסך היום רואים את השיא, היעד וסיכום השבוע.", "הטבעת מראה כמה מהפער בין מדידת ההתחלה ליעד כבר נסגר. בלי מדידה מתאימה אין אחוז.", "לבדיקת ההיסטוריה פותחים את ההתקדמות שלי. הנוכחות נספרת רק באימונים שסומנו."),
     gallery: t("המדריך בתמונות", "אפשר לראות מסכים מלאים בנתוני דוגמה עוד לפני האימון הראשון.", "בוחרים תכונה במדריך ומגדילים את התמונה.", "מנסים לענות על השאלה ואז חושפים את ההסבר או עוברים לתכונה."),
     decisions: t("חמש החלטות על המגרש", "אתגר יומי מקבלה ועד סיבוב, עם הסבר לכל בחירה.", "בוחרים אזור במגרש לפי המצב המתואר.", "בסיום אפשר לתרגל רק את הטעויות. התוצאה נשארת במסך הזה בלבד."),
@@ -47,6 +49,8 @@ export const GUIDE_TEXT: Record<'he' | 'ru' | 'en', Record<GuideId, Text>> = {
     notifications: t('התראות', 'התראות כלליות על שינויים, בלי שמות או תוכן.', 'קראו את ההתראות וסמנו כנקראו.'),
   },
   en: {
+    playerXp: t("My weekly run", "Four medals, up to 100 XP per week and a two-week streak.", "Each mission mark, one practice attended and one assigned workout finished earn 25 points each. Each medal counts once.", "Complete the personal mission two weeks running for the streak. XP resets on Sunday."),
+    skillMap: t("My skill map", "Choose guided, standard or advanced play in the daily challenge.", "Finish five decisions to see which skills you got right the first time.", "Retry misses to see corrections on this screen. Changing difficulty starts a new round."),
     playerHome: t("My goal tracker", "See your best, target and week on Today.", "The ring tracks the gap closed from your starting measurement to the target. It needs comparable measurements.", "Open My progress for details. Attendance only includes practices with a recorded mark."),
     gallery: t("Visual guide", "Explore populated screens with sample data before your first practice.", "Pick a feature and enlarge its screenshot.", "Try the question, reveal the explanation or open the feature."),
     decisions: t("Five court decisions", "A daily challenge from reception to rotation, with feedback on each choice.", "Pick a court zone for each situation.", "Retry just the mistakes at the end. Your score stays on this screen only."),
@@ -90,6 +94,8 @@ export const GUIDE_TEXT: Record<'he' | 'ru' | 'en', Record<GuideId, Text>> = {
     notifications: t('Notifications', 'General notices about changes, without names or content.', 'Read your notifications and mark them read.'),
   },
   ru: {
+    playerXp: t("Моя неделя", "Четыре медали, до 100 XP в неделю и знак за две недели подряд.", "Каждая из двух задач, посещение тренировки и завершение назначенного занятия дают по 25 очков один раз за неделю.", "Выполните личную задачу две недели подряд для знака серии. По воскресеньям счёт начинается с нуля."),
+    skillMap: t("Карта навыков", "Выберите режим с подсказками, обычный или сложный.", "Примите пять решений и посмотрите, что получилось с первого раза.", "Повторите ошибки. Исправления видны до выхода с экрана. Смена уровня начнёт новый раунд."),
     playerHome: t("Путь к моей цели", "На экране «Сегодня» видны рекорд, цель и итоги недели.", "Кольцо показывает долю пути от начального результата до цели. Без сопоставимых замеров процента нет.", "Откройте «Мой прогресс». Учитываются только тренировки с отметкой о посещении."),
     gallery: t("Гид в картинках", "Посмотрите экраны с примерами данных ещё до первой тренировки.", "Выберите функцию и увеличьте снимок экрана.", "Попробуйте ответить, откройте объяснение или перейдите к функции."),
     decisions: t("Пять решений на площадке", "Задание дня от приёма до перехода с пояснением каждого выбора.", "Выберите зону для каждой ситуации.", "В конце можно разобрать только ошибки. Результат виден лишь на этом экране."),
