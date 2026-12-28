@@ -4,6 +4,7 @@ const t = (title: string, purpose: string, ...steps: string[]): Text => ({ title
 /** Short purpose and one to three steps for each real feature. Kept beside the registry so an entry cannot exist without its text in all three languages. */
 export const GUIDE_TEXT: Record<'he' | 'ru' | 'en', Record<GuideId, Text>> = {
   he: {
+    rallyLab: t("שלוש נגיעות על המגרש", "רואים איך הכדור מגיע להתקפה מעמדה 4.", "מתקדמים מקבלה למסירה ולהתקפה.", "בוחרים בין מכה לאורך הקו לאלכסון ומשווים את אזורי הנחיתה.", "חוזרים לכל נגיעה בלחיצה. ההדגמה אינה משנה את הניקוד."),
     playerXp: t("המסלול השבועי שלי", "ארבע מדליות, עד 100 XP בשבוע ואות לשבועיים ברצף.", "כל משימה שסומנה, נוכחות אחת ואימון מוקצה שהושלם מזכים ב־25 נקודות כל אחד. כל מדליה נספרת פעם אחת.", "השלמת המשימה האישית בשבועיים רצופים פותחת את אות הרצף. הניקוד מתאפס ביום ראשון."),
     skillMap: t("מפת מיומנויות", "באתגר היומי בוחרים בין רמזים, משחק רגיל ומצבים מתקדמים.", "משלימים חמש החלטות כדי לראות באילו מיומנויות הצלחת כבר בניסיון הראשון.", "מתרגלים שוב את הטעויות. המפה מציגה מה תוקן עד ליציאה מהמסך. החלפת רמה מתחילה סבב חדש."),
     playerHome: t("הדרך ליעד שלי", "במסך היום רואים את השיא, היעד וסיכום השבוע.", "הטבעת מראה כמה מהפער בין מדידת ההתחלה ליעד כבר נסגר. בלי מדידה מתאימה אין אחוז.", "לבדיקת ההיסטוריה פותחים את ההתקדמות שלי. הנוכחות נספרת רק באימונים שסומנו."),
@@ -49,6 +50,7 @@ export const GUIDE_TEXT: Record<'he' | 'ru' | 'en', Record<GuideId, Text>> = {
     notifications: t('התראות', 'התראות כלליות על שינויים, בלי שמות או תוכן.', 'קראו את ההתראות וסמנו כנקראו.'),
   },
   en: {
+    rallyLab: t("Three touches on court", "See how a pass becomes an attack from zone 4.", "Step through the pass, set and attack.", "Switch between the line and cross-court to compare landing zones.", "Tap any touch to go back. This example does not affect your score."),
     playerXp: t("My weekly run", "Four medals, up to 100 XP per week and a two-week streak.", "Each mission mark, one practice attended and one assigned workout finished earn 25 points each. Each medal counts once.", "Complete the personal mission two weeks running for the streak. XP resets on Sunday."),
     skillMap: t("My skill map", "Choose guided, standard or advanced play in the daily challenge.", "Finish five decisions to see which skills you got right the first time.", "Retry misses to see corrections on this screen. Changing difficulty starts a new round."),
     playerHome: t("My goal tracker", "See your best, target and week on Today.", "The ring tracks the gap closed from your starting measurement to the target. It needs comparable measurements.", "Open My progress for details. Attendance only includes practices with a recorded mark."),
@@ -94,6 +96,7 @@ export const GUIDE_TEXT: Record<'he' | 'ru' | 'en', Record<GuideId, Text>> = {
     notifications: t('Notifications', 'General notices about changes, without names or content.', 'Read your notifications and mark them read.'),
   },
   ru: {
+    rallyLab: t("Три касания на площадке", "Как после приёма атаковать из зоны 4.", "Пройдите приём, передачу и атаку.", "Сравните зоны приземления мяча при ударе по линии и по диагонали.", "Вернитесь к любому касанию. Пример не влияет на счёт."),
     playerXp: t("Моя неделя", "Четыре медали, до 100 XP в неделю и знак за две недели подряд.", "Каждая из двух задач, посещение тренировки и завершение назначенного занятия дают по 25 очков один раз за неделю.", "Выполните личную задачу две недели подряд для знака серии. По воскресеньям счёт начинается с нуля."),
     skillMap: t("Карта навыков", "Выберите режим с подсказками, обычный или сложный.", "Примите пять решений и посмотрите, что получилось с первого раза.", "Повторите ошибки. Исправления видны до выхода с экрана. Смена уровня начнёт новый раунд."),
     playerHome: t("Путь к моей цели", "На экране «Сегодня» видны рекорд, цель и итоги недели.", "Кольцо показывает долю пути от начального результата до цели. Без сопоставимых замеров процента нет.", "Откройте «Мой прогресс». Учитываются только тренировки с отметкой о посещении."),

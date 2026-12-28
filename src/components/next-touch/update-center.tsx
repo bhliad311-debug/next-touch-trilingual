@@ -59,6 +59,7 @@ const icons = {
   analytics: ChartNoAxesCombined,
   playerXp: Medal,
   skillMap: Volleyball,
+  rallyLab: Volleyball,
   playerHome: Medal,
   playerWeek: Medal,
   week: Target,
@@ -78,7 +79,7 @@ export function FeatureJump() {
   useEffect(() => {
     const id = location.hash;
     if (
-      !/^nt-(playerXp|playerHome|gallery|decisions|missionAwards|academyPractice|academyImport|analytics|playerWeek|dailyRound|courtIQ|week|feedback|news)$/.test(
+      !/^nt-(rallyLab|playerXp|playerHome|gallery|decisions|missionAwards|academyPractice|academyImport|analytics|playerWeek|dailyRound|courtIQ|week|feedback|news)$/.test(
         id,
       )
     )

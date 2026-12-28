@@ -40,6 +40,17 @@ describe("release notes", () => {
         }
       }
   });
+  it("opens the rally diagram only through approved Learn access in all locales", () => {
+    for (const locale of ["he", "en", "ru"] as const) {
+      for (const scope of [player, parent, coach]) {
+        const release = notesFor(scope, locale).find((r) => r.version === "1.7");
+        expect(release?.items).toMatchObject([{id: "rallyLab", target: "rallyLab"}]);
+      }
+      for (const scope of [GUEST, guideAccess(true, null)]) {
+        expect(guideFor(scope, locale).flatMap((s) => s.items).map((i) => i.id)).not.toContain("rallyLab");
+      }
+    }
+  });
   it("keeps other roles and unapproved accounts out", () => {
     const ids = (a: typeof player) => notesFor(a, "he").flatMap((r) => r.items.map((i) => i.id));
     expect(ids(player)).toContain("playerXp");
