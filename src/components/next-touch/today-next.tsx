@@ -83,7 +83,7 @@ function Card({ kicker, title, children, live, stage = true }: { kicker?: string
   return <section className={stage ? 'stage-body' : 'sheet'} aria-labelledby="today-card-title" {...(live ? { role: live } : {})}>{stage ? <div className="stage-grid"><div className="stage-main">{kicker && <p className="stage-kicker">{kicker}</p>}<h2 id="today-card-title" className="stage-title">{title}</h2></div><Seam /></div> : <>{kicker && <p className="sheet-kicker">{kicker}</p>}<h2 id="today-card-title" className="sheet-title">{title}</h2></>}{children}</section>;
 }
 
-function Detail({ detail, context, header, tour }: { detail: TodayDetail; context: TodayContext; header: ReactNode; tour: ReactNode }) {
+function Detail({ detail, context, header, tour, playerCard }: { playerCard?: ReactNode; detail: TodayDetail; context: TodayContext; header: ReactNode; tour: ReactNode }) {
   const { t, locale } = useLocale(); const now = new Date(); const { primary, secondary } = todayActions(detail, now);
   let body: ReactNode; let title: string;
   if (detail.kind === 'staff') {
@@ -115,6 +115,7 @@ function Detail({ detail, context, header, tour }: { detail: TodayDetail; contex
       {context.kind === 'staff' && links.length < 3 && <Link className="row-link nt-match-link" to="/training" search={{ mode: 'match', ...(context.teamId ? {team:context.teamId} : {}) }}><span><Volleyball aria-hidden />{({he:'משחקים',ru:'Матчи',en:'Games'})[locale]}</span><Arrow /></Link>}
       {links.map(a => <Go key={a.label} action={a} />)}
     </nav>}
+    {detail.kind === 'trainee' && playerCard}
     {(detail.kind === 'trainee' || detail.kind === 'adult') && <><CourtChallenge key={context.key} /><ReadCourt key={"lab-"+context.key} ideas={detail.kind==='adult'} /></>}
     {practice && card}
     {update && <section className="sheet practice-update" aria-labelledby="today-update-title"><h3 id="today-update-title" className="sheet-kicker">{t('npUpdate')} · {new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: VENUE_TZ }).format(new Date(update.at))}</h3><p>{update.title}</p></section>}
@@ -162,7 +163,7 @@ export type TodayView = { kind: ContextKind; teamId: string | null; athleteId?:s
  * Context header, one next-action card and at most three shortcuts.
  * `onView` reports the authorized context kind so the page mounts only the widgets that belong to it.
  */
-export function TodayNext({ showUpdates = false, context, onContext, onView, tour = false, onTourDone }: { showUpdates?:boolean; context: string | undefined; onContext: (key: string | undefined) => void; onView: (view: TodayView) => void; tour?: boolean; onTourDone?: () => void }) {
+export function TodayNext({ renderPlayerCard, showUpdates = false, context, onContext, onView, tour = false, onTourDone }: { renderPlayerCard?: (athlete: string) => ReactNode; showUpdates?:boolean; context: string | undefined; onContext: (key: string | undefined) => void; onView: (view: TodayView) => void; tour?: boolean; onTourDone?: () => void }) {
   const { user, ready } = useAuth(); const { t, locale } = useLocale(); const load = useServerFn(getToday);
   const query = useQuery({ queryKey: ['today', user?.id, context ?? '', locale], queryFn: () => load({ data: { locale, ...(context ? { context } : {}) } }), enabled: !!user, refetchOnWindowFocus: true, refetchInterval: 60000 });
   // Only a response requested for this exact account and context may be shown.
@@ -184,7 +185,9 @@ export function TodayNext({ showUpdates = false, context, onContext, onView, tou
   // An approved context gets the short tour once; other signed-in states keep the plain introduction. Never both.
   const news = showUpdates && user && !tour && result?.state==='approved' && !result.denied && !query.isError ?
     <UpdateCenter key={user.id} user={user.id} scope={guideScope(true,result,context)} automatic /> : null;
-  if (ready3) return <div className="today-next">{news}<Detail detail={result.detail as TodayDetail} context={selected} header={header} tour={<Tour userId={user.id} context={selected} replay={tour} onDone={onTourDone ?? (() => {})} />} /></div>;
+  if (ready3) return <div className="today-next">{news}<Detail
+    playerCard={selected.kind === 'trainee' && selected.athleteId ? renderPlayerCard?.(selected.athleteId) : null}
+    detail={result.detail as TodayDetail} context={selected} header={header} tour={<Tour userId={user.id} context={selected} replay={tour} onDone={onTourDone ?? (() => {})} />} /></div>;
   let body: ReactNode;
   if (!ready) body = <Card title={t('todayLoading')} live="status" />;
   // Signed out: a composed entrance with exactly one way in.

@@ -37,12 +37,14 @@ function Index() {
   // One top area, then only what the selected context really has. Court and strength entry points live in Training.
   return <>
     <h1 className="sr-only">{t('today')}</h1>
-    <TodayNext showUpdates context={ctx} onContext={setContext} onView={setView} tour={tour === true} onTourDone={() => { if (tour) void navigate({ to: '.', search: ctx ? { ctx } : {}, replace: true, resetScroll: false }); }} />
+    <TodayNext
+      renderPlayerCard={athlete => user && <div id="nt-playerHome" className="min-w-0 scroll-mt-24"><AthleteCard user={user.id} athlete={athlete} compact /></div>}
+      showUpdates context={ctx} onContext={setContext} onView={setView} tour={tour === true} onTourDone={() => { if (tour) void navigate({ to: '.', search: ctx ? { ctx } : {}, replace: true, resetScroll: false }); }} />
     {user && view?.teamId && (view.kind==='staff'||(view.kind==='trainee'&&view.athleteId)) &&
       <WeeklyMission key={[user.id,view.kind,view.teamId,view.athleteId].join(':')} user={user.id} team={view.teamId} athlete={view.kind==='trainee'?view.athleteId??null:null}/>}
     {user && habits && <TodayAcademy />}
     {view && <WorkoutStrip ctx={ctx} />}
-    {user&&view?.athleteId&&(view.kind==='trainee'||view.kind==='guardian')&&<AthleteCard user={user.id} athlete={view.athleteId} compact/>}
+    {user&&view?.athleteId&&view.kind==='guardian'&&<AthleteCard user={user.id} athlete={view.athleteId} compact/>}
     {view && (view.kind !== 'guardian') && <div className="today-more">
       {view.kind === 'staff' && <TodayCourtSessions teamId={view.teamId} />}{view.kind === 'adult' && <TodayStrength />}{habits && <TodayHabits />}
       {focus && <section><div className="section-heading today-focus-heading"><h2>{t('focus')}</h2></div><TodayFocus /></section>}</div>}

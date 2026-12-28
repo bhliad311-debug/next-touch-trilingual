@@ -116,4 +116,5 @@ A step closes on verified evidence. No release flags or hosted settings changed 
 - [x] 1.2 — Weekly progress with saved marks, quick practice and author-only bulk import of five trilingual draft lessons. Each language still requires independent review.
 - [x] 1.3 — Five daily court decisions with targeted retries and first-attempt feedback. Three personal weekly badges derive from the existing weekly snapshot. No quiz scores stored, no new permissions or database writes.
 - [x] 1.4 — Visual guide with five localized screenshots from the synthetic app, quick reading questions and direct links scoped to visible destinations. Weekly summary, mission badges and empty performance reports show labeled examples. Regenerate with harness/capture_examples.py and review before committing.
+- [x] 1.5 — Player goal ring, weekly activity and next step on Today. Localized example plus a daily serve preview on the weekly card and in Learn. No new persistence.
 - [ ] Field check with consenting beta participants. Confirm weekly marks on a second device and collect feedback on question clarity before expanding the challenge pool.

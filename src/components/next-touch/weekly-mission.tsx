@@ -1,4 +1,4 @@
-import { MissionAwards } from "./decision-game";
+import { MissionAwards, ServePreview, usePracticeDay } from "./decision-game";
 import { Link } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
@@ -191,7 +191,7 @@ export function WeeklyMission({
           <RefreshCw size={18} aria-hidden />
         </button>
       </div>
-      {athlete && <Link to="/training" search={{mode:"learn"}} hash="nt-decisions" className="flex min-h-11 items-center gap-2 rounded-xl border bg-card px-3 py-2 text-sm font-semibold text-primary"><Trophy size={18} aria-hidden/>{{he:"לאתגר היומי · חמש החלטות",en:"Daily challenge · Five decisions",ru:"Задание дня · Пять решений"}[locale]}</Link>}
+      {athlete && <DailyPlay/>}
       {athlete && !invalid && own && <MissionAwards own={own}/>}
       {invalid || error ? <p id={invalid && athlete ? "nt-missionAwards" : undefined} role="alert">{w.error}</p> : null}
       {!invalid && (
@@ -268,5 +268,22 @@ export function WeeklyMission({
         </>
       )}
     </section>
+  );
+}
+
+function DailyPlay() {
+  const day = usePracticeDay();
+  const { locale } = useLocale();
+  const [heading, question] = {
+    he: ["לאתגר היומי · חמש החלטות", "הכדור נוחת בין שני מקבלים. מי קורא ״שלי״?"],
+    en: ["Daily challenge · Five decisions", "A serve between two passers. Who calls mine?"],
+    ru: ["Задание дня · Пять решений", "Подача между двумя игроками. Кто крикнет «Я»?"],
+  }[locale];
+  return (
+    <Link to="/training" search={{mode:"learn"}} hash="nt-decisions" data-testid="daily-play"
+      className="flex min-w-0 flex-wrap items-center gap-3 rounded-2xl bg-primary px-3 py-3 text-sm text-primary-foreground">
+      <ServePreview day={day}/>
+      <span className="min-w-0 flex-1 basis-28"><strong className="mb-1 block">{heading}</strong>{question}</span>
+    </Link>
   );
 }
