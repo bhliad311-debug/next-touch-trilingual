@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Check, Plus, Trash2, Wand2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -22,6 +22,7 @@ export function ConflictLine({c,titles}:{c:Conflict;titles:string[]}){const {t}=
 export function RotationView({groups}:{groups:number[]}){const {t}=useLocale();const table=useMemo(()=>rotation(groups,Math.min(3,Math.max(...groups,1))),[groups]);if(!groups.length)return null;return <details className="text-sm"><summary className="cursor-pointer font-semibold">{t('rotationTitle')} · {t('groupsLabel')}: {groups.join(' + ')}</summary><p className="my-2 text-xs text-muted-foreground">{t('positionsNote')}</p><div className="grid gap-2">{table.map((g,gi)=><div key={gi} className="min-w-0 overflow-x-auto"><p className="font-semibold">{t('groupsLabel')} {gi+1}</p><ul className="grid gap-1">{g.map((round,ri)=><li key={ri} className="break-words">{t('round')} {ri+1}: {round.map(c=>`${c.participant}→${c.position}`).join(' · ')}</li>)}</ul></div>)}</div></details>;}
 
 export function AutoPlanner({minutes,participants,logistics,setLogistics,apply}:{minutes:number;participants:number;logistics:Logistics;setLogistics:(l:Logistics)=>void;apply:(blocks:CourtBlock[])=>void}){const {t,locale}=useLocale();const q=useCatalog();const L=locale as CatalogLocale;const [picked,setPicked]=useState<string[]>([]);const [accepted,setAccepted]=useState<Set<string>>(new Set());const [shown,setShown]=useState(false);
+ useEffect(()=>{setAccepted(new Set());setShown(false);},[participants,minutes,logistics,picked,L]);
  if(!q.data?.access)return null;const data=q.data;const entries=buildEntries(data.exercises,data.versions).filter(e=>e.exercise.domain==='court');
  const options=entries.map(e=>{const rv=reviewedVersion(e,L,data.reviews);const v=rv??e.latest;return {v,reviewed:!!rv,text:textFor(v,L)};}).filter(o=>o.text);
  const chosen=picked.map(id=>options.find(o=>o.v.id===id)).filter((o):o is NonNullable<typeof o>=>!!o);

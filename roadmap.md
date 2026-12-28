@@ -120,4 +120,5 @@ A step closes on verified evidence. No release flags or hosted settings changed 
 - [x] 1.6 — Weekly XP from four confirmed milestones. Prior-week personal mark supports a two-week streak only. Guided, standard and advanced daily decisions with a first-try and retry skill map scoped to the current round. No device history or new tables.
 - [ ] Field check with consenting beta participants. Confirm weekly marks on a second device and collect feedback on question clarity before expanding the challenge pool.
 
-- [ ] 1.7 — Three-touch court walkthrough in Learn. Compare line and cross-court from zone 4 in the same orientation across languages. No saved answers, added quiz items or changes to lesson approval. Pending release.
+- [ ] 1.7 — Three-touch court walkthrough in Learn. Compare line and cross-court from zone 4 in the same orientation across languages. No saved answers, added quiz items or changes to lesson approval. Merged, beta checks passed. Verify the version on the public site.
+- [ ] 1.8 — Coach-only, editable single-court practice template with explicit replacement confirmation and group counts. Switch between attacks from zones 2 and 4 in Learn. No new persistence or review flags. Pending release.

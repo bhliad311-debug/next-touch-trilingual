@@ -5,7 +5,13 @@ import { useLocale } from "./locale-provider";
 const labels = {
   he: {
     title: "שלוש נגיעות על המגרש",
-    intro: "דוגמה למהלך מהקבלה ועד להתקפה מעמדה 4.",
+    intro: "בוחרים מאיפה לתקוף ומשווים בין קו לאלכסון.",
+    zone: "עמדה",
+    right: [
+      "מסירה ימינה לעמדה 2 ליד הרשת.",
+      "התקפה לאורך הקו מעמדה 2 לכיוון עמדה 5 של היריבה.",
+      "התקפה באלכסון מעמדה 2 לכיוון עמדה 1 של היריבה.",
+    ],
     line: "לאורך הקו",
     cross: "אלכסון",
     target: "כיוון ההתקפה",
@@ -24,7 +30,13 @@ const labels = {
   },
   en: {
     title: "Three touches on court",
-    intro: "Follow a pass all the way to an attack from zone 4.",
+    intro: "Pick a wing to compare line and cross-court.",
+    zone: "Zone",
+    right: [
+      "Set right to zone 2 by the net.",
+      "Hit down the line from zone 2 towards the opponent’s zone 5.",
+      "Hit cross-court from zone 2 towards the opponent’s zone 1.",
+    ],
     line: "Down the line",
     cross: "Cross-court",
     target: "Attack direction",
@@ -43,7 +55,13 @@ const labels = {
   },
   ru: {
     title: "Три касания на площадке",
-    intro: "От приёма до атаки из зоны 4.",
+    intro: "Выберите край и сравните направления атаки.",
+    zone: "Зона",
+    right: [
+      "Передача направо, в зону 2 у сетки.",
+      "Удар по линии из зоны 2 в зону 5 соперника.",
+      "Удар по диагонали из зоны 2 в зону 1 соперника.",
+    ],
     line: "По линии",
     cross: "По диагонали",
     target: "Направление атаки",
@@ -64,7 +82,7 @@ const labels = {
 
 // From our baseline, the far team's right back (1) is on the viewer's left.
 // The same physical court is used in every language.
-const routes = [
+const leftRoutes = [
   { d: "M150 303 Q239 281 206 203", x: 206, y: 203 },
   { d: "M206 203 Q149 171 65 201", x: 65, y: 201 },
   { d: "M65 201 L54 52", x: 54, y: 52 },
@@ -73,16 +91,29 @@ const routes = [
 
 export function RallyLab() {
   const w = labels[useLocale().locale];
+  const [right, switchWing] = useState(false);
+  const routes = right
+    ? [
+        leftRoutes[0]!,
+        { d: "M206 203 Q230 177 252 201", x: 252, y: 201 },
+        { d: "M252 201 L246 52", x: 246, y: 52 },
+        { d: "M252 201 L54 52", x: 54, y: 52 },
+      ]
+    : leftRoutes;
   const [step, go] = useState(0);
   const [cross, setCross] = useState(false);
   const index = step === 2 && cross ? 3 : step;
   const ball = routes[index]!;
+  const description = right && index > 0 ? w.right[index - 1] : w.read[index];
   const restart = () => {
     go(0);
     setCross(false);
   };
   return (
-    <details id="nt-rallyLab" className="my-4 scroll-mb-28 min-w-0 rounded-3xl border bg-card open:pb-4 group">
+    <details
+      id="nt-rallyLab"
+      className="my-4 scroll-mb-28 min-w-0 rounded-3xl border bg-card open:pb-4 group"
+    >
       <summary className="flex cursor-pointer items-center gap-3 p-3">
         <Volleyball className="size-7 shrink-0 text-primary" aria-hidden />
         <span className="min-w-0 flex-1">
@@ -95,9 +126,9 @@ export function RallyLab() {
         <svg
           direction="ltr"
           viewBox="0 0 300 360"
-          className="mx-auto w-full max-w-[min(14rem,30svh)] sm:max-w-[17rem]"
+          className="mx-auto w-full max-w-[min(13rem,26svh)] sm:max-w-[17rem]"
           role="img"
-          aria-label={w.read[index]}
+          aria-label={description}
           data-testid="rally-court"
         >
           <rect
@@ -135,8 +166,8 @@ export function RallyLab() {
             <text x="246" y="84">
               5
             </text>
-            <text x="65" y="234">
-              4
+            <text x={routes[1]!.x} y="234">
+              {right ? 2 : 4}
             </text>
           </g>
           {[routes[2]!, routes[3]!].map((p) => (
@@ -154,7 +185,7 @@ export function RallyLab() {
           {[
             [150, 303],
             [206, 203],
-            [65, 201],
+            [routes[1]!.x, 201],
           ].map(([x, y], i) => (
             <g key={i}>
               <circle
@@ -199,6 +230,21 @@ export function RallyLab() {
           </g>
         </svg>
         <div className="grid gap-2">
+          <div role="group" aria-label={w.zone} className="grid grid-cols-2 gap-1" dir="ltr">
+            {[4, 2].map((z) => (
+              <button
+                key={z}
+                data-wing={z}
+                type="button"
+                dir="auto"
+                aria-pressed={right === (z === 2)}
+                onClick={() => switchWing(z === 2)}
+                className="min-h-11 rounded-xl border p-1 text-sm font-bold aria-pressed:border-primary aria-pressed:bg-primary/15"
+              >
+                {w.zone} {z}
+              </button>
+            ))}
+          </div>
           <div className="grid grid-cols-3 gap-1">
             {w.step.map((label, i) => (
               <button
@@ -224,7 +270,7 @@ export function RallyLab() {
                   onClick={() => setCross(i === 1)}
                   className="min-h-12 rounded-xl border p-1 text-sm font-bold aria-pressed:border-primary aria-pressed:bg-primary/15"
                 >
-                  {label} · {i ? 5 : 1}
+                  {label} · {(i === 1) !== right ? 5 : 1}
                 </button>
               ))}
             </div>
@@ -233,7 +279,7 @@ export function RallyLab() {
             <bdi dir="ltr" className="font-bold">
               {step + 1} / 3
             </bdi>{" "}
-            · {w.read[index]}
+            · {description}
           </p>
           <button
             type="button"

@@ -19,6 +19,8 @@ export function Go({
 }) {
   const cls = className ?? "guide-link";
   const hash = "nt-" + target;
+  if (target === "quickPlan")
+    return <Link className={cls} to="/training" search={{mode:"court",create:true}} hash={hash}>{label}</Link>;
   if (target === "rallyLab" || target === "decisions" || target === "academyImport" || target === "academyPractice")
     return (
       <Link className={cls} to="/training" search={{ mode: "learn" }} hash={hash}>
