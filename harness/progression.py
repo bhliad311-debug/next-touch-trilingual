@@ -35,6 +35,7 @@ async def run(browser, lang):
     await page.locator(".locale-select").select_option(lang)
     test=page.get_by_test_id
     await test('update-history').click()
+    await page.locator('[data-version="1.6"]').click()
     await page.locator('[data-release-feature="playerXp"] a').click()
     total=test("xp-total")
     await expect(total).to_have_text("50 / 100 XP")
@@ -68,6 +69,7 @@ async def run(browser, lang):
         assert await test("xp-card").evaluate("n=>n.scrollWidth<=n.clientWidth+1")
     await page.evaluate("window.__go('/guide')")
     await test("update-history").click()
+    await page.locator('[data-version="1.6"]').click()
     await page.locator('[data-release-feature="skillMap"] a').click()
     game=test("decisions")
     await expect(game).to_be_in_viewport()
