@@ -4,6 +4,7 @@ import type { Locale } from "./locales";
 export const examples = [
   "analytics",
   "tactics",
+  "playerHome",
   "playerWeek",
   "decisions",
   "missionAwards",
@@ -23,6 +24,7 @@ export function previewsFor(items: GuideItem[]) {
 type Caption = [string, string, string, string];
 export const captions: Record<Locale, Record<Example, Caption>> = {
   he: {
+    playerHome: ["הדרך ליעד", "גובה הנגיעה עלה מ־275 ל־280 ס״מ. היעד הוא 285 ס״מ.", "למה הטבעת מראה 50%?", "כדי להגיע ליעד נדרש שיפור של 10 ס״מ. כבר נוספו 5 ס״מ, בדיוק מחצית מהפער."],
     analytics: [
       "מפת נחיתות",
       "שלושה כדורים מנצחים נחתו באזור 1 ואחד באזור 6.",
@@ -55,6 +57,7 @@ export const captions: Record<Locale, Record<Example, Caption>> = {
     ],
   },
   en: {
+    playerHome: ["My goal", "Touch height rose from 275 to 280 cm. The target is 285 cm.", "Why does the ring show 50%?", "The goal requires a gain of 10 cm. The 5 cm gained so far cover half the gap."],
     analytics: [
       "Landing map",
       "Three winners landed in zone 1 and one in zone 6.",
@@ -87,6 +90,7 @@ export const captions: Record<Locale, Record<Example, Caption>> = {
     ],
   },
   ru: {
+    playerHome: ["Моя цель", "Высота касания выросла с 275 до 280 см. Цель — 285 см.", "Почему на кольце 50%?", "Для достижения цели нужно прибавить 10 см. Уже есть прибавка 5 см — это половина пути."],
     analytics: [
       "Карта попаданий",
       "Три выигрышных мяча попали в зону 1 и один в зону 6.",

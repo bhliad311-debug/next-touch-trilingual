@@ -1,3 +1,4 @@
+import {PlayerHome} from './player-home';
 import {useRef,useState} from 'react';
 import {useQuery} from '@tanstack/react-query';
 import {useServerFn} from '@tanstack/react-start';
@@ -48,6 +49,11 @@ function Card({athlete,user,compact}:{athlete:string;user:string;compact:boolean
  const done=async()=>{const r=await q.refetch();if(r.isError)throw Error('Refresh');setEdit(null);};
  const read=async(id:string)=>{if(markLock.current)return;markLock.current=true;setMarking(id);setMarkError(false);try{await mark({data:{update:id}});await q.refetch();}catch{setMarkError(true);}finally{markLock.current=false;setMarking(null);}};
  const labels=d.self?c:viewerText[locale];const snapshot=playerWeek(d,null);const reminderKind=g?.active&&!progress?.reached?targetReminder(g.dueOn,venue(Date.now()).date,snapshot.weekEnd):null;const reminder=reminderKind==='due'?c.reminder:reminderKind==='near'?c.near:null;const next=nextText[locale];
+ if(compact&&d.self)return <PlayerHome data={d} athlete={athlete} labels={c} accent={colors[p.accent]}
+   number={p.jersey===null?initials(d.name):'#'+p.jersey} position={p.position?c.positions[positions.indexOf(p.position)]!:''}
+   period={fmtDate(d.week.from,locale)+' – '+fmtDate(d.week.to,locale)} step={next[athleteNextStep(d)]}
+   metric={g?c.metric[metrics.indexOf(g.metric)]!:''} method={g?c.methods[methods.indexOf(g.method)]+' · '+c.shoes[shoes.indexOf(g.shoes)]:''}
+   due={g?.dueOn?c.due+': '+fmtDate(g.dueOn,locale)+(reminder?' · '+reminder:''):''}/>;
  return <section data-testid={compact?"player-preview":"athlete-card"} className="grid min-w-0 grid-cols-1 gap-4 overflow-hidden rounded-3xl border border-border bg-card p-4">
  <div className="relative overflow-hidden rounded-2xl p-4 text-white" style={{background:colors[p.accent]}}><div aria-hidden className="pointer-events-none absolute -end-8 -top-12 size-44 rounded-full border-[26px] border-white/10"/><div className="relative flex min-w-0 items-center gap-3"><div className="grid size-16 shrink-0 place-items-center rounded-2xl bg-white/20 text-2xl font-black">{p.jersey!==null?<bdi>#{p.jersey}</bdi>:initials(d.name)}</div><div className="min-w-0"><p className="text-xs text-white/90">{labels.title}</p><h3 className="break-words text-xl font-black">{d.name}</h3>{p.position&&<p className="text-sm">{c.positions[positions.indexOf(p.position)]}</p>}</div></div>{!compact&&<p className="relative mt-3 text-xs text-white/90">{c.private}</p>}</div>
  {!compact&&(d.staff||d.self)&&!edit&&<Button className="justify-self-start" size="sm" variant="outline" onClick={()=>setEdit('profile')}>{c.edit}</Button>}

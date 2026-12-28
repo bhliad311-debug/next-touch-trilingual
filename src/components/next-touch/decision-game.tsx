@@ -129,8 +129,7 @@ const copy = {
   },
 } as const;
 const today = () => practiceDay(Date.now());
-export function DecisionGame() {
-  const { locale } = useLocale();
+export function usePracticeDay() {
   const [day, setDay] = useState(today);
   useEffect(() => {
     const check = () => setDay(today());
@@ -141,6 +140,27 @@ export function DecisionGame() {
       window.removeEventListener("focus", check);
     };
   }, []);
+  return day;
+}
+
+export function ServePreview({day}:{day:number}) {
+  const {locale}=useLocale()
+  const seam=decisionScenes(day,locale)[0]?.seamAfter
+  if(seam!==5 && seam!==6)return null
+  const x=seam===5?36:68
+  return <svg data-testid="serve-preview" aria-hidden viewBox="0 0 104 78" width="86" height="66" className="shrink-0" direction="ltr">
+    <rect x="4" y="5" width="96" height="68" rx="4" fill="currentColor" fillOpacity=".1" stroke="currentColor" strokeWidth="1.5"/>
+    <path d="M4 30H100 M36 5V73 M68 5V73" stroke="currentColor" opacity=".4"/>
+    {courtZones.map((z,i)=><text key={z} x={20+i%3*32} y={i<3?22:57} textAnchor="middle" fontSize="13" fontWeight="bold" fill="currentColor">{z}</text>)}
+    <path d={'M'+(104-x)+' 2Q'+x+' 16 '+x+' 50'} fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="3 3"/>
+    <circle cx={x} cy="52" r="8" fill="currentColor" fillOpacity=".35"/>
+    <circle cx={x} cy="52" r="5" fill="currentColor"/>
+  </svg>
+}
+
+export function DecisionGame() {
+  const {locale}=useLocale()
+  const day=usePracticeDay()
   const w = copy[locale];
   return (
     <details
@@ -149,9 +169,7 @@ export function DecisionGame() {
       className="group my-3 min-w-0 overflow-hidden rounded-3xl border bg-card"
     >
       <summary className="flex min-h-20 cursor-pointer list-none items-center gap-3 bg-gradient-to-r from-primary to-primary/90 text-primary-foreground p-4 marker:hidden group-open:mb-4">
-        <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-primary-foreground/15 text-primary-foreground">
-          <Volleyball aria-hidden />
-        </span>
+        <ServePreview day={day}/>
         <span className="min-w-0 grow">
           <b className="block text-lg leading-tight">{w.title}</b>
           <span className="text-sm opacity-95">{w.blurb}</span>

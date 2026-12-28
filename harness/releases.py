@@ -27,7 +27,7 @@ async def run(browser, lang, width):
     modal = page.get_by_test_id("release-notes")
     await expect(modal).to_be_visible()
     await expect(modal).to_have_attribute("lang",lang)
-    await expect(modal).to_contain_text("v1.4")
+    await expect(modal).to_contain_text("v1.5")
     assert await modal.evaluate("e=>e.scrollWidth<=e.clientWidth+1 && e.getBoundingClientRect().bottom<=innerHeight")
     await page.wait_for_timeout(220)
     await page.screenshot(path="/tmp/update-"+lang+".png")
@@ -85,11 +85,11 @@ async def run(browser, lang, width):
     await page.evaluate("window.__harness.signIn('pending')")
     await expect(modal).to_have_count(0)
     await page.evaluate("window.__harness.signOut()")
-    await page.evaluate("localStorage.setItem('next-touch-release:synthetic-player','1.3')")
+    await page.evaluate("localStorage.setItem('next-touch-release:synthetic-player','1.4')")
     await page.goto(BASE+"/")
     await expect(modal).to_be_visible()
     await page.get_by_test_id("release-close").click()
-    assert await page.evaluate("localStorage.getItem('next-touch-release:synthetic-player')")=="1.4"
+    assert await page.evaluate("localStorage.getItem('next-touch-release:synthetic-player')")=="1.5"
     assert not errors,errors
     print(lang,"release, history, scoped links, guide search, account switch, version change passed",flush=True)
     await ctx.close()
