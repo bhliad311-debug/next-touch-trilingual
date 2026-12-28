@@ -13,15 +13,15 @@ import { ASSIGNMENTS_BACKEND_READY } from './assignment-readiness';
 export type GuideSection = 'gsStart' | 'gsToday' | 'gsCalendar' | 'gsTraining' | 'gsProgress' | 'gsLearn' | 'gsTeam' | 'gsStaff' | 'gsOwner' | 'gsSettings';
 export const GUIDE_SECTIONS: GuideSection[] = ['gsStart', 'gsToday', 'gsCalendar', 'gsTraining', 'gsProgress', 'gsLearn', 'gsTeam', 'gsStaff', 'gsOwner', 'gsSettings'];
 /** Where an entry leads. Each target is one existing route with its exact tab or mode. */
-export type GuideTarget = 'quickPlan' | 'rallyLab' | 'playerXp' | 'playerHome' | 'gallery' | 'decisions' | 'missionAwards' | 'academyPractice' | 'academyImport' | 'analytics' | 'playerWeek' | 'dailyRound' | 'courtIQ' | 'week' | 'news' | 'feedback' | 'auth' | 'more' | 'today' | 'teamCalendar' | 'teamRoster' | 'teamAnnouncements' | 'teamGuardians' | 'court' | 'courtCreate' | 'library' | 'strength' | 'ai' | 'tactics' | 'learn' | 'progress' | 'goal' | 'habits' | 'clips' | 'owner' | 'legal' | 'tour' | 'assignments' | 'games';
+export type GuideTarget = 'roleTrack' | 'development' | 'quickPlan' | 'rallyLab' | 'playerXp' | 'playerHome' | 'gallery' | 'decisions' | 'missionAwards' | 'academyPractice' | 'academyImport' | 'analytics' | 'playerWeek' | 'dailyRound' | 'courtIQ' | 'week' | 'news' | 'feedback' | 'auth' | 'more' | 'today' | 'teamCalendar' | 'teamRoster' | 'teamAnnouncements' | 'teamGuardians' | 'court' | 'courtCreate' | 'library' | 'strength' | 'ai' | 'tactics' | 'learn' | 'progress' | 'goal' | 'habits' | 'clips' | 'owner' | 'legal' | 'tour' | 'assignments' | 'games';
 export const GUIDE_ROUTES: Record<GuideTarget, '/' | '/auth' | '/more' | '/team' | '/training' | '/progress' | '/habits' | '/clips' | '/owner' | '/legal' | '/assignments' | '/guide'> = {
-  quickPlan: '/training', rallyLab: '/training', playerXp: '/', playerHome: '/', gallery: '/guide', decisions: '/training', missionAwards: '/', academyPractice: '/training', academyImport: '/training', analytics: '/progress', playerWeek: '/progress', dailyRound: '/', courtIQ: '/', week: '/', news: '/guide', feedback: '/guide',
+  roleTrack: '/training', development: '/progress', quickPlan: '/training', rallyLab: '/training', playerXp: '/', playerHome: '/', gallery: '/guide', decisions: '/training', missionAwards: '/', academyPractice: '/training', academyImport: '/training', analytics: '/progress', playerWeek: '/progress', dailyRound: '/', courtIQ: '/', week: '/', news: '/guide', feedback: '/guide',
   auth: '/auth', more: '/more', today: '/', teamCalendar: '/team', teamRoster: '/team', teamAnnouncements: '/team', teamGuardians: '/team', court: '/training', courtCreate: '/training', library: '/training',
   strength: '/training', ai: '/training', tactics: '/training', learn: '/training', progress: '/progress', goal: '/progress', habits: '/habits', clips: '/clips', owner: '/owner', legal: '/legal', tour: '/', assignments: '/assignments', games: '/training',
 };
 /** `guest` only signed out; `signed` any account; `approved` an approved account; a context kind needs that authorized context; `owner` an approved owner. */
 export type Audience = 'everyone' | 'guest' | 'signed' | 'approved' | 'owner' | ContextKind;
-export type GuideId = 'practiceFocus' | 'quickPlan' | 'attackSide' | 'rallyLab' | 'skillMap' | 'playerXp' | 'playerHome' | 'gallery' | 'decisions' | 'missionAwards' | 'academyPractice' | 'academyImport' | 'analytics' | 'playerWeek' | 'dailyRound' | 'courtIQ' | 'week' | 'news' | 'feedback' | 'signIn' | 'account' | 'appearance' | 'today' | 'calendar' | 'attendance' | 'addSession' | 'courtPlan' | 'runSession' | 'library' | 'strength' | 'coachAi' | 'progress' | 'goal' | 'tactics' | 'lessons' | 'roster' | 'announcements' | 'guardians' | 'habits' | 'clips' | 'ownerCenter' | 'notifications' | 'tour' | 'legal' | 'install' | 'assignments' | 'games';
+export type GuideId = 'roleTrack' | 'development' | 'practiceFocus' | 'quickPlan' | 'attackSide' | 'rallyLab' | 'skillMap' | 'playerXp' | 'playerHome' | 'gallery' | 'decisions' | 'missionAwards' | 'academyPractice' | 'academyImport' | 'analytics' | 'playerWeek' | 'dailyRound' | 'courtIQ' | 'week' | 'news' | 'feedback' | 'signIn' | 'account' | 'appearance' | 'today' | 'calendar' | 'attendance' | 'addSession' | 'courtPlan' | 'runSession' | 'library' | 'strength' | 'coachAi' | 'progress' | 'goal' | 'tactics' | 'lessons' | 'roster' | 'announcements' | 'guardians' | 'habits' | 'clips' | 'ownerCenter' | 'notifications' | 'tour' | 'legal' | 'install' | 'assignments' | 'games';
 export type GuideEntry = { id: GuideId; section: GuideSection; target: GuideTarget; for: Audience[] };
 const e = (id: GuideId, section: GuideSection, target: GuideTarget, ...audience: Audience[]): GuideEntry => ({ id, section, target, for: audience });
 export const GUIDE: GuideEntry[] = [
@@ -32,6 +32,7 @@ export const GUIDE: GuideEntry[] = [
   e('playerXp','gsToday','playerXp','trainee'), e('skillMap','gsLearn','decisions','approved'),
   e('missionAwards','gsToday','missionAwards','trainee'), e('decisions','gsLearn','decisions','approved'),
   e('week','gsToday','week','trainee','staff'),
+  e('development','gsProgress','development','trainee'), e('roleTrack','gsLearn','roleTrack','approved'),
   e('playerWeek','gsProgress','playerWeek','trainee'), e('analytics','gsProgress','analytics','guardian','trainee','staff'),
   e('practiceFocus','gsProgress','analytics','guardian','trainee','staff'),
   e('news','gsSettings','news','approved'), e('feedback','gsSettings','feedback','approved'),
@@ -57,7 +58,7 @@ export function guideAccess(signedIn: boolean, today: { state: AccountState; own
   return { signedIn: true, state: 'approved', owner: today.owner, kinds: [...new Set(today.contexts.map(c => c.kind))] };
 }
 const allowed = (a: Audience, x: GuideAccess): boolean => a === 'everyone' ? true : a === 'guest' ? !x.signedIn : a === 'signed' ? x.signedIn : a === 'approved' ? x.state === 'approved' : a === 'owner' ? x.state === 'approved' && x.owner : x.state === 'approved' && x.kinds.includes(a);
-export const usable = (id: GuideId, assignmentsReady: boolean = ASSIGNMENTS_BACKEND_READY) => (id !== 'assignments' || assignmentsReady) && ((id !== 'analytics' && id !== 'practiceFocus') || YOUTH_MATCH_READY) && ((id !== 'playerWeek' && id !== 'playerHome' && id !== 'playerXp') || ATHLETE_CARD_READY);
+export const usable = (id: GuideId, assignmentsReady: boolean = ASSIGNMENTS_BACKEND_READY) => (id !== 'assignments' || assignmentsReady) && ((id !== 'analytics' && id !== 'practiceFocus') || YOUTH_MATCH_READY) && ((id !== 'development' && id !== 'playerWeek' && id !== 'playerHome' && id !== 'playerXp') || ATHLETE_CARD_READY);
 export type GuideItem = GuideEntry & { title: string; purpose: string; steps: string[] };
 /** Entries this account can use, in section order, optionally narrowed by a search over title, purpose and steps. */
 export function guideFor(access: GuideAccess, locale: Locale, query = ''): { section: GuideSection; items: GuideItem[] }[] {

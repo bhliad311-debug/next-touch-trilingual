@@ -1,3 +1,5 @@
+import { DevelopmentHub } from "./development-hub";
+import { metrics } from "@/lib/next-touch/athlete-card";
 import { ExampleCard } from "./feature-examples";
 import { Link } from "@tanstack/react-router";
 import {
@@ -103,11 +105,12 @@ const icons = {
 };
 
 // Mounted only inside the server-confirmed self view. No learning query for a spectator.
-export function PlayerWeek({ data, user }: { data: AthleteCardData; user: string }) {
+type WeekProps={data:AthleteCardData; user:string; athlete:string; metricNames:readonly string[]};
+export function PlayerWeek({data,user,athlete,metricNames}:WeekProps) {
   if (!data.self) return null;
-  return <PersonalWeek data={data} user={user} />;
+  return <PersonalWeek data={data} user={user} athlete={athlete} metricNames={metricNames} />;
 }
-function PersonalWeek({ data, user }: { data: AthleteCardData; user: string }) {
+function PersonalWeek({data,user,athlete,metricNames}:WeekProps) {
   const { locale } = useLocale(),
     w = text[locale],
     week = useWeek();
@@ -138,6 +141,7 @@ function PersonalWeek({ data, user }: { data: AthleteCardData; user: string }) {
   const review = summary?.goal.missed;
   return (
     <>
+      <DevelopmentHub key={week} user={user} athlete={athlete} week={week} data={data} quizCount={knowledge?.count??null} metric={data.goal?metricNames[metrics.indexOf(data.goal.metric)]!:""} />
       <section
         id="nt-playerWeek" data-testid="player-week"
         className="grid min-w-0 gap-3 rounded-2xl border bg-gradient-to-br from-primary/10 to-card p-3"

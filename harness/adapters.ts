@@ -175,7 +175,13 @@ const handlers: Record<string, (input: { data?: Record<string, unknown> }) => un
   getChildDocuments: ({ data }) => { const who = me(); const child = String(data?.['athleteId']); if (who !== 'coach' && !mine(who).includes(child)) throw new Error('Status unavailable'); const kid = family.bound[child]; return { state: docsOk(child) ? 'current' : 'none', acknowledged: Boolean(kid && family.acks.includes(kid)) }; },
   verifyEligibility: ({ data }) => { owner(); const id = String(data?.['athleteId']); if (!athletes.some(a => a.id === id) || data?.['verified'] !== true) return { ok: false, reason: 'failed' }; family.bands[id] = String(data['band']); return { ok: true }; },
   getDevelopment: () => ({userId:`synthetic-${me()}`,accountState:'approved',athletes:[],staffTeams:[]}),
-  readJumpTests: () => [],
+  readJumpTests: ({data}) => {
+    if (me()!=='player'||data?.['athlete']!==KID) return [];
+    return [275,278,276,280].map((value,i)=>({
+      id:lessonId(80+i),revision:1,reach:210,approach:[value],block:[],published:true,
+      method:'wall',shoes:'shoes',observed_on:'2026-11-0'+(1+i),created_at:'2026-11-0'+(1+i)+'T12:00:00Z',
+    }));
+  },
   readPersonalMatchStats: ({data})=>{
     if(data?.['athlete']!==KID||!['player','guardian','coach'].includes(me())||state.statsMode==='denied')throw new Error('Denied');
     if(state.statsMode==='empty')return {counts:[],landings:[]};
