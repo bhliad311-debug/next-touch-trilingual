@@ -4,6 +4,8 @@ const t = (title: string, purpose: string, ...steps: string[]): Text => ({ title
 /** Short purpose and one to three steps for each real feature. Kept beside the registry so an entry cannot exist without its text in all three languages. */
 export const GUIDE_TEXT: Record<'he' | 'ru' | 'en', Record<GuideId, Text>> = {
   he: {
+    quickPlan: t("אימון מהיר", "טיוטה למגרש אחד, עם חלוקה לקבוצות וזמני מים ומעברים.", "בעורך בוחרים זמן ומספר משתתפים. באימון מהיר מעדכנים ציוד, רמה וזמינות רשת.", "פותחים כל תרגיל כדי לבדוק את ההוראות.", "מאשרים החלפת תרגילים בטיוטה, עורכים ושומרים."),
+    attackSide: t("מאיזה צד תוקפים?", "משווים בין קו לאלכסון מעמדות 4 ו־2.", "בוחרים עמדה ואז עוברים להתקפה.", "מחליפים צד ורואים איך משתנה היעד."),
     rallyLab: t("שלוש נגיעות על המגרש", "רואים איך הכדור מגיע להתקפה מעמדה 4.", "מתקדמים מקבלה למסירה ולהתקפה.", "בוחרים בין מכה לאורך הקו לאלכסון ומשווים את אזורי הנחיתה.", "חוזרים לכל נגיעה בלחיצה. ההדגמה אינה משנה את הניקוד."),
     playerXp: t("המסלול השבועי שלי", "ארבע מדליות, עד 100 XP בשבוע ואות לשבועיים ברצף.", "כל משימה שסומנה, נוכחות אחת ואימון מוקצה שהושלם מזכים ב־25 נקודות כל אחד. כל מדליה נספרת פעם אחת.", "השלמת המשימה האישית בשבועיים רצופים פותחת את אות הרצף. הניקוד מתאפס ביום ראשון."),
     skillMap: t("מפת מיומנויות", "באתגר היומי בוחרים בין רמזים, משחק רגיל ומצבים מתקדמים.", "משלימים חמש החלטות כדי לראות באילו מיומנויות הצלחת כבר בניסיון הראשון.", "מתרגלים שוב את הטעויות. המפה מציגה מה תוקן עד ליציאה מהמסך. החלפת רמה מתחילה סבב חדש."),
@@ -50,6 +52,8 @@ export const GUIDE_TEXT: Record<'he' | 'ru' | 'en', Record<GuideId, Text>> = {
     notifications: t('התראות', 'התראות כלליות על שינויים, בלי שמות או תוכן.', 'קראו את ההתראות וסמנו כנקראו.'),
   },
   en: {
+    quickPlan: t("Quick practice plan", "Build a single-court draft with groups, breaks and transitions.", "Set time and player count in the editor. Choose equipment, level and net availability in Quick practice plan.", "Expand each drill to review it.", "Confirm replacing the draft drills, edit and save."),
+    attackSide: t("Which wing?", "Compare line and cross-court attacks from zones 4 and 2.", "Pick a zone and go to Attack.", "Switch wings to compare targets."),
     rallyLab: t("Three touches on court", "See how a pass becomes an attack from zone 4.", "Step through the pass, set and attack.", "Switch between the line and cross-court to compare landing zones.", "Tap any touch to go back. This example does not affect your score."),
     playerXp: t("My weekly run", "Four medals, up to 100 XP per week and a two-week streak.", "Each mission mark, one practice attended and one assigned workout finished earn 25 points each. Each medal counts once.", "Complete the personal mission two weeks running for the streak. XP resets on Sunday."),
     skillMap: t("My skill map", "Choose guided, standard or advanced play in the daily challenge.", "Finish five decisions to see which skills you got right the first time.", "Retry misses to see corrections on this screen. Changing difficulty starts a new round."),
@@ -96,6 +100,8 @@ export const GUIDE_TEXT: Record<'he' | 'ru' | 'en', Record<GuideId, Text>> = {
     notifications: t('Notifications', 'General notices about changes, without names or content.', 'Read your notifications and mark them read.'),
   },
   ru: {
+    quickPlan: t("Быстрый план тренировки", "Черновик для одной площадки с группами, паузами и переходами.", "Задайте время и число игроков в редакторе. В быстром плане выберите инвентарь, уровень и наличие сетки.", "Откройте каждое упражнение и проверьте его.", "Подтвердите замену упражнений в черновике, отредактируйте и сохраните."),
+    attackSide: t("С какого края атаковать?", "Сравните удары по линии и диагонали из зон 4 и 2.", "Выберите зону и перейдите к атаке.", "Смените край и сравните цели."),
     rallyLab: t("Три касания на площадке", "Как после приёма атаковать из зоны 4.", "Пройдите приём, передачу и атаку.", "Сравните зоны приземления мяча при ударе по линии и по диагонали.", "Вернитесь к любому касанию. Пример не влияет на счёт."),
     playerXp: t("Моя неделя", "Четыре медали, до 100 XP в неделю и знак за две недели подряд.", "Каждая из двух задач, посещение тренировки и завершение назначенного занятия дают по 25 очков один раз за неделю.", "Выполните личную задачу две недели подряд для знака серии. По воскресеньям счёт начинается с нуля."),
     skillMap: t("Карта навыков", "Выберите режим с подсказками, обычный или сложный.", "Примите пять решений и посмотрите, что получилось с первого раза.", "Повторите ошибки. Исправления видны до выхода с экрана. Смена уровня начнёт новый раунд."),

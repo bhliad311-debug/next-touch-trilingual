@@ -117,6 +117,12 @@ const handlers: Record<string, (input: { data?: Record<string, unknown> }) => un
     return {correct,total:quiz.length,results,key:quiz.map(q=>q.a)};
   },
 
+  getCourtWorkspace: () => {
+    const coach = me() === 'coach';
+    return {accountState:'approved', owner:false, coachTeamIds:coach?[TEAM]:[], teams:coach?[{id:TEAM,name:'Demo team'}]:[], drafts:[], teamSessions:[], runs:[], corrections:[], plans:[],serverNow:new Date().toISOString()};
+  },
+  readCourtLinkStates: () => [],
+  saveCourtDraft: () => {if(me()!=='coach')throw new Error('Forbidden'); return {ok:true};},
   getToday: ({ data }) => { const who = me() as 'player' | 'coach' | 'guardian'; const c = contexts[who]; if (!c) throw new Error('harness: no context'); const requested = (data?.['context'] as string | undefined) ?? null; const denied = requested !== null && requested !== c.key;
     return { requested, state: 'approved', owner: false, contexts: [c], selectedKey: denied ? null : c.key, denied, detail: denied ? null : details[who] }; },
   getTeamCalendar: ({ data }) => { const who = me(); const teamId = String(data?.['teamId']); const from = String(data?.['from']); const to = String(data?.['to']); const staff = who === 'coach';
