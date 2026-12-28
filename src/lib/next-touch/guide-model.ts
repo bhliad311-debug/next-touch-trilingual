@@ -21,7 +21,7 @@ export const GUIDE_ROUTES: Record<GuideTarget, '/' | '/auth' | '/more' | '/team'
 };
 /** `guest` only signed out; `signed` any account; `approved` an approved account; a context kind needs that authorized context; `owner` an approved owner. */
 export type Audience = 'everyone' | 'guest' | 'signed' | 'approved' | 'owner' | ContextKind;
-export type GuideId = 'quickPlan' | 'attackSide' | 'rallyLab' | 'skillMap' | 'playerXp' | 'playerHome' | 'gallery' | 'decisions' | 'missionAwards' | 'academyPractice' | 'academyImport' | 'analytics' | 'playerWeek' | 'dailyRound' | 'courtIQ' | 'week' | 'news' | 'feedback' | 'signIn' | 'account' | 'appearance' | 'today' | 'calendar' | 'attendance' | 'addSession' | 'courtPlan' | 'runSession' | 'library' | 'strength' | 'coachAi' | 'progress' | 'goal' | 'tactics' | 'lessons' | 'roster' | 'announcements' | 'guardians' | 'habits' | 'clips' | 'ownerCenter' | 'notifications' | 'tour' | 'legal' | 'install' | 'assignments' | 'games';
+export type GuideId = 'practiceFocus' | 'quickPlan' | 'attackSide' | 'rallyLab' | 'skillMap' | 'playerXp' | 'playerHome' | 'gallery' | 'decisions' | 'missionAwards' | 'academyPractice' | 'academyImport' | 'analytics' | 'playerWeek' | 'dailyRound' | 'courtIQ' | 'week' | 'news' | 'feedback' | 'signIn' | 'account' | 'appearance' | 'today' | 'calendar' | 'attendance' | 'addSession' | 'courtPlan' | 'runSession' | 'library' | 'strength' | 'coachAi' | 'progress' | 'goal' | 'tactics' | 'lessons' | 'roster' | 'announcements' | 'guardians' | 'habits' | 'clips' | 'ownerCenter' | 'notifications' | 'tour' | 'legal' | 'install' | 'assignments' | 'games';
 export type GuideEntry = { id: GuideId; section: GuideSection; target: GuideTarget; for: Audience[] };
 const e = (id: GuideId, section: GuideSection, target: GuideTarget, ...audience: Audience[]): GuideEntry => ({ id, section, target, for: audience });
 export const GUIDE: GuideEntry[] = [
@@ -33,6 +33,7 @@ export const GUIDE: GuideEntry[] = [
   e('missionAwards','gsToday','missionAwards','trainee'), e('decisions','gsLearn','decisions','approved'),
   e('week','gsToday','week','trainee','staff'),
   e('playerWeek','gsProgress','playerWeek','trainee'), e('analytics','gsProgress','analytics','guardian','trainee','staff'),
+  e('practiceFocus','gsProgress','analytics','guardian','trainee','staff'),
   e('news','gsSettings','news','approved'), e('feedback','gsSettings','feedback','approved'),
   e('today', 'gsToday', 'today', 'approved'),
   e('calendar', 'gsCalendar', 'teamCalendar', 'staff', 'trainee', 'guardian'), e('attendance', 'gsCalendar', 'teamCalendar', 'staff'), e('addSession', 'gsCalendar', 'teamCalendar', 'staff'),
@@ -56,7 +57,7 @@ export function guideAccess(signedIn: boolean, today: { state: AccountState; own
   return { signedIn: true, state: 'approved', owner: today.owner, kinds: [...new Set(today.contexts.map(c => c.kind))] };
 }
 const allowed = (a: Audience, x: GuideAccess): boolean => a === 'everyone' ? true : a === 'guest' ? !x.signedIn : a === 'signed' ? x.signedIn : a === 'approved' ? x.state === 'approved' : a === 'owner' ? x.state === 'approved' && x.owner : x.state === 'approved' && x.kinds.includes(a);
-export const usable = (id: GuideId, assignmentsReady: boolean = ASSIGNMENTS_BACKEND_READY) => (id !== 'assignments' || assignmentsReady) && (id !== 'analytics' || YOUTH_MATCH_READY) && ((id !== 'playerWeek' && id !== 'playerHome' && id !== 'playerXp') || ATHLETE_CARD_READY);
+export const usable = (id: GuideId, assignmentsReady: boolean = ASSIGNMENTS_BACKEND_READY) => (id !== 'assignments' || assignmentsReady) && ((id !== 'analytics' && id !== 'practiceFocus') || YOUTH_MATCH_READY) && ((id !== 'playerWeek' && id !== 'playerHome' && id !== 'playerXp') || ATHLETE_CARD_READY);
 export type GuideItem = GuideEntry & { title: string; purpose: string; steps: string[] };
 /** Entries this account can use, in section order, optionally narrowed by a search over title, purpose and steps. */
 export function guideFor(access: GuideAccess, locale: Locale, query = ''): { section: GuideSection; items: GuideItem[] }[] {
