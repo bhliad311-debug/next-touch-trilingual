@@ -4,6 +4,8 @@ const t = (title: string, purpose: string, ...steps: string[]): Text => ({ title
 /** Short purpose and one to three steps for each real feature. Kept beside the registry so an entry cannot exist without its text in all three languages. */
 export const GUIDE_TEXT: Record<'he' | 'ru' | 'en', Record<GuideId, Text>> = {
   he: {
+    development: t("מרכז הפיתוח שלי", "מטרה שבועית, תרגול לפי התפקיד וגרף התקדמות ליעד האישי.", "פותחים את הכרטיס האישי ובוחרים דגש לשבוע בתצוגה הנוכחית.", "פעילות שתועדה מסומנת אוטומטית. הגרף מופיע כשיש יעד ושתי מדידות תואמות.", "פותחים את תרגול השבוע כדי לקרוא שלושה מצבי משחק."),
+    roleTrack: t("קריאת מגרש לפי תפקיד", "בוחרים מסלול ומזהים אזורים על המגרש.", "בוחרים תפקיד או יסודות סיבוב.", "בודקים באיזה צד משחקים ולוחצים על האזור המתאים.", "בסיכום אפשר לחזור רק על הטעויות. התוצאות זמניות."),
     quickPlan: t("אימון מהיר", "טיוטה למגרש אחד, עם חלוקה לקבוצות וזמני מים ומעברים.", "בעורך בוחרים זמן ומספר משתתפים. באימון מהיר מעדכנים ציוד, רמה וזמינות רשת.", "פותחים כל תרגיל כדי לבדוק את ההוראות.", "מאשרים החלפת תרגילים בטיוטה, עורכים ושומרים."),
     attackSide: t("מאיזה צד תוקפים?", "משווים בין קו לאלכסון מעמדות 4 ו־2.", "בוחרים עמדה ואז עוברים להתקפה.", "מחליפים צד ורואים איך משתנה היעד."),
     rallyLab: t("שלוש נגיעות על המגרש", "רואים איך הכדור מגיע להתקפה מעמדה 4.", "מתקדמים מקבלה למסירה ולהתקפה.", "בוחרים בין מכה לאורך הקו לאלכסון ומשווים את אזורי הנחיתה.", "חוזרים לכל נגיעה בלחיצה. ההדגמה אינה משנה את הניקוד."),
@@ -53,6 +55,8 @@ export const GUIDE_TEXT: Record<'he' | 'ru' | 'en', Record<GuideId, Text>> = {
     notifications: t('התראות', 'התראות כלליות על שינויים, בלי שמות או תוכן.', 'קראו את ההתראות וסמנו כנקראו.'),
   },
   en: {
+    development: t("My development hub", "Weekly goals, position practice and a trend chart for your personal target.", "Open your own player card and choose a focus for this view.", "Recorded activities are marked automatically. A target and two comparable tests unlock the chart.", "Open weekly practice for three court reads."),
+    roleTrack: t("Court reads by position", "Pick a role and identify zones on court.", "Choose a position or rotation basics.", "Check which side you are looking at and tap the correct zone.", "Review only missed situations at the end. This round is temporary."),
     quickPlan: t("Quick practice plan", "Build a single-court draft with groups, breaks and transitions.", "Set time and player count in the editor. Choose equipment, level and net availability in Quick practice plan.", "Expand each drill to review it.", "Confirm replacing the draft drills, edit and save."),
     attackSide: t("Which wing?", "Compare line and cross-court attacks from zones 4 and 2.", "Pick a zone and go to Attack.", "Switch wings to compare targets."),
     rallyLab: t("Three touches on court", "See how a pass becomes an attack from zone 4.", "Step through the pass, set and attack.", "Switch between the line and cross-court to compare landing zones.", "Tap any touch to go back. This example does not affect your score."),
@@ -102,6 +106,8 @@ export const GUIDE_TEXT: Record<'he' | 'ru' | 'en', Record<GuideId, Text>> = {
     notifications: t('Notifications', 'General notices about changes, without names or content.', 'Read your notifications and mark them read.'),
   },
   ru: {
+    development: t("Мой центр развития", "Цель недели, практика по позиции и график личной цели.", "Откройте свою карточку и выберите цель на этом экране.", "Действия отмечаются по записям. Для графика нужны цель и два сопоставимых замера.", "Откройте практику недели и разберите три ситуации."),
+    roleTrack: t("Чтение игры по позициям", "Выберите роль и найдите нужную зону на площадке.", "Выберите позицию или основы перехода.", "Проверьте сторону площадки и нажмите на нужную зону.", "В конце можно повторить только ошибки. Результат временный."),
     quickPlan: t("Быстрый план тренировки", "Черновик для одной площадки с группами, паузами и переходами.", "Задайте время и число игроков в редакторе. В быстром плане выберите инвентарь, уровень и наличие сетки.", "Откройте каждое упражнение и проверьте его.", "Подтвердите замену упражнений в черновике, отредактируйте и сохраните."),
     attackSide: t("С какого края атаковать?", "Сравните удары по линии и диагонали из зон 4 и 2.", "Выберите зону и перейдите к атаке.", "Смените край и сравните цели."),
     rallyLab: t("Три касания на площадке", "Как после приёма атаковать из зоны 4.", "Пройдите приём, передачу и атаку.", "Сравните зоны приземления мяча при ударе по линии и по диагонали.", "Вернитесь к любому касанию. Пример не влияет на счёт."),

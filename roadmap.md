@@ -120,6 +120,11 @@ A step closes on verified evidence. No release flags or hosted settings changed 
 - [x] 1.6 — Weekly XP from four confirmed milestones. Prior-week personal mark supports a two-week streak only. Guided, standard and advanced daily decisions with a first-try and retry skill map scoped to the current round. No device history or new tables.
 - [ ] Field check with consenting beta participants. Confirm weekly marks on a second device and collect feedback on question clarity before expanding the challenge pool.
 
-- [ ] 1.7 — Three-touch court walkthrough in Learn. Compare line and cross-court from zone 4 in the same orientation across languages. No saved answers, added quiz items or changes to lesson approval. Merged and checked with 1.8. Public version verification pending.
-- [ ] 1.8 — Coach-only, editable single-court practice template with explicit replacement confirmation and group counts. Switch between attacks from zones 2 and 4 in Learn. No new persistence or review flags. Merged, beta checks passed and publish requested. Verify the public version.
-- [ ] 1.9 — Next practice in the existing match report. Compare contact zones only with sufficient data and a unique high and low. Choose a skill-specific drill and track ten attempts in memory. Trilingual guide, release notes and synthetic demo included. Pending release.
+- [x] 1.7 — Three-touch court walkthrough in Learn. Compare line and cross-court from zone 4 in the same orientation across languages. No saved answers, added quiz items or changes to lesson approval. Included in the verified public 1.9 release.
+- [x] 1.8 — Coach-only, editable single-court practice template with explicit replacement confirmation and group counts. Switch between attacks from zones 2 and 4 in Learn. No new persistence or review flags. Included in the verified public 1.9 release.
+- [x] 1.9 — Next practice in the existing match report. Compare contact zones only with sufficient data and a unique high and low. Choose a skill-specific drill and track ten attempts in memory. Trilingual guide, release notes and synthetic demo included. Public 1.9 and its sample counter verified.
+
+## 2.0 • Personal development
+
+- [ ] 2.0 — Self-only hub with weekly activity focus, position practice and last six comparable published measurements for the active coach goal. Personal focus is temporary. Six practice tracks in Learn offer 30 court reads across five venue weeks, three reads per round with targeted retries. No change to saved roles, XP, permissions or lesson approvals. Pending release.
+- [ ] Field check — Test the wing and court orientation with players, check the weekly goal wording and confirm that player and coach see consistent published measurements.
