@@ -1,3 +1,5 @@
+import {weeklyReads,type Track} from '../src/lib/next-touch/development-hub';
+import type {WeeklyRead} from '../src/lib/next-touch/court-history';
 import {venue,weekStart} from '../src/lib/next-touch/session-flow';
 import lessonFirst from '../docs/academy/first_rally.json';
 import lessonRotation from '../docs/academy/rotation_basics.json';
@@ -95,6 +97,9 @@ function sampleWeekly(data?:Record<string,unknown>,save=false){
  return {week,count:2+Number(own.together),target:3,own:player?own:null};
 }
 const handlers: Record<string, (input: { data?: Record<string, unknown> }) => unknown> = {
+  getCourtHistory:({data})=>fakeLog(data),
+  saveCourtRead:({data})=>fakeLog(data,'save'),
+  setCourtSharing:({data})=>fakeLog(data,'share'),
   getWeeklyMission:({data})=>state.weeklyOffline ? null : sampleWeekly(data),
   setWeeklyMission:({data})=>sampleWeekly(data,true),
   getLearn: () => me()==='owner' ? ({userId:'sample-owner',approved:true,author:true,canCreate:true,reviewLocales:[],scopes:[],items:draftSlugs.map((slug,i)=>({id:lessonId(i),slug,kind:'lesson',topic:'foundation'})),versions:draftSlugs.map((slug,i)=>({id:lessonId(i+20),item_id:lessonId(i),version:1,texts:sampleLessons[sampleSlugs.indexOf(slug)],created_by:'sample-owner',diagram:null,links:[],sources:'synthetic',related_exercise_ids:[]})),reviews:[],bookmarks:[],progress:[],playlists:[],exerciseTitles:{}}) : ({ userId:`synthetic-${me()}`, approved:true, author:false, reviewLocales:[], scopes:[],
@@ -290,4 +295,26 @@ export async function call(name: string, input: { data?: Record<string, unknown>
   const h = handlers[name];
   // The drafted account gate, on every call: an approved family account that the rule closes gets nothing but its own status and its own step.
   if (state.account && accountState[state.account] === 'approved' && !['getMyAccess', 'getMyInvitation', 'claimInvitation', 'acceptNotices', 'acknowledgeExplanation'].includes(name) && closedWhy(state.account).length) throw new Error('Access unavailable'); if (MATCH_NAMES[name]) return matchCall(name, input); if (!h) throw new Error(`harness: ${name} has no synthetic adapter`); return h(input);
+}
+
+// Browser QA only. Simulate one synthetic athlete's server across reloads in this tab.
+function fakeLog(data:Record<string,unknown>|undefined,action?:'save'|'share'){
+ const self=me()==='player',week=weekStart(venue(Date.now()).date);
+ if(data?.athlete!==KID||(!self&&(action||me()!=='coach')))throw new Error('Denied');
+ const key='nt-harness-court-'+week;
+ const rows:WeeklyRead[]=JSON.parse(sessionStorage.getItem(key)??'[]');
+ if(action){
+  const track=data.track as Track;
+  const old=rows.find(r=>r.week===data.week&&r.track===track);
+  if(action==='save'){
+   if(old||data.week!==week)throw new Error('Conflict');
+   const hits=weeklyReads(track,week).map(({target},i)=>target===(data.answers as number[])[i]) as WeeklyRead['hits'];
+   rows.unshift({week,track,hits,shared:false,revision:1});
+  }else{
+   if(!old||old.revision!==data.revision)throw new Error('Conflict');
+   old.shared=Boolean(data.shared);old.revision++;
+  }
+  sessionStorage.setItem(key,JSON.stringify(rows));
+ }
+ return {week,self,rows:rows.filter(r=>self||r.shared)};
 }

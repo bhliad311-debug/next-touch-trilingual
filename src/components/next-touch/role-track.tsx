@@ -1,3 +1,8 @@
+import { COURT_HISTORY_READY } from "@/lib/next-touch/court-history-ready";
+import { CourtLog, type RecordContext } from "./court-log";
+import { correction, type Attempt } from "@/lib/next-touch/court-history";
+import { reviewCopy } from "@/lib/next-touch/court-review-copy";
+import { reads } from "@/lib/next-touch/development-hub";
 import { useState } from "react";
 import { Check, X, Volleyball, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -11,9 +16,11 @@ import { useWeek } from "./week-clock";
 export function RoleTrack({
   initial = "learning",
   personal = false,
+  context,
 }: {
   initial?: Track;
   personal?: boolean;
+  context?: RecordContext | undefined;
 }) {
   const { locale } = useLocale(),
     t = developmentCopy[locale],
@@ -43,15 +50,69 @@ export function RoleTrack({
           ))}
         </select>
       </label>
-      <Round key={week + track} week={week} track={track} />
-      <p className="mt-2 text-xs text-muted-foreground">{t.session}</p>
+      <Practice
+        key={[context?.user, context?.athlete, week, track].join(":")}
+        track={track}
+        week={week}
+        context={context}
+      />
+      <p className="mt-2 text-xs text-muted-foreground">
+        {context && COURT_HISTORY_READY ? reviewCopy[locale].control : t.session}
+      </p>
     </details>
   );
 }
-function Round({ track, week }: { track: Track; week: string }) {
+
+function Practice({
+  track,
+  week,
+  context,
+}: {
+  track: Track;
+  week: string;
+  context?: RecordContext | undefined;
+}) {
+  const [answers, record] = useState<Attempt>(),
+    [practice, pick] = useState<number | null>(null);
+  const { locale } = useLocale();
+  return (
+    <>
+      {practice !== null && (
+        <>
+          <Round key={practice} track={track} week={week} single={practice} />
+          <Button variant="outline" onClick={() => pick(null)}>
+            {reviewCopy[locale].back}
+          </Button>
+        </>
+      )}
+      <div hidden={practice !== null}>
+        <Round track={track} week={week} finish={record} />
+        {context && COURT_HISTORY_READY && (
+          <CourtLog {...context} track={track} answers={answers} onPractice={pick} />
+        )}
+      </div>
+    </>
+  );
+}
+function Round({
+  track,
+  week,
+  finish,
+  single,
+}: {
+  track: Track;
+  week: string;
+  finish?: (a: Attempt) => void;
+  single?: number;
+}) {
   const { locale } = useLocale(),
     t = developmentCopy[locale],
-    order = weeklyReads(track, week);
+    tips = reviewCopy[locale],
+    order =
+      single === undefined
+        ? weeklyReads(track, week)
+        : [{ ...reads[track][single]!, index: single }];
+  const [first, setFirst] = useState<number[]>([]);
   const [queue, update] = useState(order),
     [step, index] = useState(0),
     [guess, pick] = useState<number | null>(null),
@@ -63,37 +124,115 @@ function Round({ track, week }: { track: Track; week: string }) {
     setReview(repeat);
     index(0);
     pick(null);
+    setFirst([]);
     setMisses([]);
   }
   if (!read)
     return (
       <div className="mt-3 grid gap-3 rounded-xl bg-primary/10 p-3" data-track-summary>
-        <strong role="status">
-          {t.score} ·{" "}
-          <bdi dir="ltr">
-            {queue.length - misses.length} / {queue.length}
-          </bdi>
-        </strong>
+        <div role="status" className="flex items-center gap-3 rounded-xl bg-card p-3">
+          <div className="relative grid size-16 shrink-0 place-items-center text-primary">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 64 64"
+              className="absolute inset-0 size-full -rotate-90"
+              fill="none"
+              strokeWidth="5"
+            >
+              <circle cx="32" cy="32" r="28" className="stroke-primary/15" />
+              <circle
+                cx="32"
+                cy="32"
+                r="28"
+                pathLength="100"
+                stroke="currentColor"
+                strokeLinecap="round"
+                strokeDasharray={`${(100 * (queue.length - misses.length)) / queue.length} 100`}
+              />
+            </svg>
+            <bdi dir="ltr" className="text-sm font-black tabular-nums">
+              {Math.round((100 * (queue.length - misses.length)) / queue.length)}%
+            </bdi>
+          </div>
+          <div className="grid min-w-0 gap-1">
+            <strong className="text-sm">
+              {review || single !== undefined ? tips.done : tips.percent}
+            </strong>
+            <bdi
+              dir="ltr"
+              data-score-fraction
+              className="w-fit whitespace-nowrap text-xl font-black tabular-nums"
+            >
+              {queue.length - misses.length} / {queue.length}
+            </bdi>
+          </div>
+        </div>
         {misses.length > 0 ? (
           <>
             <ul className="grid gap-2 text-sm">
               {queue
                 .filter((r) => misses.includes(r.index))
-                .map((r) => (
-                  <li key={r.index}>
-                    {situations[locale][track][r.index]}{" "}
-                    <strong>
-                      {t.zone} {r.target}
-                    </strong>
-                  </li>
-                ))}
+                .map((r) => {
+                  const chosen = first[queue.indexOf(r)]!;
+                  const hint = correction(r, chosen);
+                  return (
+                    <li
+                      key={r.index}
+                      className="grid min-w-0 gap-2 rounded-xl border bg-card p-3"
+                      data-miss-review
+                    >
+                      <p>{situations[locale][track][r.index]}</p>
+                      <div className="grid grid-cols-2 gap-2 text-center text-xs">
+                        <span className="rounded-xl border p-1">
+                          {tips.first} <bdi className="block text-lg font-black">{chosen} ×</bdi>
+                        </span>
+                        <span className="rounded-xl bg-primary p-1 text-primary-foreground">
+                          {tips.target} <bdi className="block text-lg font-black">{r.target} ✓</bdi>
+                        </span>
+                      </div>
+                      <strong>{r.side === "own" ? t.own : t.far}</strong>
+                      <div
+                        dir="ltr"
+                        aria-hidden
+                        className="grid grid-cols-3 gap-1 rounded-lg bg-muted p-1"
+                      >
+                        {r.side === "own" && (
+                          <small className="col-span-3 text-center">{t.net}</small>
+                        )}
+                        {zonesFor(r.side).map((z) => (
+                          <span
+                            key={z}
+                            data-review-zone={z}
+                            className={
+                              "rounded-lg py-2 text-center font-bold " +
+                              (z === r.target
+                                ? "bg-primary text-primary-foreground"
+                                : z === chosen
+                                  ? "bg-card ring-1 ring-destructive"
+                                  : "text-muted-foreground")
+                            }
+                          >
+                            {z}
+                            {z === chosen ? " ×" : z === r.target ? " ✓" : ""}
+                          </span>
+                        ))}
+                        {r.side === "far" && (
+                          <small className="col-span-3 text-center">{t.net}</small>
+                        )}
+                      </div>
+                      {hint && <p>{tips[hint]}</p>}
+                    </li>
+                  );
+                })}
             </ul>
             <Button data-retry-track onClick={() => begin(true)}>
               {t.review}
             </Button>
           </>
+        ) : !review && single === undefined ? (
+          <p>{t.perfect}</p>
         ) : (
-          !review && <p>{t.perfect}</p>
+          <p>{t.correct}</p>
         )}
         <Button variant="outline" onClick={() => begin(false)}>
           <RotateCcw size={16} aria-hidden />
@@ -146,6 +285,7 @@ function Round({ track, week }: { track: Track; week: string }) {
               type="button"
               disabled={ready}
               onClick={() => {
+                if (guess === null) setFirst((prev) => [...prev, z]);
                 if (guess === null && z !== read.target) setMisses((prev) => [...prev, read.index]);
                 pick(z);
               }}
@@ -179,6 +319,8 @@ function Round({ track, week }: { track: Track; week: string }) {
         <Button
           data-track-next
           onClick={() => {
+            if (step === queue.length - 1 && !review && first.length === 3)
+              finish?.([first[0]!, first[1]!, first[2]!]);
             index(step + 1);
             pick(null);
           }}

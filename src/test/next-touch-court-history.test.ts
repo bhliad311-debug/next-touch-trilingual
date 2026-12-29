@@ -1,0 +1,100 @@
+import { it, expect } from "vitest";
+import {
+  historyReport,
+  historySchema,
+  saveInput,
+  correction,
+  type WeeklyRead,
+} from "@/lib/next-touch/court-history";
+import { positions } from "@/lib/next-touch/athlete-card";
+import { weeklyReads } from "@/lib/next-touch/development-hub";
+import { notesFor } from "@/lib/next-touch/releases";
+import { guideAccess, GUEST } from "@/lib/next-touch/guide-model";
+const dates = ["2026-12-27", "2026-12-20", "2026-12-13", "2026-12-06", "2026-11-29"];
+const record = (i: number): WeeklyRead => ({
+  track: "outside",
+  week: dates[i]!,
+  shared: false,
+  revision: 1,
+  hits: [true, true, true],
+});
+it("explains the real axis of a miss on both physical courts", () => {
+  for (const side of ["own", "far"] as const) {
+    const read = { side, target: 4 as const };
+    expect(correction(read, 4)).toBeNull();
+    expect(correction(read, 5)).toBe("depth");
+    expect(correction(read, 2)).toBe("lane");
+    expect(correction(read, 6)).toBe("both");
+    expect(correction(read, 0)).toBeNull();
+  }
+});
+it("rejects malformed results, unscheduled dates and score injection", () => {
+  const entry = {
+    athlete: "00000000-0000-4000-8000-0000000000b1",
+    week: dates[0],
+    track: "setter",
+    answers: [1, 3, 6],
+  };
+  expect(saveInput.safeParse(entry).success).toBe(true);
+  for (const patch of [
+    { answers: [1, 2, 7] },
+    { answers: [1, 2] },
+    { week: "2026-12-28" },
+    { track: "owner" },
+    { hits: [true, true, true] },
+  ])
+    expect(saveInput.safeParse({ ...entry, ...patch }).success).toBe(false);
+});
+it("rejects private staff rows, duplicates, future or expired entries", () => {
+  const check = (rows: WeeklyRead[], self = true) =>
+    historySchema.safeParse({ week: dates[0], rows, self }).success;
+  expect(check([record(0)], false)).toBe(false);
+  expect(check([{ ...record(0), shared: true }], false)).toBe(true);
+  expect(check([record(0), record(0)])).toBe(false);
+  for (const week of ["2026-11-01", "2027-01-03"])
+    expect(check([{ ...record(0), week }])).toBe(false);
+  expect(check([{ ...record(0), week: "2026-11-08" }])).toBe(true);
+});
+it("identifies repeated prompts across rotations only until the next successful read", () => {
+  const attempts = [0, 1, 2, 3, 4].map(record);
+  for (const row of attempts)
+    row.hits = weeklyReads("outside", row.week).map((q) => q.index !== 1) as WeeklyRead["hits"];
+  expect(historyReport(attempts, "setter").total).toBe(0);
+  const report = historyReport(attempts, "outside");
+  expect(report.total).toBe(15);
+  expect(report.correct).toBe(12);
+  expect(report.repeat).toMatchObject({ index: 1, missed: 3, tries: 3 });
+  const last = attempts.find((a) => a.hits.includes(false))!;
+  expect(historyReport([last], "outside").repeat).toBeUndefined();
+  last.hits = [true, true, true];
+  expect(historyReport(attempts.reverse(), "outside").repeat).toBeUndefined();
+});
+it("uses the first attempt independently of locale for every track in all five weeks", () => {
+  for (const track of positions)
+    for (const row of dates) {
+      const ordered = weeklyReads(track, row);
+      const submissions = ordered.map((q) => q.target);
+      const input = {
+        athlete: "00000000-0000-4000-8000-0000000000b1",
+        week: row,
+        track,
+        answers: submissions,
+      };
+      expect(saveInput.parse(input).answers).toEqual(submissions);
+    }
+});
+it("includes the new review in the guide and update history with role boundaries", () => {
+  for (const l of ["he", "ru", "en"] as const) {
+    expect(notesFor(GUEST, l)).toEqual([]);
+    for (const kind of ["trainee", "guardian", "staff"] as const) {
+      const list = notesFor(
+        guideAccess(true, { state: "approved", owner: false, contexts: [{ kind }] }),
+        l,
+      );
+      expect(list.slice(0, 2).map((n) => n.version)).toEqual(["2.1", "2.0"]);
+      expect(list[0]!.items.map((i) => i.id)).toEqual(
+        kind === "trainee" ? ["roleTrack", "development"] : ["roleTrack"],
+      );
+    }
+  }
+});
