@@ -316,6 +316,13 @@
       "when": 1798351618218,
       "tag": "0044_beta_weekly_missions",
       "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1798543612474,
+      "tag": "0045_staff_record_integrity",
+      "breakpoints": true
     }
   ]
 }

@@ -1,7 +1,7 @@
 import type { Journal } from './disposable-stack';
 
 /** Reviewed changes recorded after the installed bundle, in order. Anything else after entry 42 is refused. */
-export const FOLLOW_UPS = ['0043_narrow_suspended_and_permission_reads', '0044_beta_weekly_missions'];
+export const FOLLOW_UPS = ['0043_narrow_suspended_and_permission_reads', '0044_beta_weekly_missions', '0045_staff_record_integrity'];
 /** Canonical tests exercise the original schema before the separately tested installed bundle. */
 export function baselineJournal(journal: Journal, read: (path: string) => string | null): Journal {
   if (journal.entries.length <= 32) return journal;

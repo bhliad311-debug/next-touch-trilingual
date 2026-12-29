@@ -12,7 +12,9 @@ function world() {
   const pendingKey = vi.fn(async (token: string, id: string) => (token === TOKEN && id === CLIP && state.approved ? 'adult/x/clip' : null));
   return { state, store, pendingKey, intake: { pendingKey, store } satisfies ClipIntake };
 }
-const put = (intake: ClipIntake, auth: string | null = `Bearer ${TOKEN}`, body: Uint8Array = new Uint8Array([1, 2, 3]), id = CLIP, extra: Record<string, string> = {}) =>
+/** The opening bytes of an MP4 container: a 4-byte size, then `ftyp` and a brand. */
+const VIDEO = new Uint8Array([0, 0, 0, 24, 0x66, 0x74, 0x79, 0x70, 0x69, 0x73, 0x6f, 0x6d, 0, 0, 0, 0]);
+const put = (intake: ClipIntake, auth: string | null = `Bearer ${TOKEN}`, body: Uint8Array = VIDEO, id = CLIP, extra: Record<string, string> = {}) =>
   receiveClip(new Request(`http://local.test/api/media/${id}`, { method: 'PUT', headers: { ...(auth ? { Authorization: auth } : {}), 'content-type': 'video/mp4', ...extra }, body: body as Uint8Array<ArrayBuffer> }), id, intake);
 
 describe('private clip intake checks the right to upload on every request', () => {
@@ -20,7 +22,7 @@ describe('private clip intake checks the right to upload on every request', () =
     const w = world(); const r = await put(w.intake);
     expect(r.status).toBe(204);
     expect(r.headers.get('cache-control')).toBe('no-store');
-    expect(w.store).toHaveBeenCalledWith('adult/x/clip', new Uint8Array([1, 2, 3]), 'video/mp4');
+    expect(w.store).toHaveBeenCalledWith('adult/x/clip', VIDEO, 'video/mp4');
   });
   it('withdrawing approval after the upload was started stops the very next upload, and nothing is stored', async () => {
     const w = world();
@@ -48,8 +50,14 @@ describe('private clip intake checks the right to upload on every request', () =
   it('a storage failure is reported and the stored type is never taken from the browser', async () => {
     const w = world();
     expect((await put({ pendingKey: w.pendingKey, store: async () => false })).status).toBe(502);
-    await put(w.intake, `Bearer ${TOKEN}`, new Uint8Array([1]), CLIP, { 'content-type': 'text/html' });
-    expect(w.store).toHaveBeenLastCalledWith('adult/x/clip', new Uint8Array([1]), 'video/mp4');
+    await put(w.intake, `Bearer ${TOKEN}`, VIDEO, CLIP, { 'content-type': 'text/html' });
+    expect(w.store).toHaveBeenLastCalledWith('adult/x/clip', VIDEO, 'video/mp4');
+  });
+  it('bytes that do not open like a video file are refused and never stored', async () => {
+    const w = world();
+    const page = new TextEncoder().encode('<!doctype html><html><body>not a video</body></html>');
+    for (const body of [page, new Uint8Array([1, 2, 3]), new Uint8Array(64)]) expect((await put(w.intake, `Bearer ${TOKEN}`, body)).status).toBe(415);
+    expect(w.store).not.toHaveBeenCalled();
   });
   it('the app no longer issues any standalone upload link', () => {
     for (const f of ['src/lib/next-touch/media.functions.ts', 'src/lib/next-touch/media-upload.server.ts', 'src/lib/next-touch/media-playback.ts', 'src/components/next-touch/media-workspace.tsx'])

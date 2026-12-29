@@ -33,6 +33,11 @@ async function readCapped(body: ReadableStream<Uint8Array> | null, max: number):
   return out;
 }
 
+/** MP4 and MOV files open with an `ftyp` box: a 4-byte size followed by the letters f-t-y-p. */
+export function opensAsClip(b: Uint8Array): boolean {
+  return b.length >= 12 && b[4] === 0x66 && b[5] === 0x74 && b[6] === 0x79 && b[7] === 0x70;
+}
+
 export async function receiveClip(request: Request, clipId: string, intake: ClipIntake): Promise<Response> {
   const header = request.headers.get('authorization') ?? '';
   const token = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
@@ -47,6 +52,8 @@ export async function receiveClip(request: Request, clipId: string, intake: Clip
   let bytes: Uint8Array | null;
   try { bytes = await readCapped(request.body, MEDIA_POLICY.maxBytes); } catch { bytes = null; }
   if (!bytes) return answer(413);
+  // Only bytes that open like an MP4/MOV container are stored; the full check still runs before a clip becomes available.
+  if (!opensAsClip(bytes)) return answer(415);
   const mime = request.headers.get('content-type') === 'video/quicktime' ? 'video/quicktime' : 'video/mp4';
   let stored = false;
   try { stored = await intake.store(key, bytes, mime); } catch { stored = false; }

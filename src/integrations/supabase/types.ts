@@ -5670,6 +5670,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: boolean
       }
+      nt_untrusted_caller: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       nt_weekly_mark: {
         Args: {
           _athlete: string
