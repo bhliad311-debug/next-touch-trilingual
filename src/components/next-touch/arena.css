@@ -1,0 +1,635 @@
+/* Common touch targets and wrapping for the narrow panes and the feedback drawer. */
+:is(
+  .nt-shelf,
+  .nt-reading,
+  .nt-lessons,
+  .nt-shelf-filter,
+  .nt-feedback-dialog,
+  .nt-reports,
+  .nt-report-detail,
+  .account-summary,
+  .mc-stats
+) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+:is(
+    .nt-shelf,
+    .nt-reading,
+    .nt-lessons,
+    .nt-shelf-filter,
+    .nt-feedback-scroll,
+    .nt-report-tabs,
+    .nt-reports,
+    .nt-report-detail,
+    .account-summary
+  )
+  :is(button, select, input:not([type="checkbox"], [type="radio"]), summary) {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  white-space: normal;
+  height: auto;
+}
+:is(.nt-shelf-filter, .nt-feedback-scroll, .nt-report-filters, .nt-reading)
+  :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
+  width: 100%;
+  font-size: 1rem;
+  border-radius: 12px;
+  background: var(--background);
+  border: 1px solid var(--border);
+  padding: 9px;
+}
+:is(.nt-shelf-filter, .nt-feedback-scroll, .nt-report-filters, .nt-reading)
+  :is(label, fieldset, section, div) {
+  min-width: 0;
+}
+.nt-collection {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  isolation: isolate;
+  position: relative;
+  background:
+    radial-gradient(
+      ellipse at 100% 165%,
+      color-mix(in srgb, var(--highlight) 28%, transparent),
+      transparent 61%
+    ),
+    var(--court);
+  color: var(--court-foreground);
+  border-radius: 22px;
+  overflow: hidden;
+  min-height: 112px;
+  padding: 18px 20px;
+  text-align: start;
+  width: 100%;
+  gap: 8px;
+}
+.nt-collection > div:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.nt-collection :is(h2, strong) {
+  font-weight: 820;
+  font-size: clamp(1.12rem, 4vw, 1.48rem);
+  line-height: 1.32;
+}
+.nt-collection p {
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-top: 6px;
+}
+.nt-collection .nt-flight {
+  width: 35%;
+  max-width: 148px;
+  flex: none;
+  color: var(--highlight);
+  margin-block: -12px;
+  margin-inline-end: -12px;
+}
+.nt-study > button.nt-collection strong::after {
+  content: " ↓";
+  color: var(--highlight);
+}
+.account-summary .nt-collection .account-state {
+  margin-top: 10px;
+  background: var(--card) !important;
+  color: var(--foreground);
+  max-width: 100%;
+  border-radius: 12px;
+}
+.account-summary .nt-collection .account-state strong {
+  font-size: 1rem;
+}
+.account-summary .nt-identity {
+  padding: 4px 16px 8px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+}
+.account-summary .nt-identity summary::marker {
+  color: var(--primary);
+}
+.account-summary .nt-identity textarea {
+  max-width: 100%;
+  width: 100%;
+  font-size: 1rem;
+}
+.nt-shelf-new:empty {
+  display: none;
+}
+.nt-shelf-filter,
+.nt-reading > section,
+.nt-shelf-items > li,
+.nt-lessons > article,
+.nt-report-filters {
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--card);
+  padding: 14px;
+}
+.nt-shelf-filter,
+.nt-report-filters,
+.nt-shelf-extra {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 12px;
+  align-items: end;
+}
+.nt-shelf-filter {
+  scroll-margin-top: 86px;
+}
+.nt-shelf-filter > details,
+.nt-shelf-options {
+  grid-column: 1/-1;
+}
+.nt-shelf-filter summary {
+  cursor: pointer;
+  line-height: 1.45;
+  padding: 11px 0;
+  color: var(--primary);
+  font-weight: 650;
+  font-size: 0.93rem;
+}
+.nt-shelf-options {
+  display: flex;
+  align-items: center;
+  gap: 5px 14px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  font-size: 0.875rem;
+}
+.nt-shelf-filter label:has(input[type="checkbox"]) {
+  min-height: 44px;
+  cursor: pointer;
+}
+.nt-shelf-filter input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  accent-color: var(--primary);
+}
+.nt-shelf-items {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+}
+.nt-shelf-items > li {
+  align-items: start;
+  gap: 5px;
+  min-width: 0;
+  padding: 12px;
+}
+.nt-shelf-items > li > button:last-child {
+  min-width: 44px;
+}
+.nt-shelf-item {
+  display: grid;
+  flex: 1;
+  grid-template-columns: auto minmax(0, 1fr);
+  text-align: start;
+  gap: 6px 12px;
+}
+.nt-shelf-item > span:nth-child(2) {
+  align-self: center;
+  line-height: 1.35;
+}
+.nt-shelf-item > span:nth-child(n + 3) {
+  grid-column: 1/-1;
+}
+.nt-subject {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-content: center;
+  border-radius: 14px;
+  background: var(--court);
+  color: var(--highlight);
+}
+.nt-subject[data-kind="strength"],
+.nt-subject[data-kind="physiology"] {
+  background: var(--highlight);
+  color: var(--highlight-foreground);
+}
+.nt-subject[data-kind="path"] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.nt-lessons > article {
+  display: grid;
+  align-items: center;
+  gap: 10px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+.nt-lessons > article[data-done="true"] .nt-subject {
+  background: var(--highlight);
+  color: var(--highlight-foreground);
+}
+.nt-lessons > article p {
+  font-size: 0.83rem;
+  margin-top: 4px;
+}
+.nt-lessons > article > button {
+  border-radius: 13px;
+}
+.nt-reading > section h3 {
+  margin-block-end: 6px;
+}
+.nt-reading > section :is(p, li) {
+  line-height: 1.65;
+}
+.nt-reading > section li::marker {
+  color: var(--primary);
+  font-weight: 750;
+}
+@media (max-width: 420px) {
+  .nt-lessons > article {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .nt-lessons > article > button {
+    grid-column: 1/-1;
+  }
+  .nt-reading > .grid-cols-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.nt-feedback-dialog[lang] {
+  border-radius: 24px;
+  gap: 12px;
+  padding: 18px;
+}
+.nt-feedback-dialog .nt-report-head,
+.nt-report-note,
+.nt-report-count,
+.nt-report-empty {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.nt-feedback-dialog .nt-report-head {
+  justify-content: center;
+  padding-inline: 20px;
+}
+.nt-report-head svg,
+.nt-report-note svg,
+.nt-report-empty svg {
+  flex: none;
+  color: var(--primary);
+}
+.nt-report-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  background: var(--muted);
+  padding: 4px;
+  border-radius: 16px;
+}
+.nt-report-tabs button {
+  border-radius: 13px;
+  font-size: 0.85rem;
+  padding: 6px;
+}
+.nt-report-tabs button[aria-pressed="false"] {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+.nt-report-note,
+.nt-report-empty {
+  border-radius: 15px;
+  background: color-mix(in srgb, var(--primary) 9%, var(--card));
+  font-size: 0.85rem;
+  line-height: 1.55;
+  padding: 12px;
+}
+.nt-report-count {
+  font-size: 0.92rem;
+  font-weight: 700;
+  justify-content: space-between;
+}
+.nt-report-count bdi {
+  background: var(--court);
+  color: var(--highlight);
+  border-radius: 12px;
+  padding: 4px 12px;
+}
+.nt-reports button.nt-feedback-card {
+  padding: 14px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.nt-reports button[data-unread="true"] {
+  border-inline-start: 4px solid var(--primary);
+}
+.nt-reports [data-priority] {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.nt-reports [data-priority]::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--muted-foreground);
+}
+.nt-reports :is([data-priority="urgent"], [data-priority="high"])::before {
+  background: var(--destructive);
+}
+.nt-feedback-card .nt-feedback-pill[data-state="in_progress"] {
+  background: var(--court);
+  color: var(--court-foreground);
+}
+.nt-feedback-card .nt-feedback-pill[data-state="resolved"] {
+  background: var(--highlight);
+  color: var(--highlight-foreground);
+}
+.nt-report-detail article.nt-feedback-card {
+  margin-inline-start: 5%;
+  background: color-mix(in srgb, var(--primary) 9%, var(--card));
+  border-start-start-radius: 3px;
+}
+.nt-report-detail form > .nt-report-filters {
+  padding: 0;
+  border: 0;
+}
+@media (max-height: 550px) {
+  .nt-feedback-dialog[lang] {
+    overflow-y: auto;
+  }
+  .nt-feedback-dialog .nt-feedback-scroll {
+    overflow: visible;
+    min-height: auto;
+  }
+  .nt-feedback-dialog[lang] > * {
+    flex: none;
+  }
+}
+/* The scoreboard and the comparison share physical A-left B-right geometry, even in Hebrew. */
+.mc .mc-scoreboard {
+  border-radius: 22px;
+  border: 0;
+  gap: 3px;
+  background: var(--background);
+}
+.mc .mc-scoreboard > div {
+  position: relative;
+  isolation: isolate;
+  padding: 10px 6px;
+  border-radius: 16px;
+  overflow: hidden;
+}
+.mc .mc-scoreboard > div::before {
+  position: absolute;
+  content: "";
+  width: 145%;
+  aspect-ratio: 1;
+  border: 1.2rem solid currentColor;
+  border-radius: 50%;
+  inset: -25% auto auto -92%;
+  opacity: 0.065;
+  z-index: -1;
+}
+.mc .mc-scoreboard > div:nth-child(2)::before {
+  left: auto;
+  right: -92%;
+}
+.mc .mc-scoreboard > div[data-serving="true"] {
+  box-shadow: inset 0 -4px var(--highlight);
+}
+.mc .mc-scoreboard > div > span {
+  line-height: 1.3;
+  max-width: 100%;
+}
+.mc .mc-scoreboard small {
+  font-size: 13px;
+}
+.mc .mc-service {
+  flex-wrap: wrap;
+  text-align: center;
+  overflow-wrap: anywhere;
+  font-size: 0.88rem;
+  padding: 5px 0;
+}
+.mc .mc-point-buttons button {
+  border-radius: 16px;
+  min-width: 0;
+  white-space: normal;
+  height: auto;
+  padding-inline: 6px;
+}
+.mc .mc-point-buttons button:nth-child(2) {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  box-shadow: none;
+}
+.mc .mc-score-tools button,
+.mc .mc-actions button {
+  border-radius: 13px;
+  min-height: 44px;
+  height: auto;
+  white-space: normal;
+  min-width: 0;
+}
+.nt-run,
+.mc .mc-count-table,
+.mc .mc-player-stats,
+.mc .mc-zone-stats {
+  padding: 14px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  border-radius: 18px;
+  min-width: 0;
+}
+.nt-run {
+  margin-block: 12px;
+}
+.nt-run > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.9rem;
+}
+.nt-run :is(span, p) {
+  font-size: 0.8rem;
+  color: var(--muted-foreground);
+}
+.nt-run ol {
+  display: flex;
+  justify-content: end;
+  gap: clamp(2px, 1vw, 8px);
+  margin-top: 9px;
+}
+.nt-run li {
+  display: grid;
+  place-items: center;
+  flex: 0 1 36px;
+  border-radius: 9px;
+  height: 30px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-weight: 800;
+  font-size: 0.85rem;
+}
+.nt-run li[data-side="0"] {
+  background: var(--highlight);
+  color: var(--highlight-foreground);
+}
+@media (max-height: 680px) {
+  .mc .mc-live-sticky {
+    position: static;
+  }
+}
+.mc .mc-stat-tiles {
+  border-radius: 18px;
+  gap: 3px;
+  border: 0;
+  background: transparent;
+}
+.mc .mc-stat-tiles > div {
+  background: var(--court);
+  color: var(--court-foreground);
+  border-radius: 14px;
+}
+.mc .mc-stat-tiles strong {
+  color: var(--highlight);
+}
+.mc .mc-stat-tiles span {
+  font-weight: 600;
+  font-size: 0.83rem;
+  overflow-wrap: anywhere;
+}
+.mc .mc-count-table {
+  padding: 0;
+  overflow: hidden;
+}
+.mc .mc-count-table > div {
+  text-align: center;
+}
+.mc .mc-count-table > .nt-comparison {
+  gap: 4px 8px;
+  padding-block: 9px;
+}
+.mc .nt-comparison > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  grid-column: 1/-1;
+}
+.nt-comparison > div span {
+  display: flex;
+  border-radius: 9px;
+  background: var(--muted);
+}
+.nt-comparison > div span:first-child {
+  justify-content: flex-end;
+}
+.nt-comparison i {
+  display: block;
+  height: 6px;
+  border-radius: 9px;
+  background: var(--primary);
+}
+.nt-comparison span:first-child i {
+  background: var(--court);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--foreground) 45%, transparent);
+}
+.mc .mc-zone-counts {
+  border-radius: 15px;
+  overflow: hidden;
+}
+.mc .mc-zone-counts > div {
+  position: relative;
+  isolation: isolate;
+  align-content: center;
+  background: var(--card);
+  padding: 12px 4px;
+}
+.mc .mc-zone-counts i {
+  position: absolute;
+  inset: 0;
+  background: var(--primary);
+  z-index: -1;
+}
+.mc .mc-zone-counts small {
+  color: var(--foreground);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.mc .mc-zone-counts b {
+  font-variant-numeric: tabular-nums;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nt-run li:last-child {
+    animation: nt-arrive 0.22s ease-out;
+  }
+  .nt-comparison i {
+    animation: nt-arrive 0.32s ease-out;
+    transform-origin: left;
+  }
+  .nt-comparison span:first-child i {
+    transform-origin: right;
+  }
+  .nt-collection:hover .nt-flight {
+    transform: translateY(-3px) rotate(4deg);
+  }
+  .nt-flight {
+    transition: transform 0.25s ease-out;
+  }
+  @keyframes nt-arrive {
+    from {
+      opacity: 0.4;
+      transform: scaleX(0.6);
+    }
+  }
+}
+.mc label.ntg-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.mc .ntg-toggle input {
+  flex: none;
+  accent-color: var(--primary);
+}
+.nt-lessons > article {
+  position: relative;
+  cursor: pointer;
+}
+.nt-lessons > article > button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+}
+.nt-lessons > article:focus-within,
+.nt-lessons > article:hover {
+  border-color: var(--primary);
+}
+.nt-lessons > article:nth-of-type(even) .nt-subject[data-kind="lesson"] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.nt-shelf-filter .nt-shelf-options label {
+  background: var(--muted);
+  padding: 6px 10px;
+  border-radius: 12px;
+  flex: 1 1 auto;
+}
+.nt-shelf-filter .nt-shelf-options label:has(:checked) {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.nt-shelf-filter .nt-shelf-options {
+  gap: 8px;
+}
+.nt-shelf-filter .nt-shelf-options button:only-of-type {
+  margin-inline-start: auto;
+}
