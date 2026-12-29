@@ -27,13 +27,16 @@ async def run(browser, lang, width):
     modal = page.get_by_test_id("release-notes")
     await expect(modal).to_be_visible()
     await expect(modal).to_have_attribute("lang",lang)
-    await expect(modal).to_contain_text("v2.1")
+    await expect(modal).to_contain_text("v2.1.1")
+    await expect(modal.locator('[data-release-feature="habits"] a')).to_have_attribute('href','/habits')
+    await expect(modal.locator('[data-release-feature="appearance"] a')).to_have_attribute('href','/more')
+    await page.get_by_test_id("see-history").click()
+    await modal.locator('[data-version="2.1"]').click()
     await expect(modal.locator('[data-release-feature="development"]')).to_have_count(1)
     await expect(modal.locator('[data-release-feature="roleTrack"]')).to_have_count(1)
     assert await modal.evaluate("e=>e.scrollWidth<=e.clientWidth+1 && e.getBoundingClientRect().bottom<=innerHeight")
     await page.wait_for_timeout(220)
     await page.screenshot(path="/tmp/update-"+lang+".png")
-    await page.get_by_test_id("see-history").click()
     await modal.locator('[data-version="2.0"]').click()
     await expect(modal.locator('[data-release-feature="development"]')).to_have_count(1)
     await modal.locator('[data-version="1.9"]').click()
@@ -130,7 +133,7 @@ async def run(browser, lang, width):
     await page.goto(BASE+"/")
     await expect(modal).to_be_visible()
     await page.get_by_test_id("release-close").click()
-    assert await page.evaluate("localStorage.getItem('next-touch-release:synthetic-player')")=="2.1"
+    assert await page.evaluate("localStorage.getItem('next-touch-release:synthetic-player')")=="2.1.1"
     assert not errors,errors
     print(lang,"release, history, scoped links, guide search, account switch, version change passed",flush=True)
     await ctx.close()

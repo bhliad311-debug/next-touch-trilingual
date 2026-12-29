@@ -135,3 +135,13 @@ A step closes on verified evidence. No release flags or hosted settings changed 
 - [ ] Verify release on the public site and test a full round with a signed-in player.
 - [ ] Weekly journal and optional team sharing remain disabled. Review the draft in docs/drafts/court-read-history.sql before any cloud work. Check retention for inactive users, access after reassignment, consent coverage and revocation. The eight-week display window does not guarantee automatic deletion. Older results are pruned on subsequent saves.
 - [ ] Rehearse the reviewed journal with sign-in on a disposable full stack. The isolated check uses NT_COURT_HISTORY=1 with scripts/next-touch-integration/chain.mjs. The synthetic browser check uses harness/court_history.py with NT_FAKE_COURT=1, and also runs with that variable unset to exercise the default build.
+
+## Interface refresh • In parallel with player development
+
+- [x] 2.1.1 • Journal, learning cards and review controls. Separate logging from settings. Surface all seven days without grading missed records. Keep review and consent decisions explicit. Add shared panels, role-aware links and empty media artwork. Update More, mobile navigation, the guide and release history.
+- [ ] Verify the published build on physical phones, including Safari, text enlargement, keyboard focus, and the last control above the home indicator.
+- [ ] Pass 2 • Today, Training, Progress and the weekly calendar. Put the next action first, use diagrams where useful and make empty states actionable without inventing stats.
+- [ ] Pass 3 • Team, owner center, invitations and family onboarding. Test readable statuses, narrow screens and every permission boundary.
+- [ ] Pass 4 • Match and analytics, exercise and lesson libraries, feedback and account. Verify three languages and keyboard access across all routes, themes and reduced motion.
+
+For every pass, preserve score and review logic. Check content at 320–402 CSS pixels and desktop, long text, empty/loading/error states, reduced motion, translated controls and a signed-in user change. Reuse field.css for panels, controls and spacing with the existing appearance tokens. Test with local fixtures, then repeat on the approved release.

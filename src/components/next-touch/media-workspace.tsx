@@ -1,3 +1,4 @@
+import { EmptyFilm } from './field-art';
 import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
@@ -25,11 +26,11 @@ export function MediaWorkspace() {
   const d = q.data; if (!d) return <p className="text-sm text-muted-foreground">…</p>;
   if (d.accountState !== 'approved') return <p className="text-sm">{t('clipDenied')}</p>;
   const refresh = () => client.invalidateQueries({ queryKey: ['media'] });
-  return <div className="grid gap-4">
+  return <div className="film-room field-stack">
     <section className="setting-row"><div className="grid gap-1 text-sm"><p className="flex items-center gap-2 font-semibold"><Lock aria-hidden className="size-4" />{t('clipsHint')}</p><p>{t('clipPolicy')}</p><p>{t('clipNoAi')}</p><p>{t('clipWithdrawNote')}</p><p className="text-muted-foreground">{t('clipPublishOff')}</p></div></section>
     {(d.canPrivate || d.staffTeams.length > 0) && <Uploader data={d} onDone={refresh} />}
     <section className="grid gap-2" aria-labelledby="clip-list"><h2 id="clip-list" className="font-semibold">{t('clipList')}</h2>
-      {!d.clips.length ? <p className="text-sm text-muted-foreground">{t('clipNone')}</p> : <ul className="grid gap-2">{d.clips.map(c => <li key={c.id} className="setting-row"><div className="grid w-full min-w-0 gap-2">
+      {!d.clips.length ? <EmptyFilm label={t('clipNone')} /> : <ul className="grid gap-2">{d.clips.map(c => <li key={c.id} className="setting-row"><div className="grid w-full min-w-0 gap-2">
         <div className="flex flex-wrap items-center gap-2"><Film aria-hidden className="size-4" /><strong className="break-words">{c.title || '—'}</strong><span className="text-xs">{t(`clip_status_${c.status}` as TranslationKey)}</span>{c.duration_ms != null && c.status === 'available' && <span className="text-xs" dir="ltr">{formatClipTime(c.duration_ms)}</span>}<span className="text-xs text-muted-foreground">{t(c.context === 'team' ? 'clipTeam' : 'clipAdult')}</span>{c.context === 'team' && <span className="text-xs">{t(c.shared_with_subjects ? 'clipShared' : 'clipNotShared')}</span>}</div>
         {c.status === 'rejected' && c.rejection_reason && <p className="text-xs">{t(`clip_reason_${c.rejection_reason}` as TranslationKey)}</p>}
         {c.status === 'available' && <Button size="sm" variant="outline" className="justify-self-start" onClick={() => setOpen(open === c.id ? null : c.id)}>{t('clipPlay')}</Button>}

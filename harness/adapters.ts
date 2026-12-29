@@ -1,3 +1,4 @@
+import {sample as habitFixture} from './fakes/habits';
 import {weeklyReads,type Track} from '../src/lib/next-touch/development-hub';
 import type {WeeklyRead} from '../src/lib/next-touch/court-history';
 import {venue,weekStart} from '../src/lib/next-touch/session-flow';
@@ -97,6 +98,23 @@ function sampleWeekly(data?:Record<string,unknown>,save=false){
  return {week,count:2+Number(own.together),target:3,own:player?own:null};
 }
 const handlers: Record<string, (input: { data?: Record<string, unknown> }) => unknown> = {
+  getNotifications:()=>({items:[]}),
+  getHabitsWorkspace:()=>structuredClone(habitFixture(me())),
+  setHabitDay:({data})=>{
+    if(state.failNext){state.failNext=false;throw new Error('Synthetic failure')}
+    const model=habitFixture(me())
+    model.logs=model.logs.filter(r=>r.day!==data?.day||r.habit!==data.habit)
+    if(data?.state)model.logs.push({day:String(data.day),habit:String(data.habit),state:String(data.state)})
+    return {ok:true}
+  },
+  saveHabitGoal:({data})=>{
+    const model=habitFixture(me())
+    model.goals=model.goals.filter(g=>g.habit!==data?.habit)
+    model.goals.push({habit:String(data?.habit),active:!!data?.active,target:String(data?.target),reminders:!!data?.reminders,reminder_time:data?.reminderTime?String(data.reminderTime):null})
+    return {ok:true}
+  },
+  reviewWellnessVersion:()=>{throw new Error('No synthetic reviewer scope')},
+  getMediaWorkspace:()=>({accountState:'approved',canPrivate:false,staffTeams:[],clips:[],history:[],notes:[],links:[],viewers:[],subjects:[],athletes:[]}),
   getCourtHistory:({data})=>fakeLog(data),
   saveCourtRead:({data})=>fakeLog(data,'save'),
   setCourtSharing:({data})=>fakeLog(data,'share'),
