@@ -21,7 +21,7 @@ export function Go({
   const hash = "nt-" + target;
   if (target === "quickPlan")
     return <Link className={cls} to="/training" search={{mode:"court",create:true}} hash={hash}>{label}</Link>;
-  if (target === "roleTrack" || target === "rallyLab" || target === "decisions" || target === "academyImport" || target === "academyPractice")
+  if (target === "openCourt" || target === "roleTrack" || target === "rallyLab" || target === "decisions" || target === "academyImport" || target === "academyPractice")
     return (
       <Link className={cls} to="/training" search={{ mode: "learn" }} hash={hash}>
         {label}

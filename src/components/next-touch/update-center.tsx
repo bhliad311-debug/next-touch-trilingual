@@ -55,6 +55,7 @@ const words = {
 };
 const icons = {
   development: Target,
+  openCourt: Crosshair,
   roleTrack: Volleyball,
   decisions: Volleyball,
   missionAwards: Medal,
@@ -84,7 +85,7 @@ export function FeatureJump() {
   useEffect(() => {
     const id = location.hash;
     if (
-      !/^nt-(development|roleTrack|quickPlan|rallyLab|playerXp|playerHome|gallery|decisions|missionAwards|academyPractice|academyImport|analytics|playerWeek|dailyRound|courtIQ|week|feedback|news)$/.test(
+      !/^nt-(development|openCourt|roleTrack|quickPlan|rallyLab|playerXp|playerHome|gallery|decisions|missionAwards|academyPractice|academyImport|analytics|playerWeek|dailyRound|courtIQ|week|feedback|news)$/.test(
         id,
       )
     )
