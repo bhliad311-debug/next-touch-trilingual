@@ -1,5 +1,6 @@
+import { PlayerDNA } from "./player-dna";
 import { PracticeFocus } from "./practice-focus";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { ChartNoAxesColumn, MapPin } from "lucide-react";
 import type { Locale } from "@/lib/next-touch/locales";
 import { type FamilyCounts } from "@/lib/next-touch/family-stat-counts";
@@ -193,6 +194,8 @@ export function MatchInsights({
   landings?: Landing[] | undefined;
 }) {
   const w = insightText[locale];
+  const detailRef = useRef<HTMLDivElement>(null);
+  const drillRef = useRef<HTMLDivElement>(null);
   const [skill, setSkill] = useState<Skill>(
     () => skills.find((s) => rows.some((r) => r.skill === s)) ?? "attack",
   );
@@ -227,7 +230,18 @@ export function MatchInsights({
         : w.all;
   return (
     <div data-testid="match-insights">
-      <div className="ntp-tabs">
+      <PlayerDNA locale={locale} rows={rows} open={(k, drill) => {
+        choosePeriod(total > 3 ? 3 : 0);
+        setSkill(k);
+        select(metricsFor(k)[0]!);
+        setVolume(false);
+        const ref = drill ? drillRef : detailRef;
+        requestAnimationFrame(() => {
+          ref.current?.focus({ preventScroll: true });
+          ref.current?.scrollIntoView?.({ block: "start" });
+        });
+      }} />
+      <div className="ntp-tabs scroll-mt-24" ref={detailRef} tabIndex={-1}>
         {skills.map((k) => (
           <button
             type="button"
@@ -295,7 +309,9 @@ export function MatchInsights({
           }}
         />
       </section>
-      <PracticeFocus key={[skill, period, focus].join("-")} locale={locale} skill={skill} view={view} scope={scope} />
+      <div className="scroll-mt-24" ref={drillRef} tabIndex={-1}>
+        <PracticeFocus key={[skill, period, focus].join("-")} locale={locale} skill={skill} view={view} scope={scope} />
+      </div>
       {view.n > 0 && (
         <>
           {view.n < 5 && report.compare.change === null && (

@@ -170,3 +170,7 @@ For every pass, preserve score and review logic. Check content at 320–402 CSS 
 ## 2.6 • Read the play
 - [x] Two contrasting reads per position in Learn and the personal track, with a fixed-orientation diagram, immediate correction and first-choice results isolated from recorded zone attempts. No change to rotation basics.
 - [ ] Check the cues and touch targets on a physical phone with players.
+
+## 2.7 • Player DNA
+- [x] Five-axis match profile with the latest three recorded matches, a separate prior window, pooled attempts, same-skill changes and a direct practice link. Reuses authorized counts and the isolated example.
+- [ ] Check the drill handoff and radar readability on a physical phone with players.
