@@ -1,3 +1,4 @@
+import {sampleArena} from './fakes/arena';
 import {sample as habitFixture} from './fakes/habits';
 import {weeklyReads,type Track} from '../src/lib/next-touch/development-hub';
 import type {WeeklyRead} from '../src/lib/next-touch/court-history';
@@ -312,7 +313,8 @@ export async function call(name: string, input: { data?: Record<string, unknown>
   if(name==='getLearn' && state.learnOffline) throw new Error('Synthetic learning service unavailable');
   const h = handlers[name];
   // The drafted account gate, on every call: an approved family account that the rule closes gets nothing but its own status and its own step.
-  if (state.account && accountState[state.account] === 'approved' && !['getMyAccess', 'getMyInvitation', 'claimInvitation', 'acceptNotices', 'acknowledgeExplanation'].includes(name) && closedWhy(state.account).length) throw new Error('Access unavailable'); if (MATCH_NAMES[name]) return matchCall(name, input); if (!h) throw new Error(`harness: ${name} has no synthetic adapter`); return h(input);
+  if (state.account && accountState[state.account] === 'approved' && !['getMyAccess', 'getMyInvitation', 'claimInvitation', 'acceptNotices', 'acknowledgeExplanation'].includes(name) && closedWhy(state.account).length) throw new Error('Access unavailable'); if (sessionStorage.getItem('arena-fixture')==='1' && ['getCatalog','listFeedback','readFeedback'].includes(name)) return sampleArena(name,input,state.account);
+  if (MATCH_NAMES[name]) return matchCall(name, input); if (!h) throw new Error(`harness: ${name} has no synthetic adapter`); return h(input);
 }
 
 // Browser QA only. Simulate one synthetic athlete's server across reloads in this tab.
