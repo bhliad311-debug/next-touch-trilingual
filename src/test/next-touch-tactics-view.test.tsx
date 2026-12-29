@@ -162,3 +162,43 @@ it('isolates saved positions across rotations and restores them after reopening'
  expect(at(token('S'))).toEqual(point)
  press('delete')
 })
+
+import { TeamPlay } from '@/components/next-touch/team-play';
+import { isFront, zoneOf } from '@/lib/next-touch/tactics-model';
+
+describe('Three touches',()=>{
+  for(const rotation of ROTATIONS) it('uses the front outside, six roles and both blocks in R'+rotation,async()=>{
+    const {container}=render(<TeamPlay locale="en" rotation={rotation} reduced stopBoard={()=>{}}/>)
+    fireEvent.click(screen.getByText('Three touches'))
+    const next=await screen.findByText(/3 · Attack/)
+    expect(container.querySelectorAll('[data-player]')).toHaveLength(6)
+    expect(container.querySelector('[data-player="L"]')).toBeTruthy()
+    expect(screen.queryByText('Run play')).toBeNull()
+    const wing=isFront(zoneOf(rotation,'OH1'))?'OH1':'OH2'
+    expect(screen.getByText('L → S → '+wing)).toBeTruthy()
+    fireEvent.click(next)
+    expect(container.querySelector('[data-player="'+wing+'"]')?.getAttribute('style')).toContain(rotation===1?'98px':'22px')
+    fireEvent.click(screen.getByText('Line'))
+    fireEvent.click(screen.getByText('Try again'))
+    fireEvent.click(screen.getByText('Cross-court'))
+    fireEvent.click(screen.getByText('Switch block'))
+    fireEvent.click(next)
+    expect(container.querySelector('[data-block="cross"]')).toBeTruthy()
+    fireEvent.click(screen.getByText('Line'))
+    expect(screen.getByText('Switch block')).toBeTruthy()
+  })
+  it('pauses, resumes and waits for a decision',async()=>{
+    render(<TeamPlay locale="en" rotation={1} reduced={false} stopBoard={()=>{}}/>)
+    fireEvent.click(screen.getByText('Three touches'))
+    const run=await screen.findByText('Run play')
+    vi.useFakeTimers()
+    fireEvent.click(run)
+    act(()=>vi.advanceTimersByTime(1900))
+    fireEvent.click(screen.getByText('Stop play'))
+    act(()=>vi.advanceTimersByTime(4000))
+    expect(screen.getByText('2 · Set')).toHaveAttribute('aria-pressed','true')
+    fireEvent.click(run)
+    act(()=>vi.advanceTimersByTime(2000))
+    expect(screen.getByText('Line')).toBeTruthy()
+  })
+})

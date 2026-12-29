@@ -162,3 +162,7 @@ For every pass, preserve score and review logic. Check content at 320–402 CSS 
 ## 2.4 • Plan a play
 - [x] Practice copy: drag or use arrow keys to sketch role movement from the selected phase. Undo, hide routes, explicitly save/load/delete one anonymous position layout per rotation, situation and phase in this browser. No roster, server or scoring changes.
 - [ ] Verify drag alignment on a physical phone and test with a coach.
+
+## 2.5 • Three touches
+- [x] In receive mode, follow an illustrative libero pass, set and front-row outside attack for each rotation. Pause, step manually, choose an open lane and alternate blocks. No recorded decisions or match effects.
+- [ ] Check timing and legibility with a player on a physical phone.
