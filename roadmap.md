@@ -146,3 +146,9 @@ A step closes on verified evidence. No release flags or hosted settings changed 
 - [ ] Cross-route acceptance on published devices and all themes, including email handoff and live permissions.
 
 For every pass, preserve score and review logic. Check content at 320–402 CSS pixels and desktop, long text, empty/loading/error states, reduced motion, translated controls and a signed-in user change. Reuse field.css for panels, controls and spacing with the existing appearance tokens. Test with local fixtures, then repeat on the approved release.
+
+## 2.2 • Find the gap
+
+- [x] Three daily wing-attack reads on the venue calendar, with both wings, a block, one defender and a choice of line, cross-court or short tip. First-choice results stay fixed through targeted practice. The diagram represents a simplified drill, not a prediction of match outcomes.
+- [x] Reuse the same exercise in the signed-out preview and Learn. Include a localized guide entry and version history link. No answer storage, XP, account, permissions or database changes.
+- [ ] On a physical phone, confirm the defender and block are distinguishable on both wings and check the bottom action with large text. Ask players to explain their target before expanding the set.

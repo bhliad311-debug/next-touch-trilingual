@@ -1,3 +1,4 @@
+import { OpenCourt } from "./open-court";
 import {InvitationSteps} from './club';
 import {contact,coachMail} from '@/lib/next-touch/owner-directory';
 import { Link } from '@tanstack/react-router';
@@ -125,7 +126,7 @@ export function EntryGate({ path, language, outlet, children }: {
       </section>}
       {failed && closed && <p role="alert">{t('authFailed')}</p>}
       {view === 'preview' && <div id="match-demo" className="pv-anchor"><MatchDemo locale={locale}/></div>}
-      {(view === 'preview' || waiting) && <div key={id ?? 'guest'} id="practice-demo" className="pv-anchor">{view === 'preview' && <h2 className="pv-heading">{p.tomorrow}<b>{p.tag}</b></h2>}<PracticePreview locale={locale} /></div>}
+      {(view === 'preview' || waiting) && <div key={id ?? 'guest'} id="practice-demo" className="pv-anchor">{view === 'preview' && <h2 className="pv-heading">{p.tomorrow}<b>{p.tag}</b></h2>}{view === "preview" && <OpenCourt locale={locale} preview/>}<PracticePreview locale={locale} /></div>}
       <footer className="py-6 text-center"><Link className="inline-flex min-h-11 items-center underline" to="/legal">{c[11]}</Link><div dir="ltr" className="text-xs opacity-75">NEXT TOUCH · v{currentVersion}</div></footer>
     </main>
   </div>;
