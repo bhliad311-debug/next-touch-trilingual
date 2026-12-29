@@ -14,7 +14,7 @@ async def run(browser,lang,width):
         if route.request.url.startswith(BASE+'/'): await route.continue_()
         else: await route.abort()
     await page.route('**/*',local)
-    await page.add_init_script("""localStorage.setItem('next-touch-appearance:synthetic-player',JSON.stringify({system:true,palette:"courtClassic"}));sessionStorage.setItem('arena-fixture','1');localStorage.setItem('next-touch-release:synthetic-player','2.2')""")
+    await page.add_init_script("""localStorage.setItem('next-touch-appearance:synthetic-player',JSON.stringify({system:true,palette:"courtClassic"}));sessionStorage.setItem('arena-fixture','1');localStorage.setItem('next-touch-release:synthetic-player','2.3')""")
     close=page.get_by_test_id('release-close')
     await page.add_locator_handler(close,lambda:close.click())
     await page.goto(BASE+'/guide')
