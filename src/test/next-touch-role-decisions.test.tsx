@@ -14,10 +14,10 @@ for (const locale of ["he", "en", "ru"] as const) {
         const pick = (i: number) => click('[data-option="' + i + '"]');
         const next = () => click("button:not([data-option])");
         const right = cases[track];
-        const clue = () => container.querySelector("svg")?.getAttribute("aria-label");
+        const clue = () => container.querySelector<SVGSVGElement>("svg[role=img]")?.getAttribute("aria-label");
         const start = clue();
         expect(start).toBeTruthy();
-        expect(container.querySelector("svg")?.style.direction).toBe("ltr");
+        expect(container.querySelector<SVGSVGElement>("svg[role=img]")?.style.direction).toBe("ltr");
         pick(1 - right);
         expect(container.querySelector('[data-option="0"]')).toBeDisabled();
         next();
