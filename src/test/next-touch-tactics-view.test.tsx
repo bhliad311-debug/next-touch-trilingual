@@ -126,3 +126,39 @@ describe('5–1 lesson: every rotation, situation and selection', () => {
     fireEvent.click(screen.getByRole('button', { name: /השהיה/ })); act(() => { vi.advanceTimersByTime(5000); }); expect(pressed()).toBe('Reception responsibility');
   });
 });
+
+it('keeps anonymous routes local and restores the original with undo',()=>{
+ const {container}=render(<TacticsBoard/>)
+ const press=(key:string)=>fireEvent.click(container.querySelector('[data-sketch="'+key+'"]')!)
+ const start=at(token('OH1'))
+ fireEvent.click(screen.getByRole('button',{name:'Practice copy'}))
+ fireEvent.keyDown(token('OH1'),{key:'ArrowDown'})
+ const moved=at(token('OH1'))
+ expect(container.querySelector('[data-route="OH1"]')).toBeTruthy()
+ press('save');press('undo')
+ expect(at(token('OH1'))).toEqual(start)
+ press('load')
+ expect(at(token('OH1'))).toEqual(moved)
+ press('delete')
+ expect(container.querySelector('[data-sketch="load"]')).toBeDisabled()
+ press('undo')
+ expect(at(token('OH1'))).toEqual(start)
+})
+
+it('isolates saved positions across rotations and restores them after reopening',()=>{
+ const {container}=render(<TacticsBoard/>)
+ const press=(key:string)=>fireEvent.click(container.querySelector('[data-sketch="'+key+'"]')!)
+ const practice=()=>fireEvent.click(screen.getByRole('button',{name:'Practice copy'}))
+ practice()
+ fireEvent.keyDown(token('S'),{key:'ArrowDown'})
+ const point=at(token('S'))
+ press('save')
+ fireEvent.click(screen.getByRole('button',{name:'R2'}))
+ practice()
+ expect(container.querySelector('[data-sketch="load"]')).toBeDisabled()
+ fireEvent.click(screen.getByRole('button',{name:'R1'}))
+ practice()
+ press('load')
+ expect(at(token('S'))).toEqual(point)
+ press('delete')
+})

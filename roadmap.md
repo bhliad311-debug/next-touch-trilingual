@@ -158,3 +158,7 @@ For every pass, preserve score and review logic. Check content at 320–402 CSS 
 - [x] Daily three-lane serve receive drill, with short/deep serves, fixed left-to-right receiving zones 5–6–1, two independent decisions (receiver and passing target), feedback, first-choice score and targeted retries. Simplified lane responsibilities are explicit; real seam responsibilities depend on the team system.
 - [x] Signed-out preview and Learn, localized guide and update history. No stored answers, XP, permissions, backend or schema changes.
 - [ ] Physical device and player comprehension check with a coach, especially the target at the setter area away from the net.
+
+## 2.4 • Plan a play
+- [x] Practice copy: drag or use arrow keys to sketch role movement from the selected phase. Undo, hide routes, explicitly save/load/delete one anonymous position layout per rotation, situation and phase in this browser. No roster, server or scoring changes.
+- [ ] Verify drag alignment on a physical phone and test with a coach.

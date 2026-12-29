@@ -1,3 +1,4 @@
+import {useSketch} from './play-sketch';
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -30,6 +31,7 @@ export function TacticsBoard() {
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]); const svg = useRef<SVGSVGElement>(null); const drag = useRef<Role | null>(null);
   const phases = PHASES[mode]; const last = phases.length - 1; const phase = phases[Math.min(step, last)] ?? phases[0]!;
   const example = positions(rotation, mode, phase); const shown = practice ?? example;
+  const sketch = useSketch(rotation+':'+mode+':'+phase, practice, setPractice, locale);
   const nextPhase = phases[step + 1]; const target = !practice && nextPhase ? positions(rotation, mode, nextPhase) : null;
   const middle = backMiddle(rotation); const libero = replaced(rotation, mode); const info = benchInfo(rotation, mode); const bench = info.off;
   const label = (r: Role): Player => r === libero ? 'L' : r; const six = activeSix(rotation, mode);
@@ -37,7 +39,7 @@ export function TacticsBoard() {
   const stop = () => { timers.current.forEach(clearTimeout); timers.current = []; setPlaying(false); };
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
   /** Any change of rotation or situation stops playback and discards the practice copy; it never moves a token by itself and never changes the chosen role. */
-  const go = (fn: () => void) => { stop(); setPractice(null); setStep(0); setExchange(null); fn(); };
+  const go = (fn: () => void) => { drag.current=null; stop(); setPractice(null); setStep(0); setExchange(null); fn(); };
   function rally(won: boolean) {
     const next = afterRally(rotation, mode, won); const nextBench = benchInfo(next.rotation, next.mode).off;
     go(() => { setRotation(next.rotation); setMode(next.mode); if (bench !== nextBench) setExchange({ out: nextBench, into: bench }); });
@@ -45,8 +47,13 @@ export function TacticsBoard() {
   const runFrom = (from: number) => { stop(); setPractice(null); setStep(from); if (from >= last) return; setPlaying(true); for (let i = from + 1; i <= last; i++) timers.current.push(setTimeout(() => { setStep(i); if (i === last) setPlaying(false); }, STEP_MS * (i - from))); };
   const toStep = (n: number) => { stop(); setPractice(null); setStep(Math.max(0, Math.min(last, n))); };
   const move = (role: Role, p: Point) => setPractice(cur => (cur ? { ...cur, [role]: clamp(p) } : cur));
-  const fromPointer = (e: PointerEvent): Point | null => { const r = svg.current?.getBoundingClientRect(); if (!r || !r.width || !r.height) return null; return { x: ((e.clientX - r.left) / r.width * W - PAD) / SIZE, y: ((e.clientY - r.top) / r.height * H - TOP) / SIZE }; };
-  const onKey = (role: Role) => (e: KeyboardEvent) => { if (!practice) return; const d = e.key === 'ArrowLeft' ? { x: -NUDGE, y: 0 } : e.key === 'ArrowRight' ? { x: NUDGE, y: 0 } : e.key === 'ArrowUp' ? { x: 0, y: -NUDGE } : e.key === 'ArrowDown' ? { x: 0, y: NUDGE } : null; if (!d) return; e.preventDefault(); const p = practice[role]; move(role, { x: p.x + d.x, y: p.y + d.y }); };
+  const fromPointer = (e: PointerEvent): Point | null => { const matrix = svg.current?.getScreenCTM?.();
+    if (matrix) {
+      const p = new DOMPoint(e.clientX,e.clientY).matrixTransform(matrix.inverse());
+      return { x:(p.x-PAD)/SIZE, y:(p.y-TOP)/SIZE };
+    }
+    const r = svg.current?.getBoundingClientRect(); if (!r || !r.width || !r.height) return null; return { x: ((e.clientX - r.left) / r.width * W - PAD) / SIZE, y: ((e.clientY - r.top) / r.height * H - TOP) / SIZE }; };
+  const onKey = (role: Role) => (e: KeyboardEvent) => { if (!practice) return; const d = e.key === 'ArrowLeft' ? { x: -NUDGE, y: 0 } : e.key === 'ArrowRight' ? { x: NUDGE, y: 0 } : e.key === 'ArrowUp' ? { x: 0, y: -NUDGE } : e.key === 'ArrowDown' ? { x: 0, y: NUDGE } : null; if (!d) return; e.preventDefault(); sketch.checkpoint(practice); const p = practice[role]; move(role, { x: p.x + d.x, y: p.y + d.y }); };
   const back = info.back; const backText = fill(back.how === 'front' ? u.backFront : back.how === 'serve' ? u.backServe : u.backReceive, { r: back.rotation, z: back.zone, mb: middle });
   return <section className="tb" aria-labelledby="tb-title">
     <header className="tb-head"><h2 id="tb-title">{t('tbTitle')}</h2><p>{t('tbIntro')}</p></header>
@@ -70,10 +77,16 @@ export function TacticsBoard() {
         <div><dt>{u.q3}</dt><dd>{player === 'L' ? u.liberoJob : t(cap.job as TranslationKey)}{cap.serves && player !== 'L' ? ` ${t('tbServes')}` : ''}</dd></div>
       </dl>}
     </div>
+    {practice && <p className="notice text-sm" role="status">{t('tbPracticeOn')}</p>}
+    <div className="tb-tools">
+      <Button className="min-h-11" variant="outline" aria-pressed={!!practice} onClick={() => { stop(); setPractice(practice ? null : { ...example }); }}>{t(practice ? 'tbPracticeOff' : 'tbPractice')}</Button>
+      <Button className="min-h-11" variant="ghost" onClick={() => { stop(); setPractice(null); setStep(0); }}><RotateCcw aria-hidden />{t('tbReset')}</Button>
+      <div role="group" aria-label={u.highlight} className="tb-colors"><span>{u.highlight}</span>{COLORS.map((c, i) => <button key={c} type="button" aria-label={u.colors[i]} aria-pressed={color === c} style={{ background: c }} onClick={() => setColor(c)}>{color === c ? '✓' : ''}</button>)}</div>
+    </div>
     <div className="tb-court" dir="ltr">
       <p className="tb-tag" data-kind={phaseKind(phase)} dir={locale === 'he' ? 'rtl' : 'ltr'}>{phaseKind(phase) === 'contact' ? u.contact : u.move}</p>
       <svg ref={svg} role="group" aria-label={t('tbCourtLabel')} viewBox={`0 0 ${W} ${H}`} className="block h-auto max-h-[62vh] w-full select-none" style={{ direction: 'ltr', touchAction: practice ? 'none' : 'auto' }}
-        onPointerMove={e => { if (!drag.current || !practice) return; const p = fromPointer(e); if (p) move(drag.current, p); }} onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }}>
+        onPointerMove={e => { if (!drag.current || !practice) return; const p = fromPointer(e); if (p) { if (sketch.start.current) { sketch.checkpoint(sketch.start.current); sketch.start.current=null; } move(drag.current,p); } }} onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }}>
         <defs><marker id="tb-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" className="fill-foreground" /></marker></defs>
         <rect x={X(0)} y={Y(0)} width={SIZE} height={SIZE} rx="1" className="tb-floor" strokeWidth="0.8" />
         <rect x={X(0)} y={Y(0)} width={SIZE} height={SIZE * ATTACK_LINE} className="tb-front" />
@@ -82,12 +95,22 @@ export function TacticsBoard() {
         <line x1={X(0)} y1={Y(ATTACK_LINE)} x2={X(1)} y2={Y(ATTACK_LINE)} className="stroke-foreground" strokeWidth="0.6" strokeDasharray="2 1.5" />
         {ZONES.map(z => <text key={z} data-zone={z} x={X(ZONE_POINT[z].x) - 12} y={Y(ZONE_POINT[z].y) - 9} fontSize="5" className="fill-muted-foreground" aria-hidden>{z}</text>)}
         <g data-bench-area aria-hidden><rect x={X(0)} y={Y(1.1)} width={SIZE * 0.3} height={SIZE * 0.22} rx="2" className="tb-bench" strokeWidth="0.5" strokeDasharray="1.5 1.5" /><text x={X(0.3) + 2} y={Y(1.22)} fontSize="3.6" className="fill-muted-foreground">{u.bench}</text></g>
+        {practice && sketch.arrows && ROLES.map(r => {
+          const a=example[r], b=practice[r], dx=X(b.x)-X(a.x), dy=Y(b.y)-Y(a.y);
+          const d=Math.hypot(dx,dy);
+          if(d<0.1) return null;
+          const end=Math.max(0,d-8);
+          return <g key={r} data-route={r} pointerEvents="none" aria-hidden="true" transform={`translate(${X(a.x)} ${Y(a.y)}) rotate(${Math.atan2(dy,dx)*180/Math.PI})`}>
+            <circle r="2" fill="#152040" stroke="#66f4d3" strokeWidth="0.75"/>
+            {end>2 && <><path d={`M2 0 H${end}`} stroke="#152040" strokeWidth="1.8"/><path d={`M2 0 H${end}`} stroke="#66f4d3" strokeWidth="0.9" strokeDasharray="2 1"/><path d={`M${end} 0 l-4 -2 v4 z`} fill="#66f4d3" stroke="#152040" strokeWidth=".45"/></>}
+          </g>
+        })}
         {target && ROLES.map(r => { const a = example[r]; const b = target[r]; if (a.x === b.x && a.y === b.y) return null; const mine = label(r) === player; return <line key={`a-${r}`} data-arrow={r} x1={X(a.x)} y1={Y(a.y)} x2={X(b.x)} y2={Y(b.y)} className={mine ? 'tb-path-mine' : 'stroke-muted-foreground'} strokeWidth={mine ? 1.6 : 0.6} strokeDasharray={mine ? undefined : '1.5 1.5'} markerEnd="url(#tb-arrow)" />; })}
         {PLAYERS.map(id => {
           const r = id === 'L' ? middle : id; const waiting = id === bench; const p = waiting ? BENCH : shown[r]; const sel = id === player;
           const tag = exchange?.out === id ? u.out : exchange?.into === id ? u.into : null;
           return <g key={id} data-token={waiting ? undefined : r} data-bench={waiting ? true : undefined} data-selected={sel} data-display={id} transform={reduced ? `translate(${X(p.x)} ${Y(p.y)})` : undefined} style={reduced ? undefined : { transform: `translate(${X(p.x)}px, ${Y(p.y)}px)`, transition: !practice ? 'transform 640ms cubic-bezier(.22,.68,.2,1)' : 'none', cursor: practice ? 'grab' : 'pointer' }}
-            {...(practice && !waiting ? { tabIndex: 0, role: 'button', 'aria-label': `${t('tbToken')} ${id}, ${t('tbMoveHint')}`, onKeyDown: onKey(r), onPointerDown: (e: PointerEvent) => { drag.current = r; (e.currentTarget as Element).setPointerCapture?.(e.pointerId); } } : { role: 'button', tabIndex: 0, 'aria-pressed': sel, onClick: () => setPlayer(id), onKeyDown: (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setPlayer(id); } }, 'aria-label': waiting ? `${id} · ${u.roles[id]} · ${u.off}` : `${id} · ${u.roles[id]}, ${t('tbZone')} ${caption(r, rotation, mode).zone}` })}>
+            {...(practice && !waiting ? { tabIndex: 0, role: 'button', 'aria-label': `${t('tbToken')} ${id}, ${t('tbMoveHint')}`, onKeyDown: onKey(r), onPointerDown: (e: PointerEvent) => { if (drag.current || e.isPrimary===false) return; sketch.start.current = practice; drag.current = r; (e.currentTarget as Element).setPointerCapture?.(e.pointerId); } } : { role: 'button', tabIndex: 0, 'aria-pressed': sel, onClick: () => setPlayer(id), onKeyDown: (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setPlayer(id); } }, 'aria-label': waiting ? `${id} · ${u.roles[id]} · ${u.off}` : `${id} · ${u.roles[id]}, ${t('tbZone')} ${caption(r, rotation, mode).zone}` })}>
             {sel && <circle r="10.5" fill="none" stroke={color} strokeWidth="1.4" className="tb-halo" />}
             <circle style={sel ? { fill: color, stroke: '#101528' } : undefined} r={sel ? 7.5 : 6} className={id === 'L' ? 'fill-amber-300 stroke-slate-950' : sel ? 'fill-primary stroke-foreground' : 'fill-background stroke-foreground'} strokeWidth={sel ? 1.4 : 0.7} />
             <text style={sel ? { fill: '#101528' } : undefined} textAnchor="middle" dominantBaseline="central" fontSize={id.length > 2 ? 4 : 5} fontWeight="800" className={id === 'L' ? 'fill-slate-950' : sel ? 'fill-primary-foreground' : 'fill-foreground'}>{id}</text>
@@ -95,6 +118,7 @@ export function TacticsBoard() {
           </g>; })}
       </svg>
     </div>
+    {sketch.controls}
     <div className="tb-phase">
       <div role="group" aria-label={t('tbPhase')} className="seg" style={{ gridTemplateColumns: `repeat(${phases.length},minmax(0,1fr))` }}>{phases.map((p, i) => <button key={p} type="button" aria-pressed={phase === p} onClick={() => toStep(i)}>{t(`tbPhase_${p}` as TranslationKey)}</button>)}</div>
       <div className="tb-transport">
@@ -116,12 +140,6 @@ export function TacticsBoard() {
         <Button data-rally="lost" className="min-h-12 h-auto whitespace-normal" variant="outline" onClick={() => rally(false)}>{mode === 'serve' ? u.lostServe : u.lostReceive}</Button>
       </div>
       <p className="tb-quiet">{u.rule}</p>
-    </div>
-    {practice && <p className="notice text-sm" role="status">{t('tbPracticeOn')}</p>}
-    <div className="tb-tools">
-      <Button className="min-h-11" variant="outline" aria-pressed={!!practice} onClick={() => { stop(); setPractice(practice ? null : { ...example }); }}>{t(practice ? 'tbPracticeOff' : 'tbPractice')}</Button>
-      <Button className="min-h-11" variant="ghost" onClick={() => { stop(); setPractice(null); setStep(0); }}><RotateCcw aria-hidden />{t('tbReset')}</Button>
-      <div role="group" aria-label={u.highlight} className="tb-colors"><span>{u.highlight}</span>{COLORS.map((c, i) => <button key={c} type="button" aria-label={u.colors[i]} aria-pressed={color === c} style={{ background: c }} onClick={() => setColor(c)}>{color === c ? '✓' : ''}</button>)}</div>
     </div>
     <details className="tb-about"><summary>{u.about}</summary>
       <p>{t('tbIllustrative')}</p><p>{u.convention}</p><p>{t('tbR1Note')} {t('tbStepNote')}</p>
