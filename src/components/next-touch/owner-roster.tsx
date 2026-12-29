@@ -1,9 +1,11 @@
+import {Face,club,RosterFilter} from './club';
+import {MailPlus,UserRoundPlus} from 'lucide-react';
 import {useRef,useState} from 'react';
 import {directory,fullName,type Person} from '@/lib/next-touch/owner-directory';
 import type {Locale} from '@/lib/next-touch/locales';
 import {technicalName} from '@/lib/next-touch/team-label';
 
-export function OwnerRoster({locale,rows,teams,save}:{locale:Locale;rows:Person[];teams:{id:string;name:string}[];save:(team:string,name:string)=>Promise<void>}){
+export function OwnerRoster({locale,rows,teams,save,invite}:{invite:(team:string,athlete:string)=>void;locale:Locale;rows:Person[];teams:{id:string;name:string}[];save:(team:string,name:string)=>Promise<void>}){
  const c=directory[locale],lock=useRef(false);
  const [team,set]=useState(teams.length===1?teams[0]!.id:'');
  const [first,f]=useState(''),[last,l]=useState(''),[search,q]=useState('');
@@ -18,16 +20,18 @@ export function OwnerRoster({locale,rows,teams,save}:{locale:Locale;rows:Person[
  en:['All teams','Choose a team','This roster is empty.','Search by full name','No matches','No available teams. Create a team or check access.'],
  ru:['Все команды','Выберите команду','В составе пока нет игроков.','Поиск по имени и фамилии','Ничего не найдено','Нет доступных команд. Создайте команду или проверьте доступ.']
  }[locale];
- const filtered=active.filter(x=>x.name.toLowerCase().includes(search.trim().toLowerCase()));
+ const [slice,choose]=useState(0), w=club[locale];
+ const linked=active.filter(x=>x.user_id).length;
+ const filtered=active.filter(x=>(slice===0 || (slice===1?!x.user_id:!!x.user_id)) && x.name.toLowerCase().includes(search.trim().toLowerCase()));
  if(!teams.length)return <p role="status">{copy[5]}</p>;
- return <section className="grid gap-3">
-   <label>{c[4]}<select className="admin-select" value={team} disabled={busy} onChange={e=>{set(e.target.value);reset()}}>
+ return <section className="club-directory grid gap-3">
+   <label>{c[4]}<select className="admin-select" value={team} disabled={busy} onChange={e=>{set(e.target.value);choose(0);q('');reset()}}>
      <option value="">{copy[0]}</option>{teams.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
-   <details className="rounded-2xl border border-border p-4"><summary className="cursor-pointer font-bold">{c[13]}</summary>
+   <details className="rounded-2xl border border-border p-4"><summary className="cursor-pointer font-bold"><UserRoundPlus size={18} aria-hidden/>{c[13]}</summary>
     <form className="mt-3 grid gap-3" onSubmit={async e=>{
       e.preventDefault(); if(!valid||!name||lock.current)return;
       lock.current=true;show('busy');
-      try{await save(team,name);f('');l('');confirm(false);q('');show('ok')}
+      try{await save(team,name);f('');l('');confirm(false);q('');choose(0);show('ok')}
       catch{show('error')}finally{lock.current=false}
     }}>
     <p className="text-sm">{c[10]}</p>{!team&&<p className="font-semibold">{copy[1]}</p>}
@@ -38,9 +42,11 @@ export function OwnerRoster({locale,rows,teams,save}:{locale:Locale;rows:Person[
     {status==='ok'&&<p role="status">{c[6]}</p>}{status==='error'&&<p role="alert">{c[11]}</p>}
     </form></details>
    <label>{c[0]} · {active.length}<input placeholder={copy[3]} className="admin-select" type="search" value={search} onChange={e=>q(e.target.value)}/></label>
+   {active.length>0 && <RosterFilter locale={locale} labels={[w.all,w.free+' · '+(active.length-linked),w.linked+' · '+linked]} value={slice} change={choose}/>}
    {!filtered.length&&<p role="status" className="rounded-2xl bg-muted/40 p-4 text-center text-sm">{active.length?copy[4]:copy[2]}</p>}
-   {filtered.map(x=><article className="flex items-center justify-between gap-2 border-b border-border py-3" key={x.id}>
+   {filtered.map(x=><article className="club-person" key={x.id}><Face name={x.name}/>
     <div className="min-w-0 break-words"><strong><bdi>{technicalName(x.name)?c[1]:x.name}</bdi></strong><small className="block">{teams.find(t=>t.id===x.team_id)?.name}</small></div>
-    <span className="text-xs">{x.user_id?c[9]:c[8]}</span></article>)}
+    <span className="club-bound" data-bound={!!x.user_id}>{x.user_id?c[9]:c[8]}</span>
+    {!x.user_id&&<button type="button" disabled={busy} onClick={()=>invite(x.team_id,x.id)}><MailPlus aria-hidden/>{w.prepare}</button>}</article>)}
  </section>
 }

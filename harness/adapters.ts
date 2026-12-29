@@ -1,3 +1,7 @@
+import {sampleArena} from './fakes/arena';
+import {sample as habitFixture} from './fakes/habits';
+import {weeklyReads,type Track} from '../src/lib/next-touch/development-hub';
+import type {WeeklyRead} from '../src/lib/next-touch/court-history';
 import {venue,weekStart} from '../src/lib/next-touch/session-flow';
 import lessonFirst from '../docs/academy/first_rally.json';
 import lessonRotation from '../docs/academy/rotation_basics.json';
@@ -95,6 +99,26 @@ function sampleWeekly(data?:Record<string,unknown>,save=false){
  return {week,count:2+Number(own.together),target:3,own:player?own:null};
 }
 const handlers: Record<string, (input: { data?: Record<string, unknown> }) => unknown> = {
+  getNotifications:()=>({items:[]}),
+  getHabitsWorkspace:()=>structuredClone(habitFixture(me())),
+  setHabitDay:({data})=>{
+    if(state.failNext){state.failNext=false;throw new Error('Synthetic failure')}
+    const model=habitFixture(me())
+    model.logs=model.logs.filter(r=>r.day!==data?.day||r.habit!==data.habit)
+    if(data?.state)model.logs.push({day:String(data.day),habit:String(data.habit),state:String(data.state)})
+    return {ok:true}
+  },
+  saveHabitGoal:({data})=>{
+    const model=habitFixture(me())
+    model.goals=model.goals.filter(g=>g.habit!==data?.habit)
+    model.goals.push({habit:String(data?.habit),active:!!data?.active,target:String(data?.target),reminders:!!data?.reminders,reminder_time:data?.reminderTime?String(data.reminderTime):null})
+    return {ok:true}
+  },
+  reviewWellnessVersion:()=>{throw new Error('No synthetic reviewer scope')},
+  getMediaWorkspace:()=>({accountState:'approved',canPrivate:false,staffTeams:[],clips:[],history:[],notes:[],links:[],viewers:[],subjects:[],athletes:[]}),
+  getCourtHistory:({data})=>fakeLog(data),
+  saveCourtRead:({data})=>fakeLog(data,'save'),
+  setCourtSharing:({data})=>fakeLog(data,'share'),
   getWeeklyMission:({data})=>state.weeklyOffline ? null : sampleWeekly(data),
   setWeeklyMission:({data})=>sampleWeekly(data,true),
   getLearn: () => me()==='owner' ? ({userId:'sample-owner',approved:true,author:true,canCreate:true,reviewLocales:[],scopes:[],items:draftSlugs.map((slug,i)=>({id:lessonId(i),slug,kind:'lesson',topic:'foundation'})),versions:draftSlugs.map((slug,i)=>({id:lessonId(i+20),item_id:lessonId(i),version:1,texts:sampleLessons[sampleSlugs.indexOf(slug)],created_by:'sample-owner',diagram:null,links:[],sources:'synthetic',related_exercise_ids:[]})),reviews:[],bookmarks:[],progress:[],playlists:[],exerciseTitles:{}}) : ({ userId:`synthetic-${me()}`, approved:true, author:false, reviewLocales:[], scopes:[],
@@ -141,7 +165,7 @@ const handlers: Record<string, (input: { data?: Record<string, unknown> }) => un
     state.writes += 1; const i = attendance.findIndex(a => a.session_id === data['sessionId'] && a.athlete_id === data['athleteId']); const row = { session_id: String(data['sessionId']), athlete_id: String(data['athleteId']), state: String(data['state']) }; if (i >= 0) attendance[i] = row; else attendance.push(row); return { ok: true }; },
   getOwnerAccess: () => me() === 'owner',
   getOwnerPending: () => (me() === 'owner' ? { owner: true, pending: 2 } : { owner: false }),
-  getAdministration: () => { owner(); return { accounts: (['owner', 'pending', 'pending2', 'blocked'] as const).map((k, i) => ({ user_id: UID[k], state: accountState[k], created_at: `2027-01-0${i + 1}T08:00:00.000Z` })), teams: [{ id: TEAM, name: 'קבוצת הדגמה' }], memberships: [], roles: [{ id: 'r1', user_id: UID.owner, role: 'owner' }], events: [] }; },
+  getAdministration: () => { owner(); return { roster: athletes.map(a => ({...a,user_id: family.bound[a.id] ? UID[family.bound[a.id]!] : null})), accounts: (['owner', 'pending', 'pending2', 'blocked'] as const).map((k, i) => ({ user_id: UID[k], state: accountState[k], created_at: `2027-01-0${i + 1}T08:00:00.000Z` })), teams: [{ id: TEAM, name: 'קבוצת הדגמה' }], memberships: [], roles: [{ id: 'r1', user_id: UID.owner, role: 'owner' }], events: [] }; },
   getInvitations: () => { owner(); return { ready: true, invitations: invites.rows.map(listed), blockers: Object.fromEntries(invites.rows.filter(r => r.claimed_by && open(r)).map(r => [r.id, blockersOf(r)])), roster: athletes.map(a => ({ id: a.id, teamId: a.team_id, name: a.name, minor: a.age_group === 'minor', bound: Boolean(family.bound[a.id]), band: family.bands[a.id] ?? null })), serverNow: nowIso() }; },
   issueInvitation: ({ data }) => { owner(); if (data?.['teamId'] !== TEAM || !['trainee', 'parent'].includes(String(data['role'])) || ![24, 48, 72, 168].includes(Number(data['hours'])) || !athletes.some(a => a.id === data['athleteId']) || (data['role'] === 'trainee' && family.bound[String(data['athleteId'])])) throw new Error('Invalid invitation');
     const code = random(12); const row: Invite = { id: crypto.randomUUID(), team_id: TEAM, athlete_id: String(data['athleteId']), role: String(data['role']), ref: random(6), code, expires_at: new Date(Date.now() + Number(data['hours']) * 3600000).toISOString(), created_at: nowIso(), revoked_at: null, claimed_by: null, claimed_at: null, resolved_at: null, resolution: null };
@@ -289,5 +313,28 @@ export async function call(name: string, input: { data?: Record<string, unknown>
   if(name==='getLearn' && state.learnOffline) throw new Error('Synthetic learning service unavailable');
   const h = handlers[name];
   // The drafted account gate, on every call: an approved family account that the rule closes gets nothing but its own status and its own step.
-  if (state.account && accountState[state.account] === 'approved' && !['getMyAccess', 'getMyInvitation', 'claimInvitation', 'acceptNotices', 'acknowledgeExplanation'].includes(name) && closedWhy(state.account).length) throw new Error('Access unavailable'); if (MATCH_NAMES[name]) return matchCall(name, input); if (!h) throw new Error(`harness: ${name} has no synthetic adapter`); return h(input);
+  if (state.account && accountState[state.account] === 'approved' && !['getMyAccess', 'getMyInvitation', 'claimInvitation', 'acceptNotices', 'acknowledgeExplanation'].includes(name) && closedWhy(state.account).length) throw new Error('Access unavailable'); if (sessionStorage.getItem('arena-fixture')==='1' && ['getCatalog','listFeedback','readFeedback'].includes(name)) return sampleArena(name,input,state.account);
+  if (MATCH_NAMES[name]) return matchCall(name, input); if (!h) throw new Error(`harness: ${name} has no synthetic adapter`); return h(input);
+}
+
+// Browser QA only. Simulate one synthetic athlete's server across reloads in this tab.
+function fakeLog(data:Record<string,unknown>|undefined,action?:'save'|'share'){
+ const self=me()==='player',week=weekStart(venue(Date.now()).date);
+ if(data?.athlete!==KID||(!self&&(action||me()!=='coach')))throw new Error('Denied');
+ const key='nt-harness-court-'+week;
+ const rows:WeeklyRead[]=JSON.parse(sessionStorage.getItem(key)??'[]');
+ if(action){
+  const track=data.track as Track;
+  const old=rows.find(r=>r.week===data.week&&r.track===track);
+  if(action==='save'){
+   if(old||data.week!==week)throw new Error('Conflict');
+   const hits=weeklyReads(track,week).map(({target},i)=>target===(data.answers as number[])[i]) as WeeklyRead['hits'];
+   rows.unshift({week,track,hits,shared:false,revision:1});
+  }else{
+   if(!old||old.revision!==data.revision)throw new Error('Conflict');
+   old.shared=Boolean(data.shared);old.revision++;
+  }
+  sessionStorage.setItem(key,JSON.stringify(rows));
+ }
+ return {week,self,rows:rows.filter(r=>self||r.shared)};
 }

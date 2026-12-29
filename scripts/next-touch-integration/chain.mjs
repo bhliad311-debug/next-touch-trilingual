@@ -170,6 +170,10 @@ try{
     step='academy drafts';
     await (await import('./academy.mjs')).verifyAcademy({db,read,val,as,owner,kid,foreignCoach});
   }
+  if(!process.env.NT_PG_URL && process.env.NT_COURT_HISTORY==='1'){
+   step='court history on disposable memory db';
+   await (await import('./court-history.mjs')).verifyCourt({db,read,val,as,child,kid,parent,owner,newCoach,foreignCoach,adultAccount,adultAthlete});
+  }
   step='weekly missions';
   await (await import('./weekly.mjs')).verifyWeekly({db,read,val,as,team,child,kid,parent,owner,foreignCoach,adultAccount,adultAthlete,otherTeam});
   step='session tools';

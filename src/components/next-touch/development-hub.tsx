@@ -147,6 +147,7 @@ export function DevelopmentHub({ week, data, quizCount, user, athlete, metric }:
       <RoleTrack
         initial={data.profile.position ?? "learning"}
         key={data.profile.position ?? "learning"}
+        context={{user,athlete}}
         personal
       />
       <div className="grid gap-2">

@@ -7,6 +7,7 @@ import { defineConfig, type Plugin } from 'vite';
 
 const here = import.meta.dirname; const repo = path.resolve(here, '..'); const src = path.join(repo, 'src');
 const swap: Record<string, string> = {
+  ...(process.env.NT_FAKE_COURT==='1'?{[path.join(src,'lib/next-touch/court-history-ready.ts')]:path.join(here,'fakes/court-history-ready.ts')}:{}),
   [path.join(src, 'components/next-touch/auth-provider.tsx')]: path.join(here, 'fakes/auth-provider.tsx'),
   [path.join(src, 'integrations/supabase/client.ts')]: path.join(here, 'fakes/supabase-client.ts'),
   [path.join(src, 'routes/__root.tsx')]: path.join(here, 'root.tsx'),

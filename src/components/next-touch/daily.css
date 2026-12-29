@@ -1,0 +1,371 @@
+/* Shared components for the four daily routes. */
+.practice-card .stage-grid {
+  grid-template-columns: minmax(0, 1fr) clamp(82px, 31%, 228px);
+  align-items: center;
+}
+.practice-card .stage-main {
+  overflow-wrap: anywhere;
+}
+.practice-card .stage-time bdi {
+  font-size: clamp(52px, 19.5vw, 122px);
+}
+.practice-card .daily-flight {
+  width: 100%;
+  max-height: 212px;
+  overflow: visible;
+  pointer-events: none;
+}
+[dir="ltr"] .daily-flight {
+  transform: scaleX(-1);
+}
+.today-next .nt-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  overflow: visible;
+  padding-inline: 0;
+  border: none;
+}
+.today-next .nt-shortcuts .row-link {
+  min-width: 0;
+  max-width: none;
+  min-height: 70px;
+  padding: 11px 12px;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--card);
+  color: var(--foreground);
+  font-weight: 750;
+  gap: 6px;
+}
+.today-next .nt-shortcuts .row-link span {
+  display: grid;
+  gap: 6px;
+  font-size: 0.89rem;
+  line-height: 1.25;
+}
+.today-next .nt-shortcuts .row-link span svg {
+  width: 22px;
+  height: 22px;
+  color: var(--primary);
+}
+.today-next .nt-shortcuts .row-link > svg {
+  opacity: 0.6;
+}
+.today-next .today-tour {
+  border-radius: 18px;
+  padding: 16px;
+  background: var(--card);
+  border: 1px solid var(--border);
+}
+.today-tour .daily-steps {
+  display: flex;
+  gap: 6px;
+}
+.daily-steps i {
+  flex: 1;
+  height: 4px;
+  background: var(--muted);
+  border-radius: 5px;
+}
+.daily-steps i[data-active="true"] {
+  background: var(--primary);
+}
+
+.tr-big.daily-training {
+  grid-template-columns: minmax(0, 1fr);
+}
+.daily-training .tr-card[data-kind="tactics"] {
+  background: linear-gradient(118deg, transparent, #0002), var(--court);
+  color: var(--court-foreground);
+  grid-template-columns: minmax(0, 1fr) 42%;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 22px;
+  overflow: hidden;
+}
+.daily-training .tr-card svg.daily-court {
+  width: 100%;
+  height: auto;
+  max-height: 122px;
+  opacity: 1;
+}
+.daily-training .tr-card[data-kind="tactics"] b {
+  font-size: 1.28rem;
+  line-height: 1.13;
+  letter-spacing: -0.025em;
+}
+.daily-training .tr-card[data-kind="tactics"] small {
+  opacity: 1;
+  font-size: 0.86rem;
+}
+.daily-training .tr-card span {
+  gap: 5px;
+}
+.daily-training .tr-card span svg:last-child {
+  margin-top: 5px;
+  color: var(--highlight);
+  opacity: 1;
+  width: 24px;
+  height: 24px;
+}
+.daily-training .tr-card[data-kind="games"] {
+  background: var(--secondary);
+  color: var(--foreground);
+  padding: 14px;
+}
+.daily-calendar-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  color: var(--foreground);
+  background: var(--secondary);
+  border-radius: 18px;
+  font-weight: 800;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.daily-calendar-link svg {
+  flex: none;
+  color: var(--primary);
+  width: 22px;
+}
+.daily-calendar-link span {
+  flex: 1;
+  min-width: 0;
+}
+.daily-calendar-link small {
+  display: block;
+  color: var(--muted-foreground);
+  font-weight: 500;
+}
+.daily-training ~ [data-testid="workout-strip"] {
+  margin-block: 14px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--card);
+}
+.daily-training ~ [data-testid="workout-strip"] .row-link {
+  color: var(--primary);
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+@media (min-width: 720px) {
+  .tr-big.daily-training:has([data-kind="games"]) {
+    grid-template-columns: 1fr 1.2fr;
+  }
+}
+
+.daily-player {
+  overflow-wrap: anywhere;
+}
+.daily-player .daily-shirt {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 64px;
+  height: 70px;
+  color: #101b35;
+  font-size: 1.2rem;
+  font-weight: 900;
+}
+.daily-shirt svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  color: white;
+}
+.daily-player .daily-profile {
+  background-image:
+    repeating-linear-gradient(-60deg, #fff0 0 8px, #fff1 8px 11px),
+    linear-gradient(135deg, #0001, #0003);
+}
+.daily-player .daily-goal {
+  display: grid;
+  gap: 12px;
+  background: color-mix(in srgb, var(--primary) 6%, var(--card));
+  border-radius: 20px;
+  padding: 16px;
+  min-width: 0;
+}
+.daily-goal .daily-metric {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.daily-goal .daily-metric > div:first-child {
+  flex: 1 1 104px;
+  min-width: 0;
+}
+.daily-goal .daily-ring {
+  position: relative;
+  flex: 0 0 80px;
+  display: grid;
+  place-items: center;
+  color: var(--primary);
+  font-weight: 900;
+  font-size: 1.15rem;
+  aspect-ratio: 1;
+}
+.daily-ring svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  stroke: currentColor;
+  stroke-width: 9;
+  fill: none;
+}
+.daily-goal .daily-pair {
+  border-block: 1px solid var(--border);
+  padding-block: 10px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.daily-pair > div + div {
+  border-inline-start: 1px solid var(--border);
+  padding-inline-start: 12px;
+}
+.daily-pair bdi {
+  font-size: clamp(1.1rem, 5.6vw, 1.55rem);
+  line-height: 1.3;
+}
+.daily-goal .daily-distance {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+  font-size: 0.94rem;
+  color: var(--primary);
+}
+
+.cal .daily-week {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  justify-content: space-between;
+  background: var(--court);
+  color: var(--court-foreground);
+  border-radius: 18px;
+  padding: 12px 16px;
+  font-weight: 700;
+  font-size: 0.89rem;
+}
+.daily-week span {
+  display: flex;
+  gap: 7px;
+  align-items: baseline;
+}
+.daily-week strong {
+  color: var(--highlight);
+  font-size: 1.42rem;
+  line-height: 1.3;
+}
+.daily-week svg {
+  width: 20px;
+  align-self: center;
+}
+.cal .cal-cell .daily-load {
+  display: grid;
+  align-items: end;
+  height: 26px;
+  width: 46%;
+  border-radius: 5px;
+  background: var(--muted);
+  overflow: hidden;
+}
+.daily-load i {
+  display: block;
+  background: var(--primary);
+  border-radius: 5px;
+}
+.cal .cal-agenda:not([data-view="day"]) > .cal-event {
+  border: 1px solid var(--border);
+  border-inline-start: 4px solid var(--primary);
+  border-radius: 16px;
+  padding: 14px;
+  gap: 4px 12px;
+  margin-bottom: 8px;
+  background: var(--card);
+  overflow-wrap: anywhere;
+}
+.cal .cal-agenda .cal-event[data-cancelled="true"] {
+  border-inline-start-color: var(--muted-foreground);
+}
+.cal .cal-agenda:not([data-view="day"]) > .cal-event[aria-expanded="true"] {
+  outline: 2px solid var(--primary);
+}
+.cal .cal-agenda .daily-empty {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: 16px;
+  background: var(--muted);
+  padding: 12px;
+}
+.daily-empty button {
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-weight: 750;
+}
+.cal:has(.daily-load) {
+  --strip-h: 124px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .daily-ring circle,
+  .daily-load i {
+    transition:
+      stroke-dashoffset 0.4s ease-out,
+      height 0.35s ease-out;
+  }
+  .daily-training .daily-court {
+    transition: transform 0.22s ease-out;
+  }
+  .daily-training .tr-card:is(:hover, :focus-visible) .daily-court {
+    transform: translateY(-3px);
+  }
+  .daily-flight g:first-of-type {
+    animation: nt-serve-in 0.5s ease-out;
+  }
+  @keyframes nt-serve-in {
+    from {
+      opacity: 0.35;
+      transform: translate(10px, 14px) rotate(-45deg);
+      transform-origin: 72px 93px;
+    }
+  }
+}
+.nt-team-one:has(~ .cal),
+.nt-team-one:has(~ div .cal) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.nt-team-one:has(~ div .cal) span {
+  display: none;
+}
+.cal .cal-agenda:not([data-view="day"]) .cal-event-time {
+  font-size: 0.94rem;
+}
+@media (max-width: 360px) {
+  .cal .cal-agenda:not([data-view="day"]) > .cal-event {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cal .cal-agenda:not([data-view="day"]) .cal-event-meta {
+    grid-column: 1;
+  }
+}

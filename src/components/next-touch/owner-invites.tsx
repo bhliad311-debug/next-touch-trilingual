@@ -1,3 +1,4 @@
+import {club,RequestIndex,SectionTitle} from './club';
 import {privateInviteText} from '@/lib/next-touch/invite-handoff';
 import {entryText,recipientEmail} from '@/lib/next-touch/private-entry';
 import {directory,displayName} from '@/lib/next-touch/owner-directory';
@@ -34,11 +35,11 @@ const copy = {
 } as const;
 
 /** The Invitations tab of the Owner center. Rendered only inside the owner-verified Owner center, and every action is checked again on the server. */
-export function OwnerInvites({ data }: { data: Admin }) {
+export function OwnerInvites({ data, initial=null }: { data: Admin; initial?:{team:string;athlete:string}|null }) {
   const { locale, t } = useLocale(); const c = copy[locale]; const cc = coachCopy[locale]; const f = familyCopy[locale]; const { user } = useAuth(); const client = useQueryClient();
   const load = useServerFn(getInvitations); const issue = useServerFn(issueInvitation); const revoke = useServerFn(revokeInvitation); const decide = useServerFn(decideInvitation); const verify = useServerFn(verifyEligibility); const bc = bandCopy[locale];
   const q = useQuery({ queryKey: ['owner-invitations', user?.id], enabled: Boolean(user), queryFn: () => load(), refetchInterval: 15000 });
-  const [team, setTeam] = useState(''); const [role, setRole] = useState<InviteRole>('trainee'); const [athlete, setAthlete] = useState(''); const [evidence, setEvidence] = useState<Record<string, string>>({}); const [hours, setHours] = useState<number>(DEFAULT_EXPIRY_HOURS);
+  const [team, setTeam] = useState(initial?.team??''); const [role, setRole] = useState<InviteRole>('trainee'); const [athlete, setAthlete] = useState(initial?.athlete??''); const [evidence, setEvidence] = useState<Record<string, string>>({}); const [hours, setHours] = useState<number>(DEFAULT_EXPIRY_HOURS);
   // The plaintext code exists only here, until this panel is closed or the tab is left.
   const text=entryText[locale];
   const [email,setEmail]=useState('');
@@ -60,7 +61,7 @@ export function OwnerInvites({ data }: { data: Admin }) {
     try { const r = await run(); await refresh(); setNote(r.ok ? 'saved' : r.reason === 'stale' ? 'stale' : 'failed'); } catch { setNote('failed'); } finally { guard.current = false; setBusy(false); }
   }
   async function create(e: FormEvent) {
-    e.preventDefault(); if (guard.current || !canIssue || !accepted || !recipientEmail.safeParse(email).success || !team || (role !== 'coach' && !options.some(a => a.id === athlete))) return; guard.current = true; setBusy(true); setNote(null); setIssued(null); setCopied(null);
+    e.preventDefault(); if (guard.current || !canIssue || !accepted || !recipientEmail.safeParse(email).success || !validBinding) return; guard.current = true; setBusy(true); setNote(null); setIssued(null); setCopied(null);
     warn(''); accept(false); try { const r = await issue({ data: { email,delivery,confirmed:true,teamId: team, athleteId: role === 'coach' ? null : athlete, role, hours: hours as 24 | 48 | 72 | 168 } }); if (r.ok) { setIssued({ code: r.code, ref: r.ref, role, delivery }); setEmail(''); setAthlete(''); } else if(r.reason==='checkDelivery'||r.reason==='checkRevoke')warn(text[r.reason==='checkDelivery'?7:8]); else setNote('failed'); await client.invalidateQueries({ queryKey: ['owner-invitations'] }); } catch { warn(text[8]); } finally { guard.current = false; setBusy(false); }
   }
   async function copyCode(message = false) { if (!issued) return; try { await navigator.clipboard.writeText(message ? privateInviteText(locale, issued) : issued.code); setCopied('yes'); } catch { setCopied('failed'); } }
@@ -71,29 +72,40 @@ export function OwnerInvites({ data }: { data: Admin }) {
     en:['Preview invitation form','Service connected. Sending is paused pending release checks.','Once enabled, choose a team and role. For a parent or player, select a roster name too.'],
     ru:['Предпросмотр приглашения','Сервис подключён. Отправка приостановлена до проверки условий запуска.','После запуска выберите команду и роль. Для родителя или игрока также укажите имя из состава.']
   }[locale];
-  const form = <>
+  const w=club[locale];
+  const hasTeam=data.teams.some(x=>x.id===team);
+  const hasPerson=role==='coach'||options.some(a=>a.id===athlete);
+  const validEmail=recipientEmail.safeParse(email).success;
+  const validBinding=hasTeam && hasPerson;
+  const groups=requests.map(inv=>inviteStatus(inv,now)!=='claimed'?'expired' as const:nextActor(why[inv.id]??null));
+  const form = <section className="club-form" id="club-create" tabIndex={-1}>
 
     <p className="text-sm text-muted-foreground">{text[6]}</p>
     <form className="grid gap-3 sm:grid-cols-2" onSubmit={e => void create(e)} aria-label={c.create}>
-      <label className="grid min-w-0 gap-1 text-sm sm:col-span-2">{c.team}<select className="admin-select min-h-11" disabled={!canIssue || busy} value={team} onChange={e => { setTeam(e.target.value); setAthlete(''); accept(false);setIssued(null); }}><option value="">{t('chooseTeam')}</option>{data.teams.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
+      <SectionTitle index={1} title={w.who}/>
+      <label className="grid min-w-0 gap-1 text-sm sm:col-span-2">{c.team}<select className="admin-select min-h-11" disabled={!canIssue || busy} value={hasTeam?team:''} onChange={e => { setTeam(e.target.value); setAthlete(''); accept(false);setIssued(null); }}><option value="">{t('chooseTeam')}</option>{data.teams.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
       <label className="grid min-w-0 gap-1 text-sm">{c.role}<select className="admin-select min-h-11" disabled={!canIssue || busy} value={role} onChange={e => { setRole(e.target.value as InviteRole); setAthlete(''); accept(false);setIssued(null); }}>{INVITE_ROLES.map(r => <option key={r} value={r}>{r === 'trainee' ? cc.player : t(r)}</option>)}</select></label>
       <label className="grid min-w-0 gap-1 text-sm">{c.expiry}<select className="admin-select min-h-11" disabled={!canIssue || busy} value={hours} onChange={e => {setHours(Number(e.target.value));accept(false);setIssued(null);}}>{EXPIRY_HOURS.map(h => <option key={h} value={h}>{h === 168 ? c.week : c.hours.replace('{n}', String(h))}</option>)}</select></label>
       {role === 'coach' && <p className="notice text-sm sm:col-span-2">{cc.effect}</p>}
-      {role !== 'coach' && <>      <label className="grid min-w-0 gap-1 text-sm sm:col-span-2">{c.child}<select className="admin-select min-h-11" disabled={!canIssue || busy || !team} value={athlete} onChange={e => {setAthlete(e.target.value);accept(false);setIssued(null);}} data-testid="invite-athlete"><option value="">{c.chooseChild}</option>{options.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}</select>
+      {role !== 'coach' && <>      <label className="grid min-w-0 gap-1 text-sm sm:col-span-2">{c.child}<select className="admin-select min-h-11" disabled={!canIssue || busy || !team} value={hasPerson?athlete:''} onChange={e => {setAthlete(e.target.value);accept(false);setIssued(null);}} data-testid="invite-athlete"><option value="">{c.chooseChild}</option>{options.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}</select>
         <span className="text-xs text-muted-foreground">{team && ready && !options.length ? c.noRoster : c.childHint[role === 'parent' ? 'parent' : 'trainee']}</span></label></>}
+      {(team&&!hasTeam || athlete&&!hasPerson) && <p role="alert" className="sm:col-span-2">{w.stale}</p>}
+      <SectionTitle index={2} title={w.how}/>
       <label className="grid min-w-0 gap-1 text-sm">{text[0]}
         <input required type="email" inputMode="email" autoComplete="off" className="admin-select min-h-11" dir="ltr" disabled={!canIssue||busy} value={email} onChange={e=>{setEmail(e.target.value);accept(false);setIssued(null);}}/></label>
       <label className="grid min-w-0 gap-1 text-sm">{c.invitation}
         <select className="admin-select min-h-11" disabled={!canIssue||busy} value={delivery} onChange={e=>{method(e.target.value==='pending'?'pending':'new');accept(false);setIssued(null);}}>
           <option value="new">{text[1]}</option><option value="pending">{text[2]}</option>
         </select></label>
-      <label className="text-sm sm:col-span-2"><input className="size-11 align-middle" type="checkbox" checked={accepted} disabled={!canIssue||busy||!team||(role !== 'coach' && !athlete)||!recipientEmail.safeParse(email).success}
+      <SectionTitle index={3} title={w.check}/>
+      <label className="club-check text-sm sm:col-span-2"><input className="size-6" type="checkbox" checked={accepted} disabled={!canIssue||busy||!validBinding||!validEmail}
         onChange={e=>accept(e.target.checked)}/> {role === 'coach' ? cc.confirm : text[3]}</label>
-      {canIssue && !busy && (!team || (role !== 'coach' && !athlete) || !recipientEmail.safeParse(email).success || !accepted) && <p role="status" className="text-sm sm:col-span-2" data-testid="invite-required">{c.missing}: {[!team ? c.team : '',role !== 'coach' && !athlete ? c.child : '',!recipientEmail.safeParse(email).success ? text[0] : '',!accepted ? text[3] : ''].filter(Boolean).join(' · ')}</p>}
+      {canIssue && !busy && (!validBinding || !validEmail || !accepted) && <p role="status" className="text-sm sm:col-span-2" data-testid="invite-required">{c.missing}: {[!hasTeam ? c.team : '',!hasPerson ? c.child : '',!validEmail ? text[0] : '',!accepted ? (role==='coach'?cc.confirm:text[3]) : ''].filter(Boolean).join(' · ')}</p>}
       {warning&&<p role="alert" className="sm:col-span-2">{warning}</p>}
-      <Button data-testid="issue-personal" type="submit" className="h-auto min-h-11 max-w-full whitespace-normal justify-self-start sm:col-span-2" disabled={!canIssue || busy || !team || (role !== 'coach' && !athlete)||!recipientEmail.safeParse(email).success||!accepted}>{text[delivery==='new'?4:5]}</Button>
-    </form></>;
-  return <div className="grid gap-5" data-testid="owner-invites">
+      <Button data-testid="issue-personal" type="submit" className="h-auto min-h-11 max-w-full whitespace-normal justify-self-start sm:col-span-2" disabled={!canIssue || busy || !validBinding||!validEmail||!accepted}>{text[delivery==='new'?4:5]}</Button>
+    </form></section>;
+  return <div className="club-invites grid gap-5" data-testid="owner-invites">
+    {ready && <RequestIndex locale={locale} groups={groups} canIssue={canIssue} limit={list.length>=200}/>}
     {canIssue ? form : <div className="rounded-2xl border border-border bg-muted/40 p-4">
       <p className="font-semibold" role="status" data-testid="invites-not-ready">{ready ? info[1] : c.notReady}</p>
       <p className="mt-2 text-sm text-muted-foreground">{info[2]}</p>
@@ -109,12 +121,12 @@ export function OwnerInvites({ data }: { data: Admin }) {
     </section>}
     {note && <p role={note === 'saved' ? 'status' : 'alert'} className={note === 'saved' ? 'auth-feedback' : 'auth-error'}>{c[note]}</p>}
     {ready && <><section className="grid gap-2" aria-label={c.requests}><h3 className="font-semibold">{c.requests}</h3>
-      {!requests.length ? <p className="text-sm text-muted-foreground">{c.noRequests}</p> : requests.map(inv => {
+      {!requests.length ? <p className="text-sm text-muted-foreground">{c.noRequests}</p> : requests.map((inv,index) => {
         const user = inv.claimed_by as string; const ticked = confirmed.includes(inv.id); const lapsed = inviteStatus(inv, now) !== 'claimed';
         const blockers = why[inv.id] ?? null; const note = evidence[inv.id] ?? '';
         const plan = (decision: 'approve' | 'decline') => planInviteDecision({ admin: data, invitation: inv, decision, now, identityConfirmed: ticked, legal: LEGAL_STATUS, blockers, evidence: note });
         const approve = plan('approve'); const decline = plan('decline');
-        return <article key={inv.id} className="grid gap-2 border-b border-border py-3" aria-label={`${c.invitation} ${inv.ref}`}>
+        return <article key={inv.id} id={"club-request-"+index} tabIndex={-1} data-actor={groups[index]} className="club-request grid gap-3" aria-label={`${c.invitation} ${inv.ref}`}>
           <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-sm">
             <dt className="text-muted-foreground">{c.invitation}</dt><dd><Ref value={inv.ref} /></dd>
             <dt className="text-muted-foreground">{c.account}</dt><dd><bdi>{displayName(data.roster,user)??directory[locale][1]}</bdi> · {t(data.accounts.find(a => a.user_id === user)?.state ?? 'pending')}</dd>
@@ -138,7 +150,7 @@ export function OwnerInvites({ data }: { data: Admin }) {
           </div>
         </article>; })}
     </section>
-    <section className="grid gap-2" aria-label={c.all}><h3 className="font-semibold">{c.all}</h3>
+    <section id="club-log" tabIndex={-1} className="grid gap-2" aria-label={c.all}><h3 className="font-semibold">{c.all}</h3>
       {!list.length ? <p className="text-sm text-muted-foreground">{c.none}</p> : <ul className="grid gap-2">{list.map(inv => { const status = inviteStatus(inv, now);
         return <li key={inv.id} className="grid gap-2 border-b border-border pb-2 text-sm">
           <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2"><span className="min-w-0 break-words"><bdi>{inv.role === 'coach' ? (inv.claimed_by ? displayName(data.roster,inv.claimed_by) : null) ?? cc.title : athleteName(inv.athlete_id)}</bdi> · {teamName(inv.team_id)} · {t(inv.role)} · <Ref value={inv.ref} /></span><span className="shrink-0 rounded-md border border-border px-2 py-1 text-xs" data-status={status}>{status === 'resolved' && inv.resolution ? c.resolution[inv.resolution] : c.status[status]}</span></div>
