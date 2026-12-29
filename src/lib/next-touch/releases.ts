@@ -6,6 +6,26 @@ import type { Locale } from "./locales";
 type Release = { version: string; title: Record<Locale, string>; features: readonly GuideId[] };
 export const releases = [
   {
+    version: "2.1.4",
+    title: {he:"רצף הנקודות וספריות משודרגות",en:"Recent points and refreshed libraries",ru:"Последние очки и новые библиотеки"},
+    features: ["games", "library", "lessons", "feedback", "account"],
+  },
+  {
+    version: "2.1.3",
+    title: {he:"מי עושה את הצעד הבא?",en:"Who takes the next step?",ru:"За кем следующий шаг?"},
+    features: ["ownerCenter", "roster", "guardians", "account"],
+  },
+  {
+    version: "2.1.2",
+    title: { he: "מהאימון הבא עד ליעד שלך", en: "From practice to your goal", ru: "От тренировки к цели" },
+    features: ["today", "calendar", "tactics", "progress"],
+  },
+  {
+    version: "2.1.1",
+    title: { he: "יומן הרגלים ותצוגה חדשה", en: "Habit journal and a fresh layout", ru: "Дневник привычек и новый дизайн" },
+    features: ["habits", "appearance"],
+  },
+  {
     version: "2.1",
     title: { he: "איפה הכדור היה צריך לנחות?", en: "Find the right zone", ru: "Найди нужную зону" },
     features: ["roleTrack", "development"],

@@ -1,3 +1,4 @@
+import {club} from './club';
 import { useRef, useState, type FormEvent } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useServerFn } from '@tanstack/react-start';
@@ -60,6 +61,7 @@ export function NoticesStep({ onAccepted }: { onAccepted: () => void }) {
 export function GuardianNext({ states }: { states: Partial<Record<Purpose, PurposeState>> }) {
   const { locale } = useLocale(); const c = familyCopy[locale]; const g = guardianNext(states);
   return <div className="notice grid gap-1 text-sm" role="status" data-testid="guardian-next" data-next={g.next}>
+    <h4 className="font-extrabold">{club[locale].parent}</h4>
     <p className="font-semibold">{g.next === 'decide' ? c.guardianDecide.replace('{list}', g.missing.map(p => c.purpose[p]).join(', ')) : c.guardianOwner}</p>
     <p className="text-muted-foreground">{c.optional}</p>
   </div>;

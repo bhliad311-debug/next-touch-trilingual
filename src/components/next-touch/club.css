@@ -1,0 +1,529 @@
+/* Club management and sign-in share type, focus and tap targets. */
+.nt-owner-center,
+.club-team,
+.club-parents,
+.club-steps {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.nt-owner-center :is(button, input, select, textarea),
+.club-parents :is(label, button, select),
+.club-team button {
+  min-width: 0;
+  max-width: 100%;
+}
+.nt-owner-center :is(button, select),
+.club-parents button {
+  min-height: 44px;
+  white-space: normal;
+  line-height: 1.35;
+  height: auto;
+}
+.nt-owner-center textarea,
+.nt-owner-center input,
+.nt-owner-center select,
+.club-team input,
+.club-parents textarea {
+  font-size: 16px;
+}
+.nt-owner-center .admin-select {
+  width: 100%;
+  border-radius: 12px;
+  min-height: 46px;
+}
+.nt-owner-center > div:first-child:has(.club-stats) {
+  background:
+    radial-gradient(
+      circle at 10% 150%,
+      #ffffff28 0 26%,
+      transparent 26% 32%,
+      #ffffff15 32% 41%,
+      transparent 41%
+    ),
+    var(--court);
+}
+.club-stats {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-block-start: 4px;
+  border-block-start: 1px solid #fff4;
+  padding-top: 13px;
+  gap: 8px;
+}
+.club-stats div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  align-items: center;
+  text-align: center;
+  gap: 5px;
+}
+.club-stats div + div {
+  border-inline-start: 1px solid #fff4;
+}
+.club-stats dt {
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.club-stats dd {
+  font-size: 1.85rem;
+  color: var(--highlight);
+  font-weight: 900;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.nt-owner-center .nt-owner-tabs {
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 5px;
+  background: none;
+  padding: 0;
+}
+.nt-owner-center .nt-owner-tabs button {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  grid-column: span 3;
+  line-height: 1.2;
+  min-height: 70px;
+  padding: 9px 3px;
+  font-size: 0.78rem;
+  border-radius: 15px;
+}
+.nt-owner-center .nt-owner-tabs button:nth-child(-n + 3) {
+  grid-column: span 4;
+  font-size: 0.9rem;
+}
+.nt-owner-center .nt-owner-tabs button:not([aria-selected="true"]) {
+  background: var(--muted);
+}
+.nt-owner-tabs button svg {
+  width: 20px;
+  height: 20px;
+}
+.nt-owner-tabs button:not([aria-selected="true"]) svg {
+  color: var(--primary);
+}
+.nt-owner-tabs button > span {
+  min-width: 0;
+  max-width: 100%;
+}
+@media (max-width: 360px) {
+  .nt-owner-center .nt-owner-tabs button:nth-child(n + 4) {
+    grid-column: span 6;
+    flex-direction: row;
+    padding: 7px;
+    min-height: 48px;
+  }
+}
+@media (min-width: 880px) {
+  .nt-owner-center .nt-owner-tabs {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+  .nt-owner-center .nt-owner-tabs button:nth-child(n) {
+    grid-column: span 1;
+    font-size: 0.875rem;
+  }
+}
+.club-directory,
+.club-invites,
+.club-team,
+.club-parents,
+.club-request,
+.club-form,
+.club-parents form {
+  grid-template-columns: minmax(0, 1fr);
+}
+.club-directory label,
+.club-team label {
+  display: grid;
+  gap: 6px;
+  font-weight: 650;
+  font-size: 0.9rem;
+}
+.club-directory details,
+.club-team details,
+.club-parents > details {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 6px 14px;
+}
+.club-directory summary,
+.club-team summary {
+  min-height: 44px;
+  align-content: center;
+  color: var(--primary);
+}
+.club-directory summary svg {
+  display: inline-block;
+  margin-inline-end: 8px;
+}
+.club-filter {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.club-filter button {
+  background: var(--secondary);
+  border-radius: 13px;
+  padding: 9px;
+  line-height: 1.2;
+  font-size: 0.81rem;
+  font-weight: 700;
+  flex: 1 1 auto;
+  min-height: 44px;
+}
+.club-filter button[aria-pressed="true"] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.club-person,
+.club-team .nt-roster > div {
+  display: grid;
+  align-items: center;
+  gap: 10px;
+  grid-template-columns: auto minmax(0, 1fr);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 19px;
+  padding: 14px;
+}
+.club-person small,
+.club-team .nt-athlete-name p {
+  color: var(--muted-foreground);
+}
+.club-face {
+  width: 45px;
+  height: 45px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 15px;
+  font-size: 1.04rem;
+  font-weight: 850;
+  background: color-mix(in srgb, var(--primary) 15%, var(--card));
+  color: var(--primary);
+}
+.club-person:nth-of-type(3n + 2) .club-face,
+.nt-roster > div:nth-child(3n + 2) .club-face {
+  background: var(--court);
+  color: var(--highlight);
+}
+.club-person:nth-of-type(3n) .club-face,
+.nt-roster > div:nth-child(3n) .club-face {
+  background: var(--highlight);
+  color: var(--highlight-foreground);
+}
+.club-bound {
+  grid-column: 1/-1;
+  font-size: 0.8rem;
+  color: var(--muted-foreground);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.club-bound:before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+}
+.club-bound[data-bound="true"] {
+  color: var(--primary);
+}
+.club-bound[data-bound="true"]:before {
+  background: currentColor;
+}
+.club-person button,
+.club-jumps button,
+.club-queues button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  font-size: 0.85rem;
+  font-weight: 750;
+  border-radius: 12px;
+  background: var(--secondary);
+  color: var(--foreground);
+  padding: 8px 10px;
+}
+.club-person button {
+  grid-column: 1/-1;
+  color: var(--primary);
+}
+.club-person button svg,
+.club-jumps button svg,
+.club-queues button svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+@media (min-width: 600px) {
+  .club-person {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .club-bound {
+    grid-column: 2;
+  }
+  .club-person button {
+    grid-column: 3;
+    grid-row: 1/3;
+  }
+}
+.club-team .nt-roster > div {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.club-team .nt-athlete-name {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-column: 1/-1;
+  gap: 1px 10px;
+  align-items: center;
+}
+.club-team .nt-athlete-name .club-face {
+  grid-row: 1/3;
+}
+.club-team .nt-roster > div > div:nth-child(2) {
+  gap: 8px;
+}
+.club-team .nt-roster > div > div:nth-child(2) a {
+  color: var(--primary);
+  background: var(--secondary);
+  border: none;
+}
+.club-index,
+.club-form,
+.club-request,
+.club-invites #club-log li,
+.club-parents [data-testid="child-docs"] {
+  min-width: 0;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  padding: 16px;
+  scroll-margin-block: 90px;
+}
+.club-invites #club-log {
+  scroll-margin-block: 90px;
+}
+.club-index {
+  display: grid;
+  gap: 10px;
+}
+.club-index > div:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 1.07rem;
+  font-weight: 800;
+}
+.club-index > div:first-child bdi {
+  background: var(--court);
+  color: var(--highlight);
+  border-radius: 10px;
+  min-width: 35px;
+  padding: 3px 9px;
+  text-align: center;
+}
+.club-index > p,
+.club-index small,
+.club-form > p {
+  font-size: 0.87rem;
+  color: var(--muted-foreground);
+}
+.club-jumps {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.club-jumps button {
+  flex: 1 1 110px;
+}
+.club-jumps button:first-child {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.club-queues {
+  display: grid;
+  gap: 5px;
+}
+.club-queues button {
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  justify-content: flex-start;
+  padding-inline: 0;
+  text-align: start;
+}
+.club-queues span {
+  flex: 1;
+}
+.club-queues svg:first-child,
+.club-queues bdi {
+  color: var(--primary);
+}
+.club-step {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+  font-size: 1rem;
+  border-block-start: 1px solid var(--border);
+  padding-block-start: 14px;
+  margin-block-start: 5px;
+}
+.club-step:first-child {
+  margin-top: 12px;
+}
+.club-step bdi {
+  display: grid;
+  place-items: center;
+  background: var(--secondary);
+  color: var(--primary);
+  width: 29px;
+  height: 29px;
+  border-radius: 50%;
+  font-weight: 900;
+}
+.club-check,
+.club-request > label.flex {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 48px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--muted);
+}
+.club-check input,
+.club-request input[type="checkbox"] {
+  flex: none;
+  accent-color: var(--primary);
+  margin: 0;
+  width: 22px;
+  height: 22px;
+}
+.club-form [data-testid="issue-personal"] {
+  width: 100%;
+  border-radius: 13px;
+}
+.club-form [data-testid="invite-required"] {
+  color: var(--muted-foreground);
+  font-size: 0.83rem;
+}
+.club-request [data-testid="request-blockers"],
+.club-parents [data-testid="guardian-next"] {
+  background: color-mix(in srgb, var(--primary) 8%, var(--card));
+  border-radius: 14px;
+  padding: 13px;
+  border: 0;
+}
+.club-request [data-testid="request-blockers"] p:first-child,
+.club-parents [data-testid="guardian-next"] h4 {
+  color: var(--primary);
+}
+.club-request [data-testid="request-blockers"] li {
+  margin-block: 6px;
+}
+.club-request dl {
+  grid-template-columns: minmax(0, 38%) minmax(0, 1fr);
+  row-gap: 7px;
+}
+.club-request dd {
+  font-weight: 650;
+}
+.club-request > div:last-child button {
+  flex: 1 1 104px;
+}
+.club-invites #club-log li > div:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: space-between;
+}
+.club-invites #club-log [data-status] {
+  white-space: normal;
+  max-width: 100%;
+  border-radius: 10px;
+  background: var(--muted);
+  color: var(--foreground);
+}
+.club-invites #club-log [data-status="claimed"] {
+  color: var(--primary);
+  background: var(--secondary);
+}
+.club-invites [tabindex="-1"]:focus {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.club-steps {
+  display: grid;
+  gap: 12px;
+  max-width: 28rem;
+  margin-top: 1rem;
+  padding: 16px;
+  border-radius: 18px;
+  background: #ffffff16;
+  border: 1px solid #ffffff42;
+}
+.club-steps > div,
+.club-steps > small {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  font-weight: 750;
+}
+.club-steps small {
+  color: #e3ff46;
+  font-size: 0.88rem;
+}
+.club-steps svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+.club-steps div {
+  font-size: 1.2rem;
+  line-height: 1.3;
+}
+[data-testid="invite-entry"] form > div:first-of-type {
+  grid-template-columns: minmax(0, 1fr);
+}
+[data-testid="invite-entry"] #invite-code {
+  width: 100%;
+  padding: 12px 4px;
+  font-size: clamp(15px, 4.5vw, 19px);
+  letter-spacing: 0.05em;
+}
+:is([data-testid="notices-step"], [data-testid="ack-step"]) label {
+  padding: 12px;
+  border-radius: 14px;
+  background: #0002;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+:is([data-testid="notices-step"], [data-testid="ack-step"]) label:has(input:checked) {
+  box-shadow: inset 0 0 0 1px #e3ff46;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .club-filter button,
+  .club-person button,
+  .club-jumps button,
+  .club-queues button {
+    transition:
+      transform 0.14s ease-out,
+      background 0.2s ease-out;
+  }
+  .club-filter button:active,
+  .club-person button:active,
+  .club-jumps button:active,
+  .club-queues button:active {
+    transform: scale(0.98);
+  }
+}

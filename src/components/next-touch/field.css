@@ -1,0 +1,711 @@
+/* Shared panel layout. Keep intrinsic controls and translated labels within their column. */
+.field-stack,
+.field-tiles,
+.field-panel,
+.settings-list,
+.settings-list .setting-row,
+.film-room,
+.film-room .setting-row {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.field-stack,
+.field-tiles,
+.settings-list,
+.film-room {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.field-tiles {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+  align-items: start;
+}
+.field-panel,
+.film-room .setting-row {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 21px;
+  padding: clamp(14px, 3vw, 21px);
+}
+:is(.field-stack, .settings-list, .film-room)
+  :is(.grid, .flex, details, summary, fieldset, select, input, textarea) {
+  min-inline-size: 0;
+}
+:is(.field-stack, .settings-list, .film-room) :is(select, textarea, input, button, a) {
+  max-inline-size: 100%;
+  scroll-margin-block: 6rem 8rem;
+}
+:is(.field-stack, .settings-list, .film-room) :is(button, a[href]) {
+  height: auto;
+  min-height: 44px;
+  white-space: normal;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+:is(.field-stack, .settings-list, .film-room) :is(button, summary) {
+  cursor: pointer;
+}
+:is(.field-stack, .settings-list, .film-room) button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+:is(.field-stack, .settings-list, .film-room)
+  :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
+  width: 100%;
+  font-size: 1rem;
+  border-radius: 13px;
+  min-height: 44px;
+  padding: 0.6rem 0.8rem;
+  background: var(--background);
+}
+.field-stack :is(button, summary, a):focus-visible,
+.field-link:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 3px;
+}
+.field-stack :is(input[type="checkbox"], input[type="radio"]) {
+  inline-size: 21px;
+  block-size: 21px;
+  flex-shrink: 0;
+  accent-color: var(--primary);
+}
+.field-stack :is(button, a) {
+  border-radius: 13px;
+  font-weight: 700;
+}
+.field-stack summary,
+.field-link {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  line-height: 1.35;
+  min-height: 44px;
+  font-weight: 700;
+}
+.field-stack summary::-webkit-details-marker {
+  display: none;
+}
+.field-stack svg,
+.field-link svg {
+  flex-shrink: 0;
+}
+.field-stack :is(summary, button) > svg {
+  width: 19px;
+  height: 19px;
+}
+.field-stack summary > svg:last-child {
+  margin-inline-start: auto;
+  color: var(--muted-foreground);
+}
+.field-stack details[open] > summary > svg:last-child {
+  transform: scaleY(-1);
+}
+.field-stack summary > svg:first-child:not(:last-child) {
+  color: var(--primary);
+}
+.field-banner {
+  border-radius: 24px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  padding: clamp(17px, 4vw, 30px);
+  min-height: 139px;
+  gap: 6px;
+  background:
+    radial-gradient(
+      ellipse at 60% -75%,
+      color-mix(in oklch, var(--court) 68%, white),
+      transparent 78%
+    ),
+    linear-gradient(125deg, var(--court), color-mix(in oklch, var(--court) 53%, black));
+  color: var(--court-foreground);
+}
+.field-banner > div {
+  flex: 1;
+  min-inline-size: 0;
+}
+.field-banner span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--highlight);
+  font-size: 0.82rem;
+  font-weight: 750;
+}
+.field-banner h1 {
+  font-size: clamp(1.55rem, 6.6vw, 2.4rem);
+  font-weight: 850;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  margin-top: 9px;
+  text-wrap: balance;
+}
+.field-art {
+  width: clamp(98px, 38%, 190px);
+  margin-block: -10px;
+  margin-inline-end: -10px;
+}
+.field-badge {
+  display: inline-grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 15px;
+  background: linear-gradient(
+    145deg,
+    color-mix(in oklch, var(--primary) 22%, var(--card)),
+    var(--accent)
+  );
+  color: var(--primary);
+  flex: none;
+}
+.field-badge svg {
+  width: 24px;
+  height: 24px;
+}
+.field-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  background: var(--secondary);
+  padding: 4px;
+  border-radius: 17px;
+  gap: 3px;
+}
+.field-switch button,
+.habit-actions button,
+.field-add,
+.field-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px;
+  font-size: 0.92rem;
+}
+.field-switch button[aria-pressed="true"] {
+  background: var(--card);
+  color: var(--primary);
+  box-shadow: 0 2px 7px #0001;
+}
+.field-switch button[aria-pressed="false"] {
+  color: var(--muted-foreground);
+}
+.field-stack h2 {
+  font-size: 1.16rem;
+  line-height: 1.3;
+  font-weight: 790;
+}
+.field-stack h3,
+.lesson summary strong {
+  font-size: 1.07rem;
+  font-weight: 760;
+  line-height: 1.3;
+  display: block;
+}
+.wellness {
+  max-width: 970px;
+  margin-inline: auto;
+}
+.field-row {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.field-info[open] {
+  width: 100%;
+}
+.field-info summary,
+.habit-time {
+  font-size: 0.85rem;
+  color: var(--primary);
+  gap: 6px;
+}
+.field-private,
+.habit-head p,
+.habit-summary,
+.field-info p,
+.well-form p,
+.lesson-meta,
+.lesson-content details p,
+.habit-edit p {
+  font-size: 0.85rem;
+  color: var(--muted-foreground);
+  line-height: 1.5;
+}
+.field-private {
+  display: flex;
+  gap: 7px;
+  align-items: baseline;
+  margin-block-start: -7px;
+}
+.field-private svg {
+  align-self: flex-start;
+  margin-top: 0.17rem;
+}
+.field-alert {
+  position: sticky;
+  top: 80px;
+  z-index: 2;
+  border: 1px solid var(--destructive);
+  background: var(--card);
+  padding: 14px;
+  border-radius: 16px;
+}
+.habit-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  container-type: inline-size;
+}
+.habit-head,
+.habit-time {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.habit-head > div {
+  min-width: 0;
+  flex: 1;
+}
+.habit-head p {
+  margin-top: 2px;
+}
+.field-icon,
+.field-add {
+  color: var(--primary);
+  background: var(--secondary);
+  min-width: 44px;
+}
+.field-add {
+  padding-inline: 12px;
+}
+.habit-actions {
+  display: flex;
+  gap: 8px;
+}
+.habit-actions button {
+  flex: 1;
+  background: var(--secondary);
+  min-width: 0;
+}
+.habit-actions button:first-child {
+  color: var(--primary);
+  background: var(--accent);
+}
+.habit-actions button[aria-pressed="true"] {
+  color: var(--primary-foreground);
+  background: var(--primary);
+}
+.habit-actions button.field-icon {
+  flex: 0 0 44px;
+}
+.habit-chart {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  border-top: 1px solid var(--border);
+  padding-top: 11px;
+}
+.habit-chart > div {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  color: var(--muted-foreground);
+  font-size: 0.77rem;
+  text-align: center;
+}
+.habit-chart > div[aria-current] {
+  font-weight: 800;
+  color: var(--primary);
+}
+.habit-chart i {
+  width: min(100%, 34px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--secondary);
+}
+.habit-chart i span {
+  height: 4px;
+  width: 4px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.habit-chart svg {
+  width: 55%;
+  height: 55%;
+  stroke-width: 3;
+}
+.habit-chart [aria-current] i {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.habit-chart [data-state="done"] i {
+  color: var(--primary-foreground);
+  background: var(--primary);
+}
+.habit-chart [data-state="skipped"] i {
+  border: 1px dashed var(--muted-foreground);
+  color: var(--foreground);
+}
+.habit-summary {
+  font-size: 0.79rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.habit-edit,
+.well-form,
+.lesson-content {
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.well-form,
+.lesson-content,
+.lesson-review > div {
+  margin-top: 12px;
+}
+.well-form > div {
+  gap: 14px;
+}
+.well-form :is(label, button) {
+  min-height: 44px;
+}
+.well-form fieldset {
+  display: grid;
+  gap: 0;
+}
+.field-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+.habit-edit label,
+.lesson-review label {
+  font-weight: 650;
+  font-size: 0.91rem;
+}
+.habit-edit input:not([type="checkbox"]),
+.lesson-review textarea {
+  margin-top: 6px;
+}
+.lesson summary small {
+  display: inline-block;
+  font-size: 0.76rem;
+  margin-bottom: 4px;
+  font-weight: 650;
+  color: var(--muted-foreground);
+}
+.lesson summary small[data-reviewed="true"] {
+  color: var(--primary);
+}
+.lesson-content {
+  line-height: 1.6;
+  font-size: 0.96rem;
+}
+.lesson-content ol {
+  display: grid;
+  gap: 10px;
+}
+.lesson-content li,
+.lesson-content aside {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.lesson-content li > span {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  width: 25px;
+  height: 25px;
+  border-radius: 9px;
+  color: var(--primary);
+  font-weight: 750;
+  font-size: 0.8rem;
+}
+.lesson-content aside {
+  font-size: 0.85rem;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--secondary);
+}
+.lesson-content aside svg {
+  width: 17px;
+  height: 21px;
+}
+.lesson-content details {
+  font-size: 0.92rem;
+  border-top: 1px solid var(--border);
+  padding-top: 6px;
+}
+.review-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.review-actions button {
+  flex: 1 1 auto;
+  padding: 9px 11px;
+}
+.review-actions button[data-decision="approved"] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.wellness details.field-panel {
+  padding-block: 10px;
+}
+@container (max-width:300px) {
+  .habit-head {
+    gap: 7px;
+  }
+  .habit-head .field-badge {
+    width: 37px;
+    height: 37px;
+    border-radius: 12px;
+  }
+  .habit-actions button {
+    font-size: 0.82rem;
+    gap: 3px;
+  }
+  .habit-actions button:not(.field-icon) > svg {
+    display: none;
+  }
+  .field-add {
+    max-width: 43% !important;
+    padding-inline: 7px;
+    font-size: 0.82rem;
+  }
+}
+@media (max-width: 370px) {
+  .field-switch button {
+    font-size: 0.84rem;
+    gap: 4px;
+    padding-inline: 4px;
+  }
+  .field-banner h1 {
+    font-size: 1.36rem;
+  }
+  .field-art {
+    width: 31%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .field-ball {
+    animation: field-rise 0.6s cubic-bezier(0.2, 0.8, 0.35, 1);
+  }
+  .field-stack :is(button, summary > svg),
+  .field-link {
+    transition:
+      background-color 0.18s,
+      transform 0.18s,
+      color 0.18s;
+  }
+  .field-stack button:active,
+  .field-link:active {
+    transform: scale(0.975);
+  }
+  .field-stack details[open] > :not(summary),
+  .habit-chart [data-state="done"] i {
+    animation: field-reveal 0.22s ease-out;
+  }
+  @keyframes field-rise {
+    from {
+      transform: translate(-50px, 12px) rotate(-20deg);
+      opacity: 0;
+    }
+  }
+  @keyframes field-reveal {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+}
+.main-content .page-heading {
+  border: 0;
+  align-items: center;
+  padding-bottom: 0;
+  margin-bottom: 22px;
+}
+.main-content .page-heading > div {
+  min-width: 0;
+}
+.main-content .page-heading h1 {
+  font-weight: 820;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+.main-content .page-heading h1:after {
+  content: "";
+  display: block;
+  width: 36px;
+  height: 4px;
+  border-radius: 10px;
+  background: var(--primary);
+  margin-top: 9px;
+}
+.field-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: 12px;
+}
+.field-link {
+  gap: 14px;
+  color: var(--foreground);
+}
+.field-link small {
+  font-weight: 400;
+  color: var(--muted-foreground);
+  font-size: 0.84rem;
+  display: block;
+  margin-top: 5px;
+  line-height: 1.5;
+}
+.field-appearance,
+.field-language {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.field-language > div {
+  flex: 1;
+}
+.field-language > svg,
+.field-appearance > svg:first-child {
+  color: var(--primary);
+}
+.field-swatch {
+  margin-inline-start: auto;
+  display: flex;
+  padding-inline-start: 10px;
+}
+.field-swatch i {
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  background: var(--court);
+  border: 2px solid var(--card);
+  margin-inline-start: -8px;
+}
+.field-swatch i:nth-child(2) {
+  background: var(--highlight);
+}
+.field-swatch i:last-child {
+  background: var(--primary);
+}
+.settings-list .field-appearance {
+  padding-block: 6px;
+  list-style: none;
+}
+.field-appearance::-webkit-details-marker {
+  display: none;
+}
+.field-link > svg:last-child,
+.field-appearance > svg:last-child {
+  margin-inline-start: auto;
+  color: var(--muted-foreground);
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.field-appearance > svg:last-child {
+  margin-inline-start: 0;
+}
+:dir(rtl):is(.field-link, .field-appearance) > svg:last-child {
+  transform: rotate(180deg);
+}
+.settings-list details[open] > .field-appearance > svg:last-child {
+  transform: rotate(90deg);
+}
+.settings-list .setting-row {
+  flex-wrap: wrap;
+}
+.settings-list .setting-row > div:only-child {
+  width: 100%;
+}
+.settings-list .setting-row > div:first-child:not(:only-child) {
+  flex: 1 1 145px;
+}
+.settings-list .setting-row > .locale-select {
+  width: auto;
+}
+@media (hover: hover) {
+  .field-link:hover,
+  .lesson:hover {
+    border-color: var(--primary);
+  }
+}
+@media (max-width: 420px) {
+  .field-language > svg {
+    display: none;
+  }
+  .field-appearance {
+    gap: 8px;
+  }
+}
+/* Narrow translations need room for the full language and the two longer destinations. */
+@media (max-width: 440px) {
+  html[lang="ru"] .field-banner h1 {
+    font-size: clamp(1.25rem, 5.7vw, 1.52rem);
+  }
+  html[lang="ru"] .field-art {
+    width: 29%;
+  }
+  html[lang="ru"] .app-shell .mobile-nav .nav-item:is([href^="/training"], [href^="/progress"]) {
+    flex-grow: 1.32;
+  }
+  .app-shell .topbar .top-controls select.locale-select {
+    appearance: none;
+    padding-inline: 3px;
+    width: 61px;
+    text-align: center;
+    text-align-last: center;
+  }
+}
+.habit-summary {
+  text-wrap: balance;
+}
+.field-stack .habit-head .field-add {
+  max-width: 48%;
+}
+.habit-chart i {
+  width: min(88%, 34px);
+}
+.film-room {
+  max-width: 900px;
+}
+.film-room .setting-row > div {
+  width: 100%;
+  min-width: 0;
+}
+.film-room .setting-row p {
+  font-size: 0.91rem;
+  line-height: 1.55;
+}
+.film-room .setting-row svg {
+  color: var(--primary);
+}
+.film-empty {
+  display: grid;
+  place-items: center;
+  gap: 9px;
+  padding-block: 24px;
+  background: linear-gradient(140deg, var(--accent), var(--card));
+}
+.film-empty svg {
+  width: 128px;
+  color: var(--primary);
+}
+.film-empty p {
+  font-size: 1rem;
+  font-weight: 700;
+}

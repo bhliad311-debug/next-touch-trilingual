@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from '@tanstack/react-router';
-import { AlertTriangle, Ban, Check, ChevronLeft, ChevronRight, Loader2, MapPin, Minus, X } from 'lucide-react';
+import { CalendarDays, Clock, AlertTriangle, Ban, Check, ChevronLeft, ChevronRight, Loader2, MapPin, Minus, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useLocale } from './locale-provider';
 import {SessionTools} from './session-tools';
@@ -8,7 +8,7 @@ import {SESSION_TOOLS_READY} from '@/lib/next-touch/session-tools';
 import type { TeamAction } from '@/lib/next-touch/team-validation';
 import type { TranslationKey } from '@/lib/next-touch/locales';
 import { addDays, attendanceCounts, groupingPreview, venue, venueRange, weekDays, weekStart, type GroupingMode, type Mark } from '@/lib/next-touch/session-flow';
-import { CAL_VIEWS, axisHours, byDay, dayLayout, monthGrid, shift, type CalView } from '@/lib/next-touch/calendar-model';
+import { CAL_VIEWS, axisHours, byDay, practiceTotals, dayLayout, monthGrid, shift, type CalView } from '@/lib/next-touch/calendar-model';
 
 type Session = { id: string; team_id: string; title: string; starts_at: string; minutes: number; location: string | null; cancelled_at: string | null };
 /** `true` when the mark was saved; otherwise the message to show. A failed save never changes what is displayed as recorded. */
@@ -50,10 +50,16 @@ export function WeekSchedule({ teamId, teamName, staff, sessions, athletes, atte
     inflight.current.delete(key);
     setRows(r => ({ ...r, [key]: result === true ? { status: 'saved' } : { status: 'failed', want: { state, reason }, why: result } }));
   };
+  // Week totals use the same scoped dates as the agenda. Never summarize placeholder data.
+  const weekly = view === 'week' && !loading && !failed;
+  const plan = practiceTotals(weekly ? days : [], map, date);
+  const { next, peak } = plan;
+  const minutes = (day: string) => plan.minutes.get(day) ?? 0;
   const cell = (d: string) => { const ev = map.get(d) ?? []; const live = ev.filter(s => !s.cancelled_at).length; const off = ev.length - live;
     return <button key={d} type="button" className="cal-cell" aria-pressed={d === date} data-today={d === today} data-out={view === 'month' && d.slice(0, 7) !== date.slice(0, 7)} {...(d === today ? { 'aria-current': 'date' as const } : {})}
-      aria-label={`${full(d)}${d === today ? `, ${t('calToday')}` : ''}, ${live} ${t('calEvents')}${off ? `, ${t('calCancelled')}: ${off}` : ''}`} onClick={() => onNav({ date: d, session: undefined })}>
+      aria-label={`${full(d)}${d === today ? `, ${t('calToday')}` : ''}, ${live} ${t('calEvents')}${weekly && live ? ', '+minutes(d)+' '+t('todayMinutes') : ''}${off ? `, ${t('calCancelled')}: ${off}` : ''}`} onClick={() => onNav({ date: d, session: undefined })}>
       {view !== 'month' && <span aria-hidden>{fmt(d, { weekday: 'short' })}</span>}<b aria-hidden className="tnum">{Number(d.slice(8))}</b>
+      {weekly && peak>0 && <span className="daily-load" aria-hidden title={minutes(d)+" "+t("todayMinutes")}><i style={{height:minutes(d) ? 100*minutes(d)/peak+'%' : 0}}/></span>}
       <span className="cal-dots" aria-hidden>{ev.slice(0, 3).map(s => <i key={s.id} data-cancelled={!!s.cancelled_at} />)}</span></button>; };
   const eventButton = (s: Session, style?: React.CSSProperties, overnight = false) => <button key={s.id} type="button" className="cal-event" data-event={s.id} data-cancelled={!!s.cancelled_at} aria-expanded={openId === s.id} {...(style ? { style } : {})} onClick={() => open(s.id)}>
     <bdi dir="ltr" className="cal-event-time tnum">{venueRange(s.starts_at, s.minutes)}</bdi><span className="cal-event-title">{s.title}</span>
@@ -73,9 +79,16 @@ export function WeekSchedule({ teamId, teamName, staff, sessions, athletes, atte
     {failed && <div role="alert" className="auth-error grid gap-2"><p>{t('calLoadFailed')}</p>{onRetry && <Button size="sm" variant="outline" className="justify-self-start" onClick={onRetry}>{t('retry')}</Button>}</div>}
     {loading && <p role="status" className="text-sm text-muted-foreground">{t('calLoading')}</p>}
     {view === 'month' && <div className="cal-weekdays" aria-hidden>{days.slice(0, 7).map(d => <span key={d}>{fmt(d, { weekday: 'short' })}</span>)}</div>}
+    {weekly && plan.count>0 && <div className="daily-week" data-testid="weekly-plan">
+      <span><CalendarDays aria-hidden/>{ {he:'אימונים בשבוע',ru:'Тренировок за неделю',en:'Weekly practices'}[locale] } <strong>{plan.count}</strong></span>
+      <span><Clock aria-hidden/><strong>{plan.total}</strong> {t('todayMinutes')}</span>
+    </div>}
     <div className="cal-strip" role="group" aria-label={t('calPickDay')}>{days.map(cell)}</div>
     <div className="cal-agenda" data-view={view}><h4>{full(date)}{date === today ? ` · ${t('calToday')}` : ''}</h4>
-      {!list.length ? <p className="text-sm text-muted-foreground">{t('calNoEvents')}</p>
+      {!list.length ? !failed && !loading && <div className="daily-empty"><p className="text-sm">{t('calNoEvents')}</p>
+        {next && <button type="button" onClick={()=>onNav({date:next,session:undefined})}>
+          <CalendarDays size={18} aria-hidden/>{t('todayNextSession')} · {fmt(next,{ weekday:'short', day:'numeric' })}
+        </button>}</div>
         : view === 'day' ? <div className="cal-day" style={{ height: (hours.to - hours.from) * HOUR_PX }}>
           {Array.from({ length: hours.to - hours.from }, (_, i) => <div key={i} className="cal-hour"><bdi dir="ltr" className="tnum">{String(hours.from + i).padStart(2, '0')}:00</bdi></div>)}
           {placed.map(p => eventButton(p.session, { top: ((p.start - hours.from * 60) / 60) * HOUR_PX, height: Math.max(44, ((p.end - p.start) / 60) * HOUR_PX - 2), insetInlineStart: `calc(3.25rem + (100% - 3.25rem) * ${p.column} / ${p.columns})`, width: `calc((100% - 3.25rem) / ${p.columns} - 2px)` }, p.overnight))}</div>

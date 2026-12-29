@@ -113,6 +113,32 @@ describe('Owner center invitations (mocked UI)', () => {
   const roster = [{ id: ATH, teamId: TA, name: 'שחקנית סינתטית', minor: true, bound: false }];
   const listed = (invitations: Invitation[], blockers: Record<string, string[]> = {}) => ({ ready: true as const, canIssue: true, invitations, blockers, roster, serverNow: '2027-01-10T12:00:00Z' });
   beforeEach(() => { h.user = { id: OWNER }; });
+  it('prepares the selected roster row without an address, identity assertion or write', async () => {
+    h.list.mockResolvedValue(listed([]));
+    mount(<OwnerInvites data={data} initial={{team:TA,athlete:ATH}}/>);
+    expect(await screen.findByTestId('invite-athlete')).toHaveValue(ATH);
+    expect(screen.getByRole('textbox')).toHaveValue('');
+    expect(screen.getByRole('checkbox')).not.toBeChecked();
+    expect(screen.getByTestId('issue-personal')).toBeDisabled();
+    expect(h.issue).not.toHaveBeenCalled();
+  });
+  it('refuses an outdated selection even if a recipient is entered', async () => {
+    h.list.mockResolvedValue({...listed([]),roster:[{...roster[0],bound:true}]});
+    mount(<OwnerInvites data={data} initial={{team:TA,athlete:ATH}}/>);
+    expect(await screen.findByTestId('invite-athlete')).toHaveValue('');
+    fireEvent.change(screen.getByRole('textbox'),{target:{value:'test@example.invalid'}});
+    expect(screen.getByRole('checkbox')).toBeDisabled();
+    expect(screen.getByTestId('issue-personal')).toBeDisabled();
+    expect(h.issue).not.toHaveBeenCalled();
+  });
+  it('separates expired requests from active guardian work without exposing resolved requests', async () => {
+    const common = {claimed_by:KID,claimed_at:'2027-01-09T11:00:00Z'};
+    h.list.mockResolvedValue(listed([row({...common,id:U(5),expires_at:'2027-01-09T13:00:00Z'}),row({...common,id:U(6)}),row({...common,id:U(7),revoked_at:'x'})],{[U(5)]:[],[U(6)]:['guardian_link']}));
+    mount(<OwnerInvites data={data}/>);
+    expect(await screen.findByRole('button',{name:/אצל ההורה/})).toHaveTextContent('1');
+    expect(screen.getByRole('button',{name:/פג תוקף/})).toHaveTextContent('1');
+    expect(screen.queryByRole('button',{name:/לטיפולך/})).toBeNull();
+  });
   it('while the backend is not installed the form is read-only and nothing is requested', async () => {
     h.list.mockResolvedValue({ ready: false }); mount(<OwnerInvites data={data} />);
     expect(await screen.findByTestId('invites-not-ready')).toBeTruthy(); fireEvent.click(screen.getByText('תצוגה מקדימה של ההזמנה')); for (const el of screen.getAllByRole('combobox')) expect((el as HTMLSelectElement).disabled).toBe(true);

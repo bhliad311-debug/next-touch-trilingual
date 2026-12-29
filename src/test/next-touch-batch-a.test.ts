@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { CONTRAST_PAIRS, DEFAULT_PREFS, PALETTES, PALETTE_IDS, contrast, modeOf, paletteVars, parsePrefs, prefsKey, resolveDark, tokens } from '@/lib/next-touch/appearance';
-import { addMonths, axisHours, byDay, dayLayout, monthGrid, nextPractice, rangeFor, shift, teamSearch, validRange } from '@/lib/next-touch/calendar-model';
+import { addMonths, axisHours, byDay, practiceTotals, dayLayout, monthGrid, nextPractice, rangeFor, shift, teamSearch, validRange } from '@/lib/next-touch/calendar-model';
 import { GUEST, GUIDE, GUIDE_ROUTES, guideAccess, guideFor, type GuideAccess } from '@/lib/next-touch/guide-model';
 import { GUIDE_TEXT } from '@/lib/next-touch/guide-locales';
 import { attendanceCounts, groupingPreview, venue, venueRange, weekday } from '@/lib/next-touch/session-flow';
@@ -108,5 +108,28 @@ describe('guide', () => {
     expect(guideFor(approved(['staff']), 'ru', 'ПОСЕЩАЕМОСТЬ').flatMap(x => x.items.map(i => i.id))).toContain('attendance');
     expect(guideFor(approved(['staff']), 'en', 'zzzz')).toEqual([]);
     const order = guideFor(approved(['staff', 'adult'], true), 'en').map(x => x.section); expect(order).toEqual(['gsStart', 'gsToday', 'gsCalendar', 'gsTraining', 'gsProgress', 'gsLearn', 'gsTeam', 'gsStaff', 'gsOwner', 'gsSettings']);
+  });
+});
+
+describe('Weekly agenda totals', () => {
+  const days = ['2027-01-03','2027-01-04','2027-01-05'];
+  it('counts only the active team, combines same-day sessions, and skips cancellations for the next day', () => {
+    const rows = [early, late, s('second',TA,'2027-01-03T19:00:00Z',30),
+      s('off',TA,'2027-01-04T12:00:00Z',120,true),s('team',TA,'2027-01-05T12:00:00Z',70)];
+    const result = practiceTotals(days,byDay(rows,TA,days[0]!,days[2]!),days[0]!);
+    expect(result).toMatchObject({count:3,total:160,peak:90,next:days[2]});
+    expect([...result.minutes.values()]).toEqual([90,0,70]);
+  });
+  it('uses the venue day and counts a cross-midnight practice just once', () => {
+    const rows = [s('late',TA,'2027-01-03T21:50:00Z',60),s('early',TA,'2027-01-03T22:10:00Z',25)];
+    const result = practiceTotals(days,byDay(rows,TA,days[0]!,days[2]!),days[1]!);
+    expect([...result.minutes.values()]).toEqual([60,25,0]);
+    expect(result.next).toBeUndefined();
+  });
+  it('never carries over the previous range during loading or for an empty week', () => {
+    const map = byDay([early],TA,days[0]!,days[2]!);
+    for (const range of [[],['2027-01-17']]) {
+      expect(practiceTotals(range,map,days[0]!)).toMatchObject({count:0,total:0,peak:0,next:undefined});
+    }
   });
 });

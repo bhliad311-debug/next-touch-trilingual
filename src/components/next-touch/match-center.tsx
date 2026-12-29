@@ -1,3 +1,4 @@
+import { RallyRun, CompareRow, arenaCopy } from './arena';
 import {YOUTH_MATCH_READY} from '@/lib/next-touch/youth-match';
 import {MatchPlayerHistory} from './match-player-history';
 import {SystemPicker,courtCopy,Landings} from './rally-court';
@@ -169,6 +170,7 @@ function LiveMatch({ setters,locale,demo,onTouch,detail: d, c, disabled, run, po
     <p className="mc-service"><Volleyball size={16} />{c.serving} · {sideName(side, c)} · <bdi>{server ? badge(server) : c.unknown}</bdi></p>
     <div className="mc-point-buttons" dir="ltr">{SIDES.map(side => <Button key={side} disabled={disabled} aria-label={side === 0 ? c.addA : c.addB} onClick={() => { const at = Date.now(); if (repeatPointTap(lastPoint.current, side, at)) return; lastPoint.current = { side, at }; point(side); }}><span>＋</span>{c.point} · {side === 0 ? 'A' : 'B'}</Button>)}</div>
     <div className="mc-score-tools"><Button variant="outline" disabled={disabled || !events.length} onClick={() => run(op => port.undo({ setId: s.id, operationId: op, revision: s.revision, reason: '' }))}><RotateCcw />{c.undo}</Button><Button variant="ghost" disabled={disabled || !last} onClick={() => { if (last) edit(last); }}>{c.details}</Button></div></div>
+    <RallyRun events={events} setId={s.id} locale={locale}/>
     <div className="mc-actions"><Button variant="outline" disabled={disabled} onClick={() => quickMode(true)}>{c.quick}</Button><Button variant="outline" onClick={showStats}><BarChart3 />{c.showStats}</Button></div>
     <details className="rc-now"><summary>{words[24]} · {sideName(team,c)}</summary>
       <div className="rc-picker"><div>{SIDES.map(i=><button key={i} data-view-side={i} aria-pressed={team===i} onClick={()=>view(i)}>{names[i]}</button>)}</div></div>
@@ -242,7 +244,7 @@ function Statistics({ port, prefix, c, locale, teamId, detail: d, matches }: { p
   return <section className="mc-stats" aria-label={c.summary}><h2>{c.summary}</h2><div className="seg seg-2">{d?.match && <button aria-pressed={mode === 'match'} onClick={() => setMode('match')}>{c.match}</button>}<button aria-pressed={mode === 'all'} onClick={() => setMode('all')}>{c.all}</button></div>
     {mode === 'match' && d && <><SetScores sets={d.sets} c={c} /><label>{c.bySet}<select value={setId} onChange={e => setSet(e.target.value)}><option value="">{c.all}</option>{d.sets.map(s => <option value={s.id} key={s.id}>{c.set} {s.number}</option>)}</select></label></>}
     {mode === 'all' && <><div className="mc-actions"><label>{c.dateFrom}<Input type="date" value={from} onChange={e => start(e.target.value)} /></label><label>{c.dateTo}<Input type="date" value={to} onChange={e => end(e.target.value)} /></label></div><Button variant="outline" disabled={!!from && !!to && from > to} onClick={dates}>{c.apply}</Button><div className="seg seg-2">{(['internal', 'external'] as const).map(k => <button key={k} aria-pressed={kind === k} onClick={() => setKind(k)}>{c[k]}</button>)}</div></>}
-    {stats.isPending ? <p role="status">{c.loading}</p> : stats.isError ? <Problem c={c} retry={() => void stats.refetch()} /> : r ? <Counts stats={r} c={c} all={mode === 'all'} kind={mode === 'match' ? d?.match?.kind as 'internal' | 'external' : kind} /> : null}
+    {stats.isPending ? <p role="status">{c.loading}</p> : stats.isError ? <Problem c={c} retry={() => void stats.refetch()} /> : r ? <Counts locale={locale} stats={r} c={c} all={mode === 'all'} kind={mode === 'match' ? d?.match?.kind as 'internal' | 'external' : kind} /> : null}
     <p className="mc-muted">{c.countsOnly}</p>{mode === 'all' && <><h3>{c.trend}</h3>{trend.isPending ? <p>{c.loading}</p> : trend.isError ? <Problem c={c} retry={() => void trend.refetch()} /> : <div className="mc-trend">{trend.data?.map(row => <div key={row.id}><span>{new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: 'Asia/Jerusalem' }).format(new Date(row.at))}</span><div className="mc-trend-bar" style={{ '--a': row.a / Math.max(1, row.a + row.b) * 100 + '%' } as React.CSSProperties} aria-hidden /><bdi>A {row.a} : {row.b} B</bdi></div>)}</div>}</>}
   </section>;
 }
@@ -250,13 +252,36 @@ function venueMidnight(date: string) {
   // Convert a date + wall time using the shared tested venue conversion (DST aware).
   const at = wallToInstant(date, '00:00'); if (!at.ok) throw new Error('Invalid venue date'); return at.iso;
 }
-function Counts({ stats: r, c, kind, all }: { stats: MatchStatistics; c: MatchCopy; kind: 'internal' | 'external'; all: boolean }) {
+function Counts({ stats: r, c, kind, all, locale }: { locale: Locale; stats: MatchStatistics; c: MatchCopy; kind: 'internal' | 'external'; all: boolean }) {
   const totals = SIDES.map(s => sideTotal(r, s, kind)); const a = totals[0]!; const b = totals[1]!;
-  return <><div className="mc-stat-tiles"><div><strong>{r.matches}</strong><span>{c.games}</span></div><div><strong>{r.sets}</strong><span>{c.sets}</span></div><div><strong>{personalWinners(r)}</strong><span>{c.winners}</span></div></div><h3>{c.teamCounts}</h3><div className="mc-count-table" role="table" aria-label={c.teamCounts}><div role="row"><b>A</b><span>{kind === 'internal' ? c.internal : c.external}</span><b>B</b></div>{([
+  const zoneMax = Math.max(...totals.map(t => zonePeak(t.zones)));
+  const rows = [
     [c.points, a.points, b.points], [c.unassigned, a.unattributed_points, b.unattributed_points], [c.opponentErrors, a.opponent_error_points, b.opponent_error_points], [c.attack_kill, a.attack_kills, b.attack_kills], [c.ace, a.aces, b.aces], [c.block, a.blocks, b.blocks], [c.tip, a.tips, b.tips], [c.serve_error, a.serve_errors, b.serve_errors], [c.other_error, a.other_errors, b.other_errors],
-  ] as const).map(([name, n, k]) => <div role="row" key={name}><b>{n}</b><span>{name}</span><b>{k}</b></div>)}</div>
-    <h3>{c.players} · {all ? c.all : c.match}</h3>{r.players.length ? r.players.map(p => <details className="mc-player-stats" key={p.athlete_id}><summary><span><bdi>{badge(p)}</bdi><small>{c.winners} {p.points} · {c.errors} {errorsOf(p)}</small></span><strong>{p.points}</strong></summary><div className="mc-player-counts">{[[c.attack_kill, p.attack_kills], [c.ace, p.aces], [c.block, p.blocks], [c.tip, p.tips], [c.serve_error, p.serve_errors], [c.other_error, p.other_errors]].map(([label, n]) => <span key={label}>{label}<b>{n}</b></span>)}</div><ZoneCounts zones={p.zones} c={c} /></details>) : <p>{c.noActions}</p>}
-    <h3>{c.zones}</h3>{SIDES.map(s => <div className="mc-zone-stats" key={s}><h4>{sideName(s, c)}</h4><ZoneCounts zones={totals[s]!.zones} c={c} /></div>)}
+  ] as const;
+  const scale = Math.max(1,...rows.flatMap(([,left,right]) => [left,right]));
+  return <><div className="mc-stat-tiles"><div><strong>{r.matches}</strong><span>{c.games}</span></div><div><strong>{r.sets}</strong><span>{c.sets}</span></div><div><strong>{personalWinners(r)}</strong><span>{c.winners}</span></div></div><h3>{c.teamCounts}</h3><div className="mc-count-table" role="table" aria-label={c.teamCounts}><div role="row" dir="ltr"><b role="columnheader">A</b><span role="columnheader" dir="auto">{kind === 'internal' ? c.internal : c.external}</span><b role="columnheader">B</b></div>{rows.map(([name, n, k]) => <CompareRow key={name} name={name} a={n} b={k} scale={scale}/>)}</div>
+    <h3>{c.players} · {all ? c.all : c.match}</h3>{r.players.length ? r.players.map(p => <details className="mc-player-stats" key={p.athlete_id}><summary><span><bdi>{badge(p)}</bdi><small>{c.winners} {p.points} · {c.errors} {errorsOf(p)}</small></span><strong>{p.points}</strong></summary><div className="mc-player-counts">{[[c.attack_kill, p.attack_kills], [c.ace, p.aces], [c.block, p.blocks], [c.tip, p.tips], [c.serve_error, p.serve_errors], [c.other_error, p.other_errors]].map(([label, n]) => <span key={label}>{label}<b>{n}</b></span>)}</div><ZoneCounts locale={locale} zones={p.zones} c={c} /></details>) : <p>{c.noActions}</p>}
+    <h3>{c.zones}</h3>{SIDES.map(s => <div className="mc-zone-stats" key={s}><h4>{sideName(s, c)}</h4><ZoneCounts locale={locale} scale={zoneMax} zones={totals[s]!.zones} c={c} /></div>)}
   </>;
 }
-function ZoneCounts({ zones, c }: { zones: Record<string, number>; c: MatchCopy }) { return <><div className="mc-zone-counts" dir="ltr"><span>{c.net}</span>{COURT_ORDER.map(z => <div key={z}><small>{z}</small><b>{zones[String(z)] ?? 0}</b></div>)}</div><p>{c.service} · {zones['service'] ?? 0} · {c.noZone} · {zones['unknown'] ?? 0}</p></>; }
+function zonePeak(zones:Record<string,number>){
+  return Math.max(0, ...COURT_ORDER.map(z => zones[String(z)] ?? 0));
+}
+function ZoneCounts({ zones, c, locale, scale }: { scale?: number; zones: Record<string, number>; c: MatchCopy; locale: Locale }) {
+  const peak = zonePeak(zones);
+  const max = scale ?? peak;
+  return <>
+    <div className="mc-zone-counts" dir="ltr">
+      <span>{c.net}</span>
+      {COURT_ORDER.map(z => {
+        const value=zones[String(z)] ?? 0;
+        return <div key={z}>
+          <i aria-hidden="true" style={{opacity: max ? .4*value/max : 0}}/>
+          <small>{c.zone} {z}</small><b>{value}</b>
+        </div>;
+      })}
+    </div>
+    <p className="mc-muted">{peak ? arenaCopy[locale].heat : arenaCopy[locale].noZones}</p>
+    <p>{c.service} · {zones['service'] ?? 0} · {c.noZone} · {zones['unknown'] ?? 0}</p>
+  </>;
+}

@@ -135,3 +135,14 @@ A step closes on verified evidence. No release flags or hosted settings changed 
 - [ ] Verify release on the public site and test a full round with a signed-in player.
 - [ ] Weekly journal and optional team sharing remain disabled. Review the draft in docs/drafts/court-read-history.sql before any cloud work. Check retention for inactive users, access after reassignment, consent coverage and revocation. The eight-week display window does not guarantee automatic deletion. Older results are pruned on subsequent saves.
 - [ ] Rehearse the reviewed journal with sign-in on a disposable full stack. The isolated check uses NT_COURT_HISTORY=1 with scripts/next-touch-integration/chain.mjs. The synthetic browser check uses harness/court_history.py with NT_FAKE_COURT=1, and also runs with that variable unset to exercise the default build.
+
+## Interface refresh • In parallel with player development
+
+- [x] 2.1.1 • Journal, learning cards and review controls. Separate logging from settings. Surface all seven days without grading missed records. Keep review and consent decisions explicit. Add shared panels, role-aware links and empty media artwork. Update More, mobile navigation, the guide and release history.
+- [ ] Verify the published build on physical phones, including Safari, text enlargement, keyboard focus, and the last control above the home indicator.
+- [x] 2.1.2 • Today, Training, Progress and weekly calendar. Role shortcuts, illustrated rotation entry, goal ring and a weekly plan excluding cancellations. Physical device checks follow publication.
+- [x] 2.1.3 • Team and owner roster filters, scoped invitation preparation, queue by next actor, family onboarding steps. Verify actual delivery and handoff separately on the approved build.
+- [x] 2.1.4 • Live point sequence, mirrored comparisons and contact maps, exercise and lesson libraries, feedback and account.
+- [ ] Cross-route acceptance on published devices and all themes, including email handoff and live permissions.
+
+For every pass, preserve score and review logic. Check content at 320–402 CSS pixels and desktop, long text, empty/loading/error states, reduced motion, translated controls and a signed-in user change. Reuse field.css for panels, controls and spacing with the existing appearance tokens. Test with local fixtures, then repeat on the approved release.
