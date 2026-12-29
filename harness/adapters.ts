@@ -1,3 +1,4 @@
+import {sampleArena} from './fakes/arena';
 import {sample as habitFixture} from './fakes/habits';
 import {weeklyReads,type Track} from '../src/lib/next-touch/development-hub';
 import type {WeeklyRead} from '../src/lib/next-touch/court-history';
@@ -164,7 +165,7 @@ const handlers: Record<string, (input: { data?: Record<string, unknown> }) => un
     state.writes += 1; const i = attendance.findIndex(a => a.session_id === data['sessionId'] && a.athlete_id === data['athleteId']); const row = { session_id: String(data['sessionId']), athlete_id: String(data['athleteId']), state: String(data['state']) }; if (i >= 0) attendance[i] = row; else attendance.push(row); return { ok: true }; },
   getOwnerAccess: () => me() === 'owner',
   getOwnerPending: () => (me() === 'owner' ? { owner: true, pending: 2 } : { owner: false }),
-  getAdministration: () => { owner(); return { accounts: (['owner', 'pending', 'pending2', 'blocked'] as const).map((k, i) => ({ user_id: UID[k], state: accountState[k], created_at: `2027-01-0${i + 1}T08:00:00.000Z` })), teams: [{ id: TEAM, name: 'קבוצת הדגמה' }], memberships: [], roles: [{ id: 'r1', user_id: UID.owner, role: 'owner' }], events: [] }; },
+  getAdministration: () => { owner(); return { roster: athletes.map(a => ({...a,user_id: family.bound[a.id] ? UID[family.bound[a.id]!] : null})), accounts: (['owner', 'pending', 'pending2', 'blocked'] as const).map((k, i) => ({ user_id: UID[k], state: accountState[k], created_at: `2027-01-0${i + 1}T08:00:00.000Z` })), teams: [{ id: TEAM, name: 'קבוצת הדגמה' }], memberships: [], roles: [{ id: 'r1', user_id: UID.owner, role: 'owner' }], events: [] }; },
   getInvitations: () => { owner(); return { ready: true, invitations: invites.rows.map(listed), blockers: Object.fromEntries(invites.rows.filter(r => r.claimed_by && open(r)).map(r => [r.id, blockersOf(r)])), roster: athletes.map(a => ({ id: a.id, teamId: a.team_id, name: a.name, minor: a.age_group === 'minor', bound: Boolean(family.bound[a.id]), band: family.bands[a.id] ?? null })), serverNow: nowIso() }; },
   issueInvitation: ({ data }) => { owner(); if (data?.['teamId'] !== TEAM || !['trainee', 'parent'].includes(String(data['role'])) || ![24, 48, 72, 168].includes(Number(data['hours'])) || !athletes.some(a => a.id === data['athleteId']) || (data['role'] === 'trainee' && family.bound[String(data['athleteId'])])) throw new Error('Invalid invitation');
     const code = random(12); const row: Invite = { id: crypto.randomUUID(), team_id: TEAM, athlete_id: String(data['athleteId']), role: String(data['role']), ref: random(6), code, expires_at: new Date(Date.now() + Number(data['hours']) * 3600000).toISOString(), created_at: nowIso(), revoked_at: null, claimed_by: null, claimed_at: null, resolved_at: null, resolution: null };
@@ -312,7 +313,8 @@ export async function call(name: string, input: { data?: Record<string, unknown>
   if(name==='getLearn' && state.learnOffline) throw new Error('Synthetic learning service unavailable');
   const h = handlers[name];
   // The drafted account gate, on every call: an approved family account that the rule closes gets nothing but its own status and its own step.
-  if (state.account && accountState[state.account] === 'approved' && !['getMyAccess', 'getMyInvitation', 'claimInvitation', 'acceptNotices', 'acknowledgeExplanation'].includes(name) && closedWhy(state.account).length) throw new Error('Access unavailable'); if (MATCH_NAMES[name]) return matchCall(name, input); if (!h) throw new Error(`harness: ${name} has no synthetic adapter`); return h(input);
+  if (state.account && accountState[state.account] === 'approved' && !['getMyAccess', 'getMyInvitation', 'claimInvitation', 'acceptNotices', 'acknowledgeExplanation'].includes(name) && closedWhy(state.account).length) throw new Error('Access unavailable'); if (sessionStorage.getItem('arena-fixture')==='1' && ['getCatalog','listFeedback','readFeedback'].includes(name)) return sampleArena(name,input,state.account);
+  if (MATCH_NAMES[name]) return matchCall(name, input); if (!h) throw new Error(`harness: ${name} has no synthetic adapter`); return h(input);
 }
 
 // Browser QA only. Simulate one synthetic athlete's server across reloads in this tab.

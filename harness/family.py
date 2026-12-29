@@ -13,7 +13,7 @@ OVERFLOW = 'document.documentElement.scrollWidth - document.documentElement.clie
 SMALL = """sel => [...document.querySelectorAll(sel)].filter(e => e.offsetParent !== null && e.type !== 'checkbox').map(e => e.getBoundingClientRect()).filter(r => r.width < 43.5 || r.height < 43.5).length"""
 async def run():
     async with async_playwright() as p:
-        br = await p.chromium.launch(headless=True); problems = []; denied = []; errors = []
+        br = await p.chromium.launch(headless=True,executable_path=os.environ.get('CHROMIUM_PATH')); problems = []; denied = []; errors = []
         for lang, width, full in (('he', 390, True), ('en', 360, False), ('ru', 360, False)):
             t = T[lang]; tag = f'{lang}-{width}'
             ctx = await br.new_context(viewport={'width': width, 'height': 844}, locale='he-IL'); page = await ctx.new_page()
