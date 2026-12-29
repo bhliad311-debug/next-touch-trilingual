@@ -166,3 +166,7 @@ For every pass, preserve score and review logic. Check content at 320–402 CSS 
 ## 2.5 • Three touches
 - [x] In receive mode, follow an illustrative libero pass, set and front-row outside attack for each rotation. Pause, step manually, choose an open lane and alternate blocks. No recorded decisions or match effects.
 - [ ] Check timing and legibility with a player on a physical phone.
+
+## 2.6 • Read the play
+- [x] Two contrasting reads per position in Learn and the personal track, with a fixed-orientation diagram, immediate correction and first-choice results isolated from recorded zone attempts. No change to rotation basics.
+- [ ] Check the cues and touch targets on a physical phone with players.
