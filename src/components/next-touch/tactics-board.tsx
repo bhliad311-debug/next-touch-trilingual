@@ -1,3 +1,4 @@
+import { TeamPlay } from './team-play';
 import {useSketch} from './play-sketch';
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw } from 'lucide-react';
@@ -66,6 +67,7 @@ export function TacticsBoard() {
         <button type="button" className="tb-chev" onClick={() => go(() => setRotation(nextRotation(rotation)))}>{t('tbNext')}<ChevronLeft className="ltr:rotate-180" aria-hidden /></button>
       </div>
     </div>
+    {mode === 'receive' && !practice && !playing && <TeamPlay key={rotation} rotation={rotation} locale={locale} reduced={reduced} stopBoard={stop}/>}
     <div className="tb-answers" role="status" aria-live="polite" data-testid="tb-caption" data-off={off}>
       <p className="tb-who"><i style={{ background: color }} aria-hidden /><bdi dir="ltr">{player} · R{rotation}</bdi><span>· {u.roles[player]} · {t(mode === 'serve' ? 'tbServe' : 'tbReceive')}</span></p>
       {off ? <div className="tb-off"><strong>{u.off}</strong>
