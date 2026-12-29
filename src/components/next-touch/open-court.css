@@ -290,3 +290,28 @@
 .nt-open-court .oc-total {
   scroll-margin-block: 5rem calc(6rem + env(safe-area-inset-bottom));
 }
+
+/* Serve receive shares the court controls but has its own teal accent. */
+.nt-receive-court {
+  --oc-accent: #83f5d4;
+}
+.nt-receive-court summary {
+  background: radial-gradient(ellipse at 0 0, #137b84, transparent 80%), #123759;
+}
+.rc-prompt {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.rc-court .rc-target span {
+  background: #163d70;
+  border-color: #a4deff;
+}
+.rc-court .rc-target[data-result="hit"] span {
+  background: var(--oc-accent);
+  color: #09182f;
+}
+.rc-court .rc-target[data-result="miss"] span {
+  background: #ffaf94;
+  color: #391314;
+}

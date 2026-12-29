@@ -152,3 +152,9 @@ For every pass, preserve score and review logic. Check content at 320–402 CSS 
 - [x] Three daily wing-attack reads on the venue calendar, with both wings, a block, one defender and a choice of line, cross-court or short tip. First-choice results stay fixed through targeted practice. The diagram represents a simplified drill, not a prediction of match outcomes.
 - [x] Reuse the same exercise in the signed-out preview and Learn. Include a localized guide entry and version history link. No answer storage, XP, account, permissions or database changes.
 - [ ] On a physical phone, confirm the defender and block are distinguishable on both wings and check the bottom action with large text. Ask players to explain their target before expanding the set.
+
+## 2.3 • Serve receive challenge
+
+- [x] Daily three-lane serve receive drill, with short/deep serves, fixed left-to-right receiving zones 5–6–1, two independent decisions (receiver and passing target), feedback, first-choice score and targeted retries. Simplified lane responsibilities are explicit; real seam responsibilities depend on the team system.
+- [x] Signed-out preview and Learn, localized guide and update history. No stored answers, XP, permissions, backend or schema changes.
+- [ ] Physical device and player comprehension check with a coach, especially the target at the setter area away from the net.

@@ -27,9 +27,12 @@ async def run(browser, lang, width):
     modal = page.get_by_test_id("release-notes")
     await expect(modal).to_be_visible()
     await expect(modal).to_have_attribute("lang",lang)
+    await expect(modal).to_contain_text("v2.3")
+    await expect(modal.locator('[data-release-feature="receiveCourt"] a')).to_be_visible()
+    await page.get_by_test_id("see-history").click()
+    await modal.locator('[data-version="2.2"]').click()
     await expect(modal).to_contain_text("v2.2")
     await expect(modal.locator('[data-release-feature="openCourt"] a')).to_be_visible()
-    await page.get_by_test_id("see-history").click()
     await modal.locator('[data-version="2.1.4"]').click()
     await expect(modal).to_contain_text("v2.1.4")
     await expect(modal.locator('[data-release-feature="account"] a')).to_be_visible()
@@ -147,7 +150,7 @@ async def run(browser, lang, width):
     await page.goto(BASE+"/")
     await expect(modal).to_be_visible()
     await page.get_by_test_id("release-close").click()
-    assert await page.evaluate("localStorage.getItem('next-touch-release:synthetic-player')")=="2.2"
+    assert await page.evaluate("localStorage.getItem('next-touch-release:synthetic-player')")=="2.3"
     assert not errors,errors
     print(lang,"release, history, scoped links, guide search, account switch, version change passed",flush=True)
     await ctx.close()
