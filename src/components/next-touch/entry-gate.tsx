@@ -1,3 +1,4 @@
+import {InvitationSteps} from './club';
 import {contact,coachMail} from '@/lib/next-touch/owner-directory';
 import { Link } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -111,7 +112,7 @@ export function EntryGate({ path, language, outlet, children }: {
           <h1 role="status" className="my-5 text-3xl font-bold">{view === 'loading' ? t(problem ? 'statusFailed' : 'loading') : waiting ? (hasRequest ? c[7] : {he:'הצטרפות לקבוצה',en:'Join the team',ru:'Вступление в команду'}[locale]) : c[9]}</h1>
           {view !== 'loading' && !waiting && <p className="max-w-md">{c[10]}</p>}
           {waiting && !hasRequest && <p className="max-w-md">{mine.isError ? t('statusFailed') : INVITES_BACKEND_READY ? {he:'קיבלת קוד אישי מליעד? אפשר להדביק כאן את ההודעה שקיבלת בפרטי. לכל חשבון יש קוד משלו.',en:'Got your personal code from Liad? You can paste his private message. Each account has its own code.',ru:'Уже есть личный код от Лиада? Можно вставить его сообщение целиком. У каждого аккаунта свой код.'}[locale] : c[8]}</p>}
-          {waiting && mine.data?.status === 'waiting' && <><p role="status" className="mt-3 max-w-md font-semibold text-[#e3ff46]">{inviteCopy[locale].waiting}</p>
+          {waiting && mine.data?.status === 'waiting' && <><InvitationSteps locale={locale} step={mine.data.next} received={inviteCopy[locale].waiting}/>
             <p role="status" className="mt-2 max-w-md leading-relaxed" data-testid="request-next" data-next={mine.data.next}>{mine.data.next === 'you' && mine.data.step === 'acknowledge' ? {he:'עכשיו קוראים את ההסבר הקצר למטה ומסמנים שהכול ברור.',en:'Read the short explanation below and confirm you understand it.',ru:'Прочитайте короткое объяснение ниже и подтвердите, что всё понятно.'}[locale] : familyCopy[locale].next[mine.data.next]}</p>
             {mine.data.next === 'you' && (mine.data.step === 'acknowledge' ? <ChildAckStep onDone={() => void mine.refetch()} /> : <NoticesStep onAccepted={() => void mine.refetch()} />)}</>}
           {id && <div className="mt-6 flex flex-wrap items-center gap-5">

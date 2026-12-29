@@ -141,7 +141,7 @@ A step closes on verified evidence. No release flags or hosted settings changed 
 - [x] 2.1.1 • Journal, learning cards and review controls. Separate logging from settings. Surface all seven days without grading missed records. Keep review and consent decisions explicit. Add shared panels, role-aware links and empty media artwork. Update More, mobile navigation, the guide and release history.
 - [ ] Verify the published build on physical phones, including Safari, text enlargement, keyboard focus, and the last control above the home indicator.
 - [x] 2.1.2 • Today, Training, Progress and weekly calendar. Role shortcuts, illustrated rotation entry, goal ring and a weekly plan excluding cancellations. Physical device checks follow publication.
-- [ ] Pass 3 • Team, owner center, invitations and family onboarding. Test readable statuses, narrow screens and every permission boundary.
+- [x] 2.1.3 • Team and owner roster filters, scoped invitation preparation, queue by next actor, family onboarding steps. Verify actual delivery and handoff separately on the approved build.
 - [ ] Pass 4 • Match and analytics, exercise and lesson libraries, feedback and account. Verify three languages and keyboard access across all routes, themes and reduced motion.
 
 For every pass, preserve score and review logic. Check content at 320–402 CSS pixels and desktop, long text, empty/loading/error states, reduced motion, translated controls and a signed-in user change. Reuse field.css for panels, controls and spacing with the existing appearance tokens. Test with local fixtures, then repeat on the approved release.

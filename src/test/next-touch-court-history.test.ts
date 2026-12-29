@@ -91,12 +91,18 @@ it("includes the new review in the guide and update history with role boundaries
         guideAccess(true, { state: "approved", owner: false, contexts: [{ kind }] }),
         l,
       );
-      expect(list.slice(0, 4).map((n) => n.version)).toEqual(["2.1.2", "2.1.1", "2.1", "2.0"]);
-      expect(list[0]!.items.map((i) => i.id)).toEqual(["today", "calendar", "tactics", "progress"]);
-      expect(list[1]!.items.map((i) => i.id)).toEqual(
+      expect(list[0]!.version).toBe("2.1.3");
+      expect(list[0]!.items.map((i) => i.id)).toEqual(
+        kind === "staff" ? ["roster", "guardians", "account"] :
+        kind === "guardian" ? ["guardians", "account"] : ["account"],
+      );
+      const previous = list.slice(1);
+      expect(previous.slice(0, 4).map((n) => n.version)).toEqual(["2.1.2", "2.1.1", "2.1", "2.0"]);
+      expect(previous[0]!.items.map((i) => i.id)).toEqual(["today", "calendar", "tactics", "progress"]);
+      expect(previous[1]!.items.map((i) => i.id)).toEqual(
         kind === "trainee" ? ["habits", "appearance"] : ["appearance"],
       );
-      expect(list[2]!.items.map((i) => i.id)).toEqual(
+      expect(previous[2]!.items.map((i) => i.id)).toEqual(
         kind === "trainee" ? ["roleTrack", "development"] : ["roleTrack"],
       );
     }
