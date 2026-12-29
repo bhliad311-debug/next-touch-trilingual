@@ -1,3 +1,4 @@
+import { RotationMark } from '@/components/next-touch/daily-art';
 import { MatchWorkspace } from '@/components/next-touch/match-workspace';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
@@ -34,18 +35,21 @@ function Training() {
   // The same request Today makes: the games entry is offered only to an account with a coaching context. The destination still checks access itself.
   const load = useServerFn(getToday); const today = useQuery({ queryKey: ['today', user?.id, '', locale], queryFn: () => load({ data: { locale } }), enabled: !!user });
   const coach = today.data?.state === 'approved' && today.data.contexts.some(c => c.kind === 'staff');
+  const ctx = today.data?.contexts.find(c => c.key === today.data?.selectedKey);
+  const calendarTeam = !coach && !session && !create && today.data?.state === 'approved' && !today.data.denied && (ctx?.kind === 'trainee' || ctx?.kind === 'guardian') ? ctx.teamId : null;
+  const landing = mode === 'court' && !session && !create;
   const area = trainingArea(mode);
   // The match experience is a screen of its own: one way back, nothing competing with the score.
   if (mode === 'match') return <><PageHeading title="training" /><Link className="tr-back" to="/training" search={{ mode: 'court' }}><ArrowRight className="ltr:rotate-180" aria-hidden />{w.back}</Link><div className="nt-pane" key="match"><MatchWorkspace teamId={team} matchId={game} onTeam={id => void navigate({to:'.', search:prev => ({...prev, team:id || undefined, game:undefined}), resetScroll:false})} onMatch={id => void navigate({to:'.', search:prev => ({...prev, game:id ?? undefined}), resetScroll:false})}/></div></>;
   const modes = area ? TRAINING_AREAS[area] : [];
   return <><PageHeading title="training" />
-    <nav className="tr-big" aria-label={w.big}>
+    <nav className={landing ? 'tr-big daily-training' : 'tr-big'} aria-label={w.big}>
       {coach && <Link className="tr-card" data-kind="games" to="/training" search={{ mode: 'match' }}><Volleyball aria-hidden /><span><b>{w.games}</b><small>{w.gamesHint}</small></span><ChevronLeft className="ltr:rotate-180" aria-hidden /></Link>}
-      <Link className="tr-card" data-kind="tactics" to="/training" search={{ mode: 'tactics' }} aria-current={mode === 'tactics' ? 'page' : undefined}><RouteIcon aria-hidden /><span><b>{w.tactics}</b><small>{w.tacticsHint}</small></span><ChevronLeft className="ltr:rotate-180" aria-hidden /></Link>
+      <Link className="tr-card" data-kind="tactics" to="/training" search={{ mode: 'tactics' }} aria-current={mode === 'tactics' ? 'page' : undefined}>{landing ? <><span><b>{w.tactics}</b><small>{w.tacticsHint}</small><ArrowRight className="rtl:rotate-180" aria-hidden /></span><RotationMark /></> : <><RouteIcon aria-hidden /><span><b>{w.tactics}</b><small>{w.tacticsHint}</small></span><ChevronLeft className="ltr:rotate-180" aria-hidden /></>}</Link>
     </nav>
     <nav className="seg tr-areas" aria-label={w.areasLabel}>{(Object.keys(TRAINING_AREAS) as (keyof typeof TRAINING_AREAS)[]).map(a => <Link key={a} to="/training" search={{ mode: TRAINING_AREAS[a][0] }} aria-current={area === a ? 'page' : undefined} data-area={a}>{w.areas[a]}</Link>)}</nav>
     {modes.length > 1 && <nav className="tr-modes" aria-label={area ? w.areas[area] : undefined}>{modes.filter(m => m !== 'ai' || coach || mode === 'ai').map(m => <Link key={m} to="/training" search={{ mode: m }} aria-current={mode === m ? 'page' : undefined}>{w.modes[m]}</Link>)}</nav>}
-    <div className="nt-pane" key={mode}>{mode==='tactics'?<TacticsBoard/>:mode==='ai'?<SignInGate from="ai"><CoachAiWorkspace/></SignInGate>:mode==='learn'?<LearnWorkspace lessonSlug={lesson} setOpen={slug=>void navigate({to:'.', search:{mode:'learn',lesson:slug??undefined},resetScroll:!slug})}/>:mode==='library'?<CatalogWorkspace/>:mode==='strength'?<StrengthWorkspace/>:<CourtWorkspace key={create?'create':'browse'} sessionId={session} create={create}/>}</div>
+    <div className="nt-pane" key={mode}>{mode==='tactics'?<TacticsBoard/>:mode==='ai'?<SignInGate from="ai"><CoachAiWorkspace/></SignInGate>:mode==='learn'?<LearnWorkspace lessonSlug={lesson} setOpen={slug=>void navigate({to:'.', search:{mode:'learn',lesson:slug??undefined},resetScroll:!slug})}/>:mode==='library'?<CatalogWorkspace/>:mode==='strength'?<StrengthWorkspace/>:<CourtWorkspace calendarTeam={calendarTeam} key={create?'create':'browse'} sessionId={session} create={create}/>}</div>
     {(mode === 'court' || mode === 'strength') && <><WorkoutStrip ctx={undefined} /><EntryActions compact /></>}
   </>;
 }

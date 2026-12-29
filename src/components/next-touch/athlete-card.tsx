@@ -5,7 +5,8 @@ import {useRef,useState} from 'react';
 import {useQuery} from '@tanstack/react-query';
 import {useServerFn} from '@tanstack/react-start';
 import {Link} from '@tanstack/react-router';
-import {ArrowUpRight,Check,Target,CalendarDays,Bell,Activity,Trophy,Compass} from 'lucide-react';
+import {GoalRing} from './daily-art';
+import {Shirt,ArrowUpRight,Check,Target,CalendarDays,Bell,Activity,Trophy,Compass} from 'lucide-react';
 import {Button} from '@/components/ui/button';
 import {Input} from '@/components/ui/input';
 import {useLocale} from './locale-provider';
@@ -56,15 +57,16 @@ function Card({athlete,user,compact}:{athlete:string;user:string;compact:boolean
    period={fmtDate(d.week.from,locale)+' – '+fmtDate(d.week.to,locale)} step={next[athleteNextStep(d)]}
    metric={g?c.metric[metrics.indexOf(g.metric)]!:''} method={g?c.methods[methods.indexOf(g.method)]+' · '+c.shoes[shoes.indexOf(g.shoes)]:''}
    due={g?.dueOn?c.due+': '+fmtDate(g.dueOn,locale)+(reminder?' · '+reminder:''):''}/>;
- return <section data-testid={compact?"player-preview":"athlete-card"} className="grid min-w-0 grid-cols-1 gap-4 overflow-hidden rounded-3xl border border-border bg-card p-4">
- <div className="relative overflow-hidden rounded-2xl p-4 text-white" style={{background:colors[p.accent]}}><div aria-hidden className="pointer-events-none absolute -end-8 -top-12 size-44 rounded-full border-[26px] border-white/10"/><div className="relative flex min-w-0 items-center gap-3"><div className="grid size-16 shrink-0 place-items-center rounded-2xl bg-white/20 text-2xl font-black">{p.jersey!==null?<bdi>#{p.jersey}</bdi>:initials(d.name)}</div><div className="min-w-0"><p className="text-xs text-white/90">{labels.title}</p><h3 className="break-words text-xl font-black">{d.name}</h3>{p.position&&<p className="text-sm">{c.positions[positions.indexOf(p.position)]}</p>}</div></div>{!compact&&<p className="relative mt-3 text-xs text-white/90">{c.private}</p>}</div>
+ return <section data-testid={compact?"player-preview":"athlete-card"} className="daily-player grid min-w-0 grid-cols-1 gap-4 overflow-hidden rounded-3xl border border-border bg-card p-4">
+ <div className="daily-profile relative overflow-hidden rounded-2xl p-4 text-white" style={{backgroundColor:colors[p.accent]}}><div aria-hidden className="pointer-events-none absolute -end-8 -top-12 size-44 rounded-full border-[26px] border-white/10"/><div className="relative flex min-w-0 items-center gap-3"><div className="daily-shirt"><Shirt aria-hidden fill="currentColor" strokeWidth={1}/>{p.jersey!==null?<bdi>#{p.jersey}</bdi>:initials(d.name)}</div><div className="min-w-0"><p className="text-xs text-white/90">{labels.title}</p><h3 className="break-words text-xl font-black">{d.name}</h3>{p.position&&<p className="text-sm">{c.positions[positions.indexOf(p.position)]}</p>}</div></div>{!compact&&<p className="relative mt-3 text-xs text-white/90">{c.private}</p>}</div>
  {!compact&&(d.staff||d.self)&&!edit&&<Button className="justify-self-start" size="sm" variant="outline" onClick={()=>setEdit('profile')}>{c.edit}</Button>}
  {!compact&&(p.dominantHand||p.hittingArm)&&<div className="flex flex-wrap gap-3 text-sm">{p.dominantHand&&<span>{c.hand}: {c.side[p.dominantHand==='left'?0:1]}</span>}{p.hittingArm&&<span>{c.arm}: {c.side[p.hittingArm==='left'?0:1]}</span>}</div>}
  {edit==='profile'&&(d.staff||d.self)&&<ProfileEditor athlete={athlete} d={d} done={done}/>}
- <section className="grid gap-2 rounded-2xl bg-muted/60 p-3"><h4 className="flex items-center gap-2 font-semibold"><Target size={18}/>{c.goal}</h4>
- {g?.active?<><p className="font-semibold">{c.metric[metrics.indexOf(g.metric)]}</p><p className="text-xs text-muted-foreground">{c.methods[methods.indexOf(g.method)]} · {c.shoes[shoes.indexOf(g.shoes)]}</p>
- <div className="grid grid-cols-2 gap-2"><div><small>{c.current}</small><bdi className="block text-2xl font-black">{g.best===null?'—':g.best+' '+c.cm}</bdi></div><div><small>{c.target}</small><bdi className="block text-2xl font-black">{g.target} {c.cm}</bdi></div></div>
- {progress?<>{progress.percent!==null&&<div role="progressbar" aria-label={c.goal} aria-valuenow={progress.percent} className="h-2 overflow-hidden rounded-full bg-background"><div className="h-full rounded-full bg-primary motion-safe:transition-all" style={{width:progress.percent+'%'}}/></div>}<p className="text-sm font-semibold">{progress.reached?'✓ '+c.achieved:c.remaining+': '+progress.remaining+' '+c.cm}</p></>:<p className="text-sm">{c.noData}</p>}
+ <section className="daily-goal"><h4 className="flex items-center gap-2 font-semibold"><Target size={18}/>{c.goal}</h4>
+ {g?.active?<><div className="daily-metric"><div><p className="font-semibold">{c.metric[metrics.indexOf(g.metric)]}</p><p className="text-xs text-muted-foreground">{c.methods[methods.indexOf(g.method)]} · {c.shoes[shoes.indexOf(g.shoes)]}</p>
+ </div>{progress && progress.percent!==null && <GoalRing value={progress.percent} label={c.goal}/>}</div>
+ <div className="daily-pair"><div><small>{c.current}</small><bdi className="block text-2xl font-black">{g.best===null?'—':g.best+' '+c.cm}</bdi></div><div><small>{c.target}</small><bdi className="block text-2xl font-black">{g.target} {c.cm}</bdi></div></div>
+ {progress?<><p className="daily-distance"><ArrowUpRight aria-hidden size={18}/>{progress.reached?'✓ '+c.achieved:c.remaining+': '+progress.remaining+' '+c.cm}</p></>:<p className="text-sm">{c.noData}</p>}
  {!compact&&g.baseline!==null&&<p className="flex flex-wrap gap-x-3 text-xs text-muted-foreground"><span>{c.baseline} · <bdi>{g.baseline} {c.cm}</bdi></span>{snapshot.gain!==null&&<span>{next.gain} · <bdi dir="ltr">{snapshot.gain>0?'+':''}{snapshot.gain}</bdi> {c.cm}</span>}</p>}
  {g.dueOn&&<p className="text-xs">{c.due}: {fmtDate(g.dueOn,locale)}{reminder?' · '+reminder:''}</p>}</>:<p className="text-sm">{c.noGoal}</p>}
  {!compact&&d.staff&&!edit&&<Button variant="outline" size="sm" onClick={()=>setEdit('goal')}>{g?c.change:c.set}</Button>}

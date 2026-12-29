@@ -47,8 +47,8 @@ export function TeamWorkspace({initialTab,search,onSearch}:{initialTab?:TeamTab|
  <div className="team-nav" role="group" aria-label={w.views}>{MAIN.map(item=><button key={item} type="button" aria-pressed={tab===item} onClick={()=>{setMore(false);go({tab:item,session:undefined},true);}}>{t(item)}</button>)}<button type="button" className="team-nav-more" aria-expanded={more||tab==='guardians'||tab==='history'} aria-controls="team-more" data-on={tab==='guardians'||tab==='history'} onClick={()=>setMore(v=>!v)}><Ellipsis aria-hidden/>{w.more}</button></div>
  {(more||tab==='guardians'||tab==='history') && <div className="team-more" id="team-more">{(['guardians',...(query.data.staff?['history' as const]:[])] as const).map(item=><button key={item} type="button" aria-pressed={tab===item} onClick={()=>go({tab:item,session:undefined},true)}>{t(item)}</button>)}{user && query.data.staff && <Link to="/training" search={{mode:'match',team:query.data.selected.id}}><Volleyball aria-hidden/>{w.games}</Link>}</div>}
  {tab==='roster' && <Roster key={query.data.selected.id} data={query.data} run={run} busy={busy}/>}
- {tab==='calendar' && <WorkoutStrip ctx={undefined}/>}
  {tab==='calendar' && <Calendar key={query.data.selected.id} data={query.data} run={run} busy={busy} nav={nav} go={go}/>}
+ {tab==='calendar' && <WorkoutStrip ctx={undefined}/>}
  {tab==='announcements' && <Announcements data={query.data} run={run} busy={busy}/>}
  {tab==='guardians' && <Guardians data={query.data} run={run} busy={busy}/>}
  {tab==='history' && query.data.staff && <History data={query.data}/>}

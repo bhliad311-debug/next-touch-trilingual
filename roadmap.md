@@ -140,7 +140,7 @@ A step closes on verified evidence. No release flags or hosted settings changed 
 
 - [x] 2.1.1 • Journal, learning cards and review controls. Separate logging from settings. Surface all seven days without grading missed records. Keep review and consent decisions explicit. Add shared panels, role-aware links and empty media artwork. Update More, mobile navigation, the guide and release history.
 - [ ] Verify the published build on physical phones, including Safari, text enlargement, keyboard focus, and the last control above the home indicator.
-- [ ] Pass 2 • Today, Training, Progress and the weekly calendar. Put the next action first, use diagrams where useful and make empty states actionable without inventing stats.
+- [x] 2.1.2 • Today, Training, Progress and weekly calendar. Role shortcuts, illustrated rotation entry, goal ring and a weekly plan excluding cancellations. Physical device checks follow publication.
 - [ ] Pass 3 • Team, owner center, invitations and family onboarding. Test readable statuses, narrow screens and every permission boundary.
 - [ ] Pass 4 • Match and analytics, exercise and lesson libraries, feedback and account. Verify three languages and keyboard access across all routes, themes and reduced motion.
 

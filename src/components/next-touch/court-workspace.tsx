@@ -1,3 +1,4 @@
+import { CalendarDays as CalendarIcon, ArrowRight as OpenArrow } from 'lucide-react';
 import { QuickCourt } from './quick-court';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from '@tanstack/react-router';
@@ -31,7 +32,7 @@ function Field({label,value,onChange,type='text'}:{label:TranslationKey;value:st
 function Area({label,value,onChange}:{label:TranslationKey;value:string;onChange:(v:string)=>void}){const {t}=useLocale();return <label className="grid min-w-0 gap-2 text-sm">{t(label)}<Textarea aria-label={t(label)} value={value} onChange={e=>onChange(e.target.value)} maxLength={4000}/></label>;}
 function localDate(iso:string){const date=new Date(iso);return new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,16);}
 
-export function CourtWorkspace({sessionId,create=false}:{sessionId?:string|undefined;create?:boolean|undefined}){const {t,locale}=useLocale();const {user}=useAuth();const query=useCourtData();const actions=useCourtActions();const [selected,setSelected]=useState(sessionId??'');const [editing,setEditing]=useState(false);const [newId,setNewId]=useState(()=>create?crypto.randomUUID():'');const [seed,setSeed]=useState<CourtPlan|null>(null);
+export function CourtWorkspace({sessionId,create=false,calendarTeam}:{calendarTeam?:string|null;sessionId?:string|undefined;create?:boolean|undefined}){const {t,locale}=useLocale();const {user}=useAuth();const query=useCourtData();const actions=useCourtActions();const [selected,setSelected]=useState(sessionId??'');const [editing,setEditing]=useState(false);const [newId,setNewId]=useState(()=>create?crypto.randomUUID():'');const [seed,setSeed]=useState<CourtPlan|null>(null);
  const readLinks=useServerFn(readCourtLinkStates);const links=useQuery({queryKey:['court-links',user?.id],enabled:SESSION_TOOLS_READY&&!!user,gcTime:0,refetchOnMount:'always',refetchInterval:15000,retry:false,queryFn:()=>readLinks()});
  useEffect(()=>{if(sessionId){setSelected(sessionId);setEditing(false);}},[sessionId]);
  if(!user)return <p className="notice">{t('courtAccess')} <Button variant="link" asChild><Link to="/auth">{t('signIn')}</Link></Button></p>;
@@ -40,6 +41,9 @@ export function CourtWorkspace({sessionId,create=false}:{sessionId?:string|undef
  const data=query.data;if(!data)return <p role="alert">{t('courtLoadFailed')}</p>;
  if(data.accountState!=='approved')return <p className="notice">{t('courtAccountBlocked')} · {t(data.accountState)}</p>;
  const ownerSetup=data.owner?<CourtOwnerSetup teams={data.teams} coachTeamIds={data.coachTeamIds} reload={()=>query.refetch({throwOnError:true})} createPlan={()=>setNewId(crypto.randomUUID())}/>:null;
+ if(!data.teams.length && !ownerSetup && calendarTeam) return <Link className="daily-calendar-link" to="/team" search={{tab:'calendar',view:'week',team:calendarTeam}}>
+   <CalendarIcon aria-hidden/><span>{t('todayCalendar')}<small>{{he:'באילו ימים יש אימון וכמה זמן הוא נמשך?',en:'See practice days and duration',ru:'Дни и продолжительность тренировок'}[locale]}</small></span><OpenArrow aria-hidden className="rtl:rotate-180"/>
+ </Link>;
  if(!data.teams.length)return ownerSetup??<p className="notice">{t('courtNoScope')}</p>;
  const plan=data.plans.find(p=>p.id===selected);const run=data.runs.find(r=>r.plan_id===selected);
  const startBlocked=!!plan&&(SESSION_TOOLS_READY?(!!run||links.isPending||links.isError||links.isFetching||links.data?.some(x=>x.planId===plan.id&&x.blocked)===true):!canStart(matchSession(plan,data.teamSessions),run));

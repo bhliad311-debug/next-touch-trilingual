@@ -9,6 +9,7 @@
 @source "../src";
 @import "tw-animate-css";
 @import "./components/next-touch/field.css";
+@import "./components/next-touch/daily.css";
 
 @custom-variant dark (&:is(.dark *));
 
