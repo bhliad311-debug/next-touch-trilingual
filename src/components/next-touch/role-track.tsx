@@ -1,3 +1,4 @@
+import { RoleDecisions } from "./role-decisions";
 import { COURT_HISTORY_READY } from "@/lib/next-touch/court-history-ready";
 import { CourtLog, type RecordContext } from "./court-log";
 import { correction, type Attempt } from "@/lib/next-touch/court-history";
@@ -50,6 +51,8 @@ export function RoleTrack({
           ))}
         </select>
       </label>
+      {track === "learning" && <p className="mt-2 text-sm text-muted-foreground">{{he:"לבחירה בין שני מהלכים על המגרש, בוחרים תפקיד ברשימה למעלה.",en:"Select a playing position above to practise choosing between two paths.",ru:"Выберите игровую позицию выше, чтобы потренировать выбор между двумя направлениями."}[locale]}</p>}
+      {track !== "learning" && <RoleDecisions key={[context?.user, context?.athlete, week, track].join(":")} track={track} locale={locale}/>}
       <Practice
         key={[context?.user, context?.athlete, week, track].join(":")}
         track={track}
