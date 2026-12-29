@@ -82,3 +82,24 @@ export function teamSearch(raw: Record<string, unknown>): TeamSearch {
   if (isId(raw['team'])) out.team = raw['team']; if (isView(raw['view'])) out.view = raw['view']; if (isDay(raw['date'])) out.date = raw['date']; if (isId(raw['session'])) out.session = raw['session'];
   return out;
 }
+
+/** The agenda already scopes practices by team and venue date. Attribute the entire
+ * duration to the start day, even for a session ending after midnight. */
+export function practiceTotals(days: readonly string[], agenda: ReadonlyMap<string, readonly SessionLike[]>, date: string) {
+  const minutes = new Map<string, number>();
+  let count = 0, total = 0, peak = 0;
+  let next: string | undefined;
+  for (const day of days) {
+    let sum = 0;
+    for (const practice of agenda.get(day) ?? []) {
+      if (practice.cancelled_at) continue;
+      count++;
+      sum += practice.minutes;
+      if (day > date && (!next || day < next)) next = day;
+    }
+    total += sum;
+    peak = Math.max(peak, sum);
+    minutes.set(day, sum);
+  }
+  return { count, total, peak, next, minutes };
+}

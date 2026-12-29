@@ -1,3 +1,4 @@
+import { Flight } from './daily-art';
 import { UpdateCenter } from './update-center';
 import { guideScope } from '@/lib/next-touch/guide-model';
 import { ReadCourt } from "./read-court";
@@ -6,7 +7,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { useServerFn } from '@tanstack/react-start';
-import { ArrowLeft, Volleyball, CalendarDays, ClipboardCheck, Clock, Info, MapPin, X } from 'lucide-react';
+import { BookOpen, ChartNoAxesCombined, Dumbbell, GraduationCap, ListChecks, Target, User, Users, ArrowLeft, Volleyball, CalendarDays, ClipboardCheck, Clock, Info, MapPin, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { getToday } from '@/lib/next-touch/today.functions';
 import { lastFocus, resultFor, staffStage, timeRange, todayActions, todayStatus, type ContextKind, type SessionInfo, type TeamUpdate, type TodayAction, type TodayContext, type TodayDetail, type TodayResult } from '@/lib/next-touch/today-model';
@@ -51,7 +52,7 @@ function Practice({ session, context }: { session: SessionInfo | null; context: 
         <p className="stage-time" aria-hidden><bdi dir="ltr" className="tnum">{start}</bdi></p>
         <h2 id="today-practice-title">{session.title}</h2>
       </> : <><h2 id="today-practice-title" className="stage-title">{t('todayNoSession')}</h2><p className="stage-text">{t('npNoneHint')}</p></>}
-    </div><Seam /></div>
+    </div><Flight /></div>
     {session && <ul className="stage-facts">
       <li><Clock aria-hidden /><span><bdi dir="ltr" className="tnum">{venueRange(session.startsAt, session.minutes)}</bdi> · <bdi dir="ltr" className="tnum">{session.minutes}</bdi> {t('todayMinutes')}</span></li>
       <li><MapPin aria-hidden /><span>{session.location || t('npNoLocation')}</span></li>
@@ -63,7 +64,8 @@ function Practice({ session, context }: { session: SessionInfo | null; context: 
 /** `stage`: the one action of the top area. `solid`: the main action of a section. `row`: a slim link row. */
 function Go({ action, look = 'row' }: { action: TodayAction; look?: 'stage' | 'solid' | 'row' }) {
   const { t } = useLocale(); const className = look === 'stage' ? 'stage-action' : look === 'solid' ? 'sheet-action' : 'row-link';
-  const inner = <><span>{t(action.label)}</span><Arrow /></>;
+  const Icon = {plan:ListChecks,session:Volleyball,court:Volleyball,ownerSetup:Users,team:action.label==='todayConsent'?Users:CalendarDays,library:BookOpen,learn:GraduationCap,strength:Dumbbell,goal:Target,progress:ChartNoAxesCombined,habits:ListChecks,account:User}[action.target];
+  const inner = <><span>{look==='row' && <Icon aria-hidden/>}{t(action.label)}</span><Arrow /></>;
   switch (action.target) {
     case 'plan': return <Link className={className} to="/training" search={{ mode: 'court', create: true }}>{inner}</Link>;
     case 'session': return <Link className={className} to="/training" search={{ mode: 'court', ...(action.sessionId ? { session: action.sessionId } : {}) }}>{inner}</Link>;
@@ -152,6 +154,7 @@ function Tour({ userId, context, replay, onDone }: { userId: string; context: To
   const go = (dir: 1 | -1) => { moved.current = true; setIndex(tourStep(index, dir)); };
   const step = tourSteps(context.kind)[index] ?? 'tourGuide';
   return <section className="today-tour" aria-labelledby="today-tour-title" onKeyDown={event => { if (event.key === 'Escape') finish(); }}>
+    <div className="daily-steps" aria-hidden>{[0,1,2].map(i=><i key={i} data-active={i<=index}/>)}</div>
     <div className="today-intro-head"><h2 id="today-tour-title">{t('tourTitle')} · <bdi dir="ltr">{index + 1}</bdi> {t('tourOf')} <bdi dir="ltr">3</bdi></h2><Button variant="ghost" size="sm" className="min-h-11" onClick={finish}>{t('tourSkip')}</Button></div>
     <p ref={text} tabIndex={-1} aria-live="polite">{t(step)}</p>
     <div className="today-intro-actions"><Button variant="outline" className="min-h-11" disabled={index === 0} onClick={() => go(-1)}>{t('tourBack')}</Button>{index < 2 ? <Button className="min-h-11" onClick={() => go(1)}>{t('tourNext')}</Button> : <Button className="min-h-11" onClick={finish}>{t('tourFinish')}</Button>}</div>
