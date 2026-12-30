@@ -1,3 +1,5 @@
+import { useTrainingHistory } from "./use-training-history";
+import { HistoryNote, SaveWeek, TrainingHistory } from "./training-history";
 import { useState } from "react";
 import { ChevronDown, Check, Minus, Target, Undo2, Flag, Lightbulb, Trophy } from "lucide-react";
 import { focusText } from "@/lib/next-touch/practice-focus-text";
@@ -12,7 +14,6 @@ import {
   attempts,
   type Event,
   type Step,
-  type Week,
 } from "@/lib/next-touch/smart-training";
 import { trainingText } from "@/lib/next-touch/smart-training-text";
 
@@ -32,13 +33,13 @@ export function SmartTraining({
   const suggestion = recommend(profile);
   const [selection, select] = useState<Selection | null>(null);
   const { skill, stage } = selection ?? { skill: suggestion.skill, stage: 0 };
-  const [plans, setPlans] = useState<Partial<Record<Skill, Week>>>({});
-  const week = plans[skill] ?? {};
+  const state = useTrainingHistory(skill);
+  const { week } = state;
   const { rounds, done, base, repeat, delta, target } = summarize(week);
   const round = rounds[stage]!;
   function update(event: Event) {
     select({ skill, stage });
-    setPlans((prev) => ({ ...prev, [skill]: change(prev[skill] ?? {}, stage, event) }));
+    state.update((w) => change(w, stage, event));
   }
   const current = profile.axes.find((a) => a.skill === skill)!;
   const sequence = week[stage];
@@ -71,7 +72,10 @@ export function SmartTraining({
           className="shrink-0 motion-safe:transition-transform group-open:rotate-180"
         />
       </summary>
-      <div className="grid min-w-0 gap-3 border-t border-white/15 p-3">
+      <fieldset
+        disabled={state.status === "loading" || state.status === "saving"}
+        className="grid min-w-0 gap-3 border-t border-white/15 p-3"
+      >
         <label className="grid gap-1 text-xs font-semibold">
           {t.choose}
           <select
@@ -115,7 +119,7 @@ export function SmartTraining({
           )}
         </div>
         <p className="text-xs text-slate-200">
-          {t.intro} {t.temp}
+          {t.intro} <HistoryNote locale={locale} state={state} />
         </p>
         <div className="grid grid-cols-3 gap-1.5" role="group" aria-label={t.title}>
           {rounds.map((r) => (
@@ -263,6 +267,7 @@ export function SmartTraining({
             </select>
           </label>
         )}
+        <SaveWeek locale={locale} state={state} />
         {round.score !== null && done < 3 && (
           <button
             type="button"
@@ -306,7 +311,8 @@ export function SmartTraining({
             <small className="text-slate-200">{t.middle}</small>
           </div>
         )}
-      </div>
+        <TrainingHistory key={skill} locale={locale} skill={skill} state={state} />
+      </fieldset>
     </details>
   );
 }

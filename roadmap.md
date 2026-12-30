@@ -178,3 +178,8 @@ For every pass, preserve score and review logic. Check content at 320–402 CSS 
 ## 2.8 • Smart Training
 - [x] A weekly plan in Player DNA with a suggested skill, three ten-attempt sessions, a personal target and a baseline/retest comparison. Counts stay in the open profile, with explicit re-entry of past totals. No match writes or exercise assignments.
 - [ ] Check a full week with a player on a physical phone.
+
+## 2.9 • Smart Training history
+- [x] Personal weekly stage totals, separate from match stats. Eight weeks with drill-down, including explicit gaps and zeroes. The public demo uses labeled fictional data.
+- [x] Reviewed SQL candidate in docs/drafts/beta_smart_training.sql plus isolated permissions and conflict tests. The client stays temporary until the authenticated RPCs are available.
+- [ ] Verify managed installation and a save, reopen and clear cycle with an authorized test player on a physical phone.

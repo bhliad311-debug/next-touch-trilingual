@@ -62,6 +62,7 @@ FOLLOW_UPS = [
     (43, 'narrow_suspended_and_permission_reads', '78fa0d15cd6b9af6ad7d4734edb8c8c7444849449faa08a8456db4058262bc7a'),
     (44, 'beta_weekly_missions', 'f6f87a6e9224667fede39d3ec7334b8d280ca03cfc2263a3f421c7adbdf9af5d'),
     (45, 'staff_record_integrity', 'be9970db3bd57a1e80950722027705de10b4ee7abd8475cd7b2aae7ef0cb844b'),
+    (46, 'beta_smart_training', 'd17bc24842ee075b1075e7104743e7da05191a4675c2bcdbbc31f353c07043e1'),
 ]
 def journal(): return json.loads((REPO / 'drizzle/migrations/meta/_journal.json').read_text())['entries']
 def ledger():
