@@ -1,3 +1,4 @@
+import { SmartTraining } from "./smart-training";
 import { useId, useMemo } from "react";
 import { ChevronRight, Fingerprint, Target, TrendingUp } from "lucide-react";
 import { playerDNA } from "@/lib/next-touch/player-dna";
@@ -170,7 +171,8 @@ export function PlayerDNA({
   rows: FamilyCounts;
   open: (skill: Skill, drill: boolean) => void;
 }) {
-  const { axes, games, rising, falling } = useMemo(() => playerDNA(rows), [rows]);
+  const profile = useMemo(() => playerDNA(rows), [rows]);
+  const { axes, games, rising, falling } = profile;
   const t = copy[locale],
     w = insightText[locale];
   const previous = axes.some((a) => a.prior);
@@ -187,6 +189,7 @@ export function PlayerDNA({
         <Fingerprint aria-hidden color="#baff79" size={25} />
         PLAYER DNA
       </div>
+      <SmartTraining locale={locale} profile={profile} />
       {!games ? (
         <p className="mt-3 text-slate-200">{t.none}</p>
       ) : (
