@@ -1,3 +1,4 @@
+import { GuideScene } from "./guide-scene";
 import { NavPreview } from "./nav-preview";
 import { captions, exampleSrc, examples } from "@/lib/next-touch/examples";
 import { useState, useEffect, useRef } from "react";
@@ -276,6 +277,15 @@ export function UpdateCenter({
                       </>
                     }
                   />
+                  {active.version === "3.1.3" && item.id === "gallery" && (
+                    <figure className="nt-history-example">
+                      <GuideScene id="gallery" locale={locale} />
+                      <figcaption>
+                        {{ he: "להמחשה בלבד", en: "Sample data", ru: "Пример данных" }[locale]} ·
+                        Explore
+                      </figcaption>
+                    </figure>
+                  )}
                   {active.version === "3.1.2" && item.id === "today" && (
                     <NavPreview role={context?.kind} locale={locale} />
                   )}

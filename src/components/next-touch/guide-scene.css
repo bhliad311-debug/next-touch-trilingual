@@ -1,0 +1,55 @@
+.nt-x-image {
+  position: absolute;
+  width: 100%;
+  height: 154%;
+  top: 5%;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 16px #080f3677);
+}
+.nt-x-art {
+  width: 100%;
+  aspect-ratio: 1.92;
+  border-radius: 15px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  container-type: inline-size;
+  background: radial-gradient(ellipse at 25% 100%, #3243a3, transparent 76%), #111f47;
+  color: white;
+}
+.nt-x-art[data-layout="court"],
+.nt-x-art[data-layout="media"] {
+  background: linear-gradient(120deg, #112c59, #045365);
+}
+.nt-x-art[data-layout="ring"],
+.nt-x-art[data-layout="trend"],
+.nt-x-art[data-layout="score"] {
+  background: radial-gradient(ellipse at 85% 110%, #5d40ae, transparent 66%), #191f4a;
+}
+.nt-x-art[data-layout="plan"],
+.nt-x-art[data-layout="week"] {
+  background: linear-gradient(145deg, #14345d, #17497f);
+}
+.nt-x-art > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 3.1cqi 4.2cqi 1cqi;
+  font-size: 4.15cqi;
+  line-height: 1.13;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.nt-x-art bdi {
+  color: #e2ff55;
+  font-size: 3.9cqi;
+  font-family: system-ui;
+}
+.nt-x-art > svg {
+  width: 100%;
+  height: 39cqi;
+  flex: none;
+}
+.nt-x-art text {
+  font-family: system-ui;
+}

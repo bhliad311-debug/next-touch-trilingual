@@ -97,7 +97,7 @@ describe("role navigation", () => {
     for (const entry of GUIDE) {
       const line = lines.find((l) => l.startsWith("| `" + entry.id + "` |"));
       expect(line).toContain("| " + entry.target + " |");
-      expect(line).toContain(examples.some((id) => id === entry.id) ? "| ✓ |" : "| — |");
+      expect(line).toContain(examples.some((id) => id === entry.id) ? "| ✓ |" : "| איור |");
     }
   });
 });
