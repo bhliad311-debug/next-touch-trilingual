@@ -14,7 +14,7 @@ import { lastFocus, resultFor, staffStage, timeRange, todayActions, todayStatus,
 import type { TranslationKey } from '@/lib/next-touch/locales';
 import { inProgress } from '@/lib/next-touch/calendar-model';
 import { VENUE_TZ, venue, venueRange } from '@/lib/next-touch/session-flow';
-import { tourKey, tourStep, tourSteps } from '@/lib/next-touch/tour-model';
+import { WelcomeTour } from './welcome-tour';
 import { teamLabels } from '@/lib/next-touch/team-label';
 import { useAuth } from './auth-provider';
 import { useLocale } from './locale-provider';
@@ -140,27 +140,6 @@ function Intro({ guest }: { guest: boolean }) {
   </section>;
 }
 
-/**
- * First-use tour for an approved context: three steps about what is already on this screen. It never navigates,
- * never changes the selected team or child, and is shown once per account and context on this device (or on replay).
- */
-function Tour({ userId, context, replay, onDone }: { userId: string; context: TodayContext; replay: boolean; onDone: () => void }) {
-  const { t } = useLocale(); const key = tourKey(userId, context.key);
-  const [open, setOpen] = useState(false); const [index, setIndex] = useState(0); const text = useRef<HTMLParagraphElement>(null); const moved = useRef(false);
-  useEffect(() => { let seen = false; try { seen = localStorage.getItem(key) === '1'; } catch { /* Treated as not seen. */ } setOpen(replay || !seen); setIndex(0); }, [key, replay]);
-  useEffect(() => { if (moved.current) text.current?.focus(); moved.current = false; }, [index]);
-  if (!open) return null;
-  const finish = () => { try { localStorage.setItem(key, '1'); } catch { /* Shown again next visit. */ } setOpen(false); onDone(); };
-  const go = (dir: 1 | -1) => { moved.current = true; setIndex(tourStep(index, dir)); };
-  const step = tourSteps(context.kind)[index] ?? 'tourGuide';
-  return <section className="today-tour" aria-labelledby="today-tour-title" onKeyDown={event => { if (event.key === 'Escape') finish(); }}>
-    <div className="daily-steps" aria-hidden>{[0,1,2].map(i=><i key={i} data-active={i<=index}/>)}</div>
-    <div className="today-intro-head"><h2 id="today-tour-title">{t('tourTitle')} · <bdi dir="ltr">{index + 1}</bdi> {t('tourOf')} <bdi dir="ltr">3</bdi></h2><Button variant="ghost" size="sm" className="min-h-11" onClick={finish}>{t('tourSkip')}</Button></div>
-    <p ref={text} tabIndex={-1} aria-live="polite">{t(step)}</p>
-    <div className="today-intro-actions"><Button variant="outline" className="min-h-11" disabled={index === 0} onClick={() => go(-1)}>{t('tourBack')}</Button>{index < 2 ? <Button className="min-h-11" onClick={() => go(1)}>{t('tourNext')}</Button> : <Button className="min-h-11" onClick={finish}>{t('tourFinish')}</Button>}</div>
-  </section>;
-}
-
 export type TodayView = { kind: ContextKind; teamId: string | null; athleteId?:string|null; single: boolean } | null;
 /**
  * Context header, one next-action card and at most three shortcuts.
@@ -185,12 +164,12 @@ export function TodayNext({ renderPlayerCard, showUpdates = false, context, onCo
   const option = (c: TodayContext) => `${t(roleLabel[c.kind])}${c.label ? ` · ${c.label}` : ''}${c.kind === 'trainee' || c.kind === 'guardian' ? ` · ${c.teamName}` : ''}`;
   const header = <div className="stage-context"><p className="today-date">{today}</p>{contexts.length > 1 ? <label className="today-switch"><span>{t('todayContext')}</span><select value={context ?? result?.selectedKey ?? contexts[0]?.key ?? ''} onChange={event => onContext(event.target.value)}>{context && !contexts.some(c => c.key === context) && <option value={context} disabled>—</option>}{contexts.map(c => <option key={c.key} value={c.key}>{option(c)}</option>)}</select></label> : contexts[0] ? <p className="today-single">{option(contexts[0])}</p> : null}</div>;
   const ready3 = user && selected && status === 'ready' && result?.detail;
-  // An approved context gets the short tour once; other signed-in states keep the plain introduction. Never both.
+  // Only the full Today route opts into automatic dialogs. Embedded views may still request a replay.
   const news = showUpdates && user && !tour && result?.state==='approved' && !result.denied && !query.isError ?
     <UpdateCenter key={user.id} user={user.id} scope={guideScope(true,result,context)} automatic /> : null;
-  if (ready3) return <div className="today-next">{news}<Detail
+  if (ready3) return <div className="today-next"><Detail
     playerCard={selected.kind === 'trainee' && selected.athleteId ? renderPlayerCard?.(selected.athleteId) : null}
-    detail={result.detail as TodayDetail} context={selected} header={header} tour={<Tour userId={user.id} context={selected} replay={tour} onDone={onTourDone ?? (() => {})} />} /></div>;
+    detail={result.detail as TodayDetail} context={selected} header={header} tour={ready && !query.isError && (showUpdates || tour) && <WelcomeTour key={JSON.stringify([user.id,selected.key,tour])} access={guideScope(true,result,context).access} news={news} userId={user.id} context={selected} replay={tour} onDone={onTourDone ?? (() => {})} />} /></div>;
   let body: ReactNode;
   if (!ready) body = <Card title={t('todayLoading')} live="status" />;
   // Signed out: a composed entrance with exactly one way in.

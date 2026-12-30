@@ -1,0 +1,155 @@
+.nt-welcome[role="dialog"] {
+  width: min(94vw, 450px);
+  max-height: 92dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  grid-template-columns: minmax(0, 1fr);
+  border-radius: 26px;
+  gap: 12px;
+  padding: 0 18px 14px;
+  background: var(--card);
+  color: var(--card-foreground);
+  overflow-wrap: anywhere;
+}
+.nt-welcome h2 {
+  font-size: clamp(1.3rem, 5vw, 1.65rem);
+  font-weight: 850;
+  line-height: 1.18;
+  outline: none;
+}
+.nt-welcome p {
+  font-size: 0.98rem;
+  line-height: 1.45;
+}
+.nt-welcome-bar,
+.nt-welcome-bar span,
+.nt-welcome-picks button,
+.nt-welcome-actions,
+.nt-welcome-actions button,
+.nt-welcome-link,
+.nt-tour-replay {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  min-height: 46px;
+}
+.nt-tour-replay {
+  background: var(--card);
+  padding: 12px 17px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+.nt-tour-replay svg,
+.nt-welcome-bar span,
+.nt-welcome li b {
+  color: var(--primary);
+}
+.nt-welcome-bar {
+  justify-content: space-between;
+  font-size: 0.88rem;
+  position: sticky;
+  top: 0;
+  background: var(--card);
+  z-index: 1;
+}
+.nt-welcome button {
+  cursor: pointer;
+  min-height: 44px;
+}
+.nt-welcome svg,
+.nt-tour-replay svg {
+  flex: none;
+}
+.nt-welcome-meter {
+  display: flex;
+  gap: 6px;
+  margin-block: -8px 6px;
+}
+.nt-welcome-meter i {
+  height: 5px;
+  border-radius: 9px;
+  flex: 1;
+  background: var(--muted);
+}
+.nt-welcome-meter i[data-active="true"] {
+  background: var(--primary);
+}
+.nt-welcome-picks,
+.nt-welcome-links,
+.nt-welcome ol {
+  display: grid;
+  gap: 8px;
+}
+.nt-welcome-picks button,
+.nt-welcome-link {
+  text-align: start;
+  font-size: 0.95rem;
+  line-height: 1.25;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 10px 12px;
+}
+.nt-welcome-picks button[aria-pressed="true"],
+.nt-welcome-link:first-child {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 12%, var(--card));
+  color: var(--primary);
+}
+.nt-welcome-picks bdi {
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.85;
+}
+.nt-welcome-link small {
+  display: block;
+  font-weight: 500;
+  margin-top: 4px;
+}
+.nt-welcome figcaption {
+  font-size: 0.83rem;
+  color: var(--muted-foreground);
+  margin-block-start: 6px;
+  text-align: center;
+}
+.nt-welcome li {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  font-size: 0.94rem;
+  line-height: 1.45;
+}
+.nt-welcome li b {
+  min-width: 24px;
+  text-align: center;
+  border-radius: 9px;
+  background: var(--muted);
+}
+.nt-welcome-actions {
+  position: sticky;
+  bottom: -14px;
+  background: var(--card);
+  border-top: 1px solid var(--border);
+  padding-block: 10px;
+  margin-bottom: -10px;
+}
+.nt-welcome-actions button {
+  justify-content: center;
+  padding: 10px 15px;
+  border-radius: 14px;
+}
+.nt-welcome-actions button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.nt-welcome-actions button:last-child {
+  flex: 1;
+  color: var(--primary-foreground);
+  background: var(--primary);
+}
+@media (max-height: 490px) {
+  .nt-welcome-actions,
+  .nt-welcome-bar {
+    position: static;
+  }
+}

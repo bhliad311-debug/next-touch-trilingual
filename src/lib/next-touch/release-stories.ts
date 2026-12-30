@@ -1,0 +1,158 @@
+import type { releases } from "./releases";
+import type { Locale } from "./locales";
+
+type Version = (typeof releases)[number]["version"];
+const note = (he: string, en: string, ru: string): Record<Locale, string> => ({ he, en, ru });
+// Historical summaries stay independent of current guide copy and access-filtered links.
+export const stories = {
+  "3.1.4": note(
+    "הסיור קיבל בחירת כלי לפי תפקיד. לכל עדכון נוספה המחשה.",
+    "The tour added tool choices by role and every update gained a visual.",
+    "В туре появился выбор инструментов по роли, а в истории — иллюстрации.",
+  ),
+  "3.1.3": note(
+    "המדריך קיבל כרטיסי דוגמה, סינון לפי נושא ודפדוף.",
+    "Explore introduced visual cards, topic filters and browsing.",
+    "В справке появились карточки, фильтры по темам и просмотр примеров.",
+  ),
+  "3.1.2": note(
+    "סרגל הפעולות הותאם לתפקיד שנבחר במסך היום.",
+    "Navigation began adapting to the role selected on Today.",
+    "Навигация стала учитывать роль на экране «Сегодня».",
+  ),
+  "3.1.1": note(
+    "נוספה דרך מהירה לחזור להיסטוריה ותוקן הקישור למשחקי הקבוצה.",
+    "Added a shortcut to history and corrected the team match link.",
+    "Добавили быстрый доступ к истории и исправили ссылку на матчи команды.",
+  ),
+  "3.1": note(
+    "נוספו סיכום תרגול שבועי ומגמות מנתוני משחקים.",
+    "Added a weekly practice recap and match trends.",
+    "Появились итоги недели и динамика показателей в матчах.",
+  ),
+  "3.0": note(
+    "מרכז השחקן חיבר בין נתוני המשחק, משימות ותרגול.",
+    "Player Hub connected match data, tasks and practice.",
+    "Центр игрока объединил данные матчей, задания и практику.",
+  ),
+  "2.9": note(
+    "היסטוריית התרגול הורחבה לשמונה שבועות.",
+    "Practice history expanded to eight weeks.",
+    "История практики расширилась до восьми недель.",
+  ),
+  "2.8": note(
+    "נוספה תוכנית שבועית לפי מוקד מהמשחק.",
+    "A weekly plan linked practice to a match focus.",
+    "Появился недельный план на основе игровых задач.",
+  ),
+  "2.7": note(
+    "פרופיל Player DNA ריכז חמש מיומנויות בגרף אחד.",
+    "Player DNA brought five skills together in one chart.",
+    "В Player DNA пять навыков объединили на одном графике.",
+  ),
+  "2.6": note(
+    "נוספו עשרה מצבי החלטה בחמישה תפקידים.",
+    "Added ten decisions across five positions.",
+    "Добавили десять игровых ситуаций для пяти амплуа.",
+  ),
+  "2.5": note(
+    "לוח המגרש קיבל הדמיה של שלוש נגיעות עד להתקפה.",
+    "The board gained a three-touch rally simulation.",
+    "На доске появилась симуляция атаки в три касания.",
+  ),
+  "2.4": note(
+    "בלוח 5–1 נוספו מסלולי תנועה ואפשרות לבטל מהלך.",
+    "The 5–1 board added movement paths and undo.",
+    "На доске 5–1 появились траектории и отмена хода.",
+  ),
+  "2.3": note(
+    "אתגר הקבלה הוסיף בחירת שחקן ויעד למסירה.",
+    "Serve receive added a choice of receiver and pass target.",
+    "В приёме подачи появился выбор игрока и цели передачи.",
+  ),
+  "2.2": note(
+    "האתגר היומי התמקד בזיהוי שטח פנוי בהגנה.",
+    "The daily challenge introduced finding gaps in defense.",
+    "В ежедневном задании появился поиск свободной зоны в защите.",
+  ),
+  "2.1.4": note(
+    "נוספה תצוגת הנקודות האחרונות ושופרו מסכי הספריות.",
+    "Added a recent-points view and refreshed the libraries.",
+    "Добавили последние очки и обновили библиотеки.",
+  ),
+  "2.1.3": note(
+    "מסכי הגישה הבהירו מי צריך לבצע את הצעד הבא.",
+    "Access screens clarified who needs to act next.",
+    "На экранах доступа стало понятнее, от кого зависит следующий шаг.",
+  ),
+  "2.1.2": note(
+    "שופר המעבר בין האימון, הלוח וההתקדמות.",
+    "Updated navigation between training, calendar and progress.",
+    "Упростили переход между тренировкой, календарём и прогрессом.",
+  ),
+  "2.1.1": note(
+    "יומן ההרגלים והגדרות התצוגה קיבלו עיצוב חדש.",
+    "Refreshed the habit log and display settings.",
+    "Обновили дневник привычек и настройки экрана.",
+  ),
+  "2.1": note(
+    "לתרגול לפי תפקיד נוסף משוב על בחירת אזור.",
+    "Position practice added feedback on zone choice.",
+    "Добавили обратную связь по выбору зоны.",
+  ),
+  "2.0": note(
+    "נוסף תרגול החלטות לפי תפקיד במגרש.",
+    "Introduced court decisions by position.",
+    "Появились задания по игровым амплуа.",
+  ),
+  "1.9": note(
+    "מוקד מהמשחק התחבר לתרגול אישי.",
+    "A match focus became a starting point for practice.",
+    "Игровая задача стала основой для личной практики.",
+  ),
+  "1.8": note(
+    "נוספה השוואת אפשרויות התקפה מעמדות 2 ו־4.",
+    "Added attack options from both wings of the front row.",
+    "Добавили варианты атаки с обоих краёв передней линии.",
+  ),
+  "1.7": note(
+    "המחשה חדשה הציגה מעבר מקבלה להתקפה.",
+    "A new diagram followed the ball from reception to attack.",
+    "На схеме показали путь мяча от приёма до атаки.",
+  ),
+  "1.6": note(
+    "נוספו מדליות שבועיות ומפת מיומנויות.",
+    "Added weekly medals and a skill map.",
+    "Появились медали недели и карта навыков.",
+  ),
+  "1.5": note(
+    "מטרות ותרגול יומי קיבלו מקום במסך היום.",
+    "Goals and daily practice came to Today.",
+    "Цели и ежедневные задания появились на экране «Сегодня».",
+  ),
+  "1.4": note(
+    "נוספו דוגמאות למסכים עם נתוני תרגול.",
+    "Added sample screens with practice data.",
+    "Появились примеры экранов с учебными данными.",
+  ),
+  "1.3": note(
+    "נוספו החלטות יומיות והישגים על משימות.",
+    "Added daily decisions and mission achievements.",
+    "Добавили ежедневные ситуации и достижения за задания.",
+  ),
+  "1.2": note(
+    "נוסף מבט שבועי על משימות ותרגול.",
+    "Introduced a weekly view of tasks and practice.",
+    "Появился обзор заданий и практики на неделю.",
+  ),
+  "1.1": note(
+    "נוספו עדכוני גרסה עם קישורים לכלים באפליקציה.",
+    "Introduced release notes with links to tools.",
+    "Появились заметки о версиях со ссылками на инструменты.",
+  ),
+  "1.0": note(
+    "הבטא הסגורה ריכזה את הלוח, האימונים וההתקדמות.",
+    "The closed beta brought together the calendar, training and progress.",
+    "Закрытая бета объединила календарь, тренировки и прогресс.",
+  ),
+} satisfies Record<Version, Record<Locale, string>>;
