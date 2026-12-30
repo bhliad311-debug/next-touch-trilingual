@@ -9,10 +9,11 @@ export function playerDNA(rows: FamilyCounts) {
     const metric = metricsFor(skill)[0]!;
     const {
       compare: { now, prior, change },
+      points,
     } = insights(rows, skill, metric, 3, null);
     const delta =
       now && prior && now.total >= minContacts && prior.total >= minContacts ? change : null;
-    return { skill, metric, now, prior, delta };
+    return { skill, metric, now, prior, delta, recent: points.slice(-3) };
   });
   const games = rows.reduce((n, row) => Math.max(n, row.game), 0);
   const rising = axes

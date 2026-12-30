@@ -1049,8 +1049,8 @@ html[lang=ru] .tb-roles button { padding-inline: 2px; }
 .ntp .ntp-head{font-size:.85rem;font-weight:600}
 .ntp h2{font-size:clamp(1.8rem,6vw,2.65rem);font-weight:850;line-height:1.12;margin:0 0 16px}
 .ntp h2 small{font-size: .68em;opacity:.48}
-.ntp h3{font-size:1.25rem;font-weight:800;margin:24px 0 8px}
-.ntp button{min-width:0;min-height:44px;cursor:pointer;background:transparent;color:inherit;font:inherit;border:0;border-radius:14px;padding:6px 10px;display:inline-flex;align-items:center;justify-content:center;line-height:1.25}
+.ntp h3:where(:not([data-player-hub] h3)){font-size:1.25rem;font-weight:800;margin:24px 0 8px}
+.ntp button:where(:not([data-player-hub] button)){min-width:0;min-height:44px;cursor:pointer;background:transparent;color:inherit;font:inherit;border:0;border-radius:14px;padding:6px 10px;display:inline-flex;align-items:center;justify-content:center;line-height:1.25}
 .ntp button:focus-visible{outline:3px solid #f49b1e;outline-offset:2px}
 .ntp .ntp-head button{width:44px;background:var(--ntp-tint);border-radius:50%}
 .ntp .ntp-tabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px;font-size:.87rem}
@@ -1079,7 +1079,7 @@ html[lang=ru] .tb-roles button { padding-inline: 2px; }
 .ntp .ntp-jump input{display:block;width:100%;height:44px;accent-color:#315ad3}
 @media(prefers-reduced-motion:no-preference){
 .ntp .ntp-hero{animation:ntp-in .24s ease-out}
-.ntp button{transition:background-color .18s,transform .15s}
+.ntp button:where(:not([data-player-hub] button)){transition:background-color .18s,transform .15s}
 .ntp button:active{transform:scale(.96)}
 @keyframes ntp-in{from{opacity:.6;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}}
 
