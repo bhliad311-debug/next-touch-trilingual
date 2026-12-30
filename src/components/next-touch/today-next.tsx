@@ -1,3 +1,5 @@
+import { homeLead } from '@/lib/next-touch/home-lead';
+import { HomePlay, RoleArt } from './home-play';
 import { Flight } from './daily-art';
 import { UpdateCenter } from './update-center';
 import { guideScope } from '@/lib/next-touch/guide-model';
@@ -39,30 +41,30 @@ function Seam() {
  * Staff go straight to that event's attendance; a player or guardian opens the same event in the calendar.
  * It shows only the selected team's session, read under that context's own access.
  */
-function Practice({ session, context }: { session: SessionInfo | null; context: TodayContext }) {
+function Practice({ session, context, compact }: { compact: boolean; session: SessionInfo | null; context: TodayContext }) {
   const { t, locale } = useLocale(); const staff = context.kind === 'staff'; const team = context.teamId ?? '';
   const day = (iso: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale, { ...o, timeZone: VENUE_TZ }).format(new Date(iso));
   const start = session ? venueRange(session.startsAt, session.minutes).split('–')[0] : '';
-  return <section className="practice-card stage-body" aria-labelledby="today-practice-title">
-    <div className="stage-grid"><div className="stage-main">
-      <p className="stage-kicker"><span>{t('todayNextSession')}</span>{session && inProgress({ starts_at: session.startsAt, minutes: session.minutes }, Date.now()) && <span>· {t('npNow')}</span>}{context.teamName && <span>· {context.teamName}</span>}</p>
+  return <section className={compact ? (session ? "practice-card nt-brief" : "practice-card nt-brief nt-brief-empty") : "practice-card stage-body"} aria-labelledby="today-practice-title">
+    <div className={compact ? undefined : "stage-grid"}><div className="stage-main">
+      {(!compact || session) && <p className="stage-kicker"><span>{t('todayNextSession')}</span>{session && inProgress({ starts_at: session.startsAt, minutes: session.minutes }, Date.now()) && <span>· {t('npNow')}</span>}{context.teamName && <span>· {context.teamName}</span>}</p>}
       {session ? <>
         <p className="stage-day">{day(session.startsAt, { weekday: 'long', day: 'numeric', month: 'long' })}</p>
         {/* The oversized start time is decoration for the eye; the full range below is the one read aloud. */}
-        <p className="stage-time" aria-hidden><bdi dir="ltr" className="tnum">{start}</bdi></p>
+        {!compact && <p className="stage-time" aria-hidden><bdi dir="ltr" className="tnum">{start}</bdi></p>}
         <h2 id="today-practice-title">{session.title}</h2>
-      </> : <><h2 id="today-practice-title" className="stage-title">{t('todayNoSession')}</h2><p className="stage-text">{t('npNoneHint')}</p></>}
-    </div><Flight /></div>
+      </> : <><h2 id="today-practice-title" className="stage-title">{t('todayNoSession')}</h2>{!compact && <p className="stage-text">{t('npNoneHint')}</p>}</>}
+    </div>{!compact && <Flight />}</div>
     {session && <ul className="stage-facts">
       <li><Clock aria-hidden /><span><bdi dir="ltr" className="tnum">{venueRange(session.startsAt, session.minutes)}</bdi> · <bdi dir="ltr" className="tnum">{session.minutes}</bdi> {t('todayMinutes')}</span></li>
       <li><MapPin aria-hidden /><span>{session.location || t('npNoLocation')}</span></li>
     </ul>}
-    {session ? <Link className="stage-action" to="/team" search={{ tab: 'calendar', team, view: 'day', date: venue(session.startsAt).date, ...(session.id ? { session: session.id } : {}) }}>{staff ? <><ClipboardCheck aria-hidden />{t('npAttendance')}</> : <><CalendarDays aria-hidden />{t('npOpenEvent')}</>}</Link>
-      : <Link className="stage-action" to="/team" search={{ tab: 'calendar', team }}><CalendarDays aria-hidden />{t(staff ? 'npAddSession' : 'npOpenCalendar')}</Link>}
+    {session ? <Link className={compact ? "nt-event-link" : "stage-action"} to="/team" search={{ tab: 'calendar', team, view: 'day', date: venue(session.startsAt).date, ...(session.id ? { session: session.id } : {}) }}>{staff ? <><ClipboardCheck aria-hidden />{t('npAttendance')}</> : <><CalendarDays aria-hidden />{t('npOpenEvent')}</>}</Link>
+      : <Link className={compact ? "nt-event-link" : "stage-action"} to="/team" search={{ tab: 'calendar', team }}><CalendarDays aria-hidden />{t(staff ? 'npAddSession' : 'npOpenCalendar')}</Link>}
   </section>;
 }
 /** `stage`: the one action of the top area. `solid`: the main action of a section. `row`: a slim link row. */
-function Go({ action, look = 'row' }: { action: TodayAction; look?: 'stage' | 'solid' | 'row' }) {
+function Go({ action, look = 'row', team, athlete }: { team?: string | null; athlete?: string | null; action: TodayAction; look?: 'stage' | 'solid' | 'row' }) {
   const { t } = useLocale(); const className = look === 'stage' ? 'stage-action' : look === 'solid' ? 'sheet-action' : 'row-link';
   const Icon = {plan:ListChecks,session:Volleyball,court:Volleyball,ownerSetup:Users,team:action.label==='todayConsent'?Users:CalendarDays,library:BookOpen,learn:GraduationCap,strength:Dumbbell,goal:Target,progress:ChartNoAxesCombined,habits:ListChecks,account:User}[action.target];
   const inner = <><span>{look==='row' && <Icon aria-hidden/>}{t(action.label)}</span><Arrow /></>;
@@ -74,19 +76,21 @@ function Go({ action, look = 'row' }: { action: TodayAction; look?: 'stage' | 's
     case 'learn': return <Link className={className} to="/training" search={{ mode: 'learn' }}>{inner}</Link>;
     case 'strength': return <Link className={className} to="/training" search={{ mode: 'strength' }}>{inner}</Link>;
     case 'goal': return <Link className={className} to="/progress" search={{ goal: true }}>{inner}</Link>;
-    case 'progress': return <Link className={className} to="/progress" search={{ goal: false }}>{inner}</Link>;
-    case 'team': return <Link className={className} to="/team" search={action.label === 'todayConsent' ? {} : { tab: 'calendar' }}>{inner}</Link>;
+    case 'progress': return <Link className={className} to="/progress" search={{ goal: false, ...(athlete ? { athlete } : {}) }}>{inner}</Link>;
+    case 'team': return <Link className={className} to="/team" search={action.label === 'todayConsent' ? {tab: 'guardians', ...(team ? {team} : {})} : { tab: 'calendar', ...(team ? {team} : {}) }}>{inner}</Link>;
     case 'habits': return <Link className={className} to="/habits">{inner}</Link>;
     case 'account': return <Link className={className} to="/auth">{inner}</Link>;
   }
 }
 /** One titled block: inside the top area (`stage`) when it is the main thing on the screen, otherwise a flat section under it. */
-function Card({ kicker, title, children, live, stage = true }: { kicker?: string; title: string; children?: ReactNode; live?: 'status' | 'alert'; stage?: boolean }) {
-  return <section className={stage ? 'stage-body' : 'sheet'} aria-labelledby="today-card-title" {...(live ? { role: live } : {})}>{stage ? <div className="stage-grid"><div className="stage-main">{kicker && <p className="stage-kicker">{kicker}</p>}<h2 id="today-card-title" className="stage-title">{title}</h2></div><Seam /></div> : <>{kicker && <p className="sheet-kicker">{kicker}</p>}<h2 id="today-card-title" className="sheet-title">{title}</h2></>}{children}</section>;
+function Card({ kicker, title, children, live, stage = true, kind }: { kind?: ContextKind; kicker?: string; title: string; children?: ReactNode; live?: 'status' | 'alert'; stage?: boolean }) {
+  return <section className={stage ? 'stage-body' : 'sheet'} aria-labelledby="today-card-title" {...(live ? { role: live } : {})}>{stage ? <div className="stage-grid"><div className="stage-main">{kicker && <p className="stage-kicker">{kicker}</p>}<h2 id="today-card-title" className="stage-title">{title}</h2></div>{kind ? <RoleArt kind={kind} /> : <Seam />}</div> : <>{kicker && <p className="sheet-kicker">{kicker}</p>}<h2 id="today-card-title" className="sheet-title">{title}</h2></>}{children}</section>;
 }
 
 function Detail({ detail, context, header, tour, playerCard }: { playerCard?: ReactNode; detail: TodayDetail; context: TodayContext; header: ReactNode; tour: ReactNode }) {
   const { t, locale } = useLocale(); const now = new Date(); const { primary, secondary } = todayActions(detail, now);
+  const launcher = useRef<(() => void) | null>(null);
+  const lead = homeLead(detail, now);
   let body: ReactNode; let title: string;
   if (detail.kind === 'staff') {
     const s = staffStage(detail, now); const focus = lastFocus(detail);
@@ -97,30 +101,43 @@ function Detail({ detail, context, header, tour, playerCard }: { playerCard?: Re
     body = <>{detail.workout ? <p className="today-strong">{detail.workout.title}</p> : <p className="today-meta"><span>{detail.programs > 0 ? <>{t('todayAdultPrograms')}: <Ltr>{detail.programs}</Ltr></> : t('todayAdultNoPrograms')}</span></p>}<div className="today-fact"><h3>{t('todayAdultGoal')}</h3><p>{detail.goal ?? t('todayAdultNoGoal')}</p></div></>;
   } else if (detail.kind === 'trainee') {
     const empty = !detail.focus && !detail.task && !detail.reviewed;
-    title = detail.focus ? detail.focus.title : empty ? t('todayTraineeEmpty') : t('todayFocus');
+    title = detail.focus?.title ?? detail.task?.title ?? (empty ? t('todayTraineeEmpty') : t('todayReviewed'));
     const due = (d: string | null) => d ? <span className="today-due">{t('todayDue')} <Ltr>{d.split('-').reverse().join('.')}</Ltr></span> : null;
-    body = <>{empty && <p className="today-meta"><span>{t('todayTraineeEmptyHint')}</span></p>}{detail.focus && <p className="today-meta"><span>{t('todayFocus')}</span>{due(detail.focus.dueOn)}</p>}{detail.task && <div className="today-fact"><h3>{t('todayTask')}</h3><p>{detail.task.title} {due(detail.task.dueOn)}</p></div>}{detail.reviewed && <div className="today-fact"><h3>{t('todayReviewed')}</h3><p>{detail.reviewed}</p></div>}</>;
+    body = <>{empty && <p className="today-meta"><span>{t('todayTraineeEmptyHint')}</span></p>}{detail.focus && <p className="today-meta"><span>{t('todayFocus')}</span>{due(detail.focus.dueOn)}</p>}{detail.task && !detail.focus && <p className="today-meta"><span>{t('todayTask')}</span>{due(detail.task.dueOn)}</p>}{detail.task && detail.focus && <div className="today-fact"><h3>{t('todayTask')}</h3><p>{detail.task.title} {due(detail.task.dueOn)}</p></div>}{detail.reviewed && <div className="today-fact">{(detail.task || detail.focus) && <h3>{t('todayReviewed')}</h3>}<p>{detail.reviewed}</p></div>}</>;
   } else {
     title = context.label;
     body = <><div className="today-fact"><h3>{t('todayConsent')}</h3><p>{!detail.consent.available ? t('todayConsentUnavailable') : detail.consent.pending > 0 ? <>{t('todayConsentPending')}: <Ltr>{detail.consent.pending}</Ltr></> : t('todayConsentNone')}</p></div></>;
   }
   const kicker = `${t(roleLabel[context.kind])}${context.kind === 'guardian' ? '' : context.teamName ? ` · ${context.teamName}` : ''}`;
-  // A staff detail without a session field (not loaded) shows no practice area rather than an invented empty one.
-  const practice = detail.kind !== 'adult' && context.teamId && detail.session !== undefined ? <Practice session={detail.session} context={context} /> : null;
+  const hasEvent = detail.kind !== 'adult' && context.teamId && detail.session !== undefined;
+  const eventFirst = lead === 'event' && !!hasEvent;
+  const practice = hasEvent ? <Practice compact={!eventFirst} session={detail.session ?? null} context={context} /> : null;
   const update = practice && detail.kind !== 'adult' ? detail.update ?? null : null;
-  // Staff and adults act from their section; a player or guardian already has the event action above, so theirs is a slim link.
-  const solid = detail.kind === 'staff' || detail.kind === 'adult';
-  const card = <Card stage={!practice} kicker={context.kind === 'guardian' ? `${kicker} · ${context.teamName}` : kicker} title={title}>{body}{primary && solid && <Go action={primary} look={practice ? 'solid' : 'stage'} />}</Card>;
-  const links = [...(primary && !solid ? [primary] : []), ...secondary.slice(0, 3)];
-  return <><div className="stage">{header}{practice ?? card}</div>{tour}
-    {(links.length > 0 || context.kind === 'staff') && <nav className="row-links nt-shortcuts" aria-label={t('entryActions')}>
+  const personal = lead === 'personal' || (lead === 'event' && !practice);
+  const emptyPlayer = detail.kind === 'trainee' && !detail.task && !detail.focus && !detail.reviewed;
+  const card = <Card kind={context.kind} stage={personal} kicker={context.kind === 'guardian' ? `${kicker} · ${context.teamName}` : kicker} title={title}>{body}
+    {primary && (personal || detail.kind === 'staff') && <Go action={primary} team={context.teamId} athlete={context.athleteId} look={personal ? 'stage' : 'solid'} />}
+  </Card>;
+  const links = [
+    ...(primary && !personal && detail.kind === 'trainee' ? [primary] : []),
+    ...secondary.filter(a => {
+      if (practice && a.label === 'todayCalendar') return false;
+      if (practice && a.label === 'todayAttendance' && detail.kind === 'staff' && detail.session) return false;
+      return true;
+    }),
+  ].slice(0, 3);
+  return <><div className="stage nt-home">{header}
+    {lead === 'round' ? <HomePlay locale={locale} onPlay={() => launcher.current?.()} /> : eventFirst ? practice : card}
+  </div>{tour}
+    {!eventFirst && practice}
+    {!personal && !emptyPlayer && card}
+    {update && <section className="sheet practice-update" aria-labelledby="today-update-title"><h3 id="today-update-title" className="sheet-kicker">{t('npUpdate')} · {new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: VENUE_TZ }).format(new Date(update.at))}</h3><p>{update.title}</p></section>}
+    {(links.length > 0 || context.kind === 'staff') && <nav className="row-links nt-shortcuts nt-home-links" aria-label={t('entryActions')}>
       {context.kind === 'staff' && links.length < 3 && <Link className="row-link nt-match-link" to="/training" search={{ mode: 'match', ...(context.teamId ? {team:context.teamId} : {}) }}><span><Volleyball aria-hidden />{({he:'משחקים',ru:'Матчи',en:'Games'})[locale]}</span><Arrow /></Link>}
-      {links.map(a => <Go key={a.label} action={a} />)}
+      {links.map(a => <Go key={a.label} action={a} team={context.teamId} athlete={context.athleteId} />)}
     </nav>}
     {detail.kind === 'trainee' && playerCard}
-    {(detail.kind === 'trainee' || detail.kind === 'adult') && <><CourtChallenge key={context.key} /><ReadCourt key={"lab-"+context.key} ideas={detail.kind==='adult'} /></>}
-    {practice && card}
-    {update && <section className="sheet practice-update" aria-labelledby="today-update-title"><h3 id="today-update-title" className="sheet-kicker">{t('npUpdate')} · {new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: VENUE_TZ }).format(new Date(update.at))}</h3><p>{update.title}</p></section>}
+    {(detail.kind === 'trainee' || detail.kind === 'adult') && <><CourtChallenge launcher={launcher} key={context.key} /><ReadCourt key={"lab-"+context.key} ideas={detail.kind==='adult'} /></>}
 </>;
 }
 
@@ -142,7 +159,7 @@ function Intro({ guest }: { guest: boolean }) {
 
 export type TodayView = { kind: ContextKind; teamId: string | null; athleteId?:string|null; single: boolean } | null;
 /**
- * Context header, one next-action card and at most three shortcuts.
+ * Context header, one next-action card and context shortcuts.
  * `onView` reports the authorized context kind so the page mounts only the widgets that belong to it.
  */
 export function TodayNext({ renderPlayerCard, showUpdates = false, context, onContext, onView, tour = false, onTourDone }: { renderPlayerCard?: (athlete: string) => ReactNode; showUpdates?:boolean; context: string | undefined; onContext: (key: string | undefined) => void; onView: (view: TodayView) => void; tour?: boolean; onTourDone?: () => void }) {
@@ -160,7 +177,7 @@ export function TodayNext({ renderPlayerCard, showUpdates = false, context, onCo
   const known = useRef<{ user: string; contexts: TodayContext[] } | null>(null);
   if (!user) known.current = null; else if (result) known.current = { user: user.id, contexts: result.contexts };
   const contexts = user && known.current?.user === user.id ? pretty(known.current.contexts) : [];
-  const today = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
+  const today = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long', timeZone: VENUE_TZ }).format(new Date());
   const option = (c: TodayContext) => `${t(roleLabel[c.kind])}${c.label ? ` · ${c.label}` : ''}${c.kind === 'trainee' || c.kind === 'guardian' ? ` · ${c.teamName}` : ''}`;
   const header = <div className="stage-context"><p className="today-date">{today}</p>{contexts.length > 1 ? <label className="today-switch"><span>{t('todayContext')}</span><select value={context ?? result?.selectedKey ?? contexts[0]?.key ?? ''} onChange={event => onContext(event.target.value)}>{context && !contexts.some(c => c.key === context) && <option value={context} disabled>—</option>}{contexts.map(c => <option key={c.key} value={c.key}>{option(c)}</option>)}</select></label> : contexts[0] ? <p className="today-single">{option(contexts[0])}</p> : null}</div>;
   const ready3 = user && selected && status === 'ready' && result?.detail;

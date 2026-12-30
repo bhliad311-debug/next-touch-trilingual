@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useImperativeHandle, useRef, useState, type Ref } from "react";
 import { Link } from "@tanstack/react-router";
 import { Check, ChevronDown, RotateCw, X } from "lucide-react";
 import { useLocale } from "./locale-provider";
@@ -88,7 +88,7 @@ const words = {
   },
 } as const;
 
-export function CourtChallenge() {
+export function CourtChallenge({ launcher }: { launcher?: Ref<() => void> }) {
   const { locale } = useLocale();
   const w = words[locale];
   const names = TACTICS_UI[locale].roles;
@@ -97,6 +97,20 @@ export function CourtChallenge() {
   const [answers, setAnswers] = useState<Zone[]>([]);
   const [open, setOpen] = useState(false);
   const focus = useRef<HTMLHeadingElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  useImperativeHandle(
+    launcher,
+    () => () => {
+      setOpen(true);
+      requestAnimationFrame(() => {
+        const node = trigger.current;
+        if (!node) return;
+        node.focus({ preventScroll: true });
+        node.scrollIntoView({ block: "start" });
+      });
+    },
+    [],
+  );
   const questions = courtRound(seed);
   const q = questions[index];
   const chosen = answers[index];
@@ -114,10 +128,12 @@ export function CourtChallenge() {
   return (
     <section
       className="sheet mt-4 min-w-0 bg-linear-to-br from-primary/15 via-card to-card"
-      id="nt-dailyRound" data-testid="court-challenge"
+      id="nt-dailyRound"
+      data-testid="court-challenge"
     >
       <button
-        className="flex w-full min-h-14 items-center gap-3 text-start"
+        ref={trigger}
+        className="scroll-mt-24 flex w-full min-h-14 items-center gap-3 text-start"
         type="button"
         aria-expanded={open}
         onClick={() => setOpen(!open)}

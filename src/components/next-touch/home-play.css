@@ -1,0 +1,218 @@
+.nt-home.stage {
+  background:
+    radial-gradient(
+      ellipse at 0 25%,
+      color-mix(in srgb, var(--court), #00bacb 34%),
+      transparent 70%
+    ),
+    linear-gradient(135deg, var(--court), color-mix(in srgb, var(--court), #040e2a 65%));
+  overflow-wrap: anywhere;
+}
+.nt-play {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.nt-play-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 43%;
+  align-items: center;
+  gap: 8px;
+}
+.nt-rotation-art {
+  width: 100%;
+  max-width: 246px;
+  justify-self: center;
+  filter: drop-shadow(0 8px 12px #04144140);
+}
+.nt-play-tag {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 750;
+  color: var(--highlight);
+}
+.nt-play-tag svg {
+  flex-shrink: 0;
+}
+.nt-play-top :is(h2, strong) {
+  display: block;
+  font-weight: 850;
+  line-height: 1.12;
+  margin-top: 12px;
+  font-size: clamp(24px, 6.9vw, 46px);
+  text-wrap: balance;
+}
+.nt-play p {
+  line-height: 1.48;
+  max-width: 42ch;
+  font-size: 16px;
+}
+.nt-play-preview {
+  padding: 16px;
+  border-radius: 18px;
+  gap: 10px;
+  background: linear-gradient(120deg, #085581, #172b79 58%, #0d1943);
+  color: white;
+}
+.nt-play-preview .nt-play-tag {
+  color: #edff73;
+  font-size: 12px;
+}
+.nt-play-preview .nt-play-top strong {
+  font-size: 18px;
+}
+.nt-play-sample {
+  justify-self: start;
+  background: #e6fc66;
+  color: #0a1638;
+  font-size: 13px;
+  font-weight: 750;
+  padding: 6px 12px;
+  border-radius: 10px;
+}
+.nt-home .stage-title {
+  font-size: clamp(25px, 6.4vw, 44px);
+  text-wrap: balance;
+}
+.nt-home .stage-grid {
+  min-height: 0;
+  align-items: center;
+}
+.nt-home .today-fact {
+  padding-block: 10px;
+  overflow-wrap: anywhere;
+}
+.today-next .nt-brief {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 16px;
+  border-radius: 20px;
+  color: var(--foreground);
+  background: var(--card);
+  border: 1px solid var(--border);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.nt-brief .stage-kicker {
+  color: var(--primary);
+}
+.nt-brief h2 {
+  font-weight: 800;
+  font-size: 20px;
+  line-height: 1.3;
+}
+.nt-brief .stage-day {
+  font-size: 15px;
+}
+.nt-brief .stage-facts {
+  font-size: 15px;
+  gap: 6px;
+}
+.nt-brief a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-weight: 750;
+  color: var(--primary);
+}
+.nt-brief a svg {
+  width: 19px;
+  flex-shrink: 0;
+}
+.today-next .nt-home-links .row-link {
+  max-width: 100%;
+  min-width: 0;
+  padding: 12px;
+  border-radius: 15px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.nt-home-links .row-link > svg {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nt-home .nt-serve-ball {
+    animation: nt-serve-in 0.65s ease-out both;
+  }
+  @keyframes nt-serve-in {
+    from {
+      transform: translate(110px, 104px);
+      opacity: 0;
+    }
+    to {
+      transform: translate(180px, 150px);
+      opacity: 1;
+    }
+  }
+}
+@media (max-width: 355px) {
+  .nt-play-top {
+    grid-template-columns: minmax(0, 1fr) 38%;
+  }
+  .nt-play-top h2 {
+    font-size: 22px;
+  }
+}
+.nt-home .nt-role-art {
+  width: 100%;
+  max-width: 114px;
+  justify-self: end;
+}
+.today-next .nt-brief-empty {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 14px;
+  gap: 0 12px;
+}
+.nt-brief-empty h2 {
+  font-size: 15px;
+  font-weight: 600;
+}
+.nt-brief-empty a {
+  font-size: 14px;
+}
+.today-next .nt-shortcuts.nt-home-links {
+  display: flex;
+  align-items: stretch;
+  flex-wrap: wrap;
+}
+.today-next .nt-home-links a.row-link {
+  display: flex;
+  flex: 1 1 0;
+  justify-content: center;
+  align-items: center;
+  min-width: 0;
+  padding: 12px 6px;
+  text-align: center;
+}
+.today-next .nt-home-links a.row-link > span {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  overflow-wrap: anywhere;
+}
+.today-next .nt-home-links a.row-link > span svg {
+  width: 20px;
+  height: 20px;
+}
+@media (max-width: 480px) {
+  .today-next .nt-home-links:lang(ru) a.row-link {
+    flex-basis: 100%;
+    min-height: 48px;
+    justify-content: start;
+    padding-inline: 12px;
+    text-align: start;
+  }
+  .today-next .nt-home-links:lang(ru) a.row-link > span {
+    flex-direction: row;
+  }
+}

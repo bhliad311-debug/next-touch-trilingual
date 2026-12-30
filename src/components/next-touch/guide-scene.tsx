@@ -1,3 +1,4 @@
+import { HomePlay } from "./home-play";
 import {
   Bell,
   BookOpen,
@@ -338,6 +339,7 @@ function Drawing({ id }: { id: SceneId }) {
   );
 }
 export function GuideScene({ id, locale }: { id: GuideId; locale: Locale }) {
+  if (id === "today") return <HomePlay locale={locale} />;
   const shot = examples.find((x) => x === id);
   if (shot)
     return (
