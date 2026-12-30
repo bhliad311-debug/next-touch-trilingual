@@ -20,8 +20,20 @@ export function Go({
   const cls = className ?? "guide-link";
   const hash = "nt-" + target;
   if (target === "quickPlan")
-    return <Link className={cls} to="/training" search={{mode:"court",create:true}} hash={hash}>{label}</Link>;
-  if (target === "receiveCourt" || target === "openCourt" || target === "roleTrack" || target === "rallyLab" || target === "decisions" || target === "academyImport" || target === "academyPractice")
+    return (
+      <Link className={cls} to="/training" search={{ mode: "court", create: true }} hash={hash}>
+        {label}
+      </Link>
+    );
+  if (
+    target === "receiveCourt" ||
+    target === "openCourt" ||
+    target === "roleTrack" ||
+    target === "rallyLab" ||
+    target === "decisions" ||
+    target === "academyImport" ||
+    target === "academyPractice"
+  )
     return (
       <Link className={cls} to="/training" search={{ mode: "learn" }} hash={hash}>
         {label}
@@ -33,7 +45,15 @@ export function Go({
         {label}
       </Link>
     );
-  if (target === "playerHub" || target === "playerXp" || target === "playerHome" || target === "missionAwards" || target === "dailyRound" || target === "courtIQ" || target === "week")
+  if (
+    target === "playerHub" ||
+    target === "playerXp" ||
+    target === "playerHome" ||
+    target === "missionAwards" ||
+    target === "dailyRound" ||
+    target === "courtIQ" ||
+    target === "week"
+  )
     return (
       <Link className={cls} to="/" search={ctx ? { ctx } : {}} hash={hash}>
         {label}
@@ -59,7 +79,15 @@ export function Go({
     mode: "court" | "library" | "strength" | "ai" | "tactics" | "learn" | "match",
     create = false,
   ) => (
-    <Link className={cls} to="/training" search={{ mode, ...(create ? { create: true } : {}) }}>
+    <Link
+      className={cls}
+      to="/training"
+      search={{
+        mode,
+        ...(mode === "match" && team ? { team } : {}),
+        ...(create ? { create: true } : {}),
+      }}
+    >
       {label}
     </Link>
   );

@@ -1,3 +1,5 @@
+import { NavPreview } from "./nav-preview";
+import { captions, exampleSrc, examples } from "@/lib/next-touch/examples";
 import { useState, useEffect, useRef } from "react";
 import { useRouterState } from "@tanstack/react-router";
 import {
@@ -242,6 +244,7 @@ export function UpdateCenter({
           )}
           <div ref={body} className="min-h-0 overflow-y-auto overscroll-contain px-3">
             {active.items.map((item) => {
+              const example = examples.find((id) => id === item.id);
               const Icon = icons[item.id as keyof typeof icons] ?? Volleyball;
               return (
                 <div
@@ -273,6 +276,25 @@ export function UpdateCenter({
                       </>
                     }
                   />
+                  {active.version === "3.1.2" && item.id === "today" && (
+                    <NavPreview role={context?.kind} locale={locale} />
+                  )}
+                  {example && (
+                    <figure className="nt-history-example">
+                      <img
+                        src={exampleSrc(example, locale)}
+                        alt={captions[locale][example][1]}
+                        loading="lazy"
+                        onError={(event) => {
+                          event.currentTarget.hidden = true;
+                        }}
+                      />
+                      <figcaption>
+                        {{ he: "להמחשה בלבד", en: "Sample data", ru: "Пример данных" }[locale]} ·{" "}
+                        {captions[locale][example][0]}
+                      </figcaption>
+                    </figure>
+                  )}
                 </div>
               );
             })}
