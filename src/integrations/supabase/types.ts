@@ -3787,6 +3787,61 @@ export type Database = {
           },
         ]
       }
+      nt_training_weeks: {
+        Row: {
+          actor: string
+          athlete: string
+          baseline: number | null
+          practice: number | null
+          retest: number | null
+          revision: number
+          since_at: string
+          skill: string
+          team: string
+          week_start: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor: string
+          athlete: string
+          baseline?: number | null
+          practice?: number | null
+          retest?: number | null
+          revision: number
+          since_at: string
+          skill: string
+          team: string
+          week_start: string
+        }
+        Update: {
+          actor?: string
+          athlete?: string
+          baseline?: number | null
+          practice?: number | null
+          retest?: number | null
+          revision?: number
+          since_at?: string
+          skill?: string
+          team?: string
+          week_start?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "nt_training_weeks_athlete_fkey"
+            columns: ["athlete"]
+            isOneToOne: false
+            referencedRelation: "athletes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "nt_training_weeks_team_fkey"
+            columns: ["team"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       nt_weekly_marks: {
         Row: {
           actor: string
@@ -5669,6 +5724,26 @@ export type Database = {
       nt_private_beta_ready: {
         Args: Record<PropertyKey, never>
         Returns: boolean
+      }
+      nt_training_read: { Args: { _athlete: string }; Returns: Json }
+      nt_training_save: {
+        Args: {
+          _athlete: string
+          _baseline: number
+          _practice: number
+          _retest: number
+          _revision: number
+          _skill: string
+          _week: string
+        }
+        Returns: Json
+      }
+      nt_training_scope: {
+        Args: { _athlete: string }
+        Returns: {
+          team_id: string
+          window_start: string
+        }[]
       }
       nt_untrusted_caller: {
         Args: Record<PropertyKey, never>

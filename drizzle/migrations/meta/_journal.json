@@ -323,6 +323,13 @@
       "when": 1798543612474,
       "tag": "0045_staff_record_integrity",
       "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1798615181337,
+      "tag": "0046_beta_smart_training",
+      "breakpoints": true
     }
   ]
 }
