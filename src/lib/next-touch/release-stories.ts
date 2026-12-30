@@ -5,6 +5,11 @@ type Version = (typeof releases)[number]["version"];
 const note = (he: string, en: string, ru: string): Record<Locale, string> => ({ he, en, ru });
 // Historical summaries stay independent of current guide copy and access-filtered links.
 export const stories = {
+  "3.1.6": note(
+    "חמישה תפקידים, שלושה שלבים ומגרש אחד. בוחרים אזור, מקבלים משוב ומתרגלים מעבר מהגנה להתקפה.",
+    "Five positions and three stages. Pick a zone, get feedback and work through a transition rally.",
+    "Пять амплуа и три этапа. Выбирайте зоны, проверяйте решения и тренируйте переход от защиты к атаке.",
+  ),
   "3.1.5": note(
     "מסך היום מציע פעולה לפי התפקיד. לשחקנים מחכה אתגר גם ביום בלי אימון או משימה.",
     "Today highlights one action for your role. Players can start a challenge on days without practice or tasks.",
