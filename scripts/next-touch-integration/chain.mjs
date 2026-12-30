@@ -337,7 +337,9 @@ try{
  await val("select public.command_match($1,gen_random_uuid(),$2,'complete','{}') as v",[ym,finish.revision]);
  await as(parent);assert.deepEqual(await val('select public.my_match_stat_landings($1) as v',[child]),[{area:1,attempts:1}]);const expectedCounts=[{game:1,skill:'attack',result:'defended',area:4,attempts:1},{game:1,skill:'attack',result:'kill',area:4,attempts:1}];
  assert.deepEqual(await counts(),expectedCounts);await as(kid);assert.deepEqual(await counts(),expectedCounts);await as(other);await assert.rejects(counts(),/Forbidden/);
+ const checkHistory=await (await import('./training-history.mjs')).verifyTraining({db,read,as,val,kid,child,adultAccount,adultAthlete,parent,owner,foreignCoach});
  await as(parent);assert.equal(await agree(await val('select gen_random_uuid() as v'),1,false),2);await assert.rejects(counts(),/Forbidden/);
+ await checkHistory(false);
  await as(owner);assert.equal(await val('select count(*)::int as v from public.matches where id=$1',[ym]),0);
  for(const table of ['match_participants','match_sets','match_lineup_slots','match_events','match_event_history','match_operations'])assert.equal(await val('select count(*)::int as v from public.'+table+' where match_id=$1',[ym]),0);
  await assert.rejects(val('select public.read_match_observations($1) as v',[ym]),/Forbidden/);
@@ -347,6 +349,7 @@ try{
  assert.equal((await val('select public.match_statistics($1) as v',[team])).matches,0);
  await as(parent);assert.equal(await agree(await val('select gen_random_uuid() as v'),2,true),3);assert.deepEqual(await counts(),[]);
  await as(owner);assert.equal(await val('select count(*)::int as v from public.matches where id=$1',[ym]),0);
+ await checkHistory(true);
  console.log('Youth match: explicit notice, scoring, scoped aggregates, withdrawal and no historical reopening passed');
  step="withdrawal of data and workout read";
  await as(parent);await val("select public.withdraw_athlete_consent(_athlete_id=>$1,_purpose=>'data') as v",[child]);
@@ -361,7 +364,8 @@ try{
  await as(kid);assert.equal(await allowed(),false);await assert.rejects(tools(),/Forbidden/);
  console.log('Child blocked until verified consent, activated, isolated and closed after withdrawal');
  step='observations';
- await db.exec('reset role');
+ // This is a trusted fixture insert. RESET ROLE alone keeps the preceding child's JWT.
+ await db.exec("reset role;set request.jwt.claims='{}'");
  const players=[];
  for(let i=0;i<12;i++)players.push({athlete_id:await val("insert into public.athletes(team_id,organization_id,name,age_group) select $1,organization_id,$2,'adult' from public.teams where id=$1 returning id as v",[team,'Demo '+i]),side:i<6?0:1});
  await as(owner);

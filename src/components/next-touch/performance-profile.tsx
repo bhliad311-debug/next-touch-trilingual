@@ -1,3 +1,4 @@
+import { TrainingScope } from "./use-training-history";
 import { type FamilyCounts } from "@/lib/next-touch/family-stat-counts";
 import { MatchInsights } from "./match-insights";
 import { countsFromLog, type Landing } from "@/lib/next-touch/match-insights";
@@ -86,20 +87,22 @@ export function PerformanceProfile({
   close: () => void;
 }) {
   return (
-    <ProfileView
-      locale={locale}
-      close={close}
-      mode={practice ? "practice" : "example"}
-      data={
-        practice ?? {
-          log: samples,
-          ids: exampleIds,
-          team: "demo",
-          athlete: "demo-7",
-          name: labels[locale].name,
+    <TrainingScope.Provider value={practice ? null : "example"}>
+      <ProfileView
+        locale={locale}
+        close={close}
+        mode={practice ? "practice" : "example"}
+        data={
+          practice ?? {
+            log: samples,
+            ids: exampleIds,
+            team: "demo",
+            athlete: "demo-7",
+            name: labels[locale].name,
+          }
         }
-      }
-    />
+      />
+    </TrainingScope.Provider>
   );
 }
 
