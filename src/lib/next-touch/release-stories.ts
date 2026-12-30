@@ -5,6 +5,11 @@ type Version = (typeof releases)[number]["version"];
 const note = (he: string, en: string, ru: string): Record<Locale, string> => ({ he, en, ru });
 // Historical summaries stay independent of current guide copy and access-filtered links.
 export const stories = {
+  "3.1.5": note(
+    "מסך היום מציע פעולה לפי התפקיד. לשחקנים מחכה אתגר גם ביום בלי אימון או משימה.",
+    "Today highlights one action for your role. Players can start a challenge on days without practice or tasks.",
+    "Экран «Сегодня» подсказывает следующий шаг для вашей роли. В дни без тренировок и заданий игрокам доступна задача на площадке.",
+  ),
   "3.1.4": note(
     "הסיור קיבל בחירת כלי לפי תפקיד. לכל עדכון נוספה המחשה.",
     "The tour added tool choices by role and every update gained a visual.",
