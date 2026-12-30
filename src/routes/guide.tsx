@@ -1,3 +1,4 @@
+import { ReplayTour } from "@/components/next-touch/welcome-tour";
 import { Explore, ExploreHeader } from "@/components/next-touch/explore";
 import { UpdateCenter } from "@/components/next-touch/update-center";
 import { createFileRoute } from "@tanstack/react-router";
@@ -128,6 +129,7 @@ function Guide() {
             </button>
           </p>
         )}
+        {user && ready && !today.isError && <ReplayTour scope={scope} />}
         {user && ready && !scope.denied && (
           <UpdateCenter key={user.id} user={user.id} scope={scope} />
         )}

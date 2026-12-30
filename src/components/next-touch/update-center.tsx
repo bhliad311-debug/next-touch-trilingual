@@ -1,3 +1,4 @@
+import { stories } from "@/lib/next-touch/release-stories";
 import { GuideScene } from "./guide-scene";
 import { NavPreview } from "./nav-preview";
 import { captions, exampleSrc, examples } from "@/lib/next-touch/examples";
@@ -33,6 +34,9 @@ import { Go } from "./guide-link";
 const words = {
   he: {
     latest: "מה חדש",
+    current: "הכלים הזמינים עכשיו",
+    earlier: "לגרסה קודמת",
+    later: "לגרסה חדשה יותר",
     history: "היסטוריית עדכונים",
     close: "סגירה",
     open: "לפתיחת תכונה, בוחרים אותה ברשימה.",
@@ -41,6 +45,9 @@ const words = {
   },
   en: {
     latest: "What’s new",
+    current: "Tools available now",
+    earlier: "Older version",
+    later: "Newer version",
     history: "Update history",
     close: "Close",
     open: "Select a feature to open it.",
@@ -49,6 +56,9 @@ const words = {
   },
   ru: {
     latest: "Что нового",
+    current: "Доступные сейчас инструменты",
+    earlier: "Предыдущая версия",
+    later: "Более новая версия",
     history: "История обновлений",
     close: "Закрыть",
     open: "Выберите функцию, чтобы открыть её.",
@@ -143,6 +153,7 @@ export function UpdateCenter({
   const latest = archive[0];
   const active = archive.find((r) => r.version === version) ?? latest;
   const context = scope.context;
+  const position = archive.findIndex((r) => r.version === active?.version);
   function dismiss() {
     if (version === currentVersion || automatic) markSeen(user);
     setOpen(false);
@@ -196,9 +207,9 @@ export function UpdateCenter({
               trigger.current.focus({ preventScroll: true });
             }
           }}
-          className="flex max-h-[88dvh] w-[calc(100%-1.5rem)] max-w-md flex-col gap-0 overflow-hidden rounded-3xl border bg-card p-0 text-card-foreground sm:rounded-3xl"
+          className="flex max-h-[92dvh] w-[calc(100%-1.5rem)] max-w-md flex-col gap-0 overflow-hidden rounded-3xl border bg-card p-0 text-card-foreground sm:rounded-3xl"
         >
-          <div className="relative isolate shrink-0 overflow-hidden bg-primary p-4 text-primary-foreground">
+          <div className="relative isolate max-h-[34dvh] shrink-0 overflow-y-auto overflow-x-hidden bg-primary p-4 text-primary-foreground">
             <Volleyball
               aria-hidden
               className="pointer-events-none absolute -end-8 -bottom-10 -z-10 size-44 -rotate-12 opacity-15"
@@ -206,7 +217,7 @@ export function UpdateCenter({
             />
             <div className="flex items-center gap-2 text-sm font-semibold">
               <Sparkles className="size-4" aria-hidden />
-              {w.latest}
+              {history ? w.history : w.latest}
               <bdi dir="ltr" className="rounded-full border border-current px-2 py-0.5">
                 v{active.version}
               </bdi>
@@ -217,33 +228,53 @@ export function UpdateCenter({
                 <X className="size-5" aria-hidden />
               </DialogClose>
             </div>
-            <DialogTitle className="mt-1 text-start text-2xl leading-tight font-bold">
+            <DialogTitle
+              aria-live="polite"
+              className="mt-1 text-start text-xl leading-tight font-bold"
+            >
               {active.title}
             </DialogTitle>
             <DialogDescription className="mt-1 text-start text-sm text-primary-foreground">
-              {w.open}
+              {stories[active.version][locale]}
             </DialogDescription>
           </div>
           {history && (
-            <nav
-              aria-label={w.history}
-              className="flex shrink-0 gap-2 overflow-x-auto border-b p-2"
-            >
-              {archive.map((r) => (
-                <button
-                  key={r.version}
-                  type="button"
-                  data-version={r.version}
-                  aria-pressed={r.version === active.version}
-                  className="min-h-11 shrink-0 rounded-full border px-4 text-sm font-bold aria-pressed:bg-primary aria-pressed:text-primary-foreground"
-                  onClick={() => select(r.version)}
-                >
-                  {w.version} <bdi dir="ltr">{r.version}</bdi>
-                </button>
-              ))}
+            <nav aria-label={w.history} className="flex shrink-0 items-center gap-2 border-b p-2">
+              <button
+                className="grid size-11 shrink-0 place-items-center rounded-full border disabled:opacity-40"
+                aria-label={w.later}
+                disabled={position === 0}
+                onClick={() => select(archive[position - 1]!.version)}
+              >
+                <ArrowRight aria-hidden className="size-5 ltr:rotate-180" />
+              </button>
+              <select
+                aria-label={w.version}
+                className="min-h-11 min-w-0 grow truncate rounded-xl border bg-card px-2 text-sm font-bold"
+                value={active.version}
+                onChange={(e) => select(e.target.value)}
+              >
+                {archive.map((r) => (
+                  <option key={r.version} data-version={r.version} value={r.version}>
+                    {r.version} · {r.title}
+                  </option>
+                ))}
+              </select>
+              <button
+                className="grid size-11 shrink-0 place-items-center rounded-full border disabled:opacity-40"
+                aria-label={w.earlier}
+                disabled={position === archive.length - 1}
+                onClick={() => select(archive[position + 1]!.version)}
+              >
+                <ArrowRight aria-hidden className="size-5 rtl:rotate-180" />
+              </button>
             </nav>
           )}
           <div ref={body} className="min-h-0 overflow-y-auto overscroll-contain px-3">
+            <div className="pt-3 text-sm">
+              <h3 className="font-bold text-primary">{w.current}</h3>
+              <p className="text-muted-foreground">{w.open}</p>
+            </div>
             {active.items.map((item) => {
               const example = examples.find((id) => id === item.id);
               const Icon = icons[item.id as keyof typeof icons] ?? Volleyball;
@@ -277,17 +308,18 @@ export function UpdateCenter({
                       </>
                     }
                   />
-                  {active.version === "3.1.3" && item.id === "gallery" && (
+                  {!example && (
                     <figure className="nt-history-example">
-                      <GuideScene id="gallery" locale={locale} />
+                      {active.version === "3.1.2" && item.id === "today" ? (
+                        <NavPreview role={context?.kind} locale={locale} />
+                      ) : (
+                        <GuideScene id={item.id} locale={locale} />
+                      )}
                       <figcaption>
-                        {{ he: "להמחשה בלבד", en: "Sample data", ru: "Пример данных" }[locale]} ·
-                        Explore
+                        {{ he: "להמחשה בלבד", en: "Sample data", ru: "Пример данных" }[locale]} ·{" "}
+                        {item.title}
                       </figcaption>
                     </figure>
-                  )}
-                  {active.version === "3.1.2" && item.id === "today" && (
-                    <NavPreview role={context?.kind} locale={locale} />
                   )}
                   {example && (
                     <figure className="nt-history-example">
