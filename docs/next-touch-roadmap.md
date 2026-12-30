@@ -1,6 +1,6 @@
 # NEXT TOUCH · מפת פיתוח אחת
 
-בסיס הבדיקה הוא קוד 3.1 והשינויים בענף 3.1.2. המספר בהיסטוריה מציין מה נכנס לקוד. את הגרסה שזמינה לקהל יש לאמת בנפרד בדפדפן ציבורי חדש, גם אחרי דיווח על פרסום מוצלח.
+בסיס הבדיקה הוא קוד 3.1 והשינויים עד 3.1.3. המספר בהיסטוריה מציין מה נכנס לקוד. את הגרסה שזמינה לקהל יש לאמת בנפרד בדפדפן ציבורי חדש, גם אחרי דיווח על פרסום מוצלח.
 
 ## איפה השתנה הסדר
 
@@ -38,9 +38,9 @@
 
 ## מלאי המדריך
 
-הסימון מתייחס לתמונה ייעודית בספריית הדוגמאות. רכיב חי או המחשה בהיסטוריה אינם נספרים כתמונה. רישום במדריך אינו מבטיח הפעלה לכל חשבון. הרשאות ומתגי זמינות נבדקים בנפרד.
+במרכז Explore סימן ✓ מציין צילום מסך. איור מציג דוגמה סכמטית לפעולה. כל הדוגמאות מבוססות על נתונים סינתטיים. רישום במדריך אינו מבטיח הפעלה לכל חשבון. הרשאות ומתגי זמינות נבדקים בנפרד.
 
-52 פריטים · 44 יעדים שונים · 8 עם תמונה · 44 ללא תמונה.
+52 פריטים · 44 יעדים שונים · 8 צילומי מסך · 44 איורים.
 
 יעדים משותפים שדורשים בדיקת מיקום מדויק
 
@@ -53,55 +53,55 @@
 
 | פריט | יעד | תמונה | קהל |
 | --- | --- | --- | --- |
-| `gallery` | gallery | — | approved |
-| `signIn` | auth | — | guest |
-| `account` | auth | — | signed |
-| `tour` | tour | — | staff, trainee, guardian, adult |
-| `appearance` | more | — | everyone |
-| `install` | more | — | everyone |
-| `dailyRound` | dailyRound | — | trainee, adult |
-| `courtIQ` | courtIQ | — | trainee, adult |
-| `playerHub` | playerHub | — | trainee |
+| `gallery` | gallery | איור | approved |
+| `signIn` | auth | איור | guest |
+| `account` | auth | איור | signed |
+| `tour` | tour | איור | staff, trainee, guardian, adult |
+| `appearance` | more | איור | everyone |
+| `install` | more | איור | everyone |
+| `dailyRound` | dailyRound | איור | trainee, adult |
+| `courtIQ` | courtIQ | איור | trainee, adult |
+| `playerHub` | playerHub | איור | trainee |
 | `playerHome` | playerHome | ✓ | trainee |
 | `playerXp` | playerXp | ✓ | trainee |
 | `skillMap` | decisions | ✓ | approved |
 | `missionAwards` | missionAwards | ✓ | trainee |
 | `decisions` | decisions | ✓ | approved |
-| `week` | week | — | trainee, staff |
-| `development` | development | — | trainee |
-| `roleTrack` | roleTrack | — | approved |
+| `week` | week | איור | trainee, staff |
+| `development` | development | איור | trainee |
+| `roleTrack` | roleTrack | איור | approved |
 | `playerWeek` | playerWeek | ✓ | trainee |
 | `analytics` | analytics | ✓ | guardian, trainee, staff |
-| `practiceFocus` | analytics | — | guardian, trainee, staff |
-| `news` | news | — | approved |
-| `feedback` | feedback | — | approved |
-| `today` | today | — | approved |
-| `calendar` | teamCalendar | — | staff, trainee, guardian |
-| `attendance` | teamCalendar | — | staff |
-| `addSession` | teamCalendar | — | staff |
-| `quickPlan` | quickPlan | — | staff |
-| `attackSide` | rallyLab | — | approved |
-| `courtPlan` | courtCreate | — | staff |
-| `runSession` | court | — | staff |
-| `assignments` | assignments | — | staff, trainee, guardian |
-| `library` | library | — | approved |
-| `strength` | strength | — | adult |
-| `progress` | progress | — | staff, trainee, guardian, adult |
-| `goal` | goal | — | adult |
-| `habits` | habits | — | adult, trainee |
-| `receiveCourt` | receiveCourt | — | approved |
-| `openCourt` | openCourt | — | approved |
-| `rallyLab` | rallyLab | — | approved |
-| `academyPractice` | academyPractice | — | approved |
-| `academyImport` | academyImport | — | staff, owner |
+| `practiceFocus` | analytics | איור | guardian, trainee, staff |
+| `news` | news | איור | approved |
+| `feedback` | feedback | איור | approved |
+| `today` | today | איור | approved |
+| `calendar` | teamCalendar | איור | staff, trainee, guardian |
+| `attendance` | teamCalendar | איור | staff |
+| `addSession` | teamCalendar | איור | staff |
+| `quickPlan` | quickPlan | איור | staff |
+| `attackSide` | rallyLab | איור | approved |
+| `courtPlan` | courtCreate | איור | staff |
+| `runSession` | court | איור | staff |
+| `assignments` | assignments | איור | staff, trainee, guardian |
+| `library` | library | איור | approved |
+| `strength` | strength | איור | adult |
+| `progress` | progress | איור | staff, trainee, guardian, adult |
+| `goal` | goal | איור | adult |
+| `habits` | habits | איור | adult, trainee |
+| `receiveCourt` | receiveCourt | איור | approved |
+| `openCourt` | openCourt | איור | approved |
+| `rallyLab` | rallyLab | איור | approved |
+| `academyPractice` | academyPractice | איור | approved |
+| `academyImport` | academyImport | איור | staff, owner |
 | `tactics` | tactics | ✓ | everyone |
-| `lessons` | learn | — | approved |
-| `announcements` | teamAnnouncements | — | staff, trainee, guardian |
-| `guardians` | teamGuardians | — | staff, guardian |
-| `clips` | clips | — | staff, adult, trainee |
-| `games` | games | — | staff |
-| `roster` | teamRoster | — | staff |
-| `coachAi` | ai | — | staff |
-| `ownerCenter` | owner | — | owner |
-| `notifications` | more | — | signed |
-| `legal` | legal | — | everyone |
+| `lessons` | learn | איור | approved |
+| `announcements` | teamAnnouncements | איור | staff, trainee, guardian |
+| `guardians` | teamGuardians | איור | staff, guardian |
+| `clips` | clips | איור | staff, adult, trainee |
+| `games` | games | איור | staff |
+| `roster` | teamRoster | איור | staff |
+| `coachAi` | ai | איור | staff |
+| `ownerCenter` | owner | איור | owner |
+| `notifications` | more | איור | signed |
+| `legal` | legal | איור | everyone |
