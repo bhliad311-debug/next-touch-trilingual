@@ -188,3 +188,8 @@ For every pass, preserve score and review logic. Check content at 320–402 CSS 
 - [x] Weekly mission status and the first unfinished training stage on Today for an authorized trainee. Choose among five skills and compare a single match with the last three pooled matches. Reuse existing authenticated reads, weekly check-ins and explicit stage saves.
 - [x] Match snapshots for authorized performance views, separate fictional demo, guide destinations and localized release notes. No new database changes.
 - [ ] Field test a returning player’s saved practice and mission handoff after a real session.
+
+## 3.1 • Weekly recap and match trends
+- [x] Personal recap inside Player Hub for each skill. Eight weeks of saved stage totals, explicitly missing weeks, target, baseline vs retest and adjacent retests. Private data and demo stay separate. No new writes.
+- [x] Separate match context compares two consecutive three-match windows with the existing volume guard, never mixes practice totals into match results.
+- [ ] Field check a save and return across a week boundary with an authorized athlete.

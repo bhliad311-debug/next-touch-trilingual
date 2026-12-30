@@ -72,6 +72,14 @@ export function confirms(history: HistoryData, row: ScoreRow) {
 // Isolated sample only. No activity from the interactive counter enters these weeks.
 export function demoHistory(skill: Skill): HistoryData {
   const week = "2026-12-27";
+  // Distinct fictional endings for the same public profile in both views.
+  const endings: Record<Skill, Scores> = {
+    serve: [7, 5, 9],
+    receive: [6, 4, 8],
+    attack: [7, 4, 6],
+    dig: [5, 3, 7],
+    block: [6, 4, null],
+  };
   const samples: Scores[] = [
     [3, 2, 4],
     [4, 2, 6],
@@ -80,7 +88,7 @@ export function demoHistory(skill: Skill): HistoryData {
     [6, 3, 6],
     [5, 5, 7],
     [6, 4, 8],
-    [7, 5, 9],
+    endings[skill],
   ];
   return {
     week,

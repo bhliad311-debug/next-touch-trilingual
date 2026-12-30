@@ -1,3 +1,4 @@
+import { WeeklyRecap } from "./weekly-recap";
 import { useState } from "react";
 import { ArrowUpRight, Check, ChevronRight, Volleyball, ClipboardCheck } from "lucide-react";
 import type { Locale } from "@/lib/next-touch/locales";
@@ -16,6 +17,7 @@ const words = {
     recent: "משחקים אחרונים",
     game: "משחק",
     all: "סיכום",
+    prior: "שלושת המשחקים הקודמים",
     empty: "אין עדיין ניסיונות מתועדים. אפשר להתחיל במדידה באימון.",
     missing: "אין תיעוד למיומנות הזאת במשחק שנבחר.",
     practice: "תרגול השבוע",
@@ -37,6 +39,7 @@ const words = {
     recent: "Recent matches",
     game: "Match",
     all: "All",
+    prior: "Previous three matches",
     empty: "No attempts recorded yet. Start with a baseline at practice.",
     missing: "No attempts recorded for this skill in this match.",
     practice: "This week’s practice",
@@ -58,6 +61,7 @@ const words = {
     recent: "Последние матчи",
     game: "Матч",
     all: "Итог",
+    prior: "Предыдущие три матча",
     empty: "Попыток пока нет. Начните с замера на тренировке.",
     missing: "В этом матче нет записей по выбранному навыку.",
     practice: "Тренировка недели",
@@ -143,6 +147,24 @@ function MatchStrip({ axis, locale }: { axis: Profile["axes"][number]; locale: L
           <p className="py-1.5 text-sm">{point ? t.missing : t.empty}</p>
         )}
       </div>
+      {!point && axis.prior && axis.delta !== null && (
+        <div
+          data-hub-trend
+          className="mb-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-sky-100"
+        >
+          <span>{t.prior}</span>
+          <bdi dir="ltr">
+            {axis.prior.hits} / {axis.prior.total} · {axis.prior.pct}%
+          </bdi>
+          <strong className="rounded-md bg-sky-100/10 px-1.5 py-1 text-white">
+            <bdi dir="ltr">
+              {axis.delta > 0 ? "+" : ""}
+              {axis.delta}
+            </bdi>{" "}
+            {s.pp}
+          </strong>
+        </div>
+      )}
       {axis.recent.length > 0 && (
         <div className="grid grid-flow-col auto-cols-fr gap-1">
           {[{ id: null, value: axis.now }, ...axis.recent].map((p) => (
@@ -239,6 +261,7 @@ export function PlayerHub({ locale, profile, skill, state, missions, choose, res
         ))}
       </div>
       <MatchStrip key={skill} axis={axis} locale={locale} />
+      <WeeklyRecap state={state} locale={locale} skill={skill} />
       <div className="flex flex-wrap items-center justify-between gap-1 text-xs font-bold">
         <span>
           {t.practice} · {s[skill]}
