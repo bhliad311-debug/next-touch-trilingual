@@ -1,0 +1,239 @@
+/* The same five destinations on both surfaces. Keep the court theme on Today. */
+.app-shell .topbar .wordmark {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  line-height: 1;
+  gap: 5px;
+}
+.wordmark b {
+  font-weight: 900;
+}
+.wordmark .nt-compact {
+  display: none;
+}
+.wordmark small {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font: 700 11px/1.1 var(--font-sans, sans-serif);
+  letter-spacing: 0.025em;
+}
+.wordmark small::before {
+  content: "";
+  width: 13px;
+  height: 5px;
+  transform: skew(-25deg);
+  background: linear-gradient(90deg, var(--primary) 55%, transparent 55% 68%, var(--primary) 68%);
+}
+.app-shell[data-stage="true"] .wordmark small::before {
+  background: var(--highlight);
+}
+.app-shell .top-controls .nt-menu-trigger {
+  border-radius: 50%;
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+.app-shell .top-controls .nt-menu-trigger:is([data-selected="true"], [data-state="open"]) {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.nt-app-menu[role="menu"] {
+  padding: 6px;
+  min-width: min(252px, 92vw);
+  border-radius: 22px;
+  max-height: var(--radix-dropdown-menu-content-available-height);
+  overflow: auto;
+}
+.nt-app-menu [role="menuitem"] {
+  min-height: 46px;
+  gap: 12px;
+  font-weight: 600;
+  border-radius: 15px;
+  cursor: pointer;
+}
+.nt-app-menu [role="menuitem"] svg {
+  color: var(--primary);
+  width: 19px;
+  height: 19px;
+}
+.nt-app-menu [role="menuitem"]:focus svg {
+  color: inherit;
+}
+.nt-app-menu bdi,
+.app-shell footer bdi {
+  margin-inline-start: auto;
+  font-size: 0.8rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+.app-shell .desktop-nav {
+  padding: 4px;
+  border-radius: 22px;
+  background: color-mix(in srgb, currentColor 5%, transparent);
+}
+.app-shell .desktop-nav a.nav-item {
+  padding-inline: 10px;
+  opacity: 0.87;
+}
+.app-shell .desktop-nav a.nav-item[data-active="true"] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  opacity: 1;
+}
+.app-shell[data-stage="true"] .desktop-nav .nav-item[data-active="true"] {
+  background: var(--highlight);
+  color: var(--court);
+}
+.app-shell .main-content .page-heading h1 {
+  position: relative;
+  padding-inline-start: 0.52em;
+  line-height: 1.16;
+  text-wrap: balance;
+}
+.app-shell .page-heading h1::before {
+  content: "";
+  display: block;
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0.16em;
+  width: 0.19em;
+  height: 0.82em;
+  border-radius: 5px;
+  transform: skew(-10deg);
+  background: var(--primary);
+}
+.app-shell
+  .main-content
+  :is(input:not([type]), input[type="text"], input[type="search"], textarea, select):focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.app-shell .main-content :is(.guide-section, .settings-list, .sheet, .page-heading) > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.nt-history-example {
+  margin: 0 auto 12px;
+  display: grid;
+  gap: 6px;
+  text-align: center;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.nt-history-example img {
+  display: block;
+  max-height: min(34dvh, 280px);
+  max-width: 100%;
+  margin: auto;
+  object-fit: contain;
+  border-radius: 12px;
+}
+.nt-nav-preview {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding: 6px;
+  gap: 2px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  border-radius: 20px;
+  margin-bottom: 12px;
+}
+.nt-nav-preview span {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  min-height: 60px;
+  text-align: center;
+  font-size: 11px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  font-weight: 660;
+}
+.nt-nav-preview span:first-child {
+  border-radius: 15px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+@media (max-width: 900px) {
+  .app-shell nav.mobile-nav {
+    padding-top: 5px;
+    padding-bottom: calc(5px + env(safe-area-inset-bottom));
+    box-shadow: 0 -12px 30px -16px #0005;
+  }
+  .app-shell nav.mobile-nav a.nav-item[data-active="true"]::before {
+    inset: 2px 1px;
+    border-radius: 18px;
+    background: var(--primary);
+  }
+  .app-shell nav.mobile-nav a.nav-item[data-active="true"] :is(span, svg) {
+    color: var(--primary-foreground);
+  }
+  .app-shell nav.mobile-nav .nav-item span {
+    overflow: visible;
+    line-height: 1.2;
+  }
+  .app-shell .main-content#nt-main {
+    padding-bottom: calc(112px + env(safe-area-inset-bottom));
+  }
+  .app-shell .main-content :is(button, input, select, summary, a) {
+    scroll-margin-block-end: calc(92px + env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 370px) {
+  .app-shell .wordmark .nt-long {
+    display: none;
+  }
+  .app-shell .wordmark .nt-compact {
+    display: inline;
+    font-size: 21px;
+  }
+  .app-shell .topbar .wordmark small {
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+  .app-shell .wordmark small::before {
+    display: none;
+  }
+  .app-shell .topbar .top-controls .guide-button:has(span) {
+    min-width: 44px;
+    max-width: 55px;
+    padding: 0;
+  }
+  .app-shell .topbar .top-controls .guide-button span {
+    max-width: 54px;
+  }
+  .app-shell .topbar .top-controls .locale-select {
+    max-width: 70px;
+  }
+}
+@media (max-width: 335px) {
+  .app-shell .topbar .top-controls .locale-select {
+    max-width: 62px;
+  }
+  .app-shell .topbar .wordmark small {
+    white-space: normal;
+    max-width: 56px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-shell nav .nav-item,
+  .app-shell nav .nav-item *,
+  .nt-app-menu[role="menu"] {
+    transition: none;
+    animation: none;
+    transform: none;
+  }
+}
+.nt-history-example img[hidden] {
+  display: none;
+}
+
+.app-shell .main-content .page-heading h1::after {
+  content: none;
+}
+.app-shell .main-content .page-heading > div {
+  flex: 1 1 auto;
+}
