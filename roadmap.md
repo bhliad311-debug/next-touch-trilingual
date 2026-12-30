@@ -174,3 +174,7 @@ For every pass, preserve score and review logic. Check content at 320–402 CSS 
 ## 2.7 • Player DNA
 - [x] Five-axis match profile with the latest three recorded matches, a separate prior window, pooled attempts, same-skill changes and a direct practice link. Reuses authorized counts and the isolated example.
 - [ ] Check the drill handoff and radar readability on a physical phone with players.
+
+## 2.8 • Smart Training
+- [x] A weekly plan in Player DNA with a suggested skill, three ten-attempt sessions, a personal target and a baseline/retest comparison. Counts stay in the open profile, with explicit re-entry of past totals. No match writes or exercise assignments.
+- [ ] Check a full week with a player on a physical phone.
