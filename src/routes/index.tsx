@@ -41,7 +41,7 @@ function Index() {
       renderPlayerCard={athlete => user && <div id="nt-playerHome" className="min-w-0 scroll-mt-24"><AthleteCard user={user.id} athlete={athlete} compact /></div>}
       showUpdates context={ctx} onContext={setContext} onView={setView} tour={tour === true} onTourDone={() => { if (tour) void navigate({ to: '.', search: ctx ? { ctx } : {}, replace: true, resetScroll: false }); }} />
     {user && view?.teamId && (view.kind==='staff'||(view.kind==='trainee'&&view.athleteId)) &&
-      <WeeklyMission key={[user.id,view.kind,view.teamId,view.athleteId].join(':')} user={user.id} team={view.teamId} athlete={view.kind==='trainee'?view.athleteId??null:null}/>}
+      <WeeklyMission showHub key={[user.id,view.kind,view.teamId,view.athleteId].join(':')} user={user.id} team={view.teamId} athlete={view.kind==='trainee'?view.athleteId??null:null}/>}
     {user && habits && <TodayAcademy />}
     {view && <WorkoutStrip ctx={ctx} />}
     {user&&view?.athleteId&&view.kind==='guardian'&&<AthleteCard user={user.id} athlete={view.athleteId} compact/>}

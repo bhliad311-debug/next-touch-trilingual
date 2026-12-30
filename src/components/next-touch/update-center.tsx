@@ -62,6 +62,7 @@ const icons = {
   missionAwards: Medal,
   practiceFocus: Target,
   analytics: ChartNoAxesCombined,
+  playerHub: ChartNoAxesCombined,
   playerXp: Medal,
   skillMap: Volleyball,
   rallyLab: Volleyball,
@@ -86,7 +87,7 @@ export function FeatureJump() {
   useEffect(() => {
     const id = location.hash;
     if (
-      !/^nt-(development|receiveCourt|openCourt|roleTrack|quickPlan|rallyLab|playerXp|playerHome|gallery|decisions|missionAwards|academyPractice|academyImport|analytics|playerWeek|dailyRound|courtIQ|week|feedback|news)$/.test(
+      !/^nt-(development|receiveCourt|openCourt|roleTrack|quickPlan|rallyLab|playerHub|playerXp|playerHome|gallery|decisions|missionAwards|academyPractice|academyImport|analytics|playerWeek|dailyRound|courtIQ|week|feedback|news)$/.test(
         id,
       )
     )
