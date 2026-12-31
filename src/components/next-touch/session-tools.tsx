@@ -1,3 +1,4 @@
+import {LiveSession,type CourtSide} from './live-session';
 import {useRef,useState} from 'react';
 import {useQuery} from '@tanstack/react-query';
 import {useServerFn} from '@tanstack/react-start';
@@ -14,11 +15,11 @@ const words={
  ru:{rsvp:'Участие в тренировке',note:'План участия, не фактическая посещаемость.',yes:'Приду',no:'Не приду',maybe:'Возможно',unanswered:'Нет ответа',closed:'Ответ нельзя изменить после начала или отмены тренировки.',plan:'План тренировки',none:'План ещё не привязан.',choose:'Выбрать сохранённый план',attach:'Привязать к тренировке',remove:'Отвязать',open:'Открыть план',stale:'План или время изменились. Подтвердите связь перед запуском.',assigned:'Назначить тренировку игрокам',staffOnly:'План для тренеров; упражнения игрокам назначаются отдельно.',error:'Сохранение не подтверждено. Повторите попытку или обновите данные.',retry:'Повторить',reload:'Обновить',load:'Загрузка…',denied:'Информация недоступна.',empty:'Нет участников с разрешённым доступом.',count:'Допущенные участники',saved:'Сохранено',cancelled:'Тренировка отменена'}
 } as const;
 type Task=({kind:'rsvp';athlete:string;response:RSVP;revision:number;operation:string}|{kind:'plan';plan:string|null;planRevision:number|null;revision:number;operation:string})&{eventStart:string;eventMinutes:number};
-export function SessionTools({session,team,minutes,cancelled}:{session:string;team:string;minutes:number;cancelled:boolean}){
+export function SessionTools({session,team,minutes,cancelled,side}:{session:string;team:string;minutes:number;cancelled:boolean;side?:CourtSide|undefined}){
  const {user}=useAuth();if(!SESSION_TOOLS_READY||!user)return null;
- return <Panel key={user.id+':'+session} user={user.id} session={session} team={team} minutes={minutes} cancelled={cancelled}/>;
+ return <Panel side={side} key={user.id+':'+session} user={user.id} session={session} team={team} minutes={minutes} cancelled={cancelled}/>;
 }
-function Panel({user,session,team,minutes,cancelled}:{user:string;session:string;team:string;minutes:number;cancelled:boolean}){
+function Panel({user,session,team,minutes,cancelled,side}:{user:string;session:string;team:string;minutes:number;cancelled:boolean;side?:CourtSide|undefined}){
  const {locale}=useLocale(),c=words[locale],load=useServerFn(readSessionTools),save=useServerFn(saveSessionRsvp),link=useServerFn(saveSessionPlan);
  const q=useQuery({queryKey:['session-tools',user,session],queryFn:()=>load({data:{session}}),retry:false,gcTime:0,refetchOnMount:'always',refetchInterval:15000});
  const [picked,setPicked]=useState(''),[pending,setPending]=useState<Task|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(false),[saved,setSaved]=useState(false);
@@ -31,7 +32,7 @@ function Panel({user,session,team,minutes,cancelled}:{user:string;session:string
  const choose=(r:Data['rows'][number],response:RSVP)=>void run({kind:'rsvp',athlete:r.athlete,response,revision:r.revision,operation:crypto.randomUUID(),eventStart:d.eventStart,eventMinutes:d.eventMinutes});
  const attach=(plan:string|null,planRevision:number|null)=>void run({kind:'plan',plan,planRevision,revision:l?.revision??0,operation:crypto.randomUUID(),eventStart:d.eventStart,eventMinutes:d.eventMinutes});
  const locked=busy||!!pending;
- return <div className="grid gap-4 rounded-2xl border border-border p-3">
+ return <>{side&&side.sessionId===session&&d.staff&&!cancelled&&d.eventMinutes===minutes&&<LiveSession tools={d} side={side}/>}<div className="grid gap-4 rounded-2xl border border-border p-3">
  <section className="grid gap-2"><h5 className="font-semibold">{c.rsvp}</h5><p className="text-xs text-muted-foreground">{c.note}</p>
  {d.staff&&<><p className="text-xs">{c.count}: {d.rows.length}</p><div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{(['yes','no','maybe','unanswered'] as const).map(k=><div key={k} className="rounded-xl bg-muted p-2"><bdi className="block text-xl font-bold">{counts[k]}</bdi><small>{c[k]}</small></div>)}</div></>}
  {d.closed&&<p className="text-xs">{c.closed}</p>}{!d.rows.length&&<p>{c.empty}</p>}
@@ -43,5 +44,5 @@ function Panel({user,session,team,minutes,cancelled}:{user:string;session:string
  {!d.closed&&!cancelled&&ASSIGNMENTS_BACKEND_READY&&<Button asChild variant="outline"><Link to="/assignments" search={{ctx:'staff:'+team,session}}>{c.assigned}</Link></Button>}
  </section>}
  {saved&&<p role="status">{c.saved}</p>}{error&&pending&&<div role="alert" className="grid gap-2"><p>{c.error}</p><div className="flex gap-2"><Button disabled={busy} onClick={()=>void run(pending)}>{c.retry}</Button><Button variant="outline" disabled={busy} onClick={()=>{setPending(null);setError(false);void q.refetch();}}>{c.reload}</Button></div></div>}
- </div>;
+ </div></>;
 }

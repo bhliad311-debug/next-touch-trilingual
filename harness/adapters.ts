@@ -25,6 +25,7 @@ const sessions = [
   { id: S(3), team_id: TEAM, organization_id: 'org', title: 'אימון נוסף', starts_at: '2027-01-07T16:00:00.000Z', minutes: 60, location: '', cancelled_at: '2027-01-02T08:00:00.000Z', cancel_reason: 'דוגמה' },
 ];
 const athletes = Array.from({ length: 12 }, (_, i) => ({ id: `athlete-${i + 1}`, team_id: TEAM, organization_id: 'org', name: `שחקנית ${String(i + 1).padStart(2, '0')}`, grade: null, age_group: 'minor', active: true, user_id: null }));
+const staffLog:{id:string;session_id:string;body:string;author_id:string;locale:string}[]=[];
 const attendance: { session_id: string; athlete_id: string; state: string }[] = [...athletes.slice(0, 7).map(a => ({ session_id: S(1), athlete_id: a.id, state: 'attended' })), { session_id: S(1), athlete_id: 'athlete-9', state: 'absent' }];
 const practice = { id: S(1), title: 'אימון יום ראשון', startsAt: '2027-01-03T15:30:00.000Z', minutes: 60, location: 'אולם הספורט (דוגמה)' };
 const update = { title: 'להביא בקבוק מים וברכיות', at: '2027-01-02T10:00:00.000Z' };
@@ -146,6 +147,12 @@ const handlers: Record<string, (input: { data?: Record<string, unknown> }) => un
     return {accountState:'approved', owner:false, coachTeamIds:coach?[TEAM]:[], teams:coach?[{id:TEAM,name:'Demo team'}]:[], drafts:[], teamSessions:[], runs:[], corrections:[], plans:[],serverNow:new Date().toISOString()};
   },
   readCourtLinkStates: () => [],
+  readSessionTools: ({data})=>{
+    const s=sessions.find(x=>x.id===data?.['session'])
+    if(!s)throw new Error('Unknown fixture')
+    const staff=me()==='coach'
+    return {staff,eventStart:s.starts_at,eventMinutes:s.minutes,closed:!!s.cancelled_at,plans:[],link:null,rows:staff?athletes.map(a=>({athlete:a.id,name:a.name,editable:false,revision:0,response:null})):[]}
+  },
   saveCourtDraft: () => {if(me()!=='coach')throw new Error('Forbidden'); return {ok:true};},
   getToday: ({ data }) => { const who = me() as 'player' | 'coach' | 'guardian'; const c = contexts[who]; if (!c) throw new Error('harness: no context'); const requested = (data?.['context'] as string | undefined) ?? null; const denied = requested !== null && requested !== c.key;
     return { requested, state: 'approved', owner: false, contexts: [c], selectedKey: denied ? null : c.key, denied, detail: denied ? null : details[who] }; },
@@ -154,13 +161,17 @@ const handlers: Record<string, (input: { data?: Record<string, unknown> }) => un
     const inRange = sessions.filter(s => { const d = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(new Date(s.starts_at)); return d >= from && d <= to; });
     return { teamId, from, to, denied: false, staff, sessions: inRange, athletes: staff ? athletes : [], attendance: staff ? attendance.map(a => ({ ...a })) : [] }; },
   getTeamWorkspace: ({ data }) => { const who = me(); const staff = who === 'coach'; const wanted = data?.['teamId'] as string | undefined; const none = wanted !== undefined && wanted !== TEAM; const team = { id: TEAM, name: 'קבוצת הדגמה', organization_id: 'org' };
-    return { requestedUnavailable: none, history: [], attendanceHistory: [], settings: null, teams: [team], owner: false, selected: none ? null : team, staff: none ? false : staff, athletes: none || !staff ? [] : athletes, sessions: none ? [] : sessions, attendance: [], announcements: [], handoffs: [], memberships: [], sessionStaff: [], links: none ? [] : family.links.filter(l => staff || (l.account === who && !l.revoked_at)).map(({ account: _a, ...l }) => l), invitations: [], texts: none || !mine(who).length ? [] : texts, consents: none ? [] : family.consents.filter(c => staff || mine(who).includes(c.athlete_id)),
+    return { requestedUnavailable: none, history: [], attendanceHistory: [], settings: null, teams: [team], owner: false, selected: none ? null : team, staff: none ? false : staff, athletes: none || !staff ? [] : athletes, sessions: none ? [] : sessions, attendance: [], announcements: [], handoffs: staff&&!none?[...staffLog]:[], memberships: [], sessionStaff: [], links: none ? [] : family.links.filter(l => staff || (l.account === who && !l.revoked_at)).map(({ account: _a, ...l }) => l), invitations: [], texts: none || !mine(who).length ? [] : texts, consents: none ? [] : family.consents.filter(c => staff || mine(who).includes(c.athlete_id)),
       ...(none || staff ? {} : { athletes: athletes.filter(a => mine(who).includes(a.id)) }) }; },
   saveTeamAction: ({ data }) => { const who = me();
     // A linked guardian decides one purpose at a time for their own child only; nothing else is writable by a parent.
     if (data?.['kind'] === 'consent' || data?.['kind'] === 'withdraw') { const child = String(data['athleteId']); if (!mine(who).includes(child)) throw new Error('Save denied');
       const purpose = data['kind'] === 'withdraw' ? String(data['purpose']) : texts.find(t => t.id === data['textId'])?.purpose; if (!purpose) throw new Error('Save denied');
       family.consents.push({ id: crypto.randomUUID(), athlete_id: child, team_id: TEAM, purpose, version: 1, granted: data['kind'] === 'consent' && data['granted'] === true, signed_at: nowIso(), signer_id: `synthetic-${who}`, locale: 'he', text_snapshot: 'synthetic' }); state.writes += 1; return { ok: true }; }
+    if(who==='coach'&&data?.['kind']==='handoff'&&data['teamId']===TEAM&&sessions.some(s=>s.id===data['sessionId']&&!s.cancelled_at)){
+      staffLog.unshift({id:crypto.randomUUID(),session_id:String(data['sessionId']),body:String(data['body']),author_id:'synthetic-coach',locale:String(data['locale'])})
+      state.writes++;return {ok:true}
+    }
     if (who !== 'coach' || data?.['kind'] !== 'attendance') throw new Error('Save denied'); if (state.failNext) { state.failNext = false; throw new Error('Save denied'); }
     state.writes += 1; const i = attendance.findIndex(a => a.session_id === data['sessionId'] && a.athlete_id === data['athleteId']); const row = { session_id: String(data['sessionId']), athlete_id: String(data['athleteId']), state: String(data['state']) }; if (i >= 0) attendance[i] = row; else attendance.push(row); return { ok: true }; },
   getOwnerAccess: () => me() === 'owner',

@@ -43,6 +43,7 @@ export const scenes = {
   today: ["grid", "התפקיד שלי", "My role", "Моя роль", "01"],
   assignments: ["list", "משימות באימון", "Workout tasks", "Задания", "2 / 3"],
   calendar: ["week", "האימון הבא", "Next practice", "Следующая тренировка", "17:30"],
+  livePractice: ["ring", "נצפו באימון", "Players observed", "В поле внимания", "8 / 12"],
   attendance: ["list", "נוכחות באימון", "Attendance", "Присутствуют", "10 / 12"],
   addSession: ["week", "אימון חדש", "New session", "Новая тренировка", "+ 18:00"],
   courtPlan: ["plan", "תחנות והפסקות", "Drills and breaks", "Упражнения и паузы", "45′"],

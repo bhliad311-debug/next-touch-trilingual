@@ -1,0 +1,364 @@
+.ls34 {
+  container-type: inline-size;
+  color: var(--foreground);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.ls34 :is(button, select, textarea, summary) {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--background);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 14px;
+}
+.ls34 :is(button, summary) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 650;
+  white-space: normal;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.ls34 :is(button, summary, select, textarea):focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 1px;
+}
+.ls34 button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.ls34 button:disabled {
+  opacity: 0.63;
+  cursor: default;
+}
+.ls34 svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.ls34 :is(select, textarea) {
+  display: block;
+  width: 100%;
+  margin-block-start: 4px;
+  font-size: 16px;
+}
+.ls34 small,
+.ls34 label {
+  color: var(--muted-foreground);
+  display: block;
+  font-size: 13px;
+}
+.ls34 .ls34-head,
+.ls34-season > summary {
+  width: 100%;
+  padding: 15px 12px;
+  justify-content: start;
+  background: linear-gradient(
+    110deg,
+    color-mix(in srgb, var(--primary) 18%, var(--card)),
+    var(--card)
+  );
+  border: 0;
+  border-radius: 20px;
+}
+.ls34 .ls34-head strong,
+.ls34-season > summary {
+  font-size: 18px;
+}
+.ls34 .ls34-head span {
+  margin-inline-start: auto;
+  font-size: 13px;
+}
+.ls34 .ls34-head > svg:first-child,
+.ls34-season > summary > svg:first-child {
+  color: var(--primary);
+  width: 24px;
+  height: 24px;
+}
+.ls34 .ls34-head[aria-expanded="true"] > svg:last-child,
+.ls34-season[open] > summary > svg:last-child {
+  transform: rotate(180deg);
+}
+.ls34-inner,
+.ls34-list,
+.ls34-note,
+.ls34-clock {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+.ls34-inner {
+  padding: 12px;
+}
+.ls34-split,
+.ls34-grid,
+.ls34-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  align-items: end;
+}
+.ls34-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 108px), 1fr));
+  align-items: stretch;
+}
+.ls34-grid button {
+  flex-direction: column;
+  gap: 1px;
+}
+.ls34-grid button[aria-pressed="true"] small {
+  color: inherit;
+}
+.ls34-tabs {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+}
+.ls34-tabs button {
+  padding-inline: 2px;
+}
+.ls34 button[aria-pressed="true"],
+.ls34 button.ls34-main {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  border-color: transparent;
+}
+.ls34-clock {
+  border-radius: 15px;
+  padding: 12px;
+  background: color-mix(in srgb, var(--primary) 9%, var(--background));
+  border: 1px solid color-mix(in srgb, var(--primary) 32%, var(--border));
+}
+.ls34 [role="timer"] {
+  display: block;
+  letter-spacing: -0.04em;
+  font-size: clamp(28px, 10cqi, 46px);
+  font-variant-numeric: tabular-nums;
+}
+.ls34-between {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+}
+.ls34-person {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(2, minmax(52px, 23%));
+  align-items: stretch;
+  gap: 6px;
+}
+.ls34-person > div {
+  display: grid;
+  align-content: center;
+  font-weight: 700;
+}
+.ls34-person button {
+  min-height: 52px;
+  font-size: 16px;
+  padding: 4px;
+}
+.ls34-person button[data-hit="true"] {
+  background: color-mix(in srgb, var(--primary) 20%, var(--card));
+  border-color: var(--primary);
+}
+.ls34-person button[data-hit="false"] {
+  background: color-mix(in srgb, var(--destructive) 10%, var(--card));
+}
+.ls34-person button[data-hit="true"] svg {
+  color: var(--primary);
+}
+.ls34-split button {
+  height: 100%;
+}
+.ls34-track,
+.ls34-bars {
+  display: flex;
+  gap: 3px;
+  align-items: end;
+  height: 7px;
+}
+.ls34-bars {
+  height: 48px;
+}
+.ls34-track i,
+.ls34-bars i {
+  background: var(--border);
+  height: 100%;
+  border-radius: 4px;
+  flex: 1;
+}
+.ls34 i[data-on="true"] {
+  background: var(--primary);
+}
+@container (max-width:315px) {
+  .ls34-person button,
+  .ls34-split button {
+    flex-direction: column;
+    gap: 1px;
+  }
+  .ls34-inner {
+    padding: 8px;
+  }
+  .ls34 button {
+    font-size: 13px;
+  }
+  .ls34 .ls34-head strong {
+    font-size: 16px;
+  }
+  .ls34-clock {
+    padding: 8px;
+  }
+}
+.ls34 dialog.ls34-modal {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(100vw, 520px);
+  max-width: 100vw;
+  max-height: 96dvh;
+  padding: 0;
+  border-radius: 24px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--foreground);
+  overscroll-behavior: contain;
+  overflow: auto;
+  container-type: inline-size;
+}
+.ls34-modal::backdrop {
+  background: color-mix(in srgb, var(--background) 80%, transparent);
+  backdrop-filter: blur(6px);
+}
+.ls34-modal .ls34-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--card);
+  padding: 6px 12px 0;
+}
+.ls34-top strong {
+  font-size: 18px;
+}
+.ls34-top span {
+  margin-inline-start: auto;
+  font-size: 13px;
+}
+.ls34-top button {
+  width: 44px;
+  border: 0;
+  background: transparent;
+}
+.ls34-top > svg {
+  color: var(--primary);
+}
+.ls34-modal .ls34-inner {
+  padding: 8px 14px 14px;
+  gap: 8px;
+}
+.ls34-modal .ls34-dial {
+  background: linear-gradient(
+    115deg,
+    var(--primary),
+    color-mix(in srgb, var(--primary) 87%, var(--primary-foreground))
+  );
+  color: var(--primary-foreground);
+  gap: 4px;
+}
+.ls34-dial .ls34-between > div {
+  margin-inline-end: auto;
+}
+.ls34-dial :is(label, small) {
+  color: inherit;
+}
+.ls34-dial button.ls34-main {
+  color: var(--primary);
+  background: var(--primary-foreground);
+  font-size: 15px;
+}
+.ls34-dial summary,
+.ls34-dial button[aria-label] {
+  color: inherit;
+  background: transparent;
+  border-color: color-mix(in srgb, currentColor 45%, transparent);
+}
+.ls34-dial summary {
+  font-size: 13px;
+  border-width: 1px 0 0;
+  border-radius: 0;
+  min-height: 36px;
+  padding: 4px 0 0;
+  justify-content: space-between;
+}
+.ls34-dial button[aria-label] {
+  width: 44px;
+}
+.ls34-dial [role="timer"] {
+  line-height: 1.1;
+}
+.ls34-dial details[open] summary svg {
+  transform: rotate(180deg);
+}
+.ls34 .ls34-focus {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ls34-focus select {
+  flex: 1;
+  margin: 0;
+}
+.ls34-person .ls34-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ls34-name i {
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+  font-style: normal;
+  background: var(--muted);
+  color: var(--muted-foreground);
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.ls34-name i[data-on="true"] {
+  color: var(--primary-foreground);
+}
+.ls34-last {
+  min-height: 1.4em;
+}
+@media (max-width: 540px) {
+  .ls34 dialog.ls34-modal {
+    height: 100dvh;
+    max-height: 100dvh;
+    border: 0;
+    border-radius: 0;
+    padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
+  }
+}
+@container (max-width:329px) {
+  .ls34-name i {
+    display: none;
+  }
+  .ls34-dial button svg {
+    width: 14px;
+  }
+  .ls34-modal .ls34-inner {
+    padding-inline: 8px;
+  }
+}

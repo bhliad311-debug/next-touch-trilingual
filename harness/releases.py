@@ -163,3 +163,18 @@ async def main():
         await browser.close()
 if __name__=="__main__":
     asyncio.run(main())
+
+async def check_live_release(page):
+    """Called from live_practice.py with an approved synthetic coach."""
+    await page.get_by_test_id("update-history").click()
+    modal=page.get_by_test_id("release-notes")
+    await expect(modal).to_contain_text("v3.4")
+    await modal.locator("select").select_option("3.3")
+    await expect(modal.locator('[data-release-feature="library"] a')).to_be_visible()
+    await modal.locator("select").select_option("3.4")
+    live=modal.locator('[data-release-feature="livePractice"]')
+    await expect(live.locator("figure")).to_be_visible()
+    await live.locator("a").click()
+    await expect(modal).to_have_count(0)
+    await expect(page.locator('.cal')).to_be_visible()
+    assert await page.evaluate("new URLSearchParams(location.search).get('tab')")== 'calendar'

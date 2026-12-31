@@ -16,6 +16,7 @@ export type MarkResult = true | TranslationKey;
 export type CalNav = { view?: CalView; date?: string; session?: string | undefined };
 type Props = {
   teamId: string; teamName: string; staff: boolean; sessions: Session[]; athletes: { id: string; name: string; active: boolean }[]; attendance: { session_id: string; athlete_id: string; state: string }[];
+  write?: ((session:string,body:string)=>Promise<boolean>)|undefined;
   mark: (a: TeamAction) => Promise<MarkResult>; view: CalView; date: string; openId?: string | undefined; onNav: (patch: CalNav, push?: boolean) => void; now?: number; loading?: boolean; failed?: boolean; onRetry?: () => void;
 };
 type RowState = { status: 'saving' | 'saved' } | { status: 'failed'; want: { state: Mark; reason: string }; why: TranslationKey };
@@ -28,7 +29,7 @@ const noon = (d: string) => new Date(`${d}T12:00:00Z`);
  * View, date and open event come from the caller (the URL), so links and Back restore them. Attendance goes through
  * the existing checked action, one write per player at a time; the grouping is a preview and is never saved.
  */
-export function WeekSchedule({ teamId, teamName, staff, sessions, athletes, attendance, mark, view, date, openId, onNav, now = Date.now(), loading = false, failed = false, onRetry }: Props) {
+export function WeekSchedule({ teamId, teamName, staff, sessions, athletes, attendance, mark, write, view, date, openId, onNav, now = Date.now(), loading = false, failed = false, onRetry }: Props) {
   const { t, locale } = useLocale();
   const today = venue(now).date; const days = view === 'month' ? monthGrid(date) : weekDays(weekStart(date));
   const map = byDay(sessions, teamId, days[0] as string, days[days.length - 1] as string);
@@ -44,11 +45,11 @@ export function WeekSchedule({ teamId, teamName, staff, sessions, athletes, atte
   const close = () => { returnTo.current = session?.id ?? null; onNav({ session: undefined }); };
   const active = athletes.filter(a => a.active);
   const send = async (s: Session, athleteId: string, state: Mark, reason: string) => {
-    const key = `${s.id}:${athleteId}`; if (inflight.current.has(key)) return; inflight.current.add(key);
+    const key = `${s.id}:${athleteId}`; if (inflight.current.has(key)) return false; inflight.current.add(key);
     setRows(r => ({ ...r, [key]: { status: 'saving' } }));
     let result: MarkResult; try { result = await mark({ kind: 'attendance', teamId, sessionId: s.id, athleteId, state, reason }); } catch { result = 'wfMarkNotSaved'; }
     inflight.current.delete(key);
-    setRows(r => ({ ...r, [key]: result === true ? { status: 'saved' } : { status: 'failed', want: { state, reason }, why: result } }));
+    setRows(r => ({ ...r, [key]: result === true ? { status: 'saved' } : { status: 'failed', want: { state, reason }, why: result } }));return result===true;
   };
   // Week totals use the same scoped dates as the agenda. Never summarize placeholder data.
   const weekly = view === 'week' && !loading && !failed;
@@ -106,7 +107,7 @@ export function WeekSchedule({ teamId, teamName, staff, sessions, athletes, atte
           <dt>{t('location')}</dt><dd><MapPin className="inline size-3.5" aria-hidden /> {session.location || t('npNoLocation')}</dd>
         </dl>
         {session.cancelled_at && <p role="status" className="auth-error"><Ban className="inline size-4" aria-hidden /> {t('wfCancelledNoStart')}</p>}
-        {SESSION_TOOLS_READY&&!failed&&!loading&&<SessionTools session={session.id} team={teamId} minutes={session.minutes} cancelled={!!session.cancelled_at}/>}
+        {SESSION_TOOLS_READY&&!failed&&!loading&&<SessionTools side={staff&&write?{sessionId:session.id,startsAt:session.starts_at,active,marks,attend:id=>send(session,id,'attended',''),write}:undefined} session={session.id} team={teamId} minutes={session.minutes} cancelled={!!session.cancelled_at}/>}
         {staff && <div className="att">
           <div className="att-sticky"><h5>{t('attendanceLabel')}</h5>
             <div className="att-totals" role="group" aria-label={t('attendanceLabel')}>{([['attended', counts.attended], ['absent', counts.absent], ['not_marked', counts.unmarked]] as const).map(([k, n]) => { const Icon = markIcon[k]; return <p key={k} className="att-total" data-mark={k}><b className="tnum">{n}</b><span><Icon aria-hidden /> {t(k)}</span></p>; })}</div>
