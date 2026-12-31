@@ -1,0 +1,251 @@
+.nt33-art {
+  width: 100%;
+  height: auto;
+  max-width: 335px;
+  display: block;
+  margin: auto;
+}
+.nt33-demo,
+.nt33-figure {
+  display: grid;
+  gap: 12px;
+  background: linear-gradient(130deg, #123958, #0d203b);
+  color: #f2fbff;
+  min-width: 0;
+  border: 1px solid #346082;
+  border-radius: 20px;
+  padding: 14px;
+  align-items: center;
+  container-type: inline-size;
+}
+.nt33-demo {
+  grid-template-columns: minmax(0, 1fr) minmax(80px, 44%);
+  font-weight: 800;
+}
+.nt33-figure {
+  max-width: 460px;
+  width: 100%;
+  margin-inline: auto;
+}
+.nt33-figure figcaption {
+  display: grid;
+  gap: 10px;
+}
+.nt33-legend,
+.nt33-tabs,
+.nt33-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  font-size: 0.85rem;
+}
+.nt33-legend {
+  color: #d6e7fa;
+  justify-content: center;
+}
+.nt33-tabs {
+  justify-content: center;
+  gap: 6px;
+}
+.nt33-tabs button,
+.nt33-options button,
+.nt33-back {
+  min-height: 44px;
+  min-width: 44px;
+  border: 1px solid #6899b6;
+  border-radius: 13px;
+  padding: 6px 12px;
+  font-weight: 700;
+}
+.nt33-tabs [aria-pressed="true"] {
+  background: #cdff76;
+  color: #112136;
+  border-color: transparent;
+}
+.nt33-back {
+  justify-self: start;
+}
+.nt33-filters {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  grid-column: 1/-1;
+}
+.nt33-filters label,
+.nt33-options label:first-child {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.nt33-filters select,
+.nt33-options select {
+  max-width: 100%;
+  width: 100%;
+  min-height: 44px;
+  font-size: 1rem;
+}
+.nt33-options label {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.nt33-options input {
+  width: 19px;
+  height: 19px;
+}
+.nt33-shelf {
+  min-width: 0;
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  container-type: inline-size;
+}
+.nt33-shelf > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  font-weight: 750;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+.nt33-shelf > summary::after {
+  margin-inline-start: auto;
+  content: "+";
+  font-size: 1.4rem;
+}
+.nt33-shelf[open] > summary::after {
+  content: "−";
+}
+.nt33-picker,
+.nt33-copy,
+.nt33-preview {
+  display: grid;
+  min-width: 0;
+  gap: 14px;
+  overflow-wrap: anywhere;
+  grid-template-columns: minmax(0, 1fr);
+}
+.nt33-picker {
+  padding-top: 14px;
+}
+.nt33-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 10px;
+}
+.nt33-card {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: 34% minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  text-align: start;
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 10px;
+}
+.nt33-card:hover,
+.nt33-card:focus-visible {
+  border-color: var(--primary);
+}
+.nt33-card .nt33-art {
+  max-width: 142px;
+}
+.nt33-card small {
+  color: var(--muted-foreground);
+  display: block;
+  font-size: 0.82rem;
+  margin-top: 4px;
+}
+.nt33-preview header {
+  grid-column: 1/-1;
+}
+.nt33-preview h3 {
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+.nt33-preview header p {
+  font-size: 0.88rem;
+  color: var(--muted-foreground);
+}
+.nt33-preview ol {
+  list-style: decimal;
+  padding-inline-start: 1.4em;
+  display: grid;
+  gap: 7px;
+}
+.nt33-preview summary {
+  cursor: pointer;
+  min-height: 44px;
+  font-weight: 700;
+}
+.nt33-cue,
+.nt33-saved {
+  border-radius: 12px;
+  background: #10384a;
+  color: #c1fded;
+  border-inline-start: 4px solid #6affdb;
+  padding: 12px;
+  font-weight: 650;
+}
+.nt33-add {
+  display: flex;
+  min-height: 48px;
+  justify-content: center;
+  align-items: center;
+  padding: 10px;
+  gap: 8px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-weight: 700;
+  border-radius: 14px;
+}
+.nt33-add:disabled {
+  opacity: 0.45;
+}
+.nt33-over {
+  color: #ffdd90;
+  background: #472e13;
+  border-radius: 10px;
+  padding: 10px;
+}
+.nt-shelf-item:has(.nt33-art) {
+  min-width: 0;
+}
+.nt-shelf-item > .nt33-thumb {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: 41% minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  background: #0c253e;
+  border-radius: 14px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: #dcf3ff;
+  padding: 8px;
+  overflow-wrap: anywhere;
+}
+@container (min-width:640px) {
+  .nt33-preview {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    align-items: start;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nt33-trace {
+    animation: nt33-flight 1.15s ease-out 2 both;
+  }
+  @keyframes nt33-flight {
+    from {
+      transform: translateX(0);
+    }
+  }
+}

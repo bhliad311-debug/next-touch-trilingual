@@ -40,7 +40,7 @@ export const GUIDE: GuideEntry[] = [
   e('today', 'gsToday', 'today', 'approved'),
   e('calendar', 'gsCalendar', 'teamCalendar', 'staff', 'trainee', 'guardian'), e('attendance', 'gsCalendar', 'teamCalendar', 'staff'), e('addSession', 'gsCalendar', 'teamCalendar', 'staff'),
   e('quickPlan','gsTraining','quickPlan','staff'), e('attackSide','gsLearn','rallyLab','approved'),
-  e('courtPlan', 'gsTraining', 'courtCreate', 'staff'), e('runSession', 'gsTraining', 'court', 'staff'), e('assignments', 'gsTraining', 'assignments', 'staff', 'trainee', 'guardian'), e('library', 'gsTraining', 'library', 'approved'), e('strength', 'gsTraining', 'strength', 'adult'),
+  e('courtPlan', 'gsTraining', 'courtCreate', 'staff'), e('runSession', 'gsTraining', 'court', 'staff'), e('assignments', 'gsTraining', 'assignments', 'staff', 'trainee', 'guardian'), e('library', 'gsTraining', 'library', 'staff', 'owner'), e('strength', 'gsTraining', 'strength', 'adult'),
   e('progress', 'gsProgress', 'progress', 'staff', 'trainee', 'guardian', 'adult'), e('goal', 'gsProgress', 'goal', 'adult'), e('habits', 'gsProgress', 'habits', 'adult', 'trainee'),
   e('receiveCourt','gsLearn','receiveCourt','approved'),
   e('openCourt','gsLearn','openCourt','approved'),
