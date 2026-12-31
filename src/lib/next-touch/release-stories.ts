@@ -5,6 +5,11 @@ type Version = (typeof releases)[number]["version"];
 const note = (he: string, en: string, ru: string): Record<Locale, string> => ({ he, en, ru });
 // Historical summaries stay independent of current guide copy and access-filtered links.
 export const stories = {
+  "3.3": note(
+    "אפשר לסנן תרגילים לפי מטרה, ציוד וחלוקה, לראות כל מסלול בנפרד ולהוסיף תרגיל מגרש לטיוטת אימון.",
+    "Filter by goal, equipment and grouping. Follow each route on the court and add a drill to a session draft.",
+    "Выберите цель, инвентарь и группы. Просмотрите этапы на схеме и добавьте упражнение в черновик тренировки.",
+  ),
   "3.2": note(
     "בוחרים מטרת אימון וחלוקת זמן. מפת הקבוצות מציגה במי להתמקד בכל חלון תצפית ועל מה להסתכל.",
     "Choose a goal and training mix. The court map shows which group to watch, when and what to look for.",
