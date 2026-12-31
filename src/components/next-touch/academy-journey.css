@@ -1,0 +1,225 @@
+.aj-shell,
+.aj-example {
+  background: radial-gradient(ellipse at 0 0, #1e446c, transparent 68%), #0c1b31;
+  color: #f7fbff;
+  border: 1px solid #305275;
+  border-radius: 22px;
+  padding: clamp(12px, 3vw, 22px);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.aj-shell {
+  container-type: inline-size;
+  scroll-margin-top: 6rem;
+}
+.aj-shell button,
+.aj-shell select {
+  cursor: pointer;
+  min-height: 44px;
+}
+.aj-shell :focus-visible {
+  outline: 3px solid #ffbd61;
+  outline-offset: 2px;
+}
+.aj-top,
+.aj-top h2,
+.aj-lesson,
+.aj-actions,
+.aj-actions button,
+.aj-example {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.aj-top,
+.aj-actions {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.aj-top h2 {
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.aj-top svg,
+.aj-lesson svg {
+  color: #8de7ff;
+  flex-shrink: 0;
+}
+.aj-top select {
+  background: #122945;
+  color: #fff;
+  padding: 6px 12px;
+  border: 1px solid #5881aa;
+  font-size: 1rem;
+  border-radius: 12px;
+  max-width: 100%;
+}
+.aj-levels {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  margin-block: 16px;
+  padding: 4px;
+  background: #071528;
+  border-radius: 16px;
+}
+.aj-levels button {
+  border-radius: 12px;
+  padding: 6px 3px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #c4d9f2;
+  line-height: 1.3;
+}
+.aj-levels button[aria-pressed="true"] {
+  background: #9be5ff;
+  color: #072035;
+}
+.aj-levels b {
+  font-size: 0.8rem;
+  opacity: 0.85;
+}
+.aj-round {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 20px;
+}
+.aj-round > .aj-board {
+  grid-row: 1 / 3;
+  grid-column: 2;
+}
+.aj-prompt {
+  align-self: end;
+}
+.aj-feedback {
+  align-self: start;
+}
+.aj-prompt,
+.aj-feedback {
+  display: grid;
+  gap: 8px;
+}
+.aj-prompt h3 {
+  font-size: 1.1rem;
+  line-height: 1.4;
+  font-weight: 700;
+}
+.aj-board {
+  position: relative;
+  width: 100%;
+  max-width: 340px;
+  margin: auto;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 24px #030b193b;
+}
+.aj-zones {
+  position: absolute;
+  inset-inline: 0;
+  height: 50%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: 1fr 1fr;
+}
+.aj-zones button {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  touch-action: manipulation;
+}
+.aj-zones button:focus-visible {
+  outline-offset: -4px;
+}
+.aj-zones button[aria-disabled="true"] {
+  cursor: default;
+}
+.aj-board b {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: clamp(32px, 13cqi, 42px);
+  aspect-ratio: 1;
+  color: #fff;
+  background: #071a39;
+  border: 2px solid #9fdffe;
+  box-shadow: 0 3px 8px #00152f6b;
+  transition: background-color 0.15s;
+}
+.aj-zones [data-result="yes"] b,
+.aj-example b[data-goal="true"],
+.aj-actions button:first-child {
+  background: #cef877;
+  color: #0d2335;
+  border-color: #cef877;
+}
+.aj-zones [data-result="no"] b {
+  background: #ffb778;
+  color: #152338;
+  border-color: #fff;
+}
+.aj-actions:empty,
+.aj-feedback [role="status"]:empty {
+  display: none;
+}
+.aj-actions button {
+  justify-content: center;
+  flex: 1 1 auto;
+  padding: 8px 10px;
+  background: #233f61;
+  font-weight: 700;
+  border-radius: 12px;
+}
+.aj-lesson {
+  margin-block-start: 14px;
+  padding-block: 10px 0;
+  border-block-start: 1px solid #365673;
+  width: 100%;
+  text-align: start;
+  font-size: 0.9rem;
+}
+.aj-example {
+  container-type: inline-size;
+  gap: 6%;
+  font-weight: 700;
+  padding: 12px;
+}
+.aj-example .aj-board {
+  width: 54%;
+  flex-shrink: 0;
+}
+.aj-example b {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 8cqi;
+  font-size: 4cqi;
+}
+.aj-example span {
+  font-size: clamp(12px, 5cqi, 20px);
+}
+@container (max-width:540px) {
+  .aj-top select {
+    width: 100%;
+  }
+  .aj-levels b {
+    display: block;
+  }
+  .aj-round {
+    grid-template-columns: 100%;
+    gap: 12px;
+  }
+  .aj-round > .aj-board {
+    grid-area: auto;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .aj-trace {
+    animation: aj-flow 1s linear 2;
+  }
+  @keyframes aj-flow {
+    to {
+      stroke-dashoffset: -30;
+    }
+  }
+}
