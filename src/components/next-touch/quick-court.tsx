@@ -1,5 +1,13 @@
 import { useEffect, useState } from "react";
-import { Timer, ChevronDown } from "lucide-react";
+import { Timer, ChevronDown, Target, Shield, Volleyball, ArrowUpFromLine } from "lucide-react";
+import { CoachMap } from "./coach-map";
+import {
+  goals,
+  balances,
+  coachWords as labels,
+  type Goal,
+  type Balance,
+} from "@/lib/next-touch/session-focus";
 import { useLocale } from "./locale-provider";
 import { quickCopy } from "@/lib/next-touch/quick-court-copy";
 import { editableBlocks, quickCourt, type QuickInput } from "@/lib/next-touch/quick-court";
@@ -14,10 +22,12 @@ export function QuickCourt({ minutes, participants, logistics, apply, setLogisti
   const { locale } = useLocale();
   const w = quickCopy[locale];
   const [level, choose] = useState<QuickInput["level"]>("mixed");
+  const [goal, selectGoal] = useState<Goal>("rally");
+  const [balance, setBalance] = useState<Balance>("balanced");
   const [net, setNet] = useState(false);
   const [confirm, setConfirm] = useState("");
   const [done, setDone] = useState("");
-  const input = { minutes, participants, logistics, level, net, locale };
+  const input = { minutes, participants, logistics, level, net, locale, goal, balance };
   const key = JSON.stringify(input);
   const result = quickCourt(input);
   useEffect(() => {
@@ -40,7 +50,7 @@ export function QuickCourt({ minutes, participants, logistics, apply, setLogisti
       <summary className="flex min-h-12 cursor-pointer items-center gap-3">
         <Timer aria-hidden className="shrink-0 text-primary" />
         <span className="min-w-0 flex-1">
-          <strong className="block text-lg">{w.title}</strong>
+          <strong className="block text-lg">{labels.title[locale]}</strong>
           <span className="block text-sm text-muted-foreground">{w.info}</span>
         </span>
         <ChevronDown aria-hidden className="size-5 shrink-0 group-open:rotate-180" />
@@ -52,6 +62,31 @@ export function QuickCourt({ minutes, participants, logistics, apply, setLogisti
           setDone("");
         }}
       >
+        <fieldset className="grid min-w-0 gap-2">
+          <legend className="mb-2 font-bold">{labels.goal[locale]}</legend>
+          <div className="nt-choices">
+            {goals.map((g) => {
+              const Icon = {
+                rally: Volleyball,
+                receive: Target,
+                set: ArrowUpFromLine,
+                defend: Shield,
+              }[g];
+              return (
+                <button
+                  type="button"
+                  key={g}
+                  data-goal={g}
+                  aria-pressed={goal === g}
+                  onClick={() => selectGoal(g)}
+                >
+                  <Icon size={17} aria-hidden />
+                  {labels[g][locale]}
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
         <LogisticsFields value={logistics} onChange={setLogistics} />
         <label className="grid min-w-0 gap-1 text-sm">
           {w.level}
@@ -78,6 +113,22 @@ export function QuickCourt({ minutes, participants, logistics, apply, setLogisti
           />
           {w.net}
         </label>
+        <fieldset className="grid min-w-0 gap-2">
+          <legend className="mb-2 font-bold">{labels.balance[locale]}</legend>
+          <div className="nt-choices">
+            {balances.map((b) => (
+              <button
+                type="button"
+                key={b}
+                data-balance={b}
+                aria-pressed={balance === b}
+                onClick={() => setBalance(b)}
+              >
+                {labels[b][locale]}
+              </button>
+            ))}
+          </div>
+        </fieldset>
         {result.error ? (
           <p role="alert" className="notice">
             {result.error}
@@ -85,14 +136,27 @@ export function QuickCourt({ minutes, participants, logistics, apply, setLogisti
         ) : (
           result.timeline && (
             <>
-              <div className="rounded-xl bg-primary/10 p-3">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-semibold">
-                  <span>
-                    {minutes} {w.minutes}
-                  </span>
-                  <bdi dir="ltr" data-testid="quick-groups">
-                    {result.groups.join(" + ")} = {participants}
-                  </bdi>
+              <CoachMap
+                key={key}
+                plan={result}
+                locale={locale}
+                goal={goal}
+                net={net}
+                balls={logistics.balls}
+              />
+              <div className="min-w-0 rounded-xl bg-primary/10 p-3">
+                <div className="flex flex-wrap justify-between gap-2 text-sm font-bold">
+                  {(
+                    [
+                      ["touch", result.control],
+                      ["connect", result.connect],
+                      ["finish", result.play],
+                    ] as const
+                  ).map(([label, value]) => (
+                    <span key={label}>
+                      {labels[label][locale]} · {value}′
+                    </span>
+                  ))}
                 </div>
                 <div className="my-3 flex h-3 gap-0.5" aria-hidden>
                   {result.timeline.map((b, i) => (
@@ -100,9 +164,14 @@ export function QuickCourt({ minutes, participants, logistics, apply, setLogisti
                       key={i}
                       style={{ flex: b.minutes }}
                       className={
-                        b.kind === "exercise"
-                          ? "rounded-sm bg-primary"
-                          : "rounded-sm bg-muted-foreground/50"
+                        "rounded-sm " +
+                        (i === 2
+                          ? "bg-cyan-500"
+                          : i === 4
+                            ? "bg-teal-500"
+                            : i === 7
+                              ? "bg-lime-500"
+                              : "bg-muted-foreground/40")
                       }
                     />
                   ))}
@@ -126,7 +195,7 @@ export function QuickCourt({ minutes, participants, logistics, apply, setLogisti
                               <ChevronDown className="size-4 shrink-0" aria-hidden />
                             </summary>
                             <div className="grid gap-2 py-2">
-                              <p>{b.setup}</p>
+                              <p className="whitespace-pre-line">{b.setup}</p>
                               <p>{b.instructions}</p>
                               <p className="font-bold">{b.cue}</p>
                               {level === "mixed" && (

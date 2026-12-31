@@ -1,8 +1,11 @@
 import { groupsByCount } from "./court-planner";
 import { logisticsSchema, newBlock, type CourtBlock, type Logistics } from "./court-model";
-import { quickCopy } from "./quick-court-copy";
+import { focusCopy, coachWords as words, type Goal, type Balance } from "./session-focus";
+import type { quickCopy } from "./quick-court-copy";
 
 export type QuickInput = {
+  goal?: Goal;
+  balance?: Balance;
   minutes: number;
   participants: number;
   logistics: Logistics;
@@ -13,6 +16,8 @@ export type QuickInput = {
 
 // Local template for the staff editor, never a reviewed catalog version.
 export function quickCourt({
+  goal = "rally",
+  balance = "balanced",
   minutes,
   participants: n,
   logistics,
@@ -20,14 +25,14 @@ export function quickCourt({
   net,
   locale,
 }: QuickInput) {
-  const t = quickCopy[locale];
+  const t = focusCopy(goal, locale);
   if (!Number.isInteger(minutes) || minutes < 30 || minutes > 90) return { error: t.time } as const;
   if (!Number.isInteger(n) || n < 4 || n > 16) return { error: t.count } as const;
   if (!logisticsSchema.safeParse(logistics).success || !logistics.staff || !logistics.courts)
     return { error: t.space } as const;
   const minimum = Math.ceil(n / 4);
   if (logistics.balls < minimum) return { error: t.short + " " + minimum } as const;
-  const groups = groupsByCount(n, Math.min(logistics.balls, Math.floor(n / 2)));
+  const groups = groupsByCount(n, Math.min(logistics.balls, Math.max(2, Math.round(n / 3)), 4));
   const teams = groupsByCount(n, 2);
   const onCourt = Math.min(...teams, 6);
   const warm = Math.round(minutes * 0.15);
@@ -35,8 +40,9 @@ export function quickCourt({
   const water = minutes < 60 ? 2 : 3;
   const transition = minutes < 45 ? 1 : 2;
   const free = minutes - warm - close - 2 * water - 2 * transition;
-  const control = Math.round(free * 0.3);
-  const connect = Math.round(free * 0.32);
+  const share = { technique: [0.43, 0.32], balanced: [0.3, 0.32], play: [0.24, 0.24] } as const;
+  const control = Math.round(free * share[balance][0]);
+  const connect = Math.round(free * share[balance][1]);
   const play = free - control - connect;
   function drill(
     name: string,
@@ -92,9 +98,47 @@ export function quickCourt({
     game,
     row("closing", t.close, close),
   ];
+  // Numbered groups are local to the drill, never roster identifiers.
+  const staff = Math.min(logistics.staff, groups.length);
+  const waves = Math.ceil(groups.length / staff);
+  const startOfLink = warm + transition + control + water;
+  const windows = Array.from({ length: waves }, (_, wave) => ({
+    from: startOfLink + Math.floor((wave * connect) / waves),
+    to: startOfLink + Math.floor(((wave + 1) * connect) / waves),
+    assignments: groups
+      .slice(wave * staff, (wave + 1) * staff)
+      .map((_, coach) => ({ coach: coach + 1, group: wave * staff + coach + 1 })),
+  }));
+  const observation = words.observe[locale] + " · " + t.metric;
+  const schedule = windows
+    .map(
+      (w) =>
+        w.from +
+        "–" +
+        w.to +
+        " · " +
+        w.assignments
+          .map(
+            (a) =>
+              words.coach[locale] + " " + a.coach + " → " + words.group[locale] + " " + a.group,
+          )
+          .join(", "),
+    )
+    .join("\n");
+  const linkBlock = blocks[4]!;
+  if ("instructions" in linkBlock) {
+    linkBlock.setup += " " + words.switch[locale] + "\n" + words.key[locale] + "\n" + schedule;
+    linkBlock.cue += " " + observation;
+  }
   let start = 0;
   return {
     groups,
+    windows,
+    observation,
+    control,
+    connect,
+    play,
+    staff,
     blocks,
     timeline: blocks.map((b) => {
       const from = start;

@@ -1,0 +1,142 @@
+.nt-plan-summary,
+.nt-plan-demo {
+  background: linear-gradient(140deg, #16385a, #0c1b31 72%);
+  border: 1px solid #315372;
+  color: #eff8ff;
+  border-radius: 20px;
+  min-width: 0;
+  padding: clamp(12px, 3vw, 20px);
+  display: grid;
+  gap: 12px;
+  overflow-wrap: anywhere;
+  container-type: inline-size;
+}
+.nt-plan-demo {
+  padding: 10px;
+  font-size: 14px;
+  gap: 4px;
+}
+.nt-plan-demo bdi {
+  white-space: nowrap;
+  color: #cfff73;
+}
+.nt-plan-demo svg {
+  max-width: 240px;
+}
+.nt-planner-map {
+  width: 100%;
+  height: auto;
+  max-width: 420px;
+  margin: auto;
+  display: block;
+}
+.nt-plan-header,
+.nt-plan-header > span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.nt-plan-header strong {
+  font-size: 1.16rem;
+}
+.nt-plan-header > span {
+  border-radius: 20px;
+  background: #214463;
+  color: #cfff73;
+  font-weight: 800;
+  padding: 6px 10px;
+}
+.nt-plan-chart {
+  display: grid;
+  gap: 14px;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr);
+}
+.nt-plan-waves {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.nt-plan-waves button {
+  font-size: 12px;
+  border-radius: 12px;
+  border: 1px solid #44617d;
+  min-height: 48px;
+  padding: 6px;
+  display: grid;
+  gap: 3px;
+  align-content: center;
+}
+.nt-plan-waves button[aria-pressed="true"] {
+  background: #cfff73;
+  color: #0c2538;
+  border-color: #cfff73;
+}
+.nt-plan-waves button:only-child {
+  grid-column: 1/-1;
+}
+.nt-plan-waves button > span {
+  display: grid;
+}
+.nt-plan-waves bdi {
+  font-size: 15px;
+  font-weight: bold;
+}
+.nt-plan-focus {
+  background: #193650;
+  border-inline-start: 3px solid #99e5ff;
+  padding: 10px;
+  border-radius: 9px;
+  font-size: 0.875rem;
+}
+.nt-plan-focus p {
+  font-size: 0.8rem;
+  color: #d2e6fc;
+  margin-top: 5px;
+}
+.nt-choices {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 120px), 1fr));
+}
+.nt-choices button {
+  font-size: 14px;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  min-height: 48px;
+  padding: 8px;
+  gap: 6px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.nt-choices button[aria-pressed="true"] {
+  color: var(--primary-foreground);
+  background: var(--primary);
+  border-color: var(--primary);
+}
+.nt-choices button:focus-visible,
+.nt-plan-waves button:focus-visible {
+  outline: 3px solid #faab39;
+  outline-offset: 2px;
+}
+@container (min-width:510px) {
+  .nt-plan-chart {
+    grid-template-columns: minmax(0, 1.26fr) minmax(0, 1fr);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nt-plan-waves button,
+  .nt-choices button,
+  .nt-planner-map rect {
+    transition:
+      background-color 0.16s,
+      fill 0.16s,
+      stroke 0.16s;
+  }
+}

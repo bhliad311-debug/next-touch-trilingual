@@ -87,10 +87,15 @@ it("includes the new review in the guide and update history with role boundaries
   for (const l of ["he", "ru", "en"] as const) {
     expect(notesFor(GUEST, l)).toEqual([]);
     for (const kind of ["trainee", "guardian", "staff"] as const) {
-      const [academy,home,welcome,explore,navigation,fix,recap,hub,history,plan,dna,role,play,sketch,latest,current,...list] = notesFor(
+      const visible = notesFor(
         guideAccess(true, { state: "approved", owner: false, contexts: [{ kind }] }),
         l,
       );
+      if (kind === "staff") {
+        expect(visible[0]?.version).toBe("3.2");
+        expect(visible[0]?.items.map(i=>i.id)).toEqual(["quickPlan"]);
+      } else expect(visible.some(r => r.version==="3.2")).toBe(false);
+      const [academy,home,welcome,explore,navigation,fix,recap,hub,history,plan,dna,role,play,sketch,latest,current,...list] = visible.slice(kind==="staff"?1:0);
       expect(academy?.version).toBe("3.1.6");
       expect(academy?.items.map(i=>i.id)).toEqual(["academyPractice"]);
       expect(home?.version).toBe("3.1.5");
