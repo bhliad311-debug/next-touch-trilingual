@@ -5,6 +5,11 @@ type Version = (typeof releases)[number]["version"];
 const note = (he: string, en: string, ru: string): Record<Locale, string> => ({ he, en, ru });
 // Historical summaries stay independent of current guide copy and access-filtered links.
 export const stories = {
+  "3.4": note(
+    "בלוח הקבוצה פותחים אימון חי, מסמנים נוכחות ועוברים בין קבוצות תצפית. התצפיות האישיות זמניות. אפשר לשמור סיכום קבוצתי ויעד שבועי לצוות.",
+    "Open Live practice in the team calendar to record attendance and rotate groups. Observations are temporary. Save a group recap and a weekly goal for staff.",
+    "В календаре команды отмечайте явку и наблюдайте за игроками по группам. Личные отметки временные. Для штаба можно сохранить итог группы и цель недели.",
+  ),
   "3.3": note(
     "אפשר לסנן תרגילים לפי מטרה, ציוד וחלוקה, לראות כל מסלול בנפרד ולהוסיף תרגיל מגרש לטיוטת אימון.",
     "Filter by goal, equipment and grouping. Follow each route on the court and add a drill to a session draft.",

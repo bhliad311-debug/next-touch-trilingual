@@ -92,12 +92,14 @@ it("includes the new review in the guide and update history with role boundaries
         l,
       );
       if (kind === "staff") {
-        expect(visible[0]?.version).toBe("3.3");
-        expect(visible[0]?.items.map(i=>i.id)).toEqual(["library"]);
-        expect(visible[1]?.version).toBe("3.2");
-        expect(visible[1]?.items.map(i=>i.id)).toEqual(["quickPlan"]);
-      } else expect(visible.some(r => r.version==="3.2"||r.version==="3.3")).toBe(false);
-      const [academy,home,welcome,explore,navigation,fix,recap,hub,history,plan,dna,role,play,sketch,latest,current,...list] = visible.slice(kind==="staff"?2:0);
+        expect(visible[0]?.version).toBe("3.4");
+        expect(visible[0]?.items.map(i=>i.id)).toEqual(["livePractice","attendance","runSession"]);
+        expect(visible[1]?.version).toBe("3.3");
+        expect(visible[1]?.items.map(i=>i.id)).toEqual(["library"]);
+        expect(visible[2]?.version).toBe("3.2");
+        expect(visible[2]?.items.map(i=>i.id)).toEqual(["quickPlan"]);
+      } else expect(visible.some(r => r.version==="3.2"||r.version==="3.3"||r.version==="3.4")).toBe(false);
+      const [academy,home,welcome,explore,navigation,fix,recap,hub,history,plan,dna,role,play,sketch,latest,current,...list] = visible.slice(kind==="staff"?3:0);
       expect(academy?.version).toBe("3.1.6");
       expect(academy?.items.map(i=>i.id)).toEqual(["academyPractice"]);
       expect(home?.version).toBe("3.1.5");
