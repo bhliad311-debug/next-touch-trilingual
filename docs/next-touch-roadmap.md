@@ -1,6 +1,8 @@
 # NEXT TOUCH · מפת פיתוח אחת
 
-בסיס הבדיקה הוא קוד 3.1 והשינויים עד 3.4. המספר בהיסטוריה מציין מה נכנס לקוד. את הגרסה שזמינה לקהל יש לאמת בנפרד בדפדפן ציבורי חדש, גם אחרי דיווח על פרסום מוצלח.
+בסיס הבדיקה הוא קוד 3.1 והשינויים עד 3.4.1. המספר בהיסטוריה מציין מה נכנס לקוד. את הגרסה שזמינה לקהל יש לאמת בנפרד בדפדפן ציבורי חדש, גם אחרי דיווח על פרסום מוצלח.
+
+בגרסה 3.4.1 נוספו לוח תחנות זמני מתוך 2–4 תרגילים בעורך ובאימון המופעל, מצב יעדים ביומן הצוות וסיכום דקות מתוכננות לארבעה שבועות. תפקידים באקדמיה קיבלו שלב רביעי. נוספו אחד עשר צילומי מסך בכל שפה. נותרו בדיקת שטח, בדיקת משפחה בחשבונות מורשים, בקרת עיצוב כללית ואימות יעדי ניווט משותפים. אין היסטוריית תצפיות אישיות.
 
 בגרסה 3.4 בלוח הקבוצה יש נוכחות קבוצתית עם חריגים, טיימר מקומי לסבב ותצפית לפי מדד. רק רשימת הזכאים מהשרת בהצלבה עם נוכחות שמורה. סימוני נוכחות נשלחים אחד בכל פעם, נעצרים בכשל ואינם מחליפים החלטה קודמת. התצפיות אישיות וזמניות עד יציאה או רענון. רק סיכום קבוצתי או מטרה שבועית נשמרים במפורש כהערת צוות באירוע שנבחר. ציר העונה מציג דקות מתוכננות בשבועות עם אימון לפי שעון האולם. בדיקת שטח באולם עדיין נדרשת. השלב הבא 3.5 ניתוח משחקים.
 
@@ -38,9 +40,9 @@
 6. **3.1.6** אקדמיה לפי רמה ותפקיד, רצף טקטי והשלמת פערי 2.3–3.1. לוודא שמירת מידע, הסכמות והרשאות בסביבת בדיקה מורשית לפני סגירת סעיף.
 7. **3.2** בונה אימון לפי זמן, ציוד, כמות, רמה ומטרה. **3.3** ספריית תרגילים מאוירת והוספה ישירה לאימון.
 8. **3.4** אימון חי ועונה למאמן יחיד. נוכחות קבוצתית עם חריגים, מדד נצפה אחד בכל תחנה, רוטציה של 3–5 בכל פעם ותיעוד בנגיעה עם ביטול. מבחן שטח עם 10–15 משתתפים. כל תצפית כוללת זמן, מקור ומספר ניסיונות. ללא תצפית אין ציון. בסיום מציגים את מי שעדיין צריך לראות.
-9. **3.5** ניתוח משחקים והשוואות לפי המידע שנאסף. **3.6** דוחות אישיים וקבוצתיים תוך הצגת גודל המדגם.
-10. **3.7** מרכז הורים והצטרפות. **3.8** התקנה, ביצועים וניתוקי רשת. **3.9** בדיקות מערכת מלאות.
-11. **4.0** וידאו מורשה והערות על ציר הזמן. **4.1** סימולציית משחק. **4.2** עוזר אישי כיעד רשות.
+9. **3.5** השוואת משחקים, איכות קבלה, יעילות התקפה וניתוח רוטציות. **3.6** דוחות אישיים וקבוצתיים והמלצות למאמן על בסיס הנתונים (Coach Intelligence) תוך הצגת גודל המדגם.
+10. **3.7** מרכז הורים והצטרפות. **3.8** ביצועים, PWA, חיבור חלש ושמירת פעולות בטוחה. **3.9** בדיקת מערכת מקיפה וסגירת פערים.
+11. **4.0** מעבדת וידאו, הילוך איטי, סימונים והשוואות מורשות. **4.1** סימולטור משחק מתקדם ורוטציות. **4.2** עוזר AI אישי המבוסס על נתונים מורשים ותוכן מקצועי מאושר.
 
 ## בדיקת שחרור
 
@@ -52,7 +54,7 @@
 
 במרכז Explore סימן ✓ מציין צילום מסך. איור מציג דוגמה סכמטית לפעולה. כל הדוגמאות מבוססות על נתונים סינתטיים. רישום במדריך אינו מבטיח הפעלה לכל חשבון. הרשאות ומתגי זמינות נבדקים בנפרד.
 
-52 פריטים · 44 יעדים שונים · 8 צילומי מסך · 44 איורים.
+53 פריטים · 44 יעדים שונים · 19 צילומי מסך · 34 איורים.
 
 יעדים משותפים שדורשים בדיקת מיקום מדויק
 
@@ -60,7 +62,7 @@
 - more ← appearance, install, notifications
 - decisions ← skillMap, decisions
 - analytics ← analytics, practiceFocus
-- teamCalendar ← calendar, attendance, addSession
+- teamCalendar ← calendar, livePractice, attendance, addSession
 - rallyLab ← attackSide, rallyLab
 
 | פריט | יעד | תמונה | קהל |
@@ -88,24 +90,24 @@
 | `news` | news | איור | approved |
 | `feedback` | feedback | איור | approved |
 | `today` | today | איור | approved |
-| `calendar` | teamCalendar | איור | staff, trainee, guardian |
-| `livePractice` | teamCalendar | איור | staff |
-| `attendance` | teamCalendar | איור | staff |
-| `addSession` | teamCalendar | איור | staff |
-| `quickPlan` | quickPlan | איור | staff |
+| `calendar` | teamCalendar | ✓ | staff, trainee, guardian |
+| `livePractice` | teamCalendar | ✓ | staff |
+| `attendance` | teamCalendar | ✓ | staff |
+| `addSession` | teamCalendar | ✓ | staff |
+| `quickPlan` | quickPlan | ✓ | staff |
 | `attackSide` | rallyLab | איור | approved |
-| `courtPlan` | courtCreate | איור | staff |
+| `courtPlan` | courtCreate | ✓ | staff |
 | `runSession` | court | איור | staff |
 | `assignments` | assignments | איור | staff, trainee, guardian |
-| `library` | library | איור | approved |
+| `library` | library | ✓ | approved |
 | `strength` | strength | איור | adult |
 | `progress` | progress | איור | staff, trainee, guardian, adult |
 | `goal` | goal | איור | adult |
 | `habits` | habits | איור | adult, trainee |
-| `receiveCourt` | receiveCourt | איור | approved |
-| `openCourt` | openCourt | איור | approved |
-| `rallyLab` | rallyLab | איור | approved |
-| `academyPractice` | academyPractice | איור | approved |
+| `receiveCourt` | receiveCourt | ✓ | approved |
+| `openCourt` | openCourt | ✓ | approved |
+| `rallyLab` | rallyLab | ✓ | approved |
+| `academyPractice` | academyPractice | ✓ | approved |
 | `academyImport` | academyImport | איור | staff, owner |
 | `tactics` | tactics | ✓ | everyone |
 | `lessons` | learn | איור | approved |

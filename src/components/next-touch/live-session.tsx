@@ -28,6 +28,8 @@ import {
 import { venue, weekStart, type SessionLike } from "@/lib/next-touch/session-flow";
 import type { SessionTools } from "@/lib/next-touch/session-tools";
 import "./live-session.css";
+import { period, labels, noteText } from "@/lib/next-touch/circuit";
+import "./circuit.css";
 
 type Write = (sessionId: string, body: string) => Promise<boolean>;
 export type CourtSide = {
@@ -110,7 +112,7 @@ export function Season({
   teamId: string;
   date: string;
   sessions: SessionLike[];
-  entries: { session_id: string; body: string }[];
+  entries: { id: string; session_id: string; body: string }[];
   write: Write;
 }) {
   const { locale: l } = useLocale();
@@ -127,7 +129,7 @@ export function Season({
     new Intl.DateTimeFormat(l, { dateStyle: "medium", timeZone: "UTC" }).format(
       new Date(d + "T12:00:00Z"),
     );
-  const max = Math.max(1, ...weeks.map((x) => x.minutes));
+  const scope = period(weeks, week.date, entries);
   const notes = entries.filter((n) => n.session_id === event.id);
   return (
     <details className="ls34 ls34-season">
@@ -145,15 +147,6 @@ export function Season({
             {w.planned[l]} · {week.minutes}
           </b>
         </div>
-        <div className="ls34-bars" aria-hidden>
-          {weeks.map((x) => (
-            <i
-              key={x.date}
-              data-on={x === week}
-              style={{ height: Math.max(5, (x.minutes / max) * 100) + "%" }}
-            />
-          ))}
-        </div>
         <label>
           {w.choose[l]}
           <select
@@ -170,6 +163,43 @@ export function Season({
             ))}
           </select>
         </label>
+        <div className="nt341">
+          <div className="nt341-hero">
+            <strong>
+              {
+                {
+                  he: "ארבעה שבועות מהשבוע הנבחר",
+                  en: "Four weeks from selected week",
+                  ru: "Четыре недели с выбранной даты",
+                }[l]
+              }
+            </strong>
+            <b>
+              {{ he: "אימונים", en: "Practices", ru: "Тренировки" }[l]} · {scope.count} ·{" "}
+              {scope.minutes}′
+            </b>
+            {scope.rows.map((row) => (
+              <div key={row.date} className="nt341-week">
+                <span>{fmt(row.date)}</span>
+                <span className="nt341-rail">
+                  <i
+                    style={{
+                      width:
+                        (100 * row.minutes) / Math.max(1, ...scope.rows.map((x) => x.minutes)) +
+                        "%",
+                    }}
+                  />
+                </span>
+                <bdi>{row.minutes}′</bdi>
+              </div>
+            ))}
+          </div>
+          {scope.rows.flatMap((row) =>
+            row.goals.map((g) => (
+              <GoalRow key={g.id} goal={g} date={fmt(row.date)} write={write} />
+            )),
+          )}
+        </div>
         {week.items.map((s) => (
           <button
             type="button"
@@ -177,7 +207,10 @@ export function Season({
             aria-pressed={s.id === event.id}
             onClick={() => choose(s.id)}
           >
-            <bdi>{venue(s.starts_at).time}</bdi> {s.title} · {s.minutes}′
+            <bdi>
+              {fmt(venue(s.starts_at).date)} · {venue(s.starts_at).time}
+            </bdi>{" "}
+            {s.title} · {s.minutes}′
           </button>
         ))}
         <StaffNote weekly key={event.id} sessionId={event.id} prefix={w.goal[l]} write={write} />
@@ -188,7 +221,7 @@ export function Season({
             </summary>
             {notes.map((n, i) => (
               <p key={i} className="whitespace-pre-wrap border-t border-border py-2">
-                {n.body}
+                {noteText(n.body)}
               </p>
             ))}
           </details>
@@ -364,7 +397,7 @@ function Board({ players, side }: { players: ReturnType<typeof eligibleRoster>; 
                   {selected.length === unmarked.length ? w.clear[l] : w.all[l]}
                 </button>
               )}
-              <div className="ls34-grid">
+              <div className="ls34-grid" lang={l}>
                 {players.map((p) => (
                   <button
                     key={p.id}
@@ -608,5 +641,69 @@ function Board({ players, side }: { players: ReturnType<typeof eligibleRoster>; 
         </div>
       </dialog>
     </section>
+  );
+}
+
+function GoalRow({
+  goal,
+  date,
+  write,
+}: {
+  goal: ReturnType<typeof period>["rows"][number]["goals"][number];
+  date: string;
+  write: Write;
+}) {
+  const { locale: l } = useLocale();
+  const [pending, setPending] = useState(false);
+  const [error, fail] = useState(false);
+  const lock = useRef(false);
+  async function save(n: 1 | 2) {
+    if (lock.current) return;
+    lock.current = true;
+    setPending(true);
+    fail(false);
+    try {
+      if (
+        !(await write(goal.session, labels[l][n] + "\n" + goal.text + "\n[goal:" + goal.id + "]"))
+      )
+        fail(true);
+    } catch {
+      fail(true);
+    } finally {
+      lock.current = false;
+      setPending(false);
+    }
+  }
+  return (
+    <article className="nt341-goal">
+      <small>
+        {w.goal[l]} · {date}
+      </small>
+      <strong>{goal.text}</strong>
+      <div className="nt341-pair">
+        {([1, 2] as const).map((n) => (
+          <button
+            key={n}
+            type="button"
+            aria-pressed={goal.status === n}
+            disabled={pending || goal.status === n}
+            onClick={() => void save(n)}
+          >
+            {labels[l][n]}
+          </button>
+        ))}
+      </div>
+      <small>
+        {w.send[l]} ·{" "}
+        {
+          {
+            he: "כל בחירה מוסיפה רישום לצוות",
+            en: "Each choice adds a staff record",
+            ru: "Каждый выбор добавляет запись",
+          }[l]
+        }
+      </small>
+      {error && <p role="alert">{w.fail[l]}</p>}
+    </article>
   );
 }

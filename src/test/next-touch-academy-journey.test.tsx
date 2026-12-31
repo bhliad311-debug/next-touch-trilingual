@@ -20,7 +20,7 @@ for (const locale of ["he", "en", "ru"] as const)
         const el = (selector: string) => container.querySelector(selector)!;
         fireEvent.change(el("select"), { target: { value: role } });
         expect(course(role, 2, locale).map((c) => c.target)).toEqual(solutions[role]);
-        for (const stage of [0, 1, 2] as const) {
+        for (const stage of [0, 1, 2, 3] as const) {
           const list = course(role, stage, locale);
           for (const [n, cue] of list.entries()) {
             expect(el("h3").textContent).toBe(cue.question);
@@ -37,12 +37,13 @@ for (const locale of ["he", "en", "ru"] as const)
             press(cue.target);
             press(wrong);
             expect(el("[data-result=yes]").textContent).toBe(String(cue.target));
-            expect(!!el(".aj-trace")).toBe(stage === 2);
-            if (stage === 2 && n === list.length - 1) expect(el(".aj-actions button")).toBeTruthy();
+            expect(!!el(".aj-trace")).toBe(stage >= 2);
+            if (stage === 3) expect(el("[data-explanation]").textContent).toBe(cue.reason);
+            if (stage === 3 && n === list.length - 1) expect(el(".aj-actions button")).toBeTruthy();
             fireEvent.click(el(".aj-actions button"));
           }
         }
-        expect(el("h3").textContent).toBe(course(role, 2, locale)[0]!.question);
+        expect(el("h3").textContent).toBe(course(role, 3, locale)[0]!.question);
         expect(el(".aj-lesson")).toBeNull();
       },
     );

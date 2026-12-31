@@ -5,6 +5,11 @@ type Version = (typeof releases)[number]["version"];
 const note = (he: string, en: string, ru: string): Record<Locale, string> => ({ he, en, ru });
 // Historical summaries stay independent of current guide copy and access-filtered links.
 export const stories = {
+  "3.4.1": note(
+    "שלב רביעי באקדמיה עם הסבר לכל בחירה וצילומים חדשים במדריך. לצוות נוספו סבב תחנות, תכנון לארבעה שבועות ומעקב יעדים.",
+    "A fourth academy stage explains each pick. Explore new screenshots in the guide. Staff can rotate stations, review four weeks and follow team goals.",
+    "На четвёртом этапе академии есть пояснения к ответам. В гиде новые снимки экранов. Тренерам доступны станции, обзор четырёх недель и контроль целей.",
+  ),
   "3.4": note(
     "בלוח הקבוצה פותחים אימון חי, מסמנים נוכחות ועוברים בין קבוצות תצפית. התצפיות האישיות זמניות. אפשר לשמור סיכום קבוצתי ויעד שבועי לצוות.",
     "Open Live practice in the team calendar to record attendance and rotate groups. Observations are temporary. Save a group recap and a weekly goal for staff.",

@@ -168,7 +168,8 @@ async def check_live_release(page):
     """Called from live_practice.py with an approved synthetic coach."""
     await page.get_by_test_id("update-history").click()
     modal=page.get_by_test_id("release-notes")
-    await expect(modal).to_contain_text("v3.4")
+    await expect(modal).to_contain_text("v3.4.1")
+    await expect(modal.locator('[data-release-feature="courtPlan"] img')).to_have_count(1)
     await modal.locator("select").select_option("3.3")
     await expect(modal.locator('[data-release-feature="library"] a')).to_be_visible()
     await modal.locator("select").select_option("3.4")
