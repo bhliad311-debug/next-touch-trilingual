@@ -1,6 +1,3 @@
-import {DrillExample} from "./exercise-diagram";
-import { CoachExample } from "./coach-map";
-import { AcademyExample } from "./academy-journey";
 import { HomePlay } from "./home-play";
 import {
   Bell,
@@ -168,7 +165,7 @@ function Drawing({ id }: { id: SceneId }) {
             <rect
               x="38"
               y="1"
-              width={[145, 195, 90][(i + (id === "coachAi" ? 1 : id === "quickPlan" ? 2 : 0)) % 3]}
+              width={[145, 195, 90][(i + (id === "coachAi" ? 1 : 0)) % 3]}
               height="22"
               rx="7"
               fill={[blue, lime, "#948bff"][i]}
@@ -342,9 +339,6 @@ function Drawing({ id }: { id: SceneId }) {
   );
 }
 export function GuideScene({ id, locale }: { id: GuideId; locale: Locale }) {
-  if(id==="library") return <DrillExample locale={locale}/>;
-  if (id === "quickPlan") return <CoachExample locale={locale} />;
-  if (id === "academyPractice") return <AcademyExample locale={locale} />;
   if (id === "today") return <HomePlay locale={locale} />;
   const shot = examples.find((x) => x === id);
   if (shot)

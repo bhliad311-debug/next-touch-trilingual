@@ -18,7 +18,7 @@ const copy = {
   he: {
     title: "המסלול שלי במגרש",
     role: "תפקיד לתרגול",
-    levels: ["יסודות", "קריאת משחק", "הגנה להתקפה"],
+    levels: ["יסודות", "קריאת משחק", "הגנה להתקפה", "שינוי מצב"],
     side: { own: "הצד שלנו", far: "הצד של היריבה" },
     start: "כתום מסמן את נקודת המוצא",
     tap: "בחירת אזור",
@@ -44,7 +44,7 @@ const copy = {
   en: {
     title: "My court path",
     role: "Practice position",
-    levels: ["Basics", "Read the play", "Transition"],
+    levels: ["Basics", "Read the play", "Transition", "Switch play"],
     side: { own: "Our side", far: "Their side" },
     start: "Orange marks the starting point",
     tap: "Pick a zone",
@@ -70,7 +70,7 @@ const copy = {
   ru: {
     title: "Мой путь на площадке",
     role: "Амплуа для тренировки",
-    levels: ["Основы", "Чтение игры", "Переход в атаку"],
+    levels: ["Основы", "Чтение игры", "Переход в атаку", "Смена ситуации"],
     side: { own: "Наша сторона", far: "Сторона соперника" },
     start: "Оранжевый — начало действия",
     tap: "Выберите зону",
@@ -230,7 +230,7 @@ export function AcademyJourney({ locale, steps, open }: Props) {
         level={level}
         advance={() => {
           advancing.current = true;
-          setLevel(level === 0 ? 1 : 2);
+          setLevel(Math.min(3, level + 1) as Level);
         }}
       />
       {lesson && (
@@ -336,8 +336,13 @@ function Round({
             </p>
           )}
         </div>
+        {guess !== null && cue.reason && (
+          <p className="rounded-xl bg-white/10 p-3 text-sm text-cyan-100" data-explanation>
+            {cue.reason}
+          </p>
+        )}
         <div className="aj-actions">
-          {hit && (!last || level !== 2) && (
+          {hit && (!last || level !== 3) && (
             <button type="button" onClick={() => (last ? advance() : change(i + 1))}>
               {last ? t.advance : t.next}
               <ArrowRight aria-hidden size={18} className="rtl:rotate-180" />

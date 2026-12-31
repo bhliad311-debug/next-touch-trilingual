@@ -94,6 +94,7 @@ describe("role navigation", () => {
     const audit = readFileSync("docs/next-touch-roadmap.md", "utf8");
     const lines = audit.split("\n").filter((l) => l.startsWith("| `"));
     expect(lines).toHaveLength(GUIDE.length);
+    expect(audit).toContain(`${GUIDE.length} פריטים · ${new Set(GUIDE.map(e=>e.target)).size} יעדים שונים · ${examples.length} צילומי מסך · ${GUIDE.length-examples.length} איורים`);
     for (const entry of GUIDE) {
       const line = lines.find((l) => l.startsWith("| `" + entry.id + "` |"));
       expect(line).toContain("| " + entry.target + " |");

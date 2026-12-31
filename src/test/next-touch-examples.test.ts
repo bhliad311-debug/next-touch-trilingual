@@ -9,10 +9,31 @@ const role = (kind: GuideAccess["kinds"][number]) =>
 const available = (access: GuideAccess, q = "") =>
   previewsFor(guideFor(access, "en", q).flatMap((s) => s.items)).map((x) => x.id);
 it("keeps previews on the same filtered destinations as the guide", () => {
-  expect(available(role("trainee"))).toEqual(examples);
-  expect(available(role("guardian"))).toEqual(["analytics", "tactics", "decisions", "skillMap"]);
-  expect(available(role("staff"))).toEqual(["analytics", "tactics", "decisions", "skillMap"]);
-  expect(available(role("adult"))).toEqual(["tactics", "decisions", "skillMap"]);
+  const learn = ["academyPractice", "openCourt", "receiveCourt", "rallyLab"];
+  expect(available(role("trainee"))).toEqual([...examples.slice(0, 8), ...learn, "calendar"]);
+  expect(available(role("guardian"))).toEqual([
+    "analytics",
+    "tactics",
+    "decisions",
+    "skillMap",
+    ...learn,
+    "calendar",
+  ]);
+  expect(available(role("staff"))).toEqual([
+    "analytics",
+    "tactics",
+    "decisions",
+    "skillMap",
+    ...learn,
+    "quickPlan",
+    "library",
+    "courtPlan",
+    "attendance",
+    "livePractice",
+    "calendar",
+    "addSession",
+  ]);
+  expect(available(role("adult"))).toEqual(["tactics", "decisions", "skillMap", ...learn]);
   expect(available(role("trainee"), "heatmaps")).toEqual(["analytics"]);
   expect(available(role("trainee"), "zzzzzzzzzz")).toEqual([]);
   expect(
@@ -30,8 +51,9 @@ it("uses locally packaged screenshots with localized descriptions, questions and
       expect(captions[locale][id].every((s) => s.trim().length > 0)).toBe(true);
     }
     const history = notesFor(role("guardian"), locale);
-    expect(notesFor(role("staff"),locale)[0]?.version).toBe(currentVersion);
-    expect(history[0]?.version).toBe("3.1.6");
+    expect(notesFor(role("staff"), locale)[0]?.version).toBe(currentVersion);
+    expect(history[0]?.version).toBe(currentVersion);
+    expect(history[1]?.version).toBe("3.1.6");
     expect(history.find((r) => r.version === "1.4")?.items[0]?.target).toBe("gallery");
   }
 });

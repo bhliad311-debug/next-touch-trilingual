@@ -1,3 +1,4 @@
+import demoExercises from "../src/lib/next-touch/catalog-seed.json";
 import {sampleArena} from './fakes/arena';
 import {sample as habitFixture} from './fakes/habits';
 import {weeklyReads,type Track} from '../src/lib/next-touch/development-hub';
@@ -142,6 +143,11 @@ const handlers: Record<string, (input: { data?: Record<string, unknown> }) => un
     return {correct,total:quiz.length,results,key:quiz.map(q=>q.a)};
   },
 
+  getCatalog:()=>{
+    const versions=demoExercises.filter(d=>d.domain==="court").map((d,i)=>({...d,id:lessonId(100+i),exercise_id:lessonId(200+i),version:1,created_at:"2026-01-01",created_by:"demo"}))
+    if(me()!=="coach")return {access:false}
+    return {access:true,userId:"sample-coach",accountState:"approved",owner:false,canAuthor:false,scopes:[],favorites:[],reviews:[],exercises:versions.map(v=>({id:v.exercise_id,domain:"court",created_at:v.created_at})),versions}
+  },
   getCourtWorkspace: () => {
     const coach = me() === 'coach';
     return {accountState:'approved', owner:false, coachTeamIds:coach?[TEAM]:[], teams:coach?[{id:TEAM,name:'Demo team'}]:[], drafts:[], teamSessions:[], runs:[], corrections:[], plans:[],serverNow:new Date().toISOString()};
@@ -151,7 +157,7 @@ const handlers: Record<string, (input: { data?: Record<string, unknown> }) => un
     const s=sessions.find(x=>x.id===data?.['session'])
     if(!s)throw new Error('Unknown fixture')
     const staff=me()==='coach'
-    return {staff,eventStart:s.starts_at,eventMinutes:s.minutes,closed:!!s.cancelled_at,plans:[],link:null,rows:staff?athletes.map(a=>({athlete:a.id,name:a.name,editable:false,revision:0,response:null})):[]}
+    return {staff,eventStart:s.starts_at,eventMinutes:s.minutes,closed:!!s.cancelled_at,plans:[],link:null,rows:staff?athletes.map(a=>({athlete:a.id,name:a.name.replace("שחקנית",document.documentElement.lang==="ru"?"Игрок":document.documentElement.lang==="en"?"Player":"שחקנית"),editable:false,revision:0,response:null})):[]}
   },
   saveCourtDraft: () => {if(me()!=='coach')throw new Error('Forbidden'); return {ok:true};},
   getToday: ({ data }) => { const who = me() as 'player' | 'coach' | 'guardian'; const c = contexts[who]; if (!c) throw new Error('harness: no context'); const requested = (data?.['context'] as string | undefined) ?? null; const denied = requested !== null && requested !== c.key;

@@ -4,8 +4,8 @@ import type { Locale } from "./locales";
 
 export type Role = Exclude<Track, "learning">;
 export const roles = ["outside", "opposite", "middle", "libero", "setter"] as const;
-export type Level = 0 | 1 | 2;
-export type Cue = Read & { question: string; from?: Read };
+export type Level = 0 | 1 | 2 | 3;
+export type Cue = Read & { question: string; reason?: string; from?: Read };
 const point = (target: Read["target"], side: Read["side"] = "own"): Read => ({ target, side });
 function cue(from: Read, to: Read, he: string, en: string, ru: string) {
   return { ...to, from, words: { he, en, ru } };
@@ -120,7 +120,176 @@ const transition = {
     ),
   ],
 } satisfies Record<Role, ReturnType<typeof cue>[]>;
+type Triple = [string, string, string];
+const scenario = (start: Read, target: Read, prompt: Triple, reason: Triple) => ({
+  start,
+  target,
+  prompt,
+  reason,
+});
+const far = (n: Read["target"]) => point(n, "far");
+const pressure = {
+  outside: [
+    scenario(
+      point(4),
+      far(1),
+      [
+        "האלכסון סגור. איזו פינה עמוקה נשארת בקו מאזור 4?",
+        "Cross is blocked. Which deep corner is down the line from 4?",
+        "Диагональ закрыта. Куда бить глубоко по линии из зоны 4?",
+      ],
+      [
+        "מול 4 שלנו נמצא 2 שלהם. בהמשך אותו קו נמצא 1.",
+        "Their 2 faces our 4. Follow that line to 1.",
+        "Напротив нашей зоны 4 их зона 2. За ней по линии находится 1.",
+      ],
+    ),
+    scenario(
+      far(1),
+      point(5),
+      [
+        "ההגשה מגיעה ישר לאורך הקו מ־1 של היריבה. איפה לקבל בעומק?",
+        "A serve comes straight down the line from their 1. Where do you pass deep?",
+        "Подача идёт прямо по линии из зоны 1 соперника. Где принимать в глубине?",
+      ],
+      [
+        "שמאל עמוק שלנו מול ימין עמוק שלהם. המספור מתהפך מעבר לרשת.",
+        "Our deep left faces their deep right. The numbering turns across the net.",
+        "Наша левая задняя зона напротив их правой. Нумерация за сеткой развёрнута.",
+      ],
+    ),
+  ],
+  opposite: [
+    scenario(
+      point(2),
+      far(1),
+      [
+        "הקו סגור מ־2. איפה האלכסון הארוך?",
+        "The line from 2 is closed. Where is deep cross?",
+        "Линия из зоны 2 закрыта. Где дальняя диагональ?",
+      ],
+      [
+        "האלכסון חוצה את מרכז המגרש ומגיע לצד שמאל בתרשים.",
+        "The diagonal crosses the middle and ends on the left of the diagram.",
+        "Диагональ проходит через центр влево на схеме.",
+      ],
+    ),
+    scenario(
+      far(4),
+      point(1),
+      [
+        "עכשיו בהגנה אחורית. הוטל עליך לשמור קו עמוק מול התקפה מ־4. איפה?",
+        "Now in back row, you cover deep line against their 4. Where?",
+        "Вы на задней линии. Куда встать в глубине по линии против атаки из зоны 4?",
+      ],
+      [
+        "הקו עובר מהקצה השמאלי שלהם דרך 2 שלנו ועד 1.",
+        "The line runs from their left pin through our 2 to 1.",
+        "Линия идёт от их левого края через нашу зону 2 к зоне 1.",
+      ],
+    ),
+  ],
+  middle: [
+    scenario(
+      point(3),
+      point(4),
+      [
+        "המסירה יוצאת ל־2 של היריבה. לאן להצטרף לחסימה כפולה?",
+        "Their set goes to 2. Where do you close for a double block?",
+        "Пас соперника в зону 2. Куда сместиться для двойного блока?",
+      ],
+      [
+        "פונים לכנף שמול התוקף. אזור 4 שלנו מול 2 שלהם.",
+        "Face the attacker. Our 4 is opposite their 2.",
+        "Выйдите напротив нападающего. Наша зона 4 напротив их зоны 2.",
+      ],
+    ),
+    scenario(
+      point(4),
+      point(3),
+      [
+        "הכדור חזר אליהם. עכשיו ההתקפה המהירה במרכז. לאן לחזור?",
+        "They recover and run a quick in the middle. Where do you return?",
+        "Соперник поднял мяч и играет первым темпом в центре. Куда вернуться?",
+      ],
+      [
+        "בתרגיל הזה החוסם האמצעי חוזר לסגור מול המרכז, קרוב לרשת.",
+        "Here the middle returns to the centre of the net to face the quick.",
+        "Здесь центральный возвращается к середине сетки напротив игрока первого темпа.",
+      ],
+    ),
+  ],
+  setter: [
+    scenario(
+      point(3),
+      point(2),
+      [
+        "החסימה שלהם נמשכה שמאלה אצלנו. החלטנו למסור לכנף ימין הקדמית. לאן?",
+        "Their block follows our left hitter. Find our front right attacker.",
+        "Блок ушёл за нашим левым нападающим. Найдите правого нападающего у сетки.",
+      ],
+      [
+        "הבחירה היא באנטנה הרחוקה מהחסימה שהתחייבה לשמאל.",
+        "Choose the pin away from the block committed to our left.",
+        "Выбираем край, противоположный сместившемуся блоку.",
+      ],
+    ),
+    scenario(
+      point(2),
+      point(6),
+      [
+        "בכדור הבא סוכם על פייפ מאמצע הקו האחורי. מאיזה אזור ההמראה?",
+        "Next call is a pipe from middle back. Which zone is the take-off in?",
+        "Следующая комбинация — пайп из центра задней линии. Из какой зоны отталкивается игрок?",
+      ],
+      [
+        "פייפ כאן מתחיל מאחורי קו שלושת המטרים במרכז, מול אזור 3.",
+        "This pipe starts behind the attack line in the middle, aligned with 3.",
+        "Здесь пайп начинается за линией атаки в центре, напротив зоны 3.",
+      ],
+    ),
+  ],
+  libero: [
+    scenario(
+      far(2),
+      point(1),
+      [
+        "החסימה לקחה קו מול 2. התפקיד שלך הוא האלכסון העמוק. איפה?",
+        "Our block takes line against their 2. You have deep cross. Where?",
+        "Наш блок закрыл линию против зоны 2. Вы отвечаете за дальнюю диагональ. Где она?",
+      ],
+      [
+        "מהצד השמאלי בתרשים הכדור חוצה לימין העמוק שלנו.",
+        "From the left of the diagram the ball travels to our deep right.",
+        "Слева на схеме мяч идёт по диагонали в глубину справа.",
+      ],
+    ),
+    scenario(
+      point(1),
+      point(6),
+      [
+        "הכדור רחוק מהרשת. היעד המוסכם להצלה הוא מרכז הקו האחורי. לאן?",
+        "Off the net, the agreed rescue target is middle back. Where?",
+        "Мяч далеко от сетки. Договорились спасать в центр задней линии. Куда?",
+      ],
+      [
+        "בתרחיש הזה שומרים את הכדור באמצע בין 5 ל־1 כדי לתת זמן לנגיעה הבאה.",
+        "Here the space between 5 and 1 gives time for the next touch.",
+        "В этом эпизоде пространство между зонами 5 и 1 даёт время на следующее касание.",
+      ],
+    ),
+  ],
+} satisfies Record<Role, ReturnType<typeof scenario>[]>;
 export function course(role: Role, level: Level, locale: Locale): Cue[] {
+  if (level === 3) {
+    const i = locale === "he" ? 0 : locale === "en" ? 1 : 2;
+    return pressure[role].map((s) => ({
+      ...s.target,
+      from: s.start,
+      question: s.prompt[i],
+      reason: s.reason[i],
+    }));
+  }
   if (level === 2)
     return transition[role].map(({ words, from, side, target }) => ({
       from,
