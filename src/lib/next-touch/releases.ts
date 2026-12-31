@@ -6,6 +6,11 @@ import type { Locale } from "./locales";
 type Release = { version: string; title: Record<Locale, string>; features: readonly GuideId[] };
 export const releases = [
   {
+    version: "3.2",
+    title: {he:"בונה מערכי אימון לצוות",en:"Practice builder for coaches",ru:"Конструктор тренировок для тренеров"},
+    features: ["quickPlan"],
+  },
+  {
     version: "3.1.6",
     title: {he:"האקדמיה לפי תפקיד",en:"Academy by position",ru:"Академия по амплуа"},
     features: ["academyPractice"],

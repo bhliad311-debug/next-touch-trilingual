@@ -1,3 +1,4 @@
+import { CoachExample } from "./coach-map";
 import { AcademyExample } from "./academy-journey";
 import { HomePlay } from "./home-play";
 import {
@@ -340,6 +341,7 @@ function Drawing({ id }: { id: SceneId }) {
   );
 }
 export function GuideScene({ id, locale }: { id: GuideId; locale: Locale }) {
+  if (id === "quickPlan") return <CoachExample locale={locale} />;
   if (id === "academyPractice") return <AcademyExample locale={locale} />;
   if (id === "today") return <HomePlay locale={locale} />;
   const shot = examples.find((x) => x === id);
