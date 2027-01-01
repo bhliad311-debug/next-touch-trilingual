@@ -5,6 +5,11 @@ type Version = (typeof releases)[number]["version"];
 const note = (he: string, en: string, ru: string): Record<Locale, string> => ({ he, en, ru });
 // Historical summaries stay independent of current guide copy and access-filtered links.
 export const stories = {
+  "3.6": note(
+    "צוות הקבוצה יכול לבדוק חמש מיומנויות לקבוצה או לשחקן לאורך עד חמישה משחקים, לראות כמה ניסיונות תועדו ולבחור דגש לאימון הבא. בהדגמה הנתונים מומצאים.",
+    "Staff can review five skills for a team or player across up to five matches, check attempt counts and choose a practice focus. The demo uses fictional data.",
+    "Тренеры могут оценить пять навыков команды или игрока за период до пяти матчей, проверить число попыток и выбрать задачу на тренировку. В демо данные вымышленные.",
+  ),
   "3.5": note(
     "צוות הקבוצה יכול להשוות משחקים שהסתיימו לפי אזורי מגע, קבלה, יעילות התקפה ורוטציות בהגשה ובקבלה. בהדגמה אפשר להתנסות עם נתונים מומצאים.",
     "Staff can compare finished matches by contact zone, reception, attack efficiency and rotation on serve or receive. Try fictional data in the demo.",

@@ -4,6 +4,13 @@ const t = (title: string, purpose: string, ...steps: string[]): Text => ({ title
 /** Short purpose and one to three steps for each real feature. Kept beside the registry so an entry cannot exist without its text in all three languages. */
 export const GUIDE_TEXT: Record<'he' | 'ru' | 'en', Record<GuideId, Text>> = {
   he: {
+    coachReports: t(
+      "דוחות למאמן",
+      "דוח קבוצתי או אישי בחמש מיומנויות והצעה לתרגול לפי התיעוד.",
+      "באימון פותחים משחקים, בוחרים קבוצה ופותחים דוחות למאמן.",
+      "בוחרים עד חמישה משחקים שהסתיימו. במשחק פנימי בוחרים צד.",
+      "בוחרים קבוצה או שחקן ומדד כדי לבדוק את מספר הניסיונות ואת הדגש לאימון.",
+    ),
     matchLab: t("השוואת משחקים", "קבלה חיובית, יעילות התקפה ונקודות לפי רוטציה.", "באימון פותחים משחקים, בוחרים קבוצה ופותחים השוואת משחקים.", "בוחרים משחקים שהסתיימו. במשחק פנימי בוחרים גם צד.", "בוחרים אזור במפה או משווים רוטציות בהגשה ובקבלה."),
     development: t("מרכז הפיתוח שלי", "מטרה שבועית, תרגול לפי התפקיד וגרף התקדמות ליעד האישי.", "פותחים את הכרטיס האישי ובוחרים דגש לשבוע בתצוגה הנוכחית.", "פעילות שתועדה מסומנת אוטומטית. הגרף מופיע כשיש יעד ושתי מדידות תואמות.", "בסוף התרגול בודקים את מפת הטעויות וחוזרים על המצבים שפספסנו."),
     roleTrack: t("קריאת מגרש לפי תפקיד", "בסיכום רואים את הבחירה הראשונה מול היעד, עם דגש על כיוון ועומק.", "בוחרים תפקיד ופותחים ״קוראים את המהלך״. לפי הסימון הכתום בוחרים בין שני נתיבים.", "בודקים באיזה צד משחקים ולוחצים על האזור המתאים.", "בסיכום אפשר לחזור רק על הטעויות. התוצאות זמניות."),
@@ -60,6 +67,13 @@ export const GUIDE_TEXT: Record<'he' | 'ru' | 'en', Record<GuideId, Text>> = {
     notifications: t('התראות', 'התראות כלליות על שינויים, בלי שמות או תוכן.', 'קראו את ההתראות וסמנו כנקראו.'),
   },
   en: {
+    coachReports: t(
+      "Coach reports",
+      "Review five skills for a team or player and pick a practice focus.",
+      "In Training, open Games, pick a team and open Coach reports.",
+      "Select up to five completed matches. Pick a side for each internal match.",
+      "Choose the team or a player, then a metric to see attempts and a drill.",
+    ),
     matchLab: t("Match comparison", "Positive passes, attack efficiency and rally wins by rotation.", "In Training, open Games, pick a team and expand Match comparison.", "Select completed matches and choose a side for internal games.", "Tap a contact zone or compare rotations on serve and receive."),
     development: t("My development hub", "Weekly goals, position practice and a trend chart for your personal target.", "Open your own player card and choose a focus for this view.", "Recorded activities are marked automatically. A target and two comparable tests unlock the chart.", "After the round, check the court map and retry any misses."),
     roleTrack: t("Court reads by position", "Compare your first choice with the target and get a cue about direction or depth.", "Choose a position and open Read the play. Use the orange cue to choose between two paths.", "Check which side you are looking at and tap the correct zone.", "Review only missed situations at the end. This round is temporary."),
@@ -116,6 +130,13 @@ export const GUIDE_TEXT: Record<'he' | 'ru' | 'en', Record<GuideId, Text>> = {
     notifications: t('Notifications', 'General notices about changes, without names or content.', 'Read your notifications and mark them read.'),
   },
   ru: {
+    coachReports: t(
+      "Отчёты тренера",
+      "Пять навыков команды или игрока и задание для тренировки по записям.",
+      "В разделе тренировок откройте матчи, выберите команду и откройте отчёты тренера.",
+      "Выберите до пяти завершённых матчей и сторону для каждой двусторонней игры.",
+      "Выберите команду или игрока и показатель, чтобы увидеть число попыток и упражнение.",
+    ),
     matchLab: t("Сравнение матчей", "Позитивный приём, эффективность атаки и выигранные розыгрыши по расстановкам.", "В тренировках откройте матчи, выберите команду и раскройте сравнение.", "Выберите завершённые матчи и сторону для внутренних игр.", "Нажмите на зону касания или сравните расстановки на подаче и приёме."),
     development: t("Мой центр развития", "Цель недели, практика по позиции и график личной цели.", "Откройте свою карточку и выберите цель на этом экране.", "Действия отмечаются по записям. Для графика нужны цель и два сопоставимых замера.", "После раунда проверьте карту ошибок и повторите трудные ситуации."),
     roleTrack: t("Чтение игры по позициям", "Сравни свой первый выбор с целью и проверь направление и глубину.", "Выберите позицию и откройте «Читаем розыгрыш». По оранжевой метке выберите одно из двух направлений.", "Проверьте сторону площадки и нажмите на нужную зону.", "В конце можно повторить только ошибки. Результат временный."),

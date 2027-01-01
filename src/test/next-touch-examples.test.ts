@@ -33,6 +33,7 @@ it("keeps previews on the same filtered destinations as the guide", () => {
     "calendar",
     "addSession",
     "matchLab",
+    "coachReports",
   ]);
   expect(available(role("adult"))).toEqual(["tactics", "decisions", "skillMap", ...learn]);
   expect(available(role("trainee"), "heatmaps")).toEqual(["analytics"]);

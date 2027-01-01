@@ -91,8 +91,17 @@ it("includes the new review in the guide and update history with role boundaries
         guideAccess(true, { state: "approved", owner: false, contexts: [{ kind }] }),
         l,
       );
-      expect(historyForRole.filter(r=>r.version==="3.5").flatMap(r=>r.items.map(i=>i.id))).toEqual(kind==="staff"?["matchLab"]:[]);
-      const [patch,...visible] = historyForRole.slice(kind==="staff"?1:0);
+      if (kind === "staff") {
+        expect(historyForRole.slice(0, 2).map((r) => r.version)).toEqual(["3.6", "3.5"]);
+      }
+      for (const [version, id] of [
+        ["3.6", "coachReports"],
+        ["3.5", "matchLab"],
+      ] as const) {
+        const items = historyForRole.filter((r) => r.version === version).flatMap((r) => r.items);
+        expect(items.map((item) => item.id)).toEqual(kind === "staff" ? [id] : []);
+      }
+      const [patch, ...visible] = historyForRole.slice(kind === "staff" ? 2 : 0);
       expect(patch?.version).toBe("3.4.1");
       expect(patch?.items.map(item=>item.id)).toEqual(kind==="staff"?["academyPractice","courtPlan","livePractice","gallery"]:["academyPractice","gallery"]);
       if (kind === "staff") {
