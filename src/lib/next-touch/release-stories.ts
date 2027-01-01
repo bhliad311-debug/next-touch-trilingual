@@ -5,6 +5,11 @@ type Version = (typeof releases)[number]["version"];
 const note = (he: string, en: string, ru: string): Record<Locale, string> => ({ he, en, ru });
 // Historical summaries stay independent of current guide copy and access-filtered links.
 export const stories = {
+  "3.5": note(
+    "צוות הקבוצה יכול להשוות משחקים שהסתיימו לפי אזורי מגע, קבלה, יעילות התקפה ורוטציות בהגשה ובקבלה. בהדגמה אפשר להתנסות עם נתונים מומצאים.",
+    "Staff can compare finished matches by contact zone, reception, attack efficiency and rotation on serve or receive. Try fictional data in the demo.",
+    "Тренеры могут сравнить завершённые матчи по зонам касания, приёму, эффективности атаки и расстановкам на подаче и приёме. В демо доступны вымышленные данные.",
+  ),
   "3.4.1": note(
     "שלב רביעי באקדמיה עם הסבר לכל בחירה וצילומים חדשים במדריך. לצוות נוספו סבב תחנות, תכנון לארבעה שבועות ומעקב יעדים.",
     "A fourth academy stage explains each pick. Explore new screenshots in the guide. Staff can rotate stations, review four weeks and follow team goals.",

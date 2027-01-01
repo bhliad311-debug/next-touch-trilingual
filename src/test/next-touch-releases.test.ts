@@ -33,7 +33,7 @@ describe("release notes", () => {
       for (const access of [player, parent, coach]) {
         const visible = guideFor(access, locale).flatMap((s) => s.items);
         const notes = notesFor(access, locale);
-        expect(notes[0]?.version).toBe(currentVersion);
+        expect(notes[0]?.version).toBe(access === coach ? currentVersion : "3.4.1");
         for (const r of notes) {
           expect(r.title.trim()).toBeTruthy();
           for (const item of r.items) expect(visible).toContainEqual(item);

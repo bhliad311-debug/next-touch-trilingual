@@ -21,7 +21,7 @@ export const GUIDE_ROUTES: Record<GuideTarget, '/' | '/auth' | '/more' | '/team'
 };
 /** `guest` only signed out; `signed` any account; `approved` an approved account; a context kind needs that authorized context; `owner` an approved owner. */
 export type Audience = 'everyone' | 'guest' | 'signed' | 'approved' | 'owner' | ContextKind;
-export type GuideId = 'livePractice' | 'playerHub' | 'receiveCourt' | 'openCourt' | 'roleTrack' | 'development' | 'practiceFocus' | 'quickPlan' | 'attackSide' | 'rallyLab' | 'skillMap' | 'playerXp' | 'playerHome' | 'gallery' | 'decisions' | 'missionAwards' | 'academyPractice' | 'academyImport' | 'analytics' | 'playerWeek' | 'dailyRound' | 'courtIQ' | 'week' | 'news' | 'feedback' | 'signIn' | 'account' | 'appearance' | 'today' | 'calendar' | 'attendance' | 'addSession' | 'courtPlan' | 'runSession' | 'library' | 'strength' | 'coachAi' | 'progress' | 'goal' | 'tactics' | 'lessons' | 'roster' | 'announcements' | 'guardians' | 'habits' | 'clips' | 'ownerCenter' | 'notifications' | 'tour' | 'legal' | 'install' | 'assignments' | 'games';
+export type GuideId = 'matchLab' | 'livePractice' | 'playerHub' | 'receiveCourt' | 'openCourt' | 'roleTrack' | 'development' | 'practiceFocus' | 'quickPlan' | 'attackSide' | 'rallyLab' | 'skillMap' | 'playerXp' | 'playerHome' | 'gallery' | 'decisions' | 'missionAwards' | 'academyPractice' | 'academyImport' | 'analytics' | 'playerWeek' | 'dailyRound' | 'courtIQ' | 'week' | 'news' | 'feedback' | 'signIn' | 'account' | 'appearance' | 'today' | 'calendar' | 'attendance' | 'addSession' | 'courtPlan' | 'runSession' | 'library' | 'strength' | 'coachAi' | 'progress' | 'goal' | 'tactics' | 'lessons' | 'roster' | 'announcements' | 'guardians' | 'habits' | 'clips' | 'ownerCenter' | 'notifications' | 'tour' | 'legal' | 'install' | 'assignments' | 'games';
 export type GuideEntry = { id: GuideId; section: GuideSection; target: GuideTarget; for: Audience[] };
 const e = (id: GuideId, section: GuideSection, target: GuideTarget, ...audience: Audience[]): GuideEntry => ({ id, section, target, for: audience });
 export const GUIDE: GuideEntry[] = [
@@ -48,6 +48,7 @@ export const GUIDE: GuideEntry[] = [
   e('academyPractice','gsLearn','academyPractice','approved'), e('academyImport','gsStaff','academyImport','staff','owner'),
   e('tactics', 'gsLearn', 'tactics', 'everyone'), e('lessons', 'gsLearn', 'learn', 'approved'),
   e('announcements', 'gsTeam', 'teamAnnouncements', 'staff', 'trainee', 'guardian'), e('guardians', 'gsTeam', 'teamGuardians', 'staff', 'guardian'), e('clips', 'gsTeam', 'clips', 'staff', 'adult', 'trainee'),
+  e('matchLab', 'gsStaff', 'games', 'staff'),
   e('games', 'gsStaff', 'games', 'staff'), e('roster', 'gsStaff', 'teamRoster', 'staff'), e('coachAi', 'gsStaff', 'ai', 'staff'),
   e('ownerCenter', 'gsOwner', 'owner', 'owner'),
   e('notifications', 'gsSettings', 'more', 'signed'), e('legal', 'gsSettings', 'legal', 'everyone'),
