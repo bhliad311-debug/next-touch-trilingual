@@ -22,6 +22,7 @@ export const examples = [
   "calendar",
   "addSession",
   "matchLab",
+  "coachReports",
 ] as const satisfies readonly GuideId[];
 export type Example = (typeof examples)[number];
 export const exampleSrc = (id: Example, locale: Locale) => `/examples/${id}-${locale}.webp`;
@@ -38,6 +39,12 @@ export function previewsFor(items: GuideItem[]) {
 type Caption = [string, string, string, string];
 export const captions: Record<Locale, Record<Example, Caption>> = {
   he: {
+    coachReports: [
+      "דוחות למאמן",
+      "דוח לדוגמה על שלושה משחקים עם פירוט קבלה ויעד לאימון.",
+      "מה כדאי לבדוק באימון הבא?",
+      "בדוגמה שיעור הקבלות החיוביות ירד ב־6.4 נקודות אחוז. אפשר לתרגל קבלה משלושה כיוונים ולמדוד שוב.",
+    ],
     matchLab: [
       "השוואת משחקים",
       "שתי מפות קבלה משני משחקים עם מספר הניסיונות בכל אזור.",
@@ -160,6 +167,12 @@ export const captions: Record<Locale, Record<Example, Caption>> = {
     ],
   },
   en: {
+    coachReports: [
+      "Coach reports",
+      "Sample three-match report with reception details and a practice goal.",
+      "What should we check next?",
+      "Positive reception fell by 6.4 percentage points in the example. Try passing from three angles and measure again.",
+    ],
     matchLab: [
       "Match comparison",
       "Two reception charts showing attempts by contact zone.",
@@ -282,6 +295,12 @@ export const captions: Record<Locale, Record<Example, Caption>> = {
     ],
   },
   ru: {
+    coachReports: [
+      "Отчёты тренера",
+      "Пример отчёта за три матча с разбором приёма и целью тренировки.",
+      "Что проверить на тренировке?",
+      "В примере доля позитивных приёмов снизилась на 6,4 процентного пункта. Повторите приём с трёх направлений и снова измерьте результат.",
+    ],
     matchLab: [
       "Сравнение матчей",
       "Две карты приёма с числом попыток по зонам касания.",

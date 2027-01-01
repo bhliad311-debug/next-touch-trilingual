@@ -58,7 +58,7 @@ export function analyze(log: Contact[], rallies: Rally[]) {
   };
 }
 export type Report = ReturnType<typeof analyze>;
-export function report(d: MatchDetail, team: string, id: string, side: Side) {
+export function matchEvidence(d: MatchDetail, team: string, id: string, side: Side) {
   const m = d.match;
   if (
     !m ||
@@ -101,14 +101,18 @@ export function report(d: MatchDetail, team: string, id: string, side: Side) {
       athletes.has(a.athleteId),
   );
   // The stored rotation is the team's order before the rally. Separate samples do not have a rally ID.
-  return analyze(
-    [...new Map(rows.map((a) => [a.id, a])).values()],
-    active.map((e) => ({
+  return {
+    contacts: [...new Map(rows.map((a) => [a.id, a])).values()],
+    rallies: active.map((e) => ({
       rotation: side === 0 ? e.home_rotation : e.away_rotation,
       serve: e.serving_side === side,
       won: e.winner_side === side,
     })),
-  );
+  };
+}
+export function report(d: MatchDetail, team: string, id: string, side: Side) {
+  const { contacts, rallies } = matchEvidence(d, team, id, side);
+  return analyze(contacts, rallies);
 }
 export const percent = (n: number | null) =>
   n === null ? "—" : Number((n * 100).toFixed(1)) + "%";

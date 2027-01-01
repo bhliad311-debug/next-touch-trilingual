@@ -1,4 +1,5 @@
 import {MatchCompare} from './match-compare';
+import { CoachReports } from "./coach-reports";
 import { RallyRun, CompareRow, arenaCopy } from './arena';
 import {YOUTH_MATCH_READY} from '@/lib/next-touch/youth-match';
 import {MatchPlayerHistory} from './match-player-history';
@@ -76,6 +77,13 @@ export function MatchCenter({ initialSetters,port, scope, teamId, teamName, c, l
     {busy && <p role="status" className="mc-save-state">{c.saving}</p>}{message && <p role="status">{message}</p>}
     {id || creating || stats ? toolbar : null}
     {!synthetic && !creating && (!id||stats) && <MatchCompare key={JSON.stringify(w.matches.map(g=>[g.id,g.status]))} locale={locale} staff={{port,team:teamId,scope,games:w.matches}}/>}
+      {!synthetic && !creating && (!id || stats) && (
+        <CoachReports
+          key={"reports" + JSON.stringify(w.matches.map((g) => [g.id, g.status]))}
+          locale={locale}
+          staff={{ port, team: teamId, scope, games: w.matches }}
+        />
+      )}
     {(synthetic||d?.observations) && d?.match && d.match.id === id && d.sets.length > 0 && detailInTeam(d, teamId) && <DemoAttempts readOnly={!synthetic&&!port.otherSample}
       {...(!synthetic&&port.otherSample?{persist:(item:Attempt,participantId:string)=>run(()=>port.otherSample!({id:item.id,setId:item.setId,participantId,skill:item.skill,result:item.result,area:String(item.area)}))}:{})}
       {...(!synthetic&&port.voidSample?{remove:(sampleId:string)=>run(()=>port.voidSample!(sampleId))}:{})} key={"samples-"+id} d={d} eligible={new Set(w.matches.filter(m => m.status !== 'cancelled' && m.id !== id).map(m=>m.id).concat(d.match.status === 'cancelled' ? [] : [id]))} locale={locale} log={synthetic?[...samples,...Object.values(linked).flat()]:[...(d.samples??[]),...rallySamples(d,d.observations??{})]} change={setSamples} disabled={block} />}
