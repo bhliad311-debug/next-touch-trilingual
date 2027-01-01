@@ -21,6 +21,7 @@ export const examples = [
   "livePractice",
   "calendar",
   "addSession",
+  "matchLab",
 ] as const satisfies readonly GuideId[];
 export type Example = (typeof examples)[number];
 export const exampleSrc = (id: Example, locale: Locale) => `/examples/${id}-${locale}.webp`;
@@ -37,6 +38,12 @@ export function previewsFor(items: GuideItem[]) {
 type Caption = [string, string, string, string];
 export const captions: Record<Locale, Record<Example, Caption>> = {
   he: {
+    matchLab: [
+      "השוואת משחקים",
+      "שתי מפות קבלה משני משחקים עם מספר הניסיונות בכל אזור.",
+      "מה מסמן קו במקום אחוז?",
+      "אין ניסיונות מתועדים. בדקו כמה ניסיונות יש בכל צד לפני שמסיקים מסקנות.",
+    ],
     academyPractice: [
       "שינוי מצב",
       "בחירת אזור במגרש כשהחסימה סוגרת אלכסון.",
@@ -153,6 +160,12 @@ export const captions: Record<Locale, Record<Example, Caption>> = {
     ],
   },
   en: {
+    matchLab: [
+      "Match comparison",
+      "Two reception charts showing attempts by contact zone.",
+      "What does a dash mean?",
+      "No attempts were recorded. Check sample sizes before comparing rates.",
+    ],
     academyPractice: [
       "Switch play",
       "Pick a zone when the block closes cross-court.",
@@ -269,6 +282,12 @@ export const captions: Record<Locale, Record<Example, Caption>> = {
     ],
   },
   ru: {
+    matchLab: [
+      "Сравнение матчей",
+      "Две карты приёма с числом попыток по зонам касания.",
+      "Что означает прочерк?",
+      "Попытки не отмечены. Перед сравнением проверьте размер выборки.",
+    ],
     academyPractice: [
       "Смена ситуации",
       "Выбор зоны при закрытой диагонали.",

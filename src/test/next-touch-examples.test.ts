@@ -32,6 +32,7 @@ it("keeps previews on the same filtered destinations as the guide", () => {
     "livePractice",
     "calendar",
     "addSession",
+    "matchLab",
   ]);
   expect(available(role("adult"))).toEqual(["tactics", "decisions", "skillMap", ...learn]);
   expect(available(role("trainee"), "heatmaps")).toEqual(["analytics"]);
@@ -52,7 +53,7 @@ it("uses locally packaged screenshots with localized descriptions, questions and
     }
     const history = notesFor(role("guardian"), locale);
     expect(notesFor(role("staff"), locale)[0]?.version).toBe(currentVersion);
-    expect(history[0]?.version).toBe(currentVersion);
+    expect(history[0]?.version).toBe("3.4.1");
     expect(history[1]?.version).toBe("3.1.6");
     expect(history.find((r) => r.version === "1.4")?.items[0]?.target).toBe("gallery");
   }

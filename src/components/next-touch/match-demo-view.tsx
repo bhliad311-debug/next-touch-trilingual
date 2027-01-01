@@ -1,3 +1,4 @@
+import {MatchCompare} from './match-compare';
 import {SystemPicker} from './rally-court';
 import type {System} from '@/lib/next-touch/guided-rally';
 import { PerformanceProfile } from './performance-profile';
@@ -43,6 +44,7 @@ export function MatchDemo({ locale }: { locale: Locale }) {
   if (profile) return <PerformanceProfile locale={locale} close={()=>openProfile(false)} />;
   return <section className="mc-demo-launch" ref={top}><div className="mc-demo-intro" data-running={!!run}><CourtMark /><span>{c.demo}</span><h2>{c.title}</h2>
     {!run ? <><p>{c.demoNote}</p><div className="mc-demo-choices">
+      <MatchCompare locale={locale}/>
       <Button variant="outline" data-open-profile onClick={()=>openProfile(true)}>{{he:'פרופיל ביצועים לדוגמה',en:'Sample player profile',ru:'Пример профиля игрока'}[locale]}<ArrowUpRight /></Button>
       <Button className="mc-primary" onClick={() => setRun('manual')}>{c.startDemo}<ArrowUpRight /></Button><small>{c.demoManual}</small>
       <SystemPicker mode={mode} locale={locale} choose={choose}/>
