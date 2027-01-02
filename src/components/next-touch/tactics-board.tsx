@@ -1,3 +1,6 @@
+import {SetSimulator} from './set-simulator';
+import {labels as simWords} from '@/lib/next-touch/set-words';
+import { Volleyball } from 'lucide-react';
 import { TeamPlay } from './team-play';
 import {useSketch} from './play-sketch';
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
@@ -26,6 +29,7 @@ function useReducedMotion() {
 /** 5–1 rotation lesson: anonymous role tokens, runs on the device only. The chosen role stays selected across every rotation and situation. */
 export function TacticsBoard() {
   const { t, locale } = useLocale(); const reduced = useReducedMotion(); const u = TACTICS_UI[locale];
+  const [sim,setSim]=useState(false);
   const [player, setPlayer] = useState<Player>('OH1'); const [rotation, setRotation] = useState<Rotation>(1); const [mode, setMode] = useState<Mode>('receive');
   const [step, setStep] = useState(0); const [playing, setPlaying] = useState(false); const [practice, setPractice] = useState<Record<Role, Point> | null>(null);
   const [exchange, setExchange] = useState<{ out: Player; into: Player } | null>(null); const [color, setColor] = useState<string>(COLORS[0]);
@@ -56,8 +60,10 @@ export function TacticsBoard() {
     const r = svg.current?.getBoundingClientRect(); if (!r || !r.width || !r.height) return null; return { x: ((e.clientX - r.left) / r.width * W - PAD) / SIZE, y: ((e.clientY - r.top) / r.height * H - TOP) / SIZE }; };
   const onKey = (role: Role) => (e: KeyboardEvent) => { if (!practice) return; const d = e.key === 'ArrowLeft' ? { x: -NUDGE, y: 0 } : e.key === 'ArrowRight' ? { x: NUDGE, y: 0 } : e.key === 'ArrowUp' ? { x: 0, y: -NUDGE } : e.key === 'ArrowDown' ? { x: 0, y: NUDGE } : null; if (!d) return; e.preventDefault(); sketch.checkpoint(practice); const p = practice[role]; move(role, { x: p.x + d.x, y: p.y + d.y }); };
   const back = info.back; const backText = fill(back.how === 'front' ? u.backFront : back.how === 'serve' ? u.backServe : u.backReceive, { r: back.rotation, z: back.zone, mb: middle });
+  if(sim)return <SetSimulator rotation={rotation} mode={mode} player={player} onExit={()=>setSim(false)}/>;
   return <section className="tb" aria-labelledby="tb-title">
     <header className="tb-head"><h2 id="tb-title">{t('tbTitle')}</h2><p>{t('tbIntro')}</p></header>
+    <button type="button" className="sim-launch" onClick={()=>{stop();setSim(true)}}><Volleyball aria-hidden/><span><b>{simWords.open[locale]}</b><small>{simWords.hint[locale]}</small></span><Play size={18} aria-hidden/></button>
     <div role="group" aria-label={t('tbPlayer')} className="tb-roles">{PLAYERS.map(r => <button key={r} type="button" data-role={r} aria-pressed={player === r} style={player === r ? { background: color } : undefined} onClick={() => { stop(); setPlayer(r); }}><b dir="ltr">{r}</b><span>{u.roles[r]}</span></button>)}</div>
     <div className="tb-setup">
       <div role="group" aria-label={t('tbMode')} className="seg seg-2">{(['receive', 'serve'] as const).map(m => <button key={m} type="button" aria-pressed={mode === m} onClick={() => go(() => setMode(m))}>{t(m === 'serve' ? 'tbServe' : 'tbReceive')}</button>)}</div>

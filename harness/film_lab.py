@@ -19,6 +19,7 @@ with sync_playwright() as pw:
   expect(page.locator('html')).to_have_attribute('lang',lang)
   page.get_by_test_id('update-history').click()
   modal=page.get_by_test_id('release-notes')
+  modal.locator('select').select_option('4.0')
   expect(modal).to_contain_text('v4.0')
   item=modal.locator('[data-release-feature="clips"]')
   expect(item.locator('img')).to_have_count(1)

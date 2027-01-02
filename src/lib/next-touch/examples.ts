@@ -28,7 +28,7 @@ export const examples = [
   "clips",
 ] as const satisfies readonly GuideId[];
 export type Example = (typeof examples)[number];
-export const exampleSrc = (id: Example, locale: Locale) => `/examples/${id}-${locale}.webp`;
+export const exampleSrc = (id: Example, locale: Locale) => `/examples/${id === "tactics" ? "set41" : id}-${locale}.webp`;
 
 // Only take destinations already filtered by the guide's role, context, flags and search.
 export function previewsFor(items: GuideItem[]) {
@@ -157,12 +157,7 @@ export const captions: Record<Locale, Record<Example, Caption>> = {
       "מה אומר ה־75% באזור 1?",
       "שלושה מארבעת הכדורים המנצחים עם יעד מתועד נחתו שם. כדי לדעת מה אחוז ההצלחה בהתקפה צריך לספור גם את שאר הניסיונות.",
     ],
-    tactics: [
-      "מערך 5–1",
-      "מגרש עם שישה שחקנים. הליברו בצהוב במרכז הקו האחורי ו־MB1 בספסל.",
-      "איפה הליברו ברגע ההגשה?",
-      "העיגול הצהוב L נמצא באזור 6. הליברו החליף את חוסם האמצע MB1, שמופיע מתחת למגרש.",
-    ],
+    tactics: ["סימולטור 5–1","הקיצון מימין מול חסימה שסוגרת קו בסבב הראשון.","לאן אפשר לתקוף בדוגמה?","הפס הכתום סוגר קו. האלכסון נשאר פתוח. בחירה נכונה מעבירה אלינו את ההגשה ומקדמת לסבב השני."],
     playerWeek: [
       "השבוע שלי",
       "נוכחות בשני אימונים מתוך שלושה, אימון אחד שהושלם ומבדק קפיצה אחד.",
@@ -298,12 +293,7 @@ export const captions: Record<Locale, Record<Example, Caption>> = {
       "What does 75% in zone 1 mean?",
       "Three of the four winners with a known landing spot landed there. Calculating attack success also requires the other attempts.",
     ],
-    tactics: [
-      "5–1 rotation",
-      "Six players on court with a yellow libero at middle back and MB1 on the bench.",
-      "Where is the libero at serve contact?",
-      "The yellow L is in zone 6. The libero replaced middle blocker MB1, shown below the court.",
-    ],
+    tactics: ["5–1 match simulator","Right-side first attack in R1 against a line block.","Which lane is open here?","The orange block seals the line. Hit cross-court to earn the serve and rotate into R2."],
     playerWeek: [
       "My week",
       "Two of three practices attended, one workout completed and one jump test.",
@@ -439,12 +429,7 @@ export const captions: Record<Locale, Record<Example, Caption>> = {
       "Что значат 75% в зоне 1?",
       "Туда попали три из четырёх выигрышных мячей с известным местом приземления. Для оценки успешности атак нужны и остальные попытки.",
     ],
-    tactics: [
-      "Расстановка 5–1",
-      "Шесть игроков на площадке. Либеро выделен жёлтым в центре задней линии, MB1 на скамейке.",
-      "Где либеро в момент подачи?",
-      "Жёлтый кружок L в зоне 6. Либеро заменил центрального блокирующего MB1, который показан под площадкой.",
-    ],
+    tactics: ["Симулятор 5–1","Атака справа в первой расстановке против блока по линии.","Куда атаковать в этом примере?","Оранжевый блок закрывает линию. Удар по диагонали принесёт подачу и переход во вторую расстановку."],
     playerWeek: [
       "Моя неделя",
       "Две тренировки из трёх, одно выполненное задание и один тест прыжка.",

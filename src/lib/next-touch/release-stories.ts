@@ -5,6 +5,11 @@ type Version = (typeof releases)[number]["version"];
 const note = (he: string, en: string, ru: string): Record<Locale, string> => ({ he, en, ru });
 // Historical summaries stay independent of current guide copy and access-filtered links.
 export const stories = {
+  "4.1": note(
+    "בוחרים תפקיד בלוח הטקטי ומשחקים עד 7 או 25. עוקבים אחרי הכדור, קוראים את החסימה ומקבלים החלטה. אחרי כל נקודה רואים מי מגיש ומתי הליברו מתחלף.",
+    "Choose a role on the tactics board and play to 7 or 25. Follow the ball, read the block and decide. See who serves next and when the libero swaps.",
+    "Выберите роль на доске и играйте до 7 или 25. Следите за мячом, читайте блок и принимайте решения. После розыгрыша видно, кто подаёт и когда меняется либеро.",
+  ),
   "4.0": note(
     "עוצרים ברגע המגע, מסמנים קו או זווית ומשווים שני סרטונים מורשים. אפשר להתחיל בהדגמה עם שני מסלולי כדור. הסימונים זמניים.",
     "Pause at contact, draw a line or angle and compare two permitted clips. Try it first with two animated ball paths. Marks are temporary.",
