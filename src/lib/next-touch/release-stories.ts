@@ -5,6 +5,11 @@ type Version = (typeof releases)[number]["version"];
 const note = (he: string, en: string, ru: string): Record<Locale, string> => ({ he, en, ru });
 // Historical summaries stay independent of current guide copy and access-filtered links.
 export const stories = {
+  "3.7": note(
+    "במסך ״היום״ בוחרים ילד או ילדה ורואים אימון קרוב, נוכחות, יעד ואישורים. במסך הכניסה יש הסבר נפרד להורה ולילד.",
+    "Choose a child on Today to see the next practice, attendance, goal and permissions. Sign-in now has separate instructions for parents and children.",
+    "Выберите ребёнка на экране «Сегодня», чтобы увидеть тренировку, посещаемость, цель и разрешения. На экране входа есть инструкции для родителей и детей.",
+  ),
   "3.6": note(
     "צוות הקבוצה יכול לבדוק חמש מיומנויות לקבוצה או לשחקן לאורך עד חמישה משחקים, לראות כמה ניסיונות תועדו ולבחור דגש לאימון הבא. בהדגמה הנתונים מומצאים.",
     "Staff can review five skills for a team or player across up to five matches, check attempt counts and choose a practice focus. The demo uses fictional data.",
