@@ -5,6 +5,11 @@ type Version = (typeof releases)[number]["version"];
 const note = (he: string, en: string, ru: string): Record<Locale, string> => ({ he, en, ru });
 // Historical summaries stay independent of current guide copy and access-filtered links.
 export const stories = {
+  "3.8": note(
+    "מסך הכניסה קל יותר. כשאין קליטה מופיעה הודעה, ובמסך ״עוד״ אפשר לבדוק אם האתר זמין. בניסיון חוזר לסמן נוכחות נבדק קודם מה כבר נשמר.",
+    "Sign-in loads less code. An alert shows when you go offline. Check the site under More. Retrying an attendance mark checks what was saved first.",
+    "Вход загружает меньше кода. При потере сети появится сообщение. Связь с сайтом можно проверить в разделе «Ещё». Перед повторной отправкой отметки посещаемости проверяем данные на сервере.",
+  ),
   "3.7": note(
     "במסך ״היום״ בוחרים ילד או ילדה ורואים אימון קרוב, נוכחות, יעד ואישורים. במסך הכניסה יש הסבר נפרד להורה ולילד.",
     "Choose a child on Today to see the next practice, attendance, goal and permissions. Sign-in now has separate instructions for parents and children.",

@@ -1,3 +1,5 @@
+import {useOffline} from "./use-offline";
+import {networkText} from "@/lib/next-touch/connection-copy";
 import { useEffect, useRef, useState } from "react";
 import {
   Activity,
@@ -244,11 +246,18 @@ export function LiveSession({ tools, side }: { tools: SessionTools; side: CourtS
 }
 function Board({ players, side }: { players: ReturnType<typeof eligibleRoster>; side: CourtSide }) {
   const { locale: l, t } = useLocale();
+  const offline=useOffline();
   const dialog = useRef<HTMLDialogElement>(null);
   const [tab, select] = useState<"check" | "observe" | "recap">("check");
   const [chosen, setChosen] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [slow, setSlow] = useState(false);
+  useEffect(()=>{
+    if (!saving) {setSlow(false);return;}
+    const timer=setTimeout(()=>setSlow(true),3500);
+    return ()=>clearTimeout(timer);
+  },[saving]);
   const [events, record] = useState<Attempt[]>([]);
   const [goal, setGoal] = useState<Goal>("receive");
   const [size, setSize] = useState(4);
@@ -421,13 +430,15 @@ function Board({ players, side }: { players: ReturnType<typeof eligibleRoster>; 
                 <button
                   type="button"
                   className="ls34-main"
-                  disabled={saving || !selected.length}
+                  disabled={offline || saving || !selected.length}
                   onClick={() => void attend()}
                 >
                   {saving ? t("atSaving") : w.save[l]} · {selected.length}
                 </button>
               )}
-              {failed && <p role="alert">{w.partial[l]}</p>}
+              {offline ? <p role="alert" className="nt-net-warn">{networkText[l].stop}</p> :
+               failed ? <p role="alert" className="nt-net-warn">{networkText[l].batch}</p> :
+               saving && slow && <p role="status">{networkText[l].slow}</p>}
               <small>{w.eligible[l]}</small>
             </>
           ) : !total.present.length ? (

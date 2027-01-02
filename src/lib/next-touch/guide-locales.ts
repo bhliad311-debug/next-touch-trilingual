@@ -4,6 +4,13 @@ const t = (title: string, purpose: string, ...steps: string[]): Text => ({ title
 /** Short purpose and one to three steps for each real feature. Kept beside the registry so an entry cannot exist without its text in all three languages. */
 export const GUIDE_TEXT: Record<'he' | 'ru' | 'en', Record<GuideId, Text>> = {
   he: {
+    connection: t(
+      "מצב החיבור",
+      "בדיקה מהירה של הגישה לאתר כשיש קליטה חלשה.",
+      "במסך ״עוד״ פותחים את ״מצב החיבור״.",
+      "לוחצים על ״בדיקת חיבור״ כדי לוודא שהאתר נגיש.",
+      "אחרי ניתוק בודקים ליד הפעולה עצמה אם השמירה אושרה.",
+    ),
     familyCenter: t(
       "מרכז הורים",
       "האימון הקרוב, הסיכום השבועי והאישורים לכל ילד וילדה במקום אחד.",
@@ -52,7 +59,7 @@ export const GUIDE_TEXT: Record<'he' | 'ru' | 'en', Record<GuideId, Text>> = {
     assignments: t('אימונים מוקצים', 'אימון שהמאמן הקצה: בוחרים זמן, מבצעים, ורואים מה הושלם.', 'באימון אישי בחרו יום ושעה בתוך החלון שהמאמן קבע.', 'התחילו, סמנו תרגילים שבוצעו וסיימו. הורה מקושר רואה זמן וביצוע בלבד.'),
     calendar: t('לוח האימונים', 'כל אימוני הקבוצה לפי יום, שבוע או חודש.', 'בחרו יום, שבוע או חודש.', 'הקישו על אימון כדי לראות שעה ומקום.', 'בשבוע עם אימונים, העמודות משוות דקות מתוכננות לפי יום. אימונים שבוטלו לא נספרים.'),
     livePractice: t('אימון חי ועונה', 'סבבי תצפית קצרים ותכנון שבועי לצוות.', 'בלוח הקבוצה פותחים אימון ובוחרים ״אימון חי״. מסמנים את הנוכחים ושומרים.', 'בוחרים מדד, מפעילים טיימר ומתעדים רק ניסיונות שראינו. בסיכום מופיע מי טרם נצפה.', 'התצפיות זמניות. אפשר לשמור סיכום קבוצתי ביומן הצוות. סוגרים את האירוע לסקירת ארבעה שבועות. בחירת סטטוס ליעד מוסיפה רישום ליומן הצוות.'),
-    attendance: t('רישום נוכחות', 'סימון מי הגיע לאימון, עם סיכום נוכחים וחסרים.', 'פתחו את האימון בלוח.', 'סמנו לכל שם בסגל: נוכחות, היעדרות או לא סומן.', 'תיקון של סימון קיים דורש סיבה.'),
+    attendance: t('רישום נוכחות', 'סימון מי הגיע לאימון, עם סיכום נוכחים וחסרים.', 'פתחו את האימון בלוח.', 'סמנו לכל שם בסגל: נוכחות, היעדרות או לא סומן.', 'תיקון של סימון קיים דורש סיבה. בניסיון חוזר נבדוק קודם מה שמור בשרת.'),
     addSession: t('הוספת אימון ללוח', 'תכנון אימוני הקבוצה ומעקב אחר דקות בארבעה שבועות.', 'פתחו "הוספת אימון" ומלאו שם, שעה, משך ומקום.'),
     courtPlan: t('תכנון אימון מגרש', 'בניית תוכנית אימון מתרגילים, כולל מים ומעברים.', 'בחרו משך, מספר משתתפים וציוד.', 'בסבב תחנות בוחרים 2–4 תרגילים, זמן עבודה ומעבר. עוברים סבב עד שכל קבוצה ביקרה בכל תחנה. הלוח זמני ואינו משנה את התוכנית. שמרו את המערך בעורך.'),
     runSession: t('הרצת אימון', 'מעבר על מקטעי התוכנית בזמן האימון, עם עצירה והמשך.', 'בחרו תוכנית שמורה והתחילו.', 'אימון שהתחיל ממשיך מאותה נקודה גם אחרי רענון.'),
@@ -74,6 +81,13 @@ export const GUIDE_TEXT: Record<'he' | 'ru' | 'en', Record<GuideId, Text>> = {
     notifications: t('התראות', 'התראות כלליות על שינויים, בלי שמות או תוכן.', 'קראו את ההתראות וסמנו כנקראו.'),
   },
   en: {
+    connection: t(
+      "Connection status",
+      "Check site access when the signal is weak.",
+      "Find Connection status under More.",
+      "Tap Check connection to test whether the site is reachable.",
+      "After reconnecting, look for save confirmation next to the action.",
+    ),
     familyCenter: t(
       "Parent center",
       "See the next practice, the weekly recap and permissions for each linked child.",
@@ -122,7 +136,7 @@ export const GUIDE_TEXT: Record<'he' | 'ru' | 'en', Record<GuideId, Text>> = {
     assignments: t('Assigned workouts', 'A workout your coach assigned: choose a time, do it, and see what was completed.', 'For a personal workout choose a day and time inside the coach’s window.', 'Start, tick the exercises you did and finish. A linked parent sees time and completion only.'),
     calendar: t('Team calendar', 'All team practices by day, week or month.', 'Choose Day, Week or Month.', 'Tap a practice to see its time and place.', 'In a scheduled week the bars compare planned minutes by day. Cancelled practices are excluded.'),
     livePractice: t('Live practice and season', 'Rotate observation groups and plan the week.', 'Open a team calendar event and choose Live practice. Mark and save attendance.', 'Choose a cue, start the timer and tap only for attempts you see. Check who still needs a turn.', 'Individual taps are temporary. Save the team summary to the staff log. Close the event for a four-week view. Choosing a goal status adds a staff log entry.'),
-    attendance: t('Take attendance', 'Mark who came, with present and absent totals.', 'Open the practice in the calendar.', 'Mark each player: attended, absent or not marked.', 'Changing an existing mark needs a reason.'),
+    attendance: t('Take attendance', 'Mark who came, with present and absent totals.', 'Open the practice in the calendar.', 'Mark each player: attended, absent or not marked.', 'Changing an existing mark needs a reason. A retry checks the server first.'),
     addSession: t('Add a practice', 'Schedule practices and check planned minutes over four weeks.', 'Open "Add session" and fill in title, time, length and place.'),
     courtPlan: t('Plan a court session', 'Build a plan from drills, including water and transitions.', 'Choose length, headcount and equipment.', 'Pick 2–4 drills in Station rotation and set work and transfer minutes. Advance until every group visits every station. The board is temporary. Save the plan separately.'),
     runSession: t('Run a session', 'Step through the plan during practice, with pause and resume.', 'Pick a saved plan and start.', 'A started session resumes where it stopped, even after a reload.'),
@@ -144,6 +158,13 @@ export const GUIDE_TEXT: Record<'he' | 'ru' | 'en', Record<GuideId, Text>> = {
     notifications: t('Notifications', 'General notices about changes, without names or content.', 'Read your notifications and mark them read.'),
   },
   ru: {
+    connection: t(
+      "Состояние подключения",
+      "Проверка доступа к сайту при слабом сигнале.",
+      "Откройте раздел «Ещё» и найдите состояние подключения.",
+      "Нажмите кнопку проверки связи с сайтом.",
+      "После восстановления связи проверьте подтверждение сохранения рядом с действием.",
+    ),
     familyCenter: t(
       "Центр родителей",
       "Ближайшая тренировка, итоги недели и разрешения для каждого ребёнка.",
@@ -192,7 +213,7 @@ export const GUIDE_TEXT: Record<'he' | 'ru' | 'en', Record<GuideId, Text>> = {
     assignments: t('Назначенные тренировки', 'Тренировка, которую назначил тренер: выбери время, выполни и посмотри, что сделано.', 'Для личной тренировки выбери день и время в пределах окна тренера.', 'Начни, отметь выполненные упражнения и заверши. Привязанный родитель видит только время и выполнение.'),
     calendar: t('Календарь команды', 'Все тренировки команды по дням, неделям или месяцам.', 'Выбери день, неделю или месяц.', 'Нажми на тренировку, чтобы увидеть время и место.', 'Столбики недели показывают минуты тренировок по дням. Отменённые занятия не учитываются.'),
     livePractice: t('Тренировка в зале и сезон', 'Наблюдение по группам и план на неделю.', 'Откройте занятие в календаре команды и выберите «Тренировка в зале». Сохраните явку.', 'Выберите критерий, запустите таймер и отмечайте только увиденные попытки. Проверьте, кто остался без внимания.', 'Личные результаты временные. Сохраните итог группы в журнал штаба. Закройте занятие для обзора четырёх недель. Выбор статуса цели добавляет запись в журнал штаба.'),
-    attendance: t('Отметить посещаемость', 'Кто пришёл, с итогами присутствующих и отсутствующих.', 'Открой тренировку в календаре.', 'Отметь каждого игрока: был, не был или не отмечен.', 'Чтобы изменить отметку, нужна причина.'),
+    attendance: t('Отметить посещаемость', 'Кто пришёл, с итогами присутствующих и отсутствующих.', 'Открой тренировку в календаре.', 'Отметь каждого игрока: был, не был или не отмечен.', 'Чтобы изменить отметку, нужна причина. При повторе сначала проверяем данные на сервере.'),
     addSession: t('Добавить тренировку', 'Планирование занятий и обзор минут за четыре недели.', 'Открой «Добавить тренировку» и укажи название, время, длительность и место.'),
     courtPlan: t('План тренировки на площадке', 'План из упражнений, включая воду и переходы.', 'Выбери длительность, число игроков и инвентарь.', 'Выберите 2–4 упражнения, время работы и перехода. Пройдите все станции. Схема временная. Сохраните план отдельно.'),
     runSession: t('Провести тренировку', 'Проход по блокам плана с паузой и продолжением.', 'Выбери сохранённый план и начни.', 'Начатая тренировка продолжается с того же места даже после перезагрузки.'),

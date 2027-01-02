@@ -1,0 +1,80 @@
+.nt-connect {
+  --signal: #72f2c2;
+  display: grid;
+  gap: 14px;
+  min-inline-size: 0;
+  padding: clamp(16px, 4vw, 24px);
+  border-radius: 22px;
+  color: #f7faff;
+  background: radial-gradient(ellipse at 90% 0, #193b66, transparent 76%), #0a1931;
+  border: 1px solid #354968;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+.nt-connect[data-warn="true"] {
+  --signal: #ffda87;
+}
+.nt-connect h2,
+.nt-connect-state,
+.nt-connect button,
+.nt-connect-mode {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  line-height: 1.35;
+}
+.nt-connect h2 {
+  font-weight: 700;
+  font-size: 1rem;
+}
+.nt-connect svg {
+  flex: none;
+}
+.nt-connect-state {
+  font-size: clamp(1.15rem, 4vw, 1.5rem);
+  color: var(--signal);
+}
+.nt-connect-mode {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  font-size: 0.88rem;
+  border-block: 1px solid #ffffff29;
+  padding-block: 12px;
+}
+.nt-connect p {
+  font-size: 0.9rem;
+  color: #d7e5ff;
+  line-height: 1.55;
+}
+.nt-connect button {
+  justify-content: center;
+  color: #102140;
+  background: #cae0ff;
+  border-radius: 14px;
+  min-height: 46px;
+  font-weight: 700;
+  padding: 10px;
+}
+.nt-connect button:disabled {
+  opacity: 0.6;
+}
+.nt-connect button:focus-visible {
+  outline: 3px solid var(--signal);
+  outline-offset: 4px;
+}
+.nt-network-notice[data-restored="true"] {
+  color: #082839;
+  background: #92f4c6;
+}
+.nt-net-warn {
+  border: 1px solid currentColor;
+  border-radius: 12px;
+  padding: 0.8rem;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.att-failed .cal-today {
+  min-height: 44px;
+  white-space: normal;
+}

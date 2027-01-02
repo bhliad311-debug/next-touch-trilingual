@@ -1,9 +1,11 @@
+import { bounded, submitAttendance } from "@/lib/next-touch/connection";
+import type { Mark } from "@/lib/next-touch/session-flow";
 import {noteText} from '@/lib/next-touch/circuit';
 import {Season} from './live-session';
 import {Face,RosterFilter,club} from './club';
 import {MatchPermission} from './youth-match-panel';
-import { useState, type FormEvent, type ReactNode } from 'react';
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useRef, useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { useQueryClient, keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { useServerFn } from '@tanstack/react-start';
 import { Save, RefreshCw, Copy, UserMinus, Ellipsis, Volleyball } from 'lucide-react';
@@ -73,14 +75,42 @@ function Calendar({data,run,busy,nav,go}:{data:Workspace;run:Run;busy:boolean;na
  const cal=useQuery({queryKey:['team-calendar',user?.id,teamId,range.from,range.to],queryFn:()=>loadCalendar({data:{teamId,from:range.from,to:range.to}}),enabled:!!teamId,refetchInterval:nav.session&&data.staff?15000:false,placeholderData:keepPreviousData});
  const shown=!cal.isError&&!cal.isPlaceholderData&&cal.data&&cal.data.teamId===teamId?cal.data:null;
  const write=async(sessionId:string,body:string)=>data.staff&&shown?.staff===true&&data.sessions.some(s=>s.id===sessionId&&s.team_id===teamId&&!s.cancelled_at)&&run({kind:'handoff',teamId,sessionId,body,locale});
- const mark=async(action:TeamAction):Promise<MarkResult>=>{try{await save({data:action});if(action.kind!=='attendance')return 'wfMarkNotSaved';
- const confirmed=(fresh:typeof cal.data)=>fresh?.staff&&fresh.teamId===teamId&&(fresh.attendance.find(m=>m.athlete_id===action.athleteId&&m.session_id===action.sessionId)?.state??'not_marked')===action.state;
- let refreshed=await cal.refetch({cancelRefetch:false});
- if(!refreshed.isError&&!confirmed(refreshed.data))refreshed=await cal.refetch({cancelRefetch:false});
- if(refreshed.isError||!confirmed(refreshed.data))return 'wfMarkNotSaved';return true;}catch(e){return e instanceof Error&&e.message==='reason'?'correctionReasonNeeded':e instanceof Error&&e.message==='participation'?'participationNeeded':'wfMarkNotSaved';}};
+ const client = useQueryClient();
+ const readQueue = useRef<Promise<unknown>>(Promise.resolve());
+ const scope = JSON.stringify([user?.id,teamId,range.from,range.to,nav.session,Boolean(data.staff && shown?.staff && !shown.denied)]);
+ const activeScope = useRef("");
+ useEffect(() => {
+   activeScope.current = scope;
+   return () => { activeScope.current = ""; };
+ }, [scope]);
+ const mark = async (action:TeamAction, expected:Mark, retry:boolean):Promise<MarkResult> => {
+   if (action.kind!=="attendance" || !user || !shown?.staff || !data.staff ||
+       action.teamId!==teamId || action.sessionId!==nav.session) return "changed";
+   const active=()=>activeScope.current===scope;
+   // Each verification starts after the associated write. Serialize reads to
+   // prevent simultaneous taps from replacing a newer calendar with an older one.
+   const read=()=>{
+     const next=readQueue.current.then(async()=>{
+       if (!active() || !navigator.onLine) return;
+       const fresh=await bounded(signal=>loadCalendar({ data:{teamId,from:range.from,to:range.to},signal }));
+       if (!active() || fresh.teamId!==teamId || fresh.from!==range.from || fresh.to!==range.to) return;
+       const queryKey=["team-calendar",user.id,teamId,range.from,range.to];
+       await client.cancelQueries({queryKey,exact:true});
+       if(!active())return;
+       client.setQueryData(queryKey,fresh);
+       return fresh;
+     });
+     readQueue.current=next.then(()=>undefined,()=>undefined);
+     return next;
+   };
+   return submitAttendance(action,expected,retry,{
+     active,online:()=>navigator.onLine,read,
+     write:()=>bounded(signal=>save({data:action,signal})),
+   });
+ };
  const runBoth:Run=async action=>{const ok=await run(action);if(ok)void cal.refetch();return ok;};
  const wall=(f:FormData)=>{const [d,h]=String(f.get('start')).split('T');const w=wallToInstant(d??'',h??'');setTimeError(!w.ok);return w.ok?w.iso:null;};
- if(!team)return null;return <div className="grid gap-5">{timeError&&<p role="alert" className="auth-error">{timeWords.invalid}</p>}{shown?.denied?<p role="alert" className="notice">{t('teamUnavailable')}</p>:<WeekSchedule write={write} teamId={team.id} teamName={teamLabels(data.teams,locale).get(team.id)??t('team')} staff={shown?.staff===true} sessions={shown?.sessions??[]} athletes={shown?.athletes??[]} attendance={shown?.attendance??[]} mark={mark} view={view} date={date} openId={nav.session} onNav={(patch,push)=>go(patch,push)} loading={cal.isPending||cal.isPlaceholderData} failed={cal.isError} onRetry={()=>void cal.refetch()}/>}{data.staff&&shown?.staff&&!nav.session&&<Season teamId={teamId} date={date} sessions={data.sessions} entries={data.handoffs} write={write}/>}{data.staff && <ActionForm title="addSession" submit="addSession" busy={busy} onSubmit={async f=>{const startsAt=wall(f);if(!startsAt)return false;return runBoth({kind:'session',teamId:team.id,title:String(f.get('title')),startsAt,minutes,location:String(f.get('location'))});}}><div className="flex flex-wrap gap-2"><Button type="button" variant="outline" onClick={()=>setMinutes(defaultSessionMinutes.sunday)}>{t('sunday')}</Button><Button type="button" variant="outline" onClick={()=>setMinutes(defaultSessionMinutes.tuesday)}>{t('tuesday')}</Button></div><Field label="sessionTitle" name="title" required/><Field label="startsAt" name="start" type="datetime-local" required/><label>{t('duration')}<Input aria-label={t('duration')} type="number" min={1} max={240} value={minutes} onChange={event=>setMinutes(Number(event.target.value))}/></label><Field label="location" name="location"/></ActionForm>}
+ if(!team)return null;return <div className="grid gap-5">{timeError&&<p role="alert" className="auth-error">{timeWords.invalid}</p>}{shown?.denied?<p role="alert" className="notice">{t('teamUnavailable')}</p>:<WeekSchedule key={JSON.stringify([user?.id,teamId])} write={write} teamId={team.id} teamName={teamLabels(data.teams,locale).get(team.id)??t('team')} staff={shown?.staff===true} sessions={shown?.sessions??[]} athletes={shown?.athletes??[]} attendance={shown?.attendance??[]} mark={mark} view={view} date={date} openId={nav.session} onNav={(patch,push)=>go(patch,push)} loading={cal.isPending||cal.isPlaceholderData} failed={cal.isError} onRetry={()=>void cal.refetch()}/>}{data.staff&&shown?.staff&&!nav.session&&<Season teamId={teamId} date={date} sessions={data.sessions} entries={data.handoffs} write={write}/>}{data.staff && <ActionForm title="addSession" submit="addSession" busy={busy} onSubmit={async f=>{const startsAt=wall(f);if(!startsAt)return false;return runBoth({kind:'session',teamId:team.id,title:String(f.get('title')),startsAt,minutes,location:String(f.get('location'))});}}><div className="flex flex-wrap gap-2"><Button type="button" variant="outline" onClick={()=>setMinutes(defaultSessionMinutes.sunday)}>{t('sunday')}</Button><Button type="button" variant="outline" onClick={()=>setMinutes(defaultSessionMinutes.tuesday)}>{t('tuesday')}</Button></div><Field label="sessionTitle" name="title" required/><Field label="startsAt" name="start" type="datetime-local" required/><label>{t('duration')}<Input aria-label={t('duration')} type="number" min={1} max={240} value={minutes} onChange={event=>setMinutes(Number(event.target.value))}/></label><Field label="location" name="location"/></ActionForm>}
  {data.staff && data.sessions.filter(item=>item.id===nav.session).map(session=><section key={session.id} className="grid gap-4 border-b border-border py-5" aria-label={t('manageSession')}><div><h3 className="text-lg font-semibold">{t('manageSession')} · {session.title}</h3><p className="text-sm text-muted-foreground">{new Intl.DateTimeFormat(locale,{weekday:'long',year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:VENUE_TZ}).format(new Date(session.starts_at))} · {session.minutes} {t('duration')} · {session.location}</p>{session.cancelled_at&&<p role="status" className="auth-error">{t('sessionCancelled')}: {session.cancel_reason}</p>}{data.staff&&!session.cancelled_at&&<div className="mt-2 flex flex-wrap gap-2"><Button size="sm" variant="ghost" disabled={busy} onClick={()=>{const reason=ask('cancelReasonPrompt');if(reason&&reason.length>=3)void runBoth({kind:'cancelSession',id:session.id,reason});}}>{t('cancelSession')}</Button></div>}</div>{!session.cancelled_at&&<details key={session.id+session.starts_at+session.title+session.minutes+session.location} className="border-y border-border py-3"><summary className="min-h-11 cursor-pointer py-2 font-semibold">{timeWords.change}</summary><form className="grid gap-3" onSubmit={async e=>{e.preventDefault();const f=new FormData(e.currentTarget);const startsAt=wall(f);if(!startsAt)return;const ok=await runBoth({kind:'editSession',id:session.id,title:String(f.get('title')),startsAt,minutes:Number(f.get('minutes')),location:String(f.get('location')),reason:String(f.get('reason'))});if(ok)go({date:venue(startsAt).date,session:session.id});}}><label className="grid gap-1">{t('sessionTitle')}<Input name="title" required maxLength={120} defaultValue={session.title}/></label><label className="grid gap-1">{t('startsAt')} · {t('wfVenueTime')}<Input name="start" type="datetime-local" required defaultValue={venue(session.starts_at).date+'T'+venue(session.starts_at).time}/></label><label className="grid gap-1">{t('duration')}<Input name="minutes" type="number" required min={1} max={240} defaultValue={session.minutes}/></label><label className="grid gap-1">{t('location')}<Input name="location" maxLength={150} defaultValue={session.location}/></label><label className="grid gap-1">{timeWords.reason}<Input name="reason" required minLength={3} maxLength={500}/></label><p className="text-xs text-muted-foreground">{timeWords.hint}</p><Button type="submit" disabled={busy}>{t('editSession')}</Button></form></details>}<h4>{t('staff')}</h4>{data.sessionStaff.filter(item=>item.session_id===session.id).map((item,i)=><div key={item.id} className="nt-people-row"><span>{numbered(WORDS[locale].staffer,i)}</span><Tech id={item.user_id}/>{data.staff&&<Button size="sm" variant="ghost" disabled={busy} onClick={()=>void run({kind:'unstaff',id:item.id})}>{t('removeStaff')}</Button>}</div>)}
  {data.staff && <ActionForm title="assignStaff" submit="assignStaff" busy={busy} onSubmit={f=>run({kind:'staff',teamId:team.id,sessionId:session.id,userId:String(f.get('staff'))})}><Field label="staffUserId" name="staff" required dir="ltr"/></ActionForm>}
  {data.staff && <><ActionForm title="handoff" submit="addHandoff" busy={busy} onSubmit={f=>run({kind:'handoff',teamId:team.id,sessionId:session.id,body:String(f.get('body')),locale})}><Area label="handoffBody" name="body"/></ActionForm>{data.handoffs.filter(item=>item.session_id===session.id).map(item=><div key={item.id} className="border-s-2 border-primary ps-3"><p className="whitespace-pre-wrap break-words">{noteText(item.body)}</p><small className="text-muted-foreground">{t('originalLanguage')}: {item.locale}</small><Tech id={item.author_id}/></div>)}</>}

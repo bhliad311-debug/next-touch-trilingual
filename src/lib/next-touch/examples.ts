@@ -24,6 +24,7 @@ export const examples = [
   "matchLab",
   "coachReports",
   "familyCenter",
+  "connection",
 ] as const satisfies readonly GuideId[];
 export type Example = (typeof examples)[number];
 export const exampleSrc = (id: Example, locale: Locale) => `/examples/${id}-${locale}.webp`;
@@ -40,6 +41,12 @@ export function previewsFor(items: GuideItem[]) {
 type Caption = [string, string, string, string];
 export const captions: Record<Locale, Record<Example, Caption>> = {
   he: {
+    connection: [
+      "בדיקת חיבור",
+      "כרטיס מצב החיבור אחרי בדיקה מוצלחת בדפדפן",
+      "האתר זמין. האם הפעולה נשמרה?",
+      "יש לבדוק את אישור השמירה ליד הפעולה. חזרת החיבור לא שולחת שוב פעולות.",
+    ],
     familyCenter: [
       "שבוע במרכז ההורים",
       "נוכחות בשניים משלושה אימונים שסומנו ושיא של 280 ס״מ בדרך ל־285.",
@@ -174,6 +181,12 @@ export const captions: Record<Locale, Record<Example, Caption>> = {
     ],
   },
   en: {
+    connection: [
+      "Check connection",
+      "Connection panel after a successful browser check",
+      "Does a successful check mean my action was saved?",
+      "Check for confirmation next to the action. Reconnecting does not resend actions.",
+    ],
     familyCenter: [
       "A week in the parent center",
       "Two of three recorded practices attended and a best of 280 cm towards 285 cm.",
@@ -308,6 +321,12 @@ export const captions: Record<Locale, Record<Example, Caption>> = {
     ],
   },
   ru: {
+    connection: [
+      "Проверка связи",
+      "Успешная проверка связи с сайтом в браузере",
+      "Сайт доступен. Действие сохранено?",
+      "Проверьте подтверждение рядом с действием. При восстановлении связи действия не отправляются повторно.",
+    ],
     familyCenter: [
       "Неделя в центре родителей",
       "Посещение двух из трёх отмеченных тренировок и результат 280 см при цели 285 см.",
