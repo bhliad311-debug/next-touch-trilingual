@@ -18,6 +18,8 @@ with sync_playwright() as pw:
   expect(page.locator("html")).to_have_attribute("lang",lang)
   page.get_by_test_id('update-history').click()
   modal=page.get_by_test_id('release-notes')
+  expect(modal).to_contain_text('v4.0')
+  modal.locator('select').select_option('3.9')
   expect(modal).to_contain_text('v3.9')
   link=modal.locator('[data-release-feature="connection"]')
   expect(link.locator('img')).to_have_count(1)
