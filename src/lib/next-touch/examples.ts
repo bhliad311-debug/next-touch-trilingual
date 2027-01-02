@@ -10,6 +10,7 @@ export const examples = [
   "missionAwards",
   "playerXp",
   "skillMap",
+  "studyAssistant",
   "academyPractice",
   "openCourt",
   "receiveCourt",
@@ -42,6 +43,7 @@ export function previewsFor(items: GuideItem[]) {
 type Caption = [string, string, string, string];
 export const captions: Record<Locale, Record<Example, Caption>> = {
   he: {
+    studyAssistant: ["עוזר הלמידה", "תוצאת חידון והצעה לחזרה על קבלת הגשה", "למה דווקא השיעור הזה?", "במצב חיזוק מוצע שיעור עם טעויות בחידון האישי. אפשר לעבור לשאלה אחרת בכל רגע."],
     clips: ["מעבדת וידאו", "סימון זווית על מסלול כדור בהדגמת המעבדה", "איך משווים את רגע המגע?", "בוחרים סרטון נוסף, עוצרים כל סרטון רגע לפני המגע ולוחצים על ניגון יחד. הסימונים נעלמים בסגירה."],
     connection: [
       "חיבור וגרסה",
@@ -178,6 +180,7 @@ export const captions: Record<Locale, Record<Example, Caption>> = {
     ],
   },
   en: {
+    studyAssistant: ["Study assistant","Quiz result and suggested review of serve reception","Why this lesson?","Review suggests a lesson with missed quiz questions. You can switch to Ask at any time."],
     clips: ["Video lab", "Angle marked on an animated ball path in the lab", "How do I compare contact?", "Select a second clip, pause each just before contact and play together. Marks disappear when you close the player."],
     connection: [
       "Connection and version",
@@ -314,6 +317,7 @@ export const captions: Record<Locale, Record<Example, Caption>> = {
     ],
   },
   ru: {
+    studyAssistant: ["Помощник в учёбе","Результат теста и предложение повторить приём подачи","Почему этот урок?","Для повторения предлагается урок с ошибками в тесте. Можно сразу перейти к вопросу."],
     clips: ["Видеолаборатория", "Угол на траектории мяча в демонстрационном видео", "Как сравнить момент касания?", "Выберите второе видео, остановите оба перед касанием и запустите вместе. Метки исчезнут при закрытии."],
     connection: [
       "Связь и версия",

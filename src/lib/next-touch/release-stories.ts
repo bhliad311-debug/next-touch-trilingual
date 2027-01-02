@@ -5,6 +5,11 @@ type Version = (typeof releases)[number]["version"];
 const note = (he: string, en: string, ru: string): Record<Locale, string> => ({ he, en, ru });
 // Historical summaries stay independent of current guide copy and access-filtered links.
 export const stories = {
+  "4.2": note(
+    "באקדמיה אפשר לחזור על חידון עם טעויות, להתקדם ליעד השבועי או לשאול שאלה. העוזר מוצא קטעים משיעורים מאושרים בשפה שבחרת, ישירות במכשיר.",
+    "Review a missed quiz question, work toward the weekly goal or ask a question. The academy assistant finds passages from approved lessons in your language on your device.",
+    "Повторите материал теста, двигайтесь к цели недели или задайте вопрос. Помощник академии ищет отрывки из одобренных уроков на вашем языке прямо на устройстве.",
+  ),
   "4.1": note(
     "בוחרים תפקיד בלוח הטקטי ומשחקים עד 7 או 25. עוקבים אחרי הכדור, קוראים את החסימה ומקבלים החלטה. אחרי כל נקודה רואים מי מגיש ומתי הליברו מתחלף.",
     "Choose a role on the tactics board and play to 7 or 25. Follow the ball, read the block and decide. See who serves next and when the libero swaps.",

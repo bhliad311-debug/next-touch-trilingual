@@ -34,9 +34,10 @@ describe("release notes", () => {
         const visible = guideFor(access, locale).flatMap((s) => s.items);
         const all = notesFor(access, locale);
         expect(all[0]?.version).toBe(currentVersion);
-        expect(all[0]?.items.map(i=>i.id)).toEqual(["tactics"]);
-        if(access!==parent) expect(all[1]?.version).toBe("4.0");
-        const notes = all.slice(access===parent ? 1 : 2);
+        expect(all[0]?.items.map(i=>i.id)).toEqual(["studyAssistant"]);
+        expect(all[1]?.items.map(i=>i.id)).toEqual(["tactics"]);
+        if(access!==parent) expect(all[2]?.version).toBe("4.0");
+        const notes = all.slice(access===parent ? 2 : 3);
         expect(notes[0]?.version).toBe("3.9");
         expect(notes[1]?.version).toBe("3.8");
         expect(notes[2]?.version).toBe(access === parent ? "3.7" : access === coach ? "3.6" : "3.4.1");

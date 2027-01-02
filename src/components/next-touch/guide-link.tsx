@@ -29,6 +29,7 @@ export function Go({
   if (
     target === "receiveCourt" ||
     target === "openCourt" ||
+    target === "studyAssistant" ||
     target === "roleTrack" ||
     target === "rallyLab" ||
     target === "decisions" ||
