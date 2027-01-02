@@ -13,7 +13,7 @@ OVERFLOW = 'document.documentElement.scrollWidth - document.documentElement.clie
 SMALL = """() => [...document.querySelectorAll('[data-testid=workouts] button, [data-testid=workouts] a, [data-testid=workouts] select, [data-testid=workouts] label:has(input), [data-testid=workouts] summary, [data-testid=workout-strip] a')].filter(e => e.offsetParent !== null).map(e => e.getBoundingClientRect()).filter(r => r.width < 43.5 || r.height < 43.5).length"""
 async def run():
     async with async_playwright() as p:
-        br = await p.chromium.launch(headless=True); problems = []; denied = []; errors = []
+        br = await p.chromium.launch(headless=True,executable_path=os.environ.get('CHROMIUM_PATH')); problems = []; denied = []; errors = []
         for lang, width, full in (('he', 390, True), ('en', 360, False), ('ru', 360, False)):
             t = T[lang]; tag = f'{lang}-{width}'; ctx = await br.new_context(viewport={'width': width, 'height': 844}, locale='he-IL'); page = await ctx.new_page()
             await page.add_locator_handler(page.get_by_test_id("release-close"), lambda: page.get_by_test_id("release-close").click())
@@ -26,7 +26,7 @@ async def run():
             async def call(name, data): return await page.evaluate('([n, d]) => window.__harness.call(n, { data: d }).then(r => JSON.stringify(r)).catch(e => "THROWN " + e.message)', [name, data])
             async def sign(key, to='/assignments'):
                 await h('signOut()'); await page.evaluate(f'window.__harness.signIn("{key}")'); await expect(page.locator('.locale-select')).to_be_visible(); await page.locator('.locale-select').select_option(lang); await expect(page.locator('html')).to_have_attribute('lang', lang)
-                tour = page.locator('.today-tour'); await page.evaluate(f'window.__go("{to}")')
+                await page.evaluate(f'window.__go("{to}")')
             async def check(where):
                 for name, value in (('overflow', await page.evaluate(OVERFLOW)), ('small targets', await page.evaluate(SMALL))):
                     if value != 0: problems.append(f'{where} {tag}: {name} = {value}')
@@ -46,7 +46,7 @@ async def run():
                 await page.get_by_test_id('assign-template').select_option(index=2); await expect(page.get_by_test_id('template-review')).to_have_attribute('data-reviewed', 'false'); await page.get_by_test_id('assign-athlete').select_option(label=NAME); await go.click()
                 await expect(note).to_have_attribute('role', 'alert'); await expect(note).to_contain_text('לא נבדק'); assert await h('work.assignments.length') == 1
                 # ---- athlete: Today shows it; 17:30 on the practice day is refused clearly; Monday 17:30, then 18:00; then start and complete ----
-                await sign('player', '/'); await page.locator('.today-tour').get_by_role('button', name='דילוג').click(); await expect(strip).to_contain_text(TITLE); await expect(page.get_by_test_id('strip-workout')).to_have_attribute('data-state', 'assigned'); await strip.scroll_into_view_if_needed(); await page.screenshot(path=f'{OUT}/today-athlete-{tag}.png')
+                await sign('player', '/'); await page.get_by_role('dialog').get_by_role('button', name='דילוג').click(); await expect(strip).to_contain_text(TITLE); await expect(page.get_by_test_id('strip-workout')).to_have_attribute('data-state', 'assigned'); await strip.scroll_into_view_if_needed(); await page.screenshot(path=f'{OUT}/today-athlete-{tag}.png')
                 await strip.get_by_role('link').click(); await expect(page).to_have_url(re.compile('/assignments')); await expect(card).to_have_count(1); await expect(card).to_have_attribute('data-step', 'schedule'); await expect(card).not_to_contain_text('חסויה')
                 await card.get_by_role('button', name='בחירת זמן').click(); tf = page.get_by_test_id('time-form'); await tf.locator('input[type=date]').fill('2027-01-03'); await tf.locator('input[type=time]').fill('17:30')
                 await expect(page.get_by_test_id('time-problem')).to_have_attribute('data-problem', 'overlap'); await expect(tf.locator('button[type=submit]')).to_be_disabled(); await page.screenshot(path=f'{OUT}/athlete-conflict-{tag}.png')
@@ -65,7 +65,7 @@ async def run():
                 assert await h('work.assignments.length') == 1 and await h('work.assignments[0].recipients[0].completedAt') is not None
                 # ---- coach follow-up, linked parent (read-only), second family (nothing) ----
                 await sign('coach'); row = page.get_by_test_id('assignment').locator('li'); await expect(row).to_have_attribute('data-state', 'completed'); await expect(row).to_contain_text(NAME); await page.get_by_test_id('assign-status').scroll_into_view_if_needed(); await page.screenshot(path=f'{OUT}/coach-status-{tag}.png')
-                await sign('guardian', '/'); await page.locator('.today-tour').get_by_role('button', name='דילוג').click(); await expect(strip).to_be_visible(); await strip.get_by_role('link').click(); kid = page.get_by_test_id('child-workout'); await expect(kid).to_have_count(1); await expect(kid).to_have_attribute('data-state', 'completed'); await expect(kid).to_contain_text('18:00')
+                await sign('guardian', '/'); await page.get_by_role('dialog').get_by_role('button', name='דילוג').click(); await expect(strip).to_be_visible(); await strip.get_by_role('link').click(); kid = page.get_by_test_id('child-workout'); await expect(kid).to_have_count(1); await expect(kid).to_have_attribute('data-state', 'completed'); await expect(kid).to_contain_text('18:00')
                 await expect(box.get_by_role('button')).to_have_count(0); await expect(box.get_by_role('checkbox')).to_have_count(0); await expect(box).not_to_contain_text('חסויה'); await check('parent view'); await page.screenshot(path=f'{OUT}/parent-view-{tag}.png')
                 rid = await h('work.assignments[0].recipients[0].id'); tries = [await call('scheduleWorkout', {'operationId': 'x1', 'recipientId': rid, 'date': '2027-01-05', 'time': '10:00', 'revision': 5}), await call('progressWorkout', {'operationId': 'x2', 'recipientId': rid, 'action': 'start', 'done': [], 'revision': 5}),
                          await call('assignWorkout', {'operationId': 'x3', 'teamId': TEAM, 'templateKey': f'court:00000000-0000-4000-8000-0000000000d1', 'whole': True, 'athleteIds': [], 'schedule': {'mode': 'personal', 'from': '2027-01-03', 'to': '2027-01-05'}, 'staffNote': ''}), await call('getTeamWorkouts', {'teamId': TEAM})]
@@ -89,7 +89,7 @@ async def run():
                 await expect(page.get_by_test_id('workouts-open').get_by_test_id('workout')).to_have_count(2); await h('work.closed.push("player")'); await page.evaluate('window.dispatchEvent(new Event("visibilitychange")); window.dispatchEvent(new Event("focus"))')
                 blocked = page.get_by_test_id('access-blocked'); await expect(blocked).to_be_visible(timeout=20000); await expect(page.get_by_test_id('workout')).to_have_count(0); await expect(page.get_by_text(TITLE)).to_have_count(0); assert (await call('getMyWorkouts', {'locale': 'he'})).startswith('THROWN'); await page.screenshot(path=f'{OUT}/athlete-access-closed-{tag}.png')
                 # ---- the guide lists the feature for an account that can use it ----
-                await sign('coach', '/guide'); await expect(page.get_by_role('heading', name='אימונים מוקצים', exact=True)).to_be_visible(); await page.get_by_role('heading', name='אימונים מוקצים', exact=True).get_by_role('link').click(); await expect(page).to_have_url(re.compile('/assignments'))
+                await sign('coach', '/guide'); await expect(page.get_by_role('heading', name='אימונים מוקצים', exact=True)).to_be_visible(); await page.locator('article').filter(has=page.get_by_role('heading', name='אימונים מוקצים', exact=True)).get_by_role('link').click(); await expect(page).to_have_url(re.compile('/assignments'))
                 print(f'{tag}: coach assigns 20 min to one athlete -> athlete picks 17:30 (practice-day clash refused), changes to 18:00, completes (failed save not shown as done) -> real reload shows the same record -> coach and linked parent see it, second family and parent writes do not -> team assignment by session id, wrong team and unreviewed youth content refused -> self-build grant/revoke -> access closed in the same session — ok')
             except Exception:
                 print('FAILED', tag, page.url); print((await page.locator('body').aria_snapshot())[:3000]); await page.screenshot(path=f'{OUT}/failure-{tag}.png'); raise

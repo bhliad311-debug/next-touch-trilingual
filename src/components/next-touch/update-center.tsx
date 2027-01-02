@@ -100,7 +100,7 @@ export function FeatureJump() {
   useEffect(() => {
     const id = location.hash;
     if (
-      !/^nt-(development|receiveCourt|openCourt|roleTrack|quickPlan|rallyLab|playerHub|playerXp|playerHome|gallery|decisions|missionAwards|academyPractice|academyImport|analytics|playerWeek|dailyRound|courtIQ|week|feedback|news)$/.test(
+      !/^nt-(connection|development|receiveCourt|openCourt|roleTrack|quickPlan|rallyLab|playerHub|playerXp|playerHome|gallery|decisions|missionAwards|academyPractice|academyImport|analytics|playerWeek|dailyRound|courtIQ|week|feedback|news)$/.test(
         id,
       )
     )

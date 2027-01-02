@@ -18,14 +18,18 @@ with sync_playwright() as pw:
   expect(page.locator("html")).to_have_attribute("lang",lang)
   page.get_by_test_id('update-history').click()
   modal=page.get_by_test_id('release-notes')
-  expect(modal).to_contain_text('v3.8')
+  expect(modal).to_contain_text('v3.9')
   link=modal.locator('[data-release-feature="connection"]')
   expect(link.locator('img')).to_have_count(1)
   link.locator('a').click()
   expect(modal).to_have_count(0)
   panel=page.get_by_test_id('connection-panel')
   check=panel.locator('button')
+  expect(check).to_be_in_viewport()
+  assert page.url.endswith("#nt-connection")
   check.click()
+  result=page.get_by_test_id("version-check")
+  expect(result).to_have_attribute("data-version-state","match")
   expect(panel.get_by_role('status')).to_contain_text({"he":"האתר זמין","en":"Site reachable","ru":"Сайт доступен"}[lang])
   assert panel.evaluate("e=>e.scrollWidth<=e.clientWidth+1")
   if os.getenv('GENERATE_STILLS')=='1':
@@ -35,6 +39,14 @@ with sync_playwright() as pw:
    path=OUT/('connection-'+lang+'.webp')
    subprocess.run(['convert','png:-','-strip','-quality','84',str(path)],input=data,check=True)
    assert path.stat().st_size<90000
+  url=page.url
+  for v,want in [('9.9','different'),(None,'unknown')]:
+   page.route(BASE+'/manifest.webmanifest',lambda r:r.fulfill(json={'short_name':'NEXT TOUCH','next_touch_version':v}))
+   check.click()
+   expect(result).to_have_attribute('data-version-state',want)
+   assert page.url==url
+   assert panel.evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+   page.unroute(BASE+'/manifest.webmanifest')
   ctx.set_offline(True)
   expect(check).to_be_disabled()
   expect(page.locator('.nt-network-notice')).to_be_visible()
@@ -63,6 +75,18 @@ with sync_playwright() as pw:
   expect(tap).to_have_attribute('aria-pressed','true')
   expect(retry).to_have_count(0)
   assert page.evaluate('window.__harness.state.writes')==1
+  for index,state in [(9,"attended"),(10,"absent")]:
+   other=page.locator('.att-row').nth(index)
+   page.evaluate('window.__harness.state.failNext=true')
+   other.locator('[data-mark=attended]').click()
+   check_again=other.locator('.att-failed button')
+   expect(check_again).to_be_visible()
+   page.evaluate("""([n,s])=>window.__harness.call('saveTeamAction',{data:{kind:'attendance',sessionId:'00000000-0000-4000-8000-0000000000c1',athleteId:'athlete-'+n,state:s}})""",[index+1,state])
+   check_again.click()
+   expect(other.locator('[data-mark='+state+']')).to_have_attribute('aria-pressed','true')
+   expect(check_again).to_have_count(0)
+   expect(other.locator('.att-failed')).to_have_count(int(state=='absent'))
+   assert page.evaluate('window.__harness.state.writes')==index-7
   assert not errors, errors
   print(lang,width,"connectivity, offline guard and manual retry passed",flush=True)
   ctx.close()

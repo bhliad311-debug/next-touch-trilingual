@@ -78,3 +78,16 @@
   min-height: 44px;
   white-space: normal;
 }
+
+.nt-connect { scroll-margin-top: 6rem; }
+.nt-version {
+  display: grid;
+  gap: 4px;
+  padding: 12px;
+  font-size: .9rem;
+  line-height: 1.5;
+  border-radius: 12px;
+  background-color: #9cc6ff1a;
+}
+.nt-version strong { color: var(--signal); }
+.nt-version:not([data-version-state="match"]) strong { color: #ffda87; }

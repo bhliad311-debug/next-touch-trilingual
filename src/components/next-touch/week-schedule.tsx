@@ -113,7 +113,7 @@ export function WeekSchedule({ teamId, teamName, staff, sessions, athletes, atte
           <dt>{t('location')}</dt><dd><MapPin className="inline size-3.5" aria-hidden /> {session.location || t('npNoLocation')}</dd>
         </dl>
         {session.cancelled_at && <p role="status" className="auth-error"><Ban className="inline size-4" aria-hidden /> {t('wfCancelledNoStart')}</p>}
-        {SESSION_TOOLS_READY&&!failed&&!loading&&<SessionTools side={staff&&write?{sessionId:session.id,startsAt:session.starts_at,active,marks,attend:id=>send(session,id,'attended',''),write}:undefined} session={session.id} team={teamId} minutes={session.minutes} cancelled={!!session.cancelled_at}/>}
+        {SESSION_TOOLS_READY&&!failed&&!loading&&<SessionTools side={staff&&write?{sessionId:session.id,startsAt:session.starts_at,active,marks,attend:id=>send(session,id,'attended','','not_marked'),write}:undefined} session={session.id} team={teamId} minutes={session.minutes} cancelled={!!session.cancelled_at}/>}
         {staff && <div className="att">
           <div className="att-sticky"><h5>{t('attendanceLabel')}</h5>
             <div className="att-totals" role="group" aria-label={t('attendanceLabel')}>{([['attended', counts.attended], ['absent', counts.absent], ['not_marked', counts.unmarked]] as const).map(([k, n]) => { const Icon = markIcon[k]; return <p key={k} className="att-total" data-mark={k}><b className="tnum">{n}</b><span><Icon aria-hidden /> {t(k)}</span></p>; })}</div>

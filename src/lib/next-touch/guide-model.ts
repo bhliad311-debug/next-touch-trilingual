@@ -13,10 +13,10 @@ import { ASSIGNMENTS_BACKEND_READY } from './assignment-readiness';
 export type GuideSection = 'gsStart' | 'gsToday' | 'gsCalendar' | 'gsTraining' | 'gsProgress' | 'gsLearn' | 'gsTeam' | 'gsStaff' | 'gsOwner' | 'gsSettings';
 export const GUIDE_SECTIONS: GuideSection[] = ['gsStart', 'gsToday', 'gsCalendar', 'gsTraining', 'gsProgress', 'gsLearn', 'gsTeam', 'gsStaff', 'gsOwner', 'gsSettings'];
 /** Where an entry leads. Each target is one existing route with its exact tab or mode. */
-export type GuideTarget = 'playerHub' | 'receiveCourt' | 'openCourt' | 'roleTrack' | 'development' | 'quickPlan' | 'rallyLab' | 'playerXp' | 'playerHome' | 'gallery' | 'decisions' | 'missionAwards' | 'academyPractice' | 'academyImport' | 'analytics' | 'playerWeek' | 'dailyRound' | 'courtIQ' | 'week' | 'news' | 'feedback' | 'auth' | 'more' | 'today' | 'teamCalendar' | 'teamRoster' | 'teamAnnouncements' | 'teamGuardians' | 'court' | 'courtCreate' | 'library' | 'strength' | 'ai' | 'tactics' | 'learn' | 'progress' | 'goal' | 'habits' | 'clips' | 'owner' | 'legal' | 'tour' | 'assignments' | 'games';
+export type GuideTarget = 'connection' | 'playerHub' | 'receiveCourt' | 'openCourt' | 'roleTrack' | 'development' | 'quickPlan' | 'rallyLab' | 'playerXp' | 'playerHome' | 'gallery' | 'decisions' | 'missionAwards' | 'academyPractice' | 'academyImport' | 'analytics' | 'playerWeek' | 'dailyRound' | 'courtIQ' | 'week' | 'news' | 'feedback' | 'auth' | 'more' | 'today' | 'teamCalendar' | 'teamRoster' | 'teamAnnouncements' | 'teamGuardians' | 'court' | 'courtCreate' | 'library' | 'strength' | 'ai' | 'tactics' | 'learn' | 'progress' | 'goal' | 'habits' | 'clips' | 'owner' | 'legal' | 'tour' | 'assignments' | 'games';
 export const GUIDE_ROUTES: Record<GuideTarget, '/' | '/auth' | '/more' | '/team' | '/training' | '/progress' | '/habits' | '/clips' | '/owner' | '/legal' | '/assignments' | '/guide'> = {
   playerHub: '/', receiveCourt: '/training', openCourt: '/training', roleTrack: '/training', development: '/progress', quickPlan: '/training', rallyLab: '/training', playerXp: '/', playerHome: '/', gallery: '/guide', decisions: '/training', missionAwards: '/', academyPractice: '/training', academyImport: '/training', analytics: '/progress', playerWeek: '/progress', dailyRound: '/', courtIQ: '/', week: '/', news: '/guide', feedback: '/guide',
-  auth: '/auth', more: '/more', today: '/', teamCalendar: '/team', teamRoster: '/team', teamAnnouncements: '/team', teamGuardians: '/team', court: '/training', courtCreate: '/training', library: '/training',
+  auth: '/auth', connection: '/more', more: '/more', today: '/', teamCalendar: '/team', teamRoster: '/team', teamAnnouncements: '/team', teamGuardians: '/team', court: '/training', courtCreate: '/training', library: '/training',
   strength: '/training', ai: '/training', tactics: '/training', learn: '/training', progress: '/progress', goal: '/progress', habits: '/habits', clips: '/clips', owner: '/owner', legal: '/legal', tour: '/', assignments: '/assignments', games: '/training',
 };
 /** `guest` only signed out; `signed` any account; `approved` an approved account; a context kind needs that authorized context; `owner` an approved owner. */
@@ -27,7 +27,7 @@ const e = (id: GuideId, section: GuideSection, target: GuideTarget, ...audience:
 export const GUIDE: GuideEntry[] = [
   e('gallery','gsStart','gallery','approved'),
   e('signIn', 'gsStart', 'auth', 'guest'), e('account', 'gsStart', 'auth', 'signed'), e('tour', 'gsStart', 'tour', 'staff', 'trainee', 'guardian', 'adult'), e('appearance', 'gsStart', 'more', 'everyone'), e('install', 'gsStart', 'more', 'everyone'),
-  e('connection', 'gsStart', 'more', 'approved'),
+  e('connection', 'gsStart', 'connection', 'approved'),
   e('dailyRound','gsToday','dailyRound','trainee','adult'), e('courtIQ','gsToday','courtIQ','trainee','adult'),
   e('playerHub','gsToday','playerHub','trainee'),
   e('playerHome','gsToday','playerHome','trainee'),

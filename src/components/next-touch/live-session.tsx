@@ -412,7 +412,7 @@ function Board({ players, side }: { players: ReturnType<typeof eligibleRoster>; 
                     key={p.id}
                     type="button"
                     disabled={saving || p.state !== "not_marked"}
-                    aria-pressed={p.state === "attended" || chosen.includes(p.id)}
+                    aria-pressed={p.state === "attended" || (p.state === "not_marked" && chosen.includes(p.id))}
                     onClick={() =>
                       setChosen((prev) =>
                         prev.includes(p.id) ? prev.filter((x) => x !== p.id) : [...prev, p.id],
