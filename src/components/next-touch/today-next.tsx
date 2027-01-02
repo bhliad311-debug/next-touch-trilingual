@@ -162,11 +162,12 @@ export type TodayView = { kind: ContextKind; teamId: string | null; athleteId?:s
  * Context header, one next-action card and context shortcuts.
  * `onView` reports the authorized context kind so the page mounts only the widgets that belong to it.
  */
-export function TodayNext({ renderPlayerCard, showUpdates = false, context, onContext, onView, tour = false, onTourDone }: { renderPlayerCard?: (athlete: string) => ReactNode; showUpdates?:boolean; context: string | undefined; onContext: (key: string | undefined) => void; onView: (view: TodayView) => void; tour?: boolean; onTourDone?: () => void }) {
+type FamilyRenderer = (context: TodayContext, detail: import("@/lib/next-touch/today-model").GuardianDetail, practice: ReactNode) => ReactNode;
+export function TodayNext({ renderFamily, renderPlayerCard, showUpdates = false, context, onContext, onView, tour = false, onTourDone }: { renderFamily?: FamilyRenderer; renderPlayerCard?: (athlete: string) => ReactNode; showUpdates?:boolean; context: string | undefined; onContext: (key: string | undefined) => void; onView: (view: TodayView) => void; tour?: boolean; onTourDone?: () => void }) {
   const { user, ready } = useAuth(); const { t, locale } = useLocale(); const load = useServerFn(getToday);
   const query = useQuery({ queryKey: ['today', user?.id, context ?? '', locale], queryFn: () => load({ data: { locale, ...(context ? { context } : {}) } }), enabled: !!user, refetchOnWindowFocus: true, refetchInterval: 60000 });
   // Only a response requested for this exact account and context may be shown.
-  const result: TodayResult | null = user ? resultFor(context, query.data) : null;
+  const result: TodayResult | null = user && !query.isError ? resultFor(context, query.data) : null;
   const status = result ? todayStatus(result) : null;
   // A machine-made team name is shown as a numbered team. The context is still chosen by its key, never by the words.
   const pretty = (list: TodayContext[]) => { const labels = teamLabels(list.filter(c => c.teamId).map(c => ({ id: c.teamId as string, name: c.teamName })), locale); return list.map(c => { const l = c.teamId ? labels.get(c.teamId) : undefined; return l && l !== c.teamName ? { ...c, teamName: l, label: c.label === c.teamName ? l : c.label } : c; }); };
@@ -184,9 +185,19 @@ export function TodayNext({ renderPlayerCard, showUpdates = false, context, onCo
   // Only the full Today route opts into automatic dialogs. Embedded views may still request a replay.
   const news = showUpdates && user && !tour && result?.state==='approved' && !result.denied && !query.isError ?
     <UpdateCenter key={user.id} user={user.id} scope={guideScope(true,result,context)} automatic /> : null;
+  const welcome = ready3 && ready && !query.isError && (showUpdates || tour) && (
+    <WelcomeTour key={JSON.stringify([user.id, selected.key, tour])} access={guideScope(true, result, context).access} news={news} userId={user.id} context={selected} replay={tour} onDone={onTourDone ?? (() => {})} />
+  );
+  if (ready3 && selected.kind === "guardian" && ready3.kind === "guardian" && renderFamily) {
+    return <div className="today-next">
+      <div className="stage nt-home">{header}</div>
+      {welcome}
+      {renderFamily(selected, ready3, <Practice compact session={ready3.session} context={selected} />)}
+    </div>;
+  }
   if (ready3) return <div className="today-next"><Detail
     playerCard={selected.kind === 'trainee' && selected.athleteId ? renderPlayerCard?.(selected.athleteId) : null}
-    detail={result.detail as TodayDetail} context={selected} header={header} tour={ready && !query.isError && (showUpdates || tour) && <WelcomeTour key={JSON.stringify([user.id,selected.key,tour])} access={guideScope(true,result,context).access} news={news} userId={user.id} context={selected} replay={tour} onDone={onTourDone ?? (() => {})} />} /></div>;
+    detail={result.detail as TodayDetail} context={selected} header={header} tour={welcome} /></div>;
   let body: ReactNode;
   if (!ready) body = <Card title={t('todayLoading')} live="status" />;
   // Signed out: a composed entrance with exactly one way in.

@@ -4,6 +4,13 @@ const t = (title: string, purpose: string, ...steps: string[]): Text => ({ title
 /** Short purpose and one to three steps for each real feature. Kept beside the registry so an entry cannot exist without its text in all three languages. */
 export const GUIDE_TEXT: Record<'he' | 'ru' | 'en', Record<GuideId, Text>> = {
   he: {
+    familyCenter: t(
+      "מרכז הורים",
+      "האימון הקרוב, הסיכום השבועי והאישורים לכל ילד וילדה במקום אחד.",
+      "במסך ״היום״ בוחרים את שם הילד או הילדה בתפקיד הורה.",
+      "פותחים את האימון בלוח או בודקים נוכחות והתקדמות ליעד האישי.",
+      "לבדיקת הרשאות נכנסים למסמכים בחשבון ההורה. לכל חשבון הזמנה נפרדת.",
+    ),
     coachReports: t(
       "דוחות למאמן",
       "דוח קבוצתי או אישי בחמש מיומנויות והצעה לתרגול לפי התיעוד.",
@@ -67,6 +74,13 @@ export const GUIDE_TEXT: Record<'he' | 'ru' | 'en', Record<GuideId, Text>> = {
     notifications: t('התראות', 'התראות כלליות על שינויים, בלי שמות או תוכן.', 'קראו את ההתראות וסמנו כנקראו.'),
   },
   en: {
+    familyCenter: t(
+      "Parent center",
+      "See the next practice, the weekly recap and permissions for each linked child.",
+      "On Today, select your child under the parent role.",
+      "Open the calendar or check recorded attendance and progress towards a personal goal.",
+      "Review documents and permissions in the parent account. Each account needs its own invitation.",
+    ),
     coachReports: t(
       "Coach reports",
       "Review five skills for a team or player and pick a practice focus.",
@@ -130,6 +144,13 @@ export const GUIDE_TEXT: Record<'he' | 'ru' | 'en', Record<GuideId, Text>> = {
     notifications: t('Notifications', 'General notices about changes, without names or content.', 'Read your notifications and mark them read.'),
   },
   ru: {
+    familyCenter: t(
+      "Центр родителей",
+      "Ближайшая тренировка, итоги недели и разрешения для каждого ребёнка.",
+      "На экране «Сегодня» выберите ребёнка в роли родителя.",
+      "Откройте тренировку в календаре или посмотрите посещаемость и прогресс по личной цели.",
+      "Проверьте документы и разрешения в аккаунте родителя. У каждого аккаунта своё приглашение.",
+    ),
     coachReports: t(
       "Отчёты тренера",
       "Пять навыков команды или игрока и задание для тренировки по записям.",

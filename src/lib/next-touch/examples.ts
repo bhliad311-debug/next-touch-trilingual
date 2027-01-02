@@ -23,6 +23,7 @@ export const examples = [
   "addSession",
   "matchLab",
   "coachReports",
+  "familyCenter",
 ] as const satisfies readonly GuideId[];
 export type Example = (typeof examples)[number];
 export const exampleSrc = (id: Example, locale: Locale) => `/examples/${id}-${locale}.webp`;
@@ -39,6 +40,12 @@ export function previewsFor(items: GuideItem[]) {
 type Caption = [string, string, string, string];
 export const captions: Record<Locale, Record<Example, Caption>> = {
   he: {
+    familyCenter: [
+      "שבוע במרכז ההורים",
+      "נוכחות בשניים משלושה אימונים שסומנו ושיא של 280 ס״מ בדרך ל־285.",
+      "מה פירוש 50% ליד היעד?",
+      "נקודת הפתיחה הייתה 275 ס״מ. השיפור הוא 5 ס״מ מתוך 10 הדרושים ליעד.",
+    ],
     coachReports: [
       "דוחות למאמן",
       "דוח לדוגמה על שלושה משחקים עם פירוט קבלה ויעד לאימון.",
@@ -167,6 +174,12 @@ export const captions: Record<Locale, Record<Example, Caption>> = {
     ],
   },
   en: {
+    familyCenter: [
+      "A week in the parent center",
+      "Two of three recorded practices attended and a best of 280 cm towards 285 cm.",
+      "What does 50% mean here?",
+      "Starting at 275 cm, the athlete gained 5 of the 10 cm needed to reach the goal.",
+    ],
     coachReports: [
       "Coach reports",
       "Sample three-match report with reception details and a practice goal.",
@@ -295,6 +308,12 @@ export const captions: Record<Locale, Record<Example, Caption>> = {
     ],
   },
   ru: {
+    familyCenter: [
+      "Неделя в центре родителей",
+      "Посещение двух из трёх отмеченных тренировок и результат 280 см при цели 285 см.",
+      "Что означает 50% рядом с целью?",
+      "Стартовый результат — 275 см. Прибавка составила 5 см из 10 см до цели.",
+    ],
     coachReports: [
       "Отчёты тренера",
       "Пример отчёта за три матча с разбором приёма и целью тренировки.",

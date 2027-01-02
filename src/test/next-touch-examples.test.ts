@@ -18,6 +18,7 @@ it("keeps previews on the same filtered destinations as the guide", () => {
     "skillMap",
     ...learn,
     "calendar",
+    "familyCenter",
   ]);
   expect(available(role("staff"))).toEqual([
     "analytics",
@@ -53,9 +54,10 @@ it("uses locally packaged screenshots with localized descriptions, questions and
       expect(captions[locale][id].every((s) => s.trim().length > 0)).toBe(true);
     }
     const history = notesFor(role("guardian"), locale);
-    expect(notesFor(role("staff"), locale)[0]?.version).toBe(currentVersion);
-    expect(history[0]?.version).toBe("3.4.1");
-    expect(history[1]?.version).toBe("3.1.6");
+    expect(notesFor(role("staff"), locale)[0]?.version).toBe("3.6");
+    expect(history[0]?.version).toBe(currentVersion);
+    expect(history[1]?.version).toBe("3.4.1");
+    expect(history[2]?.version).toBe("3.1.6");
     expect(history.find((r) => r.version === "1.4")?.items[0]?.target).toBe("gallery");
   }
 });
