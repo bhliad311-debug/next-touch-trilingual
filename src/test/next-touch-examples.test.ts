@@ -10,7 +10,7 @@ const available = (access: GuideAccess, q = "") =>
   previewsFor(guideFor(access, "en", q).flatMap((s) => s.items)).map((x) => x.id);
 it("keeps previews on the same filtered destinations as the guide", () => {
   const learn = ["academyPractice", "openCourt", "receiveCourt", "rallyLab"];
-  expect(available(role("trainee"))).toEqual([...examples.slice(0, 8), ...learn, "calendar", "connection"]);
+  expect(available(role("trainee"))).toEqual([...examples.slice(0, 8), ...learn, "calendar", "connection", "clips"]);
   expect(available(role("guardian"))).toEqual([
     "analytics",
     "tactics",
@@ -37,8 +37,9 @@ it("keeps previews on the same filtered destinations as the guide", () => {
     "matchLab",
     "coachReports",
     "connection",
+    "clips",
   ]);
-  expect(available(role("adult"))).toEqual(["tactics", "decisions", "skillMap", ...learn, "connection"]);
+  expect(available(role("adult"))).toEqual(["tactics", "decisions", "skillMap", ...learn, "connection", "clips"]);
   expect(available(role("trainee"), "heatmaps")).toEqual(["analytics"]);
   expect(available(role("trainee"), "zzzzzzzzzz")).toEqual([]);
   expect(
@@ -57,9 +58,10 @@ it("uses locally packaged screenshots with localized descriptions, questions and
     }
     const history = notesFor(role("guardian"), locale);
     expect(notesFor(role("staff"), locale)[0]?.version).toBe(currentVersion);
-    expect(notesFor(role("staff"), locale)[1]?.version).toBe("3.8");
-    expect(notesFor(role("staff"), locale)[2]?.version).toBe("3.6");
-    expect(history[0]?.version).toBe(currentVersion);
+    expect(notesFor(role("staff"), locale)[1]?.version).toBe("3.9");
+    expect(notesFor(role("staff"), locale)[2]?.version).toBe("3.8");
+    expect(notesFor(role("staff"), locale)[3]?.version).toBe("3.6");
+    expect(history[0]?.version).toBe("3.9");
     expect(history[1]?.version).toBe("3.8");
     expect(history[2]?.version).toBe("3.7");
     expect(history[3]?.version).toBe("3.4.1");

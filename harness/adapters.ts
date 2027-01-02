@@ -117,7 +117,7 @@ const handlers: Record<string, (input: { data?: Record<string, unknown> }) => un
     return {ok:true}
   },
   reviewWellnessVersion:()=>{throw new Error('No synthetic reviewer scope')},
-  getMediaWorkspace:()=>({accountState:'approved',canPrivate:false,staffTeams:[],clips:[],history:[],notes:[],links:[],viewers:[],subjects:[],athletes:[]}),
+  getMediaWorkspace:()=>({userId:'synthetic-'+me(),accountState:'approved',canPrivate:false,staffTeams:[],clips:[],history:[],notes:[],links:[],viewers:[],subjects:[],athletes:[]}),
   getCourtHistory:({data})=>fakeLog(data),
   saveCourtRead:({data})=>fakeLog(data,'save'),
   setCourtSharing:({data})=>fakeLog(data,'share'),

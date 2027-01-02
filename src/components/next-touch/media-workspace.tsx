@@ -1,3 +1,5 @@
+import { DemoLab,FilmLab } from './film-lab';
+import { canCompare, timeLabel,labWords } from '@/lib/next-touch/film-lab';
 import { EmptyFilm } from './field-art';
 import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -17,24 +19,25 @@ type Phase = 'idle' | 'uploading' | 'validating' | 'done' | 'duplicate' | 'rejec
 const errKey = (e: unknown): TranslationKey => { const m = e instanceof Error ? e.message : ''; return m === 'permission' ? 'clipPermissionDenied' : m === 'quota' ? 'clipQuota' : m === 'too_large' ? 'clip_reason_too_large' : 'clipDenied'; };
 
 export function MediaWorkspace() {
-  const { t } = useLocale(); const { user } = useAuth(); const load = useServerFn(getMediaWorkspace); const client = useQueryClient();
+  const { t,locale } = useLocale(); const { user } = useAuth(); const load = useServerFn(getMediaWorkspace); const client = useQueryClient();
   const q = useQuery({ queryKey: ['media', user?.id], queryFn: () => load(), enabled: !!user });
   const [open, setOpen] = useState<string | null>(null);
   const cleanup = useServerFn(cleanupMyStaleUploads); const [cleaned, setCleaned] = useState<number | null>(null);
   if (!user) return <p className="text-sm text-muted-foreground">{t('clipDenied')}</p>;
   if (q.isError) return <p role="alert" className="auth-error">{t('failedAction')}</p>;
   const d = q.data; if (!d) return <p className="text-sm text-muted-foreground">…</p>;
-  if (d.accountState !== 'approved') return <p className="text-sm">{t('clipDenied')}</p>;
+  if (d.accountState !== 'approved' || d.userId !== user.id) return <p className="text-sm">{t('clipDenied')}</p>;
   const refresh = () => client.invalidateQueries({ queryKey: ['media'] });
   return <div className="film-room field-stack">
+    {!open && <DemoLab />}
     <section className="setting-row"><div className="grid gap-1 text-sm"><p className="flex items-center gap-2 font-semibold"><Lock aria-hidden className="size-4" />{t('clipsHint')}</p><p>{t('clipPolicy')}</p><p>{t('clipNoAi')}</p><p>{t('clipWithdrawNote')}</p><p className="text-muted-foreground">{t('clipPublishOff')}</p></div></section>
     {(d.canPrivate || d.staffTeams.length > 0) && <Uploader data={d} onDone={refresh} />}
     <section className="grid gap-2" aria-labelledby="clip-list"><h2 id="clip-list" className="font-semibold">{t('clipList')}</h2>
       {!d.clips.length ? <EmptyFilm label={t('clipNone')} /> : <ul className="grid gap-2">{d.clips.map(c => <li key={c.id} className="setting-row"><div className="grid w-full min-w-0 gap-2">
         <div className="flex flex-wrap items-center gap-2"><Film aria-hidden className="size-4" /><strong className="break-words">{c.title || '—'}</strong><span className="text-xs">{t(`clip_status_${c.status}` as TranslationKey)}</span>{c.duration_ms != null && c.status === 'available' && <span className="text-xs" dir="ltr">{formatClipTime(c.duration_ms)}</span>}<span className="text-xs text-muted-foreground">{t(c.context === 'team' ? 'clipTeam' : 'clipAdult')}</span>{c.context === 'team' && <span className="text-xs">{t(c.shared_with_subjects ? 'clipShared' : 'clipNotShared')}</span>}</div>
         {c.status === 'rejected' && c.rejection_reason && <p className="text-xs">{t(`clip_reason_${c.rejection_reason}` as TranslationKey)}</p>}
-        {c.status === 'available' && <Button size="sm" variant="outline" className="justify-self-start" onClick={() => setOpen(open === c.id ? null : c.id)}>{t('clipPlay')}</Button>}
-        {open === c.id && c.status === 'available' && <ClipDetail data={d} clipId={c.id} onChange={refresh} />}
+        {c.status === 'available' && <Button size="sm" variant="outline" className="justify-self-start" onClick={() => setOpen(open === c.id ? null : c.id)}>{open===c.id?labWords[locale].done:t('clipPlay')}</Button>}
+        {open === c.id && c.status === 'available' && !c.deleted_at && <ClipDetail key={user.id + c.id} data={d} clipId={c.id} onChange={refresh} />}
       </div></li>)}</ul>}
       <Button size="sm" variant="ghost" className="justify-self-start" onClick={async () => { setCleaned((await cleanup()).cleaned); await refresh(); }}>{t('clipCleanup')}</Button>{cleaned != null && <p className="text-xs">{t('clipCleaned')} {cleaned}</p>}
     </section></div>;
@@ -96,17 +99,18 @@ function ClipDetail({ data, clipId, onChange }: { data: WS; clipId: string; onCh
   const notes = data.notes.filter(n => n.clip_id === clipId); const viewers = data.viewers.filter(v => v.clip_id === clipId && !v.revoked_at);
   const label = (k: string | null, id: string | null) => { if (!k || !id) return null; const all = [...data.links.exercise_version, ...data.links.learn_version, ...data.links.goal]; return `${t(`clipLink_${k}` as TranslationKey)}: ${all.find(x => x.id === id)?.label ?? id.slice(0, 8)}`; };
   return <div className="grid gap-2">
-    {url ? <video ref={video} src={url} controls playsInline preload="metadata" className="w-full max-w-xl rounded-md bg-muted" onError={() => { setUrl(null); setErr('clipDenied'); }} /> : null}
+    {url ? <FilmLab url={url} player={video} onError={() => { setUrl(null); setErr('clipDenied'); }}
+      options={data.clips.filter(other=>canCompare(clip,other)).map((c,i)=>({id:c.id,title:c.title || '#' + (i+1)}))} /> : !err && <p role="status">{labWords[locale].wait}</p>}
     <p className="text-xs text-muted-foreground">{t('clipLinkExpires')}</p>
     {err && <p role="alert" className="auth-error">{t(err)}</p>}
     {manage && <div className="flex flex-wrap gap-2">{clip.context === 'team' && <Button size="sm" variant="outline" onClick={() => void act(() => share({ data: { id: clipId, shared: !clip.shared_with_subjects } }))}>{clip.shared_with_subjects ? t('clipNotShared') : t('clipShare')}</Button>}<Button size="sm" variant="destructive" onClick={() => { if (window.confirm(t('clipRemoveConfirm'))) void act(() => remove({ data: { id: clipId } })); }}>{t('clipRemove')}</Button></div>}
     {manage && clip.context === 'adult_private' && <div className="grid gap-1"><h3 className="text-sm font-semibold">{t('clipViewers')}</h3>{viewers.map(v => <div key={v.id} className="flex items-center gap-2 text-xs"><span dir="ltr" className="break-all">{v.grantee_id}</span><Button size="sm" variant="ghost" onClick={() => void act(() => revoke({ data: { id: v.id } }))}>{t('clipRevoke')}</Button></div>)}<div className="flex gap-2"><Input dir="ltr" aria-label={t('clipGrantViewer')} placeholder={t('clipGrantViewer')} value={grantee} onChange={e => setGrantee(e.target.value)} /><Button size="sm" disabled={!/^[0-9a-f-]{36}$/i.test(grantee)} onClick={() => void act(async () => { await grant({ data: { id: clipId, grantee } }); setGrantee(''); })}>{t('clipGrant')}</Button></div></div>}
     <h3 className="text-sm font-semibold">{t('clipNotes')}</h3>
-    <ul className="grid gap-1">{notes.map(n => <li key={n.id} className="grid gap-1 rounded-md border p-2 text-sm"><div className="flex flex-wrap items-center gap-2"><button type="button" className="underline" dir="ltr" aria-label={`${t('clipJump')} ${formatClipTime(n.at_ms)}`} onClick={() => { if (video.current) video.current.currentTime = n.at_ms / 1000; }}>{formatClipTime(n.at_ms)}</button><span className="text-xs">{t(n.visibility === 'staff' ? 'clipNoteStaff' : 'clipNoteLearner')}</span>{label(n.link_kind, n.link_id) && <span className="text-xs text-muted-foreground">{label(n.link_kind, n.link_id)}</span>}</div><p className="whitespace-pre-wrap break-words">{n.body}</p>
+    <ul className="grid gap-1">{notes.map(n => <li key={n.id} className="grid gap-1 rounded-md border p-2 text-sm"><div className="flex flex-wrap items-center gap-2"><button type="button" className="underline" dir="ltr" aria-label={`${t('clipJump')} ${timeLabel(n.at_ms/1000)}`} onClick={() => { if (video.current) {video.current.pause();video.current.currentTime = n.at_ms / 1000;} }}>{timeLabel(n.at_ms/1000)}</button><span className="text-xs">{t(n.visibility === 'staff' ? 'clipNoteStaff' : 'clipNoteLearner')}</span>{label(n.link_kind, n.link_id) && <span className="text-xs text-muted-foreground">{label(n.link_kind, n.link_id)}</span>}</div><p className="whitespace-pre-wrap break-words">{n.body}</p>
       {manage && n.author_id === data.userId && (edit?.id === n.id ? <div className="grid gap-1"><Textarea aria-label={t('clipNoteBody')} value={edit.body} onChange={e => setEdit({ ...edit, body: e.target.value })} /><Input aria-label={t('clipCorrectReason')} placeholder={t('clipCorrectReason')} value={edit.reason} onChange={e => setEdit({ ...edit, reason: e.target.value })} /><Button size="sm" className="justify-self-start" disabled={edit.reason.trim().length < 3} onClick={() => void act(async () => { await correct({ data: { id: n.id, revision: n.revision, body: edit.body, visibility: n.visibility as 'staff' | 'learner', reason: edit.reason } }); setEdit(null); })}>{t('clipSave')}</Button></div> : <Button size="sm" variant="ghost" className="justify-self-start" onClick={() => setEdit({ id: n.id, body: n.body, reason: '' })}>{t('clipCorrect')}</Button>)}
       {data.history.filter(h => h.annotation_id === n.id).length > 0 && <details className="text-xs"><summary>{t('clipCorrections')}</summary>{data.history.filter(h => h.annotation_id === n.id).map(h => <p key={h.id}>{new Intl.DateTimeFormat(locale, { dateStyle: 'short', timeStyle: 'short' }).format(new Date(h.created_at))} — {h.reason}: «{String((h.before as { body?: string }).body ?? '')}»</p>)}</details>}</li>)}</ul>
     {manage && <div className="grid gap-2 rounded-md border p-2">
-      <div className="flex flex-wrap items-center gap-2"><label className="text-sm">{t('clipNoteAt')} <span dir="ltr">{formatClipTime(at)}</span></label><Button size="sm" variant="outline" onClick={() => setAt(Math.round((video.current?.currentTime ?? 0) * 1000))}>{t('clipUseCurrent')}</Button></div>
+      <div className="flex flex-wrap items-center gap-2"><label className="text-sm">{t('clipNoteAt')} <span dir="ltr">{timeLabel(at/1000)}</span></label><Button size="sm" variant="outline" disabled={!url} onClick={() => {video.current?.pause();setAt(Math.round((video.current?.currentTime ?? 0) * 1000));}}>{t('clipUseCurrent')}</Button></div>
       <Textarea aria-label={t('clipNoteBody')} placeholder={t('clipNoteBody')} value={body} maxLength={1000} onChange={e => setBody(e.target.value)} />
       {clip.context === 'team' && <select aria-label={t('clipNoteStaff')} className="rounded-md border bg-background p-2 text-sm" value={vis} onChange={e => setVis(e.target.value as typeof vis)}><option value="staff">{t('clipNoteStaff')}</option><option value="learner">{t('clipNoteLearner')}</option></select>}
       <div className="flex flex-wrap gap-2"><select aria-label={t('clipNoteLink')} className="rounded-md border bg-background p-2 text-sm" value={lk} onChange={e => { setLk(e.target.value); setLid(''); }}><option value="">{t('clipNoteLink')}: {t('clipLinkNone')}</option><option value="exercise_version">{t('clipLink_exercise_version')}</option><option value="learn_version">{t('clipLink_learn_version')}</option>{clip.context === 'team' && <option value="goal">{t('clipLink_goal')}</option>}</select>{lk && <select aria-label={t(`clipLink_${lk}` as TranslationKey)} className="min-w-0 max-w-full rounded-md border bg-background p-2 text-sm" value={lid} onChange={e => setLid(e.target.value)}><option value="">—</option>{options.map(o => <option key={o.id} value={o.id}>{o.label}</option>)}</select>}</div>

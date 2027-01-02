@@ -25,6 +25,7 @@ export const examples = [
   "coachReports",
   "familyCenter",
   "connection",
+  "clips",
 ] as const satisfies readonly GuideId[];
 export type Example = (typeof examples)[number];
 export const exampleSrc = (id: Example, locale: Locale) => `/examples/${id}-${locale}.webp`;
@@ -41,6 +42,7 @@ export function previewsFor(items: GuideItem[]) {
 type Caption = [string, string, string, string];
 export const captions: Record<Locale, Record<Example, Caption>> = {
   he: {
+    clips: ["מעבדת וידאו", "סימון זווית על מסלול כדור בהדגמת המעבדה", "איך משווים את רגע המגע?", "בוחרים סרטון נוסף, עוצרים כל סרטון רגע לפני המגע ולוחצים על ניגון יחד. הסימונים נעלמים בסגירה."],
     connection: [
       "חיבור וגרסה",
       "גרסת האפליקציה וגרסת האתר תואמות אחרי בדיקת חיבור",
@@ -181,6 +183,7 @@ export const captions: Record<Locale, Record<Example, Caption>> = {
     ],
   },
   en: {
+    clips: ["Video lab", "Angle marked on an animated ball path in the lab", "How do I compare contact?", "Select a second clip, pause each just before contact and play together. Marks disappear when you close the player."],
     connection: [
       "Connection and version",
       "App and site versions match after a connection check",
@@ -321,6 +324,7 @@ export const captions: Record<Locale, Record<Example, Caption>> = {
     ],
   },
   ru: {
+    clips: ["Видеолаборатория", "Угол на траектории мяча в демонстрационном видео", "Как сравнить момент касания?", "Выберите второе видео, остановите оба перед касанием и запустите вместе. Метки исчезнут при закрытии."],
     connection: [
       "Связь и версия",
       "Версии приложения и сайта совпадают после проверки связи",

@@ -5,6 +5,11 @@ type Version = (typeof releases)[number]["version"];
 const note = (he: string, en: string, ru: string): Record<Locale, string> => ({ he, en, ru });
 // Historical summaries stay independent of current guide copy and access-filtered links.
 export const stories = {
+  "4.0": note(
+    "עוצרים ברגע המגע, מסמנים קו או זווית ומשווים שני סרטונים מורשים. אפשר להתחיל בהדגמה עם שני מסלולי כדור. הסימונים זמניים.",
+    "Pause at contact, draw a line or angle and compare two permitted clips. Try it first with two animated ball paths. Marks are temporary.",
+    "Остановите видео в момент касания, отметьте линию или угол и сравните два доступных видео. Попробуйте на примере двух траекторий мяча. Метки временные.",
+  ),
   "3.9": note(
     "במסך ״עוד״ אפשר להשוות את הגרסה הפתוחה לגרסת האתר. באימון חי, לפני סימון נוכחות קבוצתי נבדק מה כבר נשמר לכל שחקן.",
     "Compare your open app with the site version under More. During live practice, group attendance checks each player’s saved mark before writing.",

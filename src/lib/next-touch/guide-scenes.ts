@@ -9,7 +9,6 @@ type Layout =
   | "week"
   | "list"
   | "score"
-  | "media"
   | "palette"
   | "phone"
   | "steps"
@@ -27,7 +26,7 @@ export const scenes = {
   dailyRound: ["court", "סיבוב הבא", "Next rotation", "Следующая расстановка", "R2"],
   courtIQ: ["court", "קריאת הגנה", "Read the defense", "Чтение защиты", "1"],
   week: ["week", "שבוע אימונים", "Training week", "Неделя тренировок", "2 / 3"],
-  news: ["list", "מה חדש", "What’s new", "Что нового", "3.9"],
+  news: ["list", "מה חדש", "What’s new", "Что нового", "4.0"],
   feedback: ["list", "דיווח בטיפול", "Report in review", "На проверке", "#14"],
   games: ["score", "מערכה שלישית", "Third set", "Третья партия", "2 : 1"],
   tour: ["steps", "המיקוד שלי", "My focus", "Моя задача", "2 / 3"],
@@ -49,7 +48,6 @@ export const scenes = {
   roster: ["list", "סגל הקבוצה", "Team roster", "Состав команды", "12"],
   announcements: ["list", "הודעת צוות", "Team message", "От тренера", "17:30"],
   guardians: ["steps", "קישור למשפחה", "Family link", "Связь с семьёй", "✓"],
-  clips: ["media", "סרטון פרטי", "Private clip", "Личное видео", "0:24"],
   ownerCenter: ["list", "בקשות גישה", "Access requests", "Заявки на доступ", "02"],
   notifications: ["list", "עדכונים חדשים", "New alerts", "Новые уведомления", "03"],
 } satisfies Record<Exclude<GuideId, Example>, Scene>;

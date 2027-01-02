@@ -17,7 +17,6 @@ import {
   Megaphone,
   MessageCircle,
   Pause,
-  Play,
   ShieldCheck,
   Star,
   Target,
@@ -240,16 +239,6 @@ function Drawing({ id }: { id: SceneId }) {
       </>
     );
   }
-  if (kind === "media")
-    return (
-      <>
-        <Court id="rallyLab" />
-        <circle cx={160} cy={63} r="28" fill="#0c1534dd" />
-        <Play x={150} y={51} fill={white} />
-        <path d="M56 113H263" stroke="#0c1534" strokeWidth={5} />
-        <path d="M56 113H132" stroke={lime} strokeWidth={5} />
-      </>
-    );
   if (kind === "phone")
     return (
       <>
