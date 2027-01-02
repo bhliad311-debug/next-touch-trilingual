@@ -56,11 +56,14 @@ it("uses locally packaged screenshots with localized descriptions, questions and
       expect(image.length).toBeLessThan(90000);
       expect(captions[locale][id].every((s) => s.trim().length > 0)).toBe(true);
     }
-    const history = notesFor(role("guardian"), locale);
+    const guardian = notesFor(role("guardian"), locale);
+    expect(guardian[0]?.version).toBe(currentVersion);
+    const history = guardian.slice(1);
     expect(notesFor(role("staff"), locale)[0]?.version).toBe(currentVersion);
-    expect(notesFor(role("staff"), locale)[1]?.version).toBe("3.9");
-    expect(notesFor(role("staff"), locale)[2]?.version).toBe("3.8");
-    expect(notesFor(role("staff"), locale)[3]?.version).toBe("3.6");
+    expect(notesFor(role("staff"), locale)[1]?.version).toBe("4.0");
+    expect(notesFor(role("staff"), locale)[2]?.version).toBe("3.9");
+    expect(notesFor(role("staff"), locale)[3]?.version).toBe("3.8");
+    expect(notesFor(role("staff"), locale)[4]?.version).toBe("3.6");
     expect(history[0]?.version).toBe("3.9");
     expect(history[1]?.version).toBe("3.8");
     expect(history[2]?.version).toBe("3.7");

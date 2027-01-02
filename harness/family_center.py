@@ -19,6 +19,9 @@ with sync_playwright() as p:
   if not os.getenv("SKIP_HISTORY"):
    page.get_by_test_id('update-history').click()
    modal=page.get_by_test_id('release-notes')
+   expect(modal).to_contain_text("v4.1")
+   expect(modal.locator('select option[value="4.0"]')).to_have_count(0)
+   modal.locator("select").select_option("3.9")
    expect(modal).to_contain_text("v3.9")
    expect(modal.locator('[data-release-feature="livePractice"]')).to_have_count(0)
    modal.locator("select").select_option("3.8")
