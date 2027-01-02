@@ -1,5 +1,7 @@
+import { readFileSync } from "node:fs";
+import { currentVersion } from "@/lib/next-touch/releases";
 import { expect, it, vi } from "vitest";
-import { bounded, recorded, submitAttendance } from "@/lib/next-touch/connection";
+import { bounded, checkSite, recorded, submitAttendance } from "@/lib/next-touch/connection";
 const action = {
   kind: "attendance",
   teamId: "t",
@@ -121,5 +123,30 @@ it("aborts slow requests even if transport never settles", async () => {
     expect(onAbort).toHaveBeenCalledTimes(1);
   } finally {
     vi.useRealTimers();
+  }
+});
+
+it("compares the app with its public version without user credentials", async () => {
+  const doc = JSON.parse(readFileSync("public/manifest.webmanifest", "utf8"));
+  const signal = new AbortController().signal;
+  const get = vi.fn().mockResolvedValueOnce(Response.json(doc))
+    .mockResolvedValueOnce(Response.json({ short_name: "NEXT TOUCH" }))
+    .mockResolvedValueOnce(Response.json({ ...doc, next_touch_version: "x.y" }))
+    .mockResolvedValueOnce(Response.json({ ...doc, next_touch_version: "3.10.1" }))
+    .mockResolvedValueOnce(Response.json({ short_name: "Other" }))
+    .mockResolvedValueOnce(new Response(null, { status: 404 }));
+  vi.stubGlobal("fetch", get);
+  try {
+    expect(await checkSite(signal)).toEqual({ version: currentVersion });
+    expect(get).toHaveBeenCalledWith("/manifest.webmanifest", {
+      signal, credentials: "omit", cache: "no-store", redirect: "error",
+    });
+    expect(await checkSite(signal)).toEqual({ version: null });
+    expect(await checkSite(signal)).toEqual({ version: null });
+    expect(await checkSite(signal)).toEqual({ version: "3.10.1" });
+    expect(await checkSite(signal)).toBeNull();
+    expect(await checkSite(signal)).toBeNull();
+  } finally {
+    vi.unstubAllGlobals();
   }
 });

@@ -42,10 +42,10 @@ type Caption = [string, string, string, string];
 export const captions: Record<Locale, Record<Example, Caption>> = {
   he: {
     connection: [
-      "בדיקת חיבור",
-      "כרטיס מצב החיבור אחרי בדיקה מוצלחת בדפדפן",
-      "האתר זמין. האם הפעולה נשמרה?",
-      "יש לבדוק את אישור השמירה ליד הפעולה. חזרת החיבור לא שולחת שוב פעולות.",
+      "חיבור וגרסה",
+      "גרסת האפליקציה וגרסת האתר תואמות אחרי בדיקת חיבור",
+      "מה עושים אם הגרסאות שונות?",
+      "שומרים עבודה פתוחה ופותחים מחדש את האפליקציה. בודקים בנפרד מה נשמר ליד כל פעולה.",
     ],
     familyCenter: [
       "שבוע במרכז ההורים",
@@ -182,10 +182,10 @@ export const captions: Record<Locale, Record<Example, Caption>> = {
   },
   en: {
     connection: [
-      "Check connection",
-      "Connection panel after a successful browser check",
-      "Does a successful check mean my action was saved?",
-      "Check for confirmation next to the action. Reconnecting does not resend actions.",
+      "Connection and version",
+      "App and site versions match after a connection check",
+      "What if the versions differ?",
+      "Save your work and reopen the app. Check each action separately for save confirmation.",
     ],
     familyCenter: [
       "A week in the parent center",
@@ -322,10 +322,10 @@ export const captions: Record<Locale, Record<Example, Caption>> = {
   },
   ru: {
     connection: [
-      "Проверка связи",
-      "Успешная проверка связи с сайтом в браузере",
-      "Сайт доступен. Действие сохранено?",
-      "Проверьте подтверждение рядом с действием. При восстановлении связи действия не отправляются повторно.",
+      "Связь и версия",
+      "Версии приложения и сайта совпадают после проверки связи",
+      "Что делать, если версии различаются?",
+      "Сохраните работу и снова откройте приложение. Проверьте подтверждение сохранения для каждого действия.",
     ],
     familyCenter: [
       "Неделя в центре родителей",

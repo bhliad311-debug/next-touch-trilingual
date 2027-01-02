@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Activity, Wifi, WifiOff, CheckCircle2, RefreshCw } from "lucide-react";
 import { bounded, checkSite } from "@/lib/next-touch/connection";
+import { currentVersion } from "@/lib/next-touch/releases";
 import { networkText } from "@/lib/next-touch/connection-copy";
 import { useLocale } from "./locale-provider";
 import "./connection-panel.css";
@@ -12,8 +13,11 @@ export function ConnectionPanel({ standalone }: { standalone: boolean }) {
     w = networkText[locale],
     offline = useOffline();
   const [status, show] = useState<"idle" | "checking" | "ok" | "failed">("idle");
+  const [remote, setRemote] = useState<string | null>(null);
+  const comparison = !remote ? "unknown" : remote === currentVersion ? "match" : "different";
   const attempt = useRef<{ cancelled: boolean } | null>(null);
   useEffect(() => {
+    setRemote(null);
     show("idle");
     return () => {
       if (attempt.current) attempt.current.cancelled = true;
@@ -22,13 +26,18 @@ export function ConnectionPanel({ standalone }: { standalone: boolean }) {
   async function probe() {
     const token = { cancelled: false };
     attempt.current = token;
+    setRemote(null);
     show("checking");
-    const ok = await bounded(checkSite, 6500).catch(() => false);
-    if (!token.cancelled && token === attempt.current) show(ok ? "ok" : "failed");
+    const result = await bounded(checkSite, 6500).catch(() => null);
+    if (!token.cancelled && token === attempt.current) {
+      setRemote(result?.version ?? null);
+      show(result ? "ok" : "failed");
+    }
   }
   const Icon = offline ? WifiOff : status === "ok" ? CheckCircle2 : Wifi;
   return (
     <section
+      id="nt-connection"
       className="nt-connect"
       data-testid="connection-panel"
       data-warn={offline || status === "failed"}
@@ -44,9 +53,16 @@ export function ConnectionPanel({ standalone }: { standalone: boolean }) {
       </div>
       <div className="nt-connect-mode">
         <span>{w.mode}</span>
-        <b>{standalone ? w.app : w.browser}</b>
+        <b>{standalone ? w.app : w.browser} · <bdi dir="ltr">v{currentVersion}</bdi></b>
       </div>
-      <p>{w.hint}</p>
+      <div aria-live="polite">
+        {status === "ok" && !offline ? (
+          <div className="nt-version" data-testid="version-check" data-version-state={comparison}>
+            {remote && <span>{w.site} <bdi dir="ltr">v{remote}</bdi></span>}
+            <strong>{w[comparison]}</strong>
+          </div>
+        ) : <p>{w.hint}</p>}
+      </div>
       <button
         type="button"
         disabled={offline || status === "checking"}

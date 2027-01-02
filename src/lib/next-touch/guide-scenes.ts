@@ -27,7 +27,7 @@ export const scenes = {
   dailyRound: ["court", "סיבוב הבא", "Next rotation", "Следующая расстановка", "R2"],
   courtIQ: ["court", "קריאת הגנה", "Read the defense", "Чтение защиты", "1"],
   week: ["week", "שבוע אימונים", "Training week", "Неделя тренировок", "2 / 3"],
-  news: ["list", "מה חדש", "What’s new", "Что нового", "3.8"],
+  news: ["list", "מה חדש", "What’s new", "Что нового", "3.9"],
   feedback: ["list", "דיווח בטיפול", "Report in review", "На проверке", "#14"],
   games: ["score", "מערכה שלישית", "Third set", "Третья партия", "2 : 1"],
   tour: ["steps", "המיקוד שלי", "My focus", "Моя задача", "2 / 3"],

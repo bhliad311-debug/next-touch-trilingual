@@ -62,6 +62,19 @@ async def test(browser,lang,width):
     await expect(page.get_by_text("Group focus",exact=False).last).to_be_visible()
     saved=await page.get_by_text("Group focus",exact=False).last.inner_text()
     assert "שחקנית" not in saved and "athlete-" not in saved and "4 / 10" in saved
+    # The last unmarked player is marked absent elsewhere before the first bulk save.
+    await live.locator(".ls34-head").click()
+    await modal.locator(".ls34-tabs button").first.click()
+    last=modal.locator(".ls34-grid button").last
+    await last.click()
+    await page.evaluate("""window.__harness.call('saveTeamAction',{data:{kind:'attendance',sessionId:'00000000-0000-4000-8000-0000000000c1',athleteId:'athlete-12',state:'absent'}})""")
+    before=await page.evaluate("window.__harness.state.writes")
+    await save.click()
+    await expect(modal.get_by_role("alert")).to_be_visible()
+    await expect(last).to_be_disabled()
+    await expect(last).to_have_attribute("aria-pressed","false")
+    assert await page.evaluate("window.__harness.state.writes")==before
+    await modal.locator(".ls34-top button").click()
     await page.locator(".cal-detail-head button").click()
     season=page.locator(".ls34-season")
     await season.locator("summary").first.click()

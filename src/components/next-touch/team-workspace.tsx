@@ -4,7 +4,7 @@ import {noteText} from '@/lib/next-touch/circuit';
 import {Season} from './live-session';
 import {Face,RosterFilter,club} from './club';
 import {MatchPermission} from './youth-match-panel';
-import { useRef, useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { useMemo, useRef, useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { useQueryClient, keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { useServerFn } from '@tanstack/react-start';
@@ -78,15 +78,17 @@ function Calendar({data,run,busy,nav,go}:{data:Workspace;run:Run;busy:boolean;na
  const client = useQueryClient();
  const readQueue = useRef<Promise<unknown>>(Promise.resolve());
  const scope = JSON.stringify([user?.id,teamId,range.from,range.to,nav.session,Boolean(data.staff && shown?.staff && !shown.denied)]);
- const activeScope = useRef("");
+ // A return to the same practice must not reactivate an earlier request.
+ const visit = useMemo(() => ({ scope }), [scope]);
+ const activeScope = useRef<typeof visit | null>(null);
  useEffect(() => {
-   activeScope.current = scope;
-   return () => { activeScope.current = ""; };
- }, [scope]);
+   activeScope.current = visit;
+   return () => { activeScope.current = null; };
+ }, [visit]);
  const mark = async (action:TeamAction, expected:Mark, retry:boolean):Promise<MarkResult> => {
    if (action.kind!=="attendance" || !user || !shown?.staff || !data.staff ||
        action.teamId!==teamId || action.sessionId!==nav.session) return "changed";
-   const active=()=>activeScope.current===scope;
+   const active=()=>activeScope.current===visit;
    // Each verification starts after the associated write. Serialize reads to
    // prevent simultaneous taps from replacing a newer calendar with an older one.
    const read=()=>{

@@ -95,5 +95,12 @@ export async function checkSite(signal: AbortSignal) {
     credentials: "omit",
     redirect: "error",
   });
-  return r.ok && (await r.json()).short_name === "NEXT TOUCH";
+  if (!r.ok) return null;
+  const doc = await r.json();
+  if (doc?.short_name !== "NEXT TOUCH") return null;
+  const version = doc.next_touch_version;
+  return {
+    version: typeof version === "string" && /^\d{1,3}\.\d{1,3}(?:\.\d{1,3})?$/.test(version)
+      ? version : null,
+  };
 }

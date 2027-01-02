@@ -6,9 +6,9 @@ export const GUIDE_TEXT: Record<'he' | 'ru' | 'en', Record<GuideId, Text>> = {
   he: {
     connection: t(
       "מצב החיבור",
-      "בדיקה מהירה של הגישה לאתר כשיש קליטה חלשה.",
-      "במסך ״עוד״ פותחים את ״מצב החיבור״.",
-      "לוחצים על ״בדיקת חיבור״ כדי לוודא שהאתר נגיש.",
+      "אפשר לבדוק אם האתר זמין ואם הגרסה הפתוחה תואמת לגרסת האתר.",
+      "במסך ״עוד״ עוברים אל ״מצב החיבור״ ולוחצים על ״בדיקת חיבור״.",
+      "אם הגרסאות שונות, שומרים את העבודה ופותחים מחדש את האפליקציה.",
       "אחרי ניתוק בודקים ליד הפעולה עצמה אם השמירה אושרה.",
     ),
     familyCenter: t(
@@ -83,10 +83,10 @@ export const GUIDE_TEXT: Record<'he' | 'ru' | 'en', Record<GuideId, Text>> = {
   en: {
     connection: t(
       "Connection status",
-      "Check site access when the signal is weak.",
-      "Find Connection status under More.",
-      "Tap Check connection to test whether the site is reachable.",
-      "After reconnecting, look for save confirmation next to the action.",
+      "Check site availability and compare your open app with the site version.",
+      "In More, find Connection status and tap Check connection.",
+      "If versions differ, save your work and reopen the app.",
+      "After a disconnect, check the save confirmation beside each action.",
     ),
     familyCenter: t(
       "Parent center",
@@ -159,11 +159,11 @@ export const GUIDE_TEXT: Record<'he' | 'ru' | 'en', Record<GuideId, Text>> = {
   },
   ru: {
     connection: t(
-      "Состояние подключения",
-      "Проверка доступа к сайту при слабом сигнале.",
-      "Откройте раздел «Ещё» и найдите состояние подключения.",
-      "Нажмите кнопку проверки связи с сайтом.",
-      "После восстановления связи проверьте подтверждение сохранения рядом с действием.",
+      "Состояние сети",
+      "Проверьте доступность сайта и сравните версии приложения и сайта.",
+      "В разделе «Ещё» найдите «Состояние сети» и нажмите «Проверить связь».",
+      "Если версии различаются, сохраните работу и заново откройте приложение.",
+      "После обрыва связи проверьте подтверждение сохранения рядом с действием.",
     ),
     familyCenter: t(
       "Центр родителей",

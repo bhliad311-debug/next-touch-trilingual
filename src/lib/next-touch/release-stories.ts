@@ -5,6 +5,11 @@ type Version = (typeof releases)[number]["version"];
 const note = (he: string, en: string, ru: string): Record<Locale, string> => ({ he, en, ru });
 // Historical summaries stay independent of current guide copy and access-filtered links.
 export const stories = {
+  "3.9": note(
+    "במסך ״עוד״ אפשר להשוות את הגרסה הפתוחה לגרסת האתר. באימון חי, לפני סימון נוכחות קבוצתי נבדק מה כבר נשמר לכל שחקן.",
+    "Compare your open app with the site version under More. During live practice, group attendance checks each player’s saved mark before writing.",
+    "В разделе «Ещё» можно сравнить версии приложения и сайта. На тренировке при групповой отметке посещаемости сначала проверяем запись каждого игрока.",
+  ),
   "3.8": note(
     "מסך הכניסה קל יותר. כשאין קליטה מופיעה הודעה, ובמסך ״עוד״ אפשר לבדוק אם האתר זמין. בניסיון חוזר לסמן נוכחות נבדק קודם מה כבר נשמר.",
     "Sign-in loads less code. An alert shows when you go offline. Check the site under More. Retrying an attendance mark checks what was saved first.",
