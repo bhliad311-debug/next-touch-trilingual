@@ -10,7 +10,7 @@ const available = (access: GuideAccess, q = "") =>
   previewsFor(guideFor(access, "en", q).flatMap((s) => s.items)).map((x) => x.id);
 it("keeps previews on the same filtered destinations as the guide", () => {
   const learn = ["academyPractice", "openCourt", "receiveCourt", "rallyLab"];
-  expect(available(role("trainee"))).toEqual([...examples.slice(0, 8), ...learn, "calendar"]);
+  expect(available(role("trainee"))).toEqual([...examples.slice(0, 8), ...learn, "calendar", "connection"]);
   expect(available(role("guardian"))).toEqual([
     "analytics",
     "tactics",
@@ -19,6 +19,7 @@ it("keeps previews on the same filtered destinations as the guide", () => {
     ...learn,
     "calendar",
     "familyCenter",
+    "connection",
   ]);
   expect(available(role("staff"))).toEqual([
     "analytics",
@@ -35,8 +36,9 @@ it("keeps previews on the same filtered destinations as the guide", () => {
     "addSession",
     "matchLab",
     "coachReports",
+    "connection",
   ]);
-  expect(available(role("adult"))).toEqual(["tactics", "decisions", "skillMap", ...learn]);
+  expect(available(role("adult"))).toEqual(["tactics", "decisions", "skillMap", ...learn, "connection"]);
   expect(available(role("trainee"), "heatmaps")).toEqual(["analytics"]);
   expect(available(role("trainee"), "zzzzzzzzzz")).toEqual([]);
   expect(
@@ -54,10 +56,12 @@ it("uses locally packaged screenshots with localized descriptions, questions and
       expect(captions[locale][id].every((s) => s.trim().length > 0)).toBe(true);
     }
     const history = notesFor(role("guardian"), locale);
-    expect(notesFor(role("staff"), locale)[0]?.version).toBe("3.6");
+    expect(notesFor(role("staff"), locale)[0]?.version).toBe(currentVersion);
+    expect(notesFor(role("staff"), locale)[1]?.version).toBe("3.6");
     expect(history[0]?.version).toBe(currentVersion);
-    expect(history[1]?.version).toBe("3.4.1");
-    expect(history[2]?.version).toBe("3.1.6");
+    expect(history[1]?.version).toBe("3.7");
+    expect(history[2]?.version).toBe("3.4.1");
+    expect(history[3]?.version).toBe("3.1.6");
     expect(history.find((r) => r.version === "1.4")?.items[0]?.target).toBe("gallery");
   }
 });

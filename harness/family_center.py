@@ -19,6 +19,8 @@ with sync_playwright() as p:
   if not os.getenv("SKIP_HISTORY"):
    page.get_by_test_id('update-history').click()
    modal=page.get_by_test_id('release-notes')
+   expect(modal).to_contain_text("v3.8")
+   modal.locator("select").select_option("3.7")
    expect(modal).to_contain_text('v3.7')
    expect(modal.locator('[data-release-feature="familyCenter"] img')).to_have_count(1)
    modal.locator('[data-release-feature="familyCenter"] a').click()

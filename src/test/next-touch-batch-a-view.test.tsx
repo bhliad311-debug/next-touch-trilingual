@@ -24,8 +24,8 @@ const other = { id: 'other', team_id: TB, title: 'Other team practice', starts_a
 const athletes = Array.from({ length: 12 }, (_, i) => ({ id: `a${i + 1}`, name: `Player ${String(i + 1).padStart(2, '0')}`, active: true }));
 const attendance = [...athletes.slice(0, 8).map(a => ({ session_id: S1, athlete_id: a.id, state: 'attended' })), { session_id: S1, athlete_id: 'a9', state: 'absent' }];
 const en = messages.en;
-function Cal(p: { staff?: boolean; sessions?: typeof session[]; openId?: string; view?: 'day' | 'week' | 'month'; mark?: (a: unknown) => Promise<MarkResult>; onNav?: (n: CalNav, push?: boolean) => void }) {
-  return <WeekSchedule teamId={TA} teamName="Team A" staff={p.staff ?? true} sessions={p.sessions ?? [session]} athletes={p.staff === false ? [] : athletes} attendance={p.staff === false ? [] : attendance} mark={p.mark ?? (async () => true)} view={p.view ?? 'day'} date={DAY} openId={p.openId} onNav={p.onNav ?? (() => {})} now={NOW} />;
+function Cal(p: { records?: typeof attendance; staff?: boolean; sessions?: typeof session[]; openId?: string; view?: 'day' | 'week' | 'month'; mark?: (a: unknown) => Promise<MarkResult>; onNav?: (n: CalNav, push?: boolean) => void }) {
+  return <WeekSchedule teamId={TA} teamName="Team A" staff={p.staff ?? true} sessions={p.sessions ?? [session]} athletes={p.staff === false ? [] : athletes} attendance={p.staff === false ? [] : p.records ?? attendance} mark={p.mark ?? (async () => true)} view={p.view ?? 'day'} date={DAY} openId={p.openId} onNav={p.onNav ?? (() => {})} now={NOW} />;
 }
 beforeEach(() => { state.locale = 'en'; state.user = { id: 'user-a' }; localStorage.clear(); localStorage.setItem('next-touch-intro-dismissed', '1'); });
 afterEach(cleanup);
@@ -40,7 +40,7 @@ describe('calendar and attendance on screen', () => {
   });
   it('a double tap writes once; a failed save changes nothing, says so and retries with one more write', async () => {
     let fail: () => void = () => {}; const mark = vi.fn<(a: unknown) => Promise<MarkResult>>().mockImplementationOnce(() => new Promise(resolve => { fail = () => resolve('wfMarkNotSaved'); })).mockResolvedValueOnce(true);
-    render(<Cal openId={S1} mark={mark} />);
+    const { rerender } = render(<Cal openId={S1} mark={mark} />);
     const row = screen.getByRole('group', { name: 'Player 10' }); const tap = within(row).getByRole('button', { name: en.attended });
     await act(async () => { fireEvent.click(tap); fireEvent.click(tap); });
     expect(mark).toHaveBeenCalledTimes(1); expect(within(row).getByRole('status').textContent).toContain(en.atSaving); expect((tap as HTMLButtonElement).disabled).toBe(true);
@@ -49,7 +49,10 @@ describe('calendar and attendance on screen', () => {
     expect(screen.getByRole('group', { name: en.attendanceLabel }).textContent).toMatch(/8.*Attended.*1.*Absent.*3.*Not marked/);
     await act(async () => { fireEvent.click(within(row).getByRole('button', { name: en.wfRetry })); });
     expect(mark).toHaveBeenCalledTimes(2); expect(mark.mock.calls[1]?.[0]).toMatchObject({ kind: 'attendance', teamId: TA, sessionId: S1, athleteId: 'a10', state: 'attended', reason: '' });
+    rerender(<Cal openId={S1} mark={mark} records={[...attendance, {session_id:S1, athlete_id:'a10', state:'attended'}]} />);
     expect(within(row).queryByRole('alert')).toBeNull(); expect(within(row).getByRole('status').textContent).toContain(en.atSaved);
+    rerender(<Cal openId={S1} mark={mark} />);
+    expect(within(row).queryByRole('status')).toBeNull();
   });
   it('the grouping preview covers the 8 present exactly once, writes nothing and changes no mark', () => {
     const mark = vi.fn(async () => true as const); render(<Cal openId={S1} mark={mark} />);

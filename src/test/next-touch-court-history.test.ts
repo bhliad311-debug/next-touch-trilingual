@@ -87,10 +87,13 @@ it("includes the new review in the guide and update history with role boundaries
   for (const l of ["he", "ru", "en"] as const) {
     expect(notesFor(GUEST, l)).toEqual([]);
     for (const kind of ["trainee", "guardian", "staff"] as const) {
-      const historyForRole = notesFor(
+      const allVersions = notesFor(
         guideAccess(true, { state: "approved", owner: false, contexts: [{ kind }] }),
         l,
       );
+      expect(allVersions[0]?.version).toBe("3.8");
+      expect(allVersions[0]?.items.map(i => i.id)).toEqual(kind === "staff" ? ["connection", "attendance"] : ["connection"]);
+      const historyForRole = allVersions.slice(1);
       if (kind === "staff") {
         expect(historyForRole.slice(0, 2).map((r) => r.version)).toEqual(["3.6", "3.5"]);
       }

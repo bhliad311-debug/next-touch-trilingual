@@ -1,5 +1,6 @@
+import {networkText} from "@/lib/next-touch/connection-copy";
 import {createContext,useContext,useEffect,useRef,useState,type ReactNode} from 'react';
-import {WifiOff} from 'lucide-react';
+import {WifiOff,Wifi} from 'lucide-react';
 import {useLocale} from './locale-provider';
 import {canRegisterPwa,isStandalone,type InstallPromptEvent} from '@/lib/next-touch/pwa-model';
 
@@ -12,12 +13,22 @@ const offlineCopy={
 };
 export function PwaProvider({children}:{children:ReactNode}){
  const {locale}=useLocale();
+ const [restored,notify]=useState(false);
  const [offline,setOffline]=useState(false),[standalone,setStandalone]=useState(false),[canInstall,setCanInstall]=useState(false);
  const prompt=useRef<InstallPromptEvent|null>(null);
  useEffect(()=>{
    const display=window.matchMedia('(display-mode: standalone)');
    const checkDisplay=()=>setStandalone(isStandalone(display.matches,(navigator as Navigator & {standalone?:boolean}).standalone));
-   const checkNetwork=()=>setOffline(!navigator.onLine);
+   let timer:ReturnType<typeof setTimeout>|undefined;
+   let lost=false;
+   const checkNetwork=()=>{
+     const offline=!navigator.onLine;
+     setOffline(offline);
+     clearTimeout(timer);
+     notify(lost&&!offline);
+     if(lost&&!offline) timer=setTimeout(()=>notify(false),6000);
+     lost=offline;
+   };
    const ready=(event:Event)=>{event.preventDefault();prompt.current=event as InstallPromptEvent;setCanInstall(true);};
    const installed=()=>{prompt.current=null;setCanInstall(false);checkDisplay();};
    checkDisplay();checkNetwork();
@@ -28,7 +39,7 @@ export function PwaProvider({children}:{children:ReactNode}){
      // A registration failure leaves the ordinary online app working; never reload or clear other workers/caches.
      void navigator.serviceWorker.register('/service-worker.js',{scope:'/'}).catch(()=>undefined);
    }
-   return()=>{display.removeEventListener?.('change',checkDisplay);window.removeEventListener('online',checkNetwork);window.removeEventListener('offline',checkNetwork);window.removeEventListener('beforeinstallprompt',ready);window.removeEventListener('appinstalled',installed);};
+   return()=>{clearTimeout(timer);display.removeEventListener?.('change',checkDisplay);window.removeEventListener('online',checkNetwork);window.removeEventListener('offline',checkNetwork);window.removeEventListener('beforeinstallprompt',ready);window.removeEventListener('appinstalled',installed);};
  },[]);
  async function install(){
    const event=prompt.current;
@@ -38,7 +49,7 @@ export function PwaProvider({children}:{children:ReactNode}){
    try{await event.prompt();}catch{/* Manual instructions remain available. */}
  }
  return <PwaContext.Provider value={{standalone,canInstall:canInstall&&!standalone,install}}>
-   <div role="status" aria-live="polite" className={offline?'nt-network-notice':'sr-only'}>{offline&&<><WifiOff aria-hidden size={18}/><span>{offlineCopy[locale]}</span></>}</div>
+   <div role="status" aria-live="polite" data-restored={restored} className={offline||restored?'nt-network-notice':'sr-only'}>{offline&&<><WifiOff aria-hidden size={18}/><span>{offlineCopy[locale]}</span></>}{restored&&!offline&&<><Wifi aria-hidden size={18}/><span>{networkText[locale].back}</span></>}</div>
    {children}
  </PwaContext.Provider>;
 }

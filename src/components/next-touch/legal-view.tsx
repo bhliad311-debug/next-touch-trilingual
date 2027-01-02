@@ -1,3 +1,4 @@
+import { ConnectionPanel } from "./connection-panel";
 import {usePwa} from './pwa-provider';
 import { useEffect, useState } from 'react';
 import { Link } from '@tanstack/react-router';
@@ -58,7 +59,7 @@ export function SignupNotice({ ticks, onTicks, required, missing }: { ticks: { t
 }
 export function InstallHelp() {
   const { t } = useLocale(); const {standalone,canInstall,install}=usePwa();
-  return <section className="appearance-block" aria-labelledby="install-title"><div><h2 id="install-title"><Smartphone className="inline size-4" aria-hidden /> {t('installTitle')}</h2><p>{t('installHint')}</p></div>
+  return <><ConnectionPanel standalone={standalone}/><section className="appearance-block" aria-labelledby="install-title"><div><h2 id="install-title"><Smartphone className="inline size-4" aria-hidden /> {t('installTitle')}</h2><p>{t('installHint')}</p></div>
     {standalone ? <p role="status">{t('installOpened')}</p> : <><ul className="grid list-disc gap-1 ps-5 text-sm"><li>{t('installIos')}</li><li>{t('installAndroid')}</li></ul>
-      {canInstall && <Button className="min-h-11 justify-self-start" onClick={() => void install()}>{t('installNow')}</Button>}</>}</section>;
+      {canInstall && <Button className="min-h-11 justify-self-start" onClick={() => void install()}>{t('installNow')}</Button>}</>}</section></>;
 }

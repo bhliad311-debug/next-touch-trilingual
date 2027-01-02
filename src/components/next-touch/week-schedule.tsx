@@ -1,3 +1,6 @@
+import {useOffline} from "./use-offline";
+import {networkText} from "@/lib/next-touch/connection-copy";
+import type {MarkIssue} from "@/lib/next-touch/connection";
 import { useEffect, useRef, useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { CalendarDays, Clock, AlertTriangle, Ban, Check, ChevronLeft, ChevronRight, Loader2, MapPin, Minus, X } from 'lucide-react';
@@ -12,14 +15,14 @@ import { CAL_VIEWS, axisHours, byDay, practiceTotals, dayLayout, monthGrid, shif
 
 type Session = { id: string; team_id: string; title: string; starts_at: string; minutes: number; location: string | null; cancelled_at: string | null };
 /** `true` when the mark was saved; otherwise the message to show. A failed save never changes what is displayed as recorded. */
-export type MarkResult = true | TranslationKey;
+export type MarkResult = true | TranslationKey | MarkIssue;
 export type CalNav = { view?: CalView; date?: string; session?: string | undefined };
 type Props = {
   teamId: string; teamName: string; staff: boolean; sessions: Session[]; athletes: { id: string; name: string; active: boolean }[]; attendance: { session_id: string; athlete_id: string; state: string }[];
   write?: ((session:string,body:string)=>Promise<boolean>)|undefined;
-  mark: (a: TeamAction) => Promise<MarkResult>; view: CalView; date: string; openId?: string | undefined; onNav: (patch: CalNav, push?: boolean) => void; now?: number; loading?: boolean; failed?: boolean; onRetry?: () => void;
+  mark: (a: TeamAction, expected: Mark, retry: boolean) => Promise<MarkResult>; view: CalView; date: string; openId?: string | undefined; onNav: (patch: CalNav, push?: boolean) => void; now?: number; loading?: boolean; failed?: boolean; onRetry?: () => void;
 };
-type RowState = { status: 'saving' | 'saved' } | { status: 'failed'; want: { state: Mark; reason: string }; why: TranslationKey };
+type RowState = { status: 'saving' } | { status: 'saved'; state: Mark } | { status: 'failed'; want: { state: Mark; reason: string }; why: TranslationKey | MarkIssue; expected:Mark };
 const HOUR_PX = 56; const viewLabel: Record<CalView, TranslationKey> = { day: 'calDay', week: 'calWeek', month: 'calMonth' };
 const markIcon = { attended: Check, absent: X, not_marked: Minus } as const;
 const noon = (d: string) => new Date(`${d}T12:00:00Z`);
@@ -31,6 +34,7 @@ const noon = (d: string) => new Date(`${d}T12:00:00Z`);
  */
 export function WeekSchedule({ teamId, teamName, staff, sessions, athletes, attendance, mark, write, view, date, openId, onNav, now = Date.now(), loading = false, failed = false, onRetry }: Props) {
   const { t, locale } = useLocale();
+  const offline=useOffline(), net=networkText[locale];
   const today = venue(now).date; const days = view === 'month' ? monthGrid(date) : weekDays(weekStart(date));
   const map = byDay(sessions, teamId, days[0] as string, days[days.length - 1] as string);
   const list = map.get(date) ?? []; const session = sessions.find(s => s.id === openId && s.team_id === teamId);
@@ -44,12 +48,14 @@ export function WeekSchedule({ teamId, teamName, staff, sessions, athletes, atte
   const open = (id: string) => onNav({ session: openId === id ? undefined : id }, true);
   const close = () => { returnTo.current = session?.id ?? null; onNav({ session: undefined }); };
   const active = athletes.filter(a => a.active);
-  const send = async (s: Session, athleteId: string, state: Mark, reason: string) => {
+  const send = async (s: Session, athleteId: string, state: Mark, reason: string, previous?:Mark) => {
     const key = `${s.id}:${athleteId}`; if (inflight.current.has(key)) return false; inflight.current.add(key);
+    const prior=rows[key];
+    const expected=previous??(attendance.find(m=>m.athlete_id===athleteId&&m.session_id===s.id)?.state??'not_marked') as Mark;
     setRows(r => ({ ...r, [key]: { status: 'saving' } }));
-    let result: MarkResult; try { result = await mark({ kind: 'attendance', teamId, sessionId: s.id, athleteId, state, reason }); } catch { result = 'wfMarkNotSaved'; }
+    let result: MarkResult; try { result = await mark({ kind: 'attendance', teamId, sessionId: s.id, athleteId, state, reason },expected,previous!==undefined || prior?.status==="failed"); } catch { result = "unconfirmed"; }
     inflight.current.delete(key);
-    setRows(r => ({ ...r, [key]: result === true ? { status: 'saved' } : { status: 'failed', want: { state, reason }, why: result } }));return result===true;
+    setRows(r => ({ ...r, [key]: result === true ? { status: 'saved', state } : { status: 'failed', want: { state, reason }, expected, why: result } }));return result===true;
   };
   // Week totals use the same scoped dates as the agenda. Never summarize placeholder data.
   const weekly = view === 'week' && !loading && !failed;
@@ -114,13 +120,20 @@ export function WeekSchedule({ teamId, teamName, staff, sessions, athletes, atte
             <div className="att-bar" aria-hidden>{([['attended', counts.attended], ['absent', counts.absent], ['not_marked', counts.unmarked]] as const).map(([k, n]) => n > 0 && <i key={k} data-mark={k} style={{ flexGrow: n / total }} />)}</div>
           </div>
           <p className="cal-note">{t('atNote')}</p>
+          {offline && <p className="nt-net-warn" role="status">{net.stop}</p>}
           {!session.cancelled_at && <div className="att-list">{active.map(a => { const cur = (marks.find(x => x.athlete_id === a.id)?.state ?? 'not_marked') as Mark; const row = rows[`${session.id}:${a.id}`]; const saving = row?.status === 'saving';
             return <div key={a.id} className="att-row" role="group" aria-label={a.name}>
               <div className="att-who"><span className="att-name">{a.name}</span>
                 {/* The status line always keeps its height, so saving and saved never move a row under the coach's finger. */}
-                <span className="att-status">{row?.status === 'saving' && <span role="status"><Loader2 className="size-3.5 animate-spin" aria-hidden />{t('atSaving')}</span>}{row?.status === 'saved' && <span role="status"><Check className="size-3.5" aria-hidden />{t('atSaved')}</span>}</span></div>
-              <div className="att-buttons">{(['attended', 'absent', 'not_marked'] as const).map(state => { const Icon = markIcon[state]; return <button key={state} type="button" className="att-btn" data-mark={state} aria-pressed={cur === state} disabled={saving} onClick={() => { if (cur === state) return; let reason = ''; if (cur !== 'not_marked') { const r = window.prompt(t('correctionReasonPrompt'))?.trim(); if (!r) return; reason = r; } void send(session, a.id, state, reason); }}><Icon aria-hidden /><span>{t(state)}</span></button>; })}</div>
-              {row?.status === 'failed' && <div role="alert" className="att-failed"><span><AlertTriangle className="inline size-4" aria-hidden /> {t('atFailed')} · {t(row.why)}</span><button type="button" className="cal-today" onClick={() => void send(session, a.id, row.want.state, row.want.reason)}>{t('wfRetry')}</button></div>}
+                <span className="att-status">{row?.status === 'saving' && <span role="status"><Loader2 className="size-3.5 animate-spin" aria-hidden />{t('atSaving')}</span>}{row?.status === 'saved' && row.state === cur && <span role="status"><Check className="size-3.5" aria-hidden />{t('atSaved')}</span>}</span></div>
+              <div className="att-buttons">{(['attended', 'absent', 'not_marked'] as const).map(state => { const Icon = markIcon[state]; return <button key={state} type="button" className="att-btn" data-mark={state} aria-pressed={cur === state} disabled={saving||offline} onClick={() => { if (cur === state) return; let reason = ''; if (cur !== 'not_marked') { const r = window.prompt(t('correctionReasonPrompt'))?.trim(); if (!r) return; reason = r; } void send(session, a.id, state, reason); }}><Icon aria-hidden /><span>{t(state)}</span></button>; })}</div>
+              {row?.status === 'failed' && <div role="alert" className="att-failed">
+                <span><AlertTriangle className="inline size-4" aria-hidden /> {row.why==="offline" || row.why==="changed" || row.why==="unconfirmed" ? net[row.why] : <>{t('atFailed')} · {t(row.why)}</>}</span>
+                {row.why!=="changed" && <button type="button" disabled={offline} className="cal-today"
+                  onClick={() => void send(session,a.id,row.want.state,row.want.reason,row.expected)}>
+                  {row.why==="unconfirmed" || row.why==="offline" ? net.retry : t('wfRetry')}
+                </button>}
+              </div>}
             </div>; })}</div>}
         </div>}
         {staff && !session.cancelled_at && <div className="cal-block"><h5>{t('grTitle')}</h5><p className="cal-note">{t('grNote')}</p>
