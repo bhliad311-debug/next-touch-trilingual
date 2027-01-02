@@ -4,6 +4,7 @@ const t = (title: string, purpose: string, ...steps: string[]): Text => ({ title
 /** Short purpose and one to three steps for each real feature. Kept beside the registry so an entry cannot exist without its text in all three languages. */
 export const GUIDE_TEXT: Record<'he' | 'ru' | 'en', Record<GuideId, Text>> = {
   he: {
+    studyAssistant: t("עוזר הלמידה שלי", "התאמה במכשיר לפי החידונים האישיים והיעד השבועי בשפת הלמידה.", "בוחרים לחזק או להתקדם, או שואלים על נושא בכדורעף.", "בודקים את הקטע ופותחים את השיעור המאושר. השאלה לא נשמרת."),
     connection: t(
       "מצב החיבור",
       "אפשר לבדוק אם האתר זמין ואם הגרסה הפתוחה תואמת לגרסת האתר.",
@@ -81,6 +82,7 @@ export const GUIDE_TEXT: Record<'he' | 'ru' | 'en', Record<GuideId, Text>> = {
     notifications: t('התראות', 'התראות כלליות על שינויים, בלי שמות או תוכן.', 'קראו את ההתראות וסמנו כנקראו.'),
   },
   en: {
+    studyAssistant: t("My study assistant","On-device suggestions based on your quizzes and weekly goal in this language.","Review a quiz, move on or ask about volleyball.","Read the excerpt and open the approved lesson. Questions are not saved."),
     connection: t(
       "Connection status",
       "Check site availability and compare your open app with the site version.",
@@ -158,6 +160,7 @@ export const GUIDE_TEXT: Record<'he' | 'ru' | 'en', Record<GuideId, Text>> = {
     notifications: t('Notifications', 'General notices about changes, without names or content.', 'Read your notifications and mark them read.'),
   },
   ru: {
+    studyAssistant: t("Помощник в учёбе","Подбор на устройстве по вашим тестам и цели недели на этом языке.","Выберите повторение, следующий урок или задайте вопрос о волейболе.","Прочитайте отрывок и откройте одобренный урок. Вопросы не сохраняются."),
     connection: t(
       "Состояние сети",
       "Проверьте доступность сайта и сравните версии приложения и сайта.",

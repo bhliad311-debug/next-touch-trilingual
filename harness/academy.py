@@ -8,6 +8,7 @@ async def main():
   for lang in ['he','en','ru']:
    ctx=await browser.new_context(viewport={'width':360,'height':740});page=await ctx.new_page();page.set_default_timeout(7000);errors=[]
    await page.add_locator_handler(page.get_by_test_id("release-close"), lambda: page.get_by_test_id("release-close").click())
+   await page.add_locator_handler(page.locator('.nt-welcome-bar button'), lambda: page.locator('.nt-welcome-bar button').click())
    page.on('pageerror',lambda e:errors.append(str(e)))
    async def route(r):
     if r.request.url.startswith(B+'/'): await r.continue_()
